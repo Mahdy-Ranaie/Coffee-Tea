@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+/data/runtime/
 
 # next.js
 /.next/

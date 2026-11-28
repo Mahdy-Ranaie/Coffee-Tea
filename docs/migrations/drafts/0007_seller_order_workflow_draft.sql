@@ -1,0 +1,14 @@
+-- Draft design checkpoint for the seller customer order workflow.
+-- Dependencies: the approved identity and action-permission model, registered customers,
+-- variants, units, price lists, inventory batches and seller allocations.
+--
+-- Proposed schema after approval:
+-- Orders reference the verified creator and the customer, with a unique order number and row version.
+-- Order revisions and line snapshots keep accepted prices, quantities, conversions and discount policy.
+-- Customer acceptances reference one order revision. Status events keep the actor, time and reason.
+-- Invoice snapshots preserve confirmed and final values. A unique final invoice per order protects retries.
+-- Inventory movements reference allocations and FIFO batches and preserve actual unit and extended cost.
+-- The completion transaction coordinates allocations, movements, invoice, status and audit writes.
+-- Use integer IRR, exact scaled quantities, UTC timestamps and optimistic or locked stock updates.
+--
+-- This file contains comments only. SQL Server implementation and execution require owner approval.

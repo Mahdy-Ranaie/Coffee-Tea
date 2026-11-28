@@ -1,0 +1,22 @@
+[
+  {
+    "id": "kg",
+    "label": "kg",
+    "maxDecimals": 3
+  },
+  {
+    "id": "g",
+    "label": "g",
+    "maxDecimals": 0
+  },
+  {
+    "id": "pack",
+    "label": "250 g pack",
+    "maxDecimals": 0
+  },
+  {
+    "id": "piece",
+    "label": "piece",
+    "maxDecimals": 0
+  }
+]

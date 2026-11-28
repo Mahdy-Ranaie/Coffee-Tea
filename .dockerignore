@@ -1,0 +1,10 @@
+.git
+.github
+.next
+.cache
+node_modules
+.env*
+data/runtime
+coverage
+playwright-report
+test-results

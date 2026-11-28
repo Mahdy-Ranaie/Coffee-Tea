@@ -1,0 +1,26 @@
+import { getOrderMessages } from "@/features/orders/messages";
+import { OrderEditor } from "@/features/orders/order-editor";
+import { requireOrderPageActor } from "@/server/authorization/orders";
+import { createOrderService } from "@/server/composition/orders";
+import { getPreferences } from "@/server/composition/preferences";
+import { orderPageRead, pageOrderId } from "@/server/orders/pages";
+
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+export default async function EditOrderPage({ params }: { params: Promise<{ id: string }> }) {
+  const actor = await requireOrderPageActor("sell");
+  const id = pageOrderId((await params).id);
+  const service = createOrderService();
+  const [{ locale }, { groups, categories }, initial] = await Promise.all([
+    getPreferences(),
+    service.editorFilters(actor),
+    orderPageRead(service.editorSelection(actor, id)),
+  ]);
+  return (
+    <section className="space-y-6">
+      <h1 className="text-3xl font-semibold sm:text-4xl">
+        {getOrderMessages(locale).edit} · <bdi>{initial.detail.order.number}</bdi>
+      </h1>
+      <OrderEditor locale={locale} categories={categories} groups={groups} initial={initial} />
+    </section>
+  );
+}

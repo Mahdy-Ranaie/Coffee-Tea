@@ -1,0 +1,37 @@
+[
+  {
+    "id": 10,
+    "name": "House Coffee",
+    "category": "Coffee",
+    "active": true,
+    "thumbnail": "/mock/orders/coffee.webp"
+  },
+  {
+    "id": 11,
+    "name": "Single-Origin Coffee",
+    "category": "Coffee",
+    "active": true,
+    "thumbnail": "/mock/orders/coffee.webp"
+  },
+  {
+    "id": 20,
+    "name": "Loose Leaf Tea",
+    "category": "Tea",
+    "active": true,
+    "thumbnail": "/mock/orders/tea.webp"
+  },
+  {
+    "id": 21,
+    "name": "Herbal Tea",
+    "category": "Tea",
+    "active": true,
+    "thumbnail": "/mock/orders/tea.webp"
+  },
+  {
+    "id": 30,
+    "name": "Reusable Tin",
+    "category": "Accessories",
+    "active": true,
+    "thumbnail": "/mock/orders/tin.webp"
+  }
+]

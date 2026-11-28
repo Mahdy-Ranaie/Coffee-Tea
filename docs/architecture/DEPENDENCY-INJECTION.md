@@ -1,0 +1,16 @@
+# Dependency injection
+
+Server composition lives in `src/server/composition`. Keep application dependencies explicit in constructors, type them against ports, and assemble them with TypeScript factories. The demo service takes an item read repository and a Unit of Work. Its factory binds both to the same request-scoped snapshot store. Tests can substitute that store or supply isolated repository and Unit of Work doubles directly.
+
+| Lifetime                      | Examples and scope                                                                                                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Process-wide                  | Frozen synthetic fixture values and stateless query helpers are safe to share.                                                                                                     |
+| Request                       | Each entry point creates a demo service and cookie store binding. The current browser’s cookie is read during the operation.                                                       |
+| Transaction                   | Each Unit of Work call creates new repository instances around one writable draft. Their work is confined to the callback.                                                         |
+| Authentication initialization | `createJwtTokenService` validates settings and loads an immutable key set when called. Milestone 03 can retain the initialized service server-side and replace it on key rotation. |
+
+Server Components resolve services from composition or read presentation preferences through the server-only preferences provider. Client Components import browser-safe DTOs, schemas and Server Action references. Keep request data and mutable transactional state out of singletons.
+
+Native TypeScript composition covers the current dependency graph. Application tests replace ports without starting Next.js, and integration tests exercise the real composition against a substituted snapshot store.
+
+The authentication factory selects the local development provider or an anonymous provider from server configuration. The synthetic identity is immutable. The staff guard shares its result within a Server Component render through React request caching. Protected REST handlers and Server Actions still resolve identity independently.

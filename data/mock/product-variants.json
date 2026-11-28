@@ -1,0 +1,270 @@
+[
+  {
+    "id": 101,
+    "productId": 10,
+    "name": "Medium Roast",
+    "sku": "CF-HOUSE-M",
+    "barcode": "62000000100",
+    "active": true,
+    "baseUnit": "g",
+    "units": [
+      {
+        "unitId": "kg",
+        "baseFactor": 1000
+      },
+      {
+        "unitId": "g",
+        "baseFactor": 1
+      },
+      {
+        "unitId": "pack",
+        "baseFactor": 250
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "productId": 10,
+    "name": "Dark Roast",
+    "sku": "CF-HOUSE-D",
+    "barcode": "62000000101",
+    "active": true,
+    "baseUnit": "g",
+    "units": [
+      {
+        "unitId": "kg",
+        "baseFactor": 1000
+      },
+      {
+        "unitId": "g",
+        "baseFactor": 1
+      },
+      {
+        "unitId": "pack",
+        "baseFactor": 250
+      }
+    ]
+  },
+  {
+    "id": 103,
+    "productId": 10,
+    "name": "Decaf",
+    "sku": "CF-HOUSE-DC",
+    "barcode": "62000000102",
+    "active": true,
+    "baseUnit": "g",
+    "units": [
+      {
+        "unitId": "kg",
+        "baseFactor": 1000
+      },
+      {
+        "unitId": "g",
+        "baseFactor": 1
+      },
+      {
+        "unitId": "pack",
+        "baseFactor": 250
+      }
+    ]
+  },
+  {
+    "id": 104,
+    "productId": 11,
+    "name": "Colombia",
+    "sku": "CF-ORIGIN-CO",
+    "barcode": "62000000103",
+    "active": true,
+    "baseUnit": "g",
+    "units": [
+      {
+        "unitId": "kg",
+        "baseFactor": 1000
+      },
+      {
+        "unitId": "g",
+        "baseFactor": 1
+      },
+      {
+        "unitId": "pack",
+        "baseFactor": 250
+      }
+    ]
+  },
+  {
+    "id": 105,
+    "productId": 11,
+    "name": "Ethiopia",
+    "sku": "CF-ORIGIN-ET",
+    "barcode": "62000000104",
+    "active": true,
+    "baseUnit": "g",
+    "units": [
+      {
+        "unitId": "kg",
+        "baseFactor": 1000
+      },
+      {
+        "unitId": "g",
+        "baseFactor": 1
+      },
+      {
+        "unitId": "pack",
+        "baseFactor": 250
+      }
+    ]
+  },
+  {
+    "id": 106,
+    "productId": 11,
+    "name": "Brazil",
+    "sku": "CF-ORIGIN-BR",
+    "barcode": "62000000105",
+    "active": true,
+    "baseUnit": "g",
+    "units": [
+      {
+        "unitId": "kg",
+        "baseFactor": 1000
+      },
+      {
+        "unitId": "g",
+        "baseFactor": 1
+      },
+      {
+        "unitId": "pack",
+        "baseFactor": 250
+      }
+    ]
+  },
+  {
+    "id": 107,
+    "productId": 20,
+    "name": "Assam Black",
+    "sku": "TE-ASSAM",
+    "barcode": "62000000106",
+    "active": true,
+    "baseUnit": "g",
+    "units": [
+      {
+        "unitId": "kg",
+        "baseFactor": 1000
+      },
+      {
+        "unitId": "g",
+        "baseFactor": 1
+      },
+      {
+        "unitId": "pack",
+        "baseFactor": 250
+      }
+    ]
+  },
+  {
+    "id": 108,
+    "productId": 20,
+    "name": "Jasmine Green",
+    "sku": "TE-JASMINE",
+    "barcode": "62000000107",
+    "active": true,
+    "baseUnit": "g",
+    "units": [
+      {
+        "unitId": "kg",
+        "baseFactor": 1000
+      },
+      {
+        "unitId": "g",
+        "baseFactor": 1
+      },
+      {
+        "unitId": "pack",
+        "baseFactor": 250
+      }
+    ]
+  },
+  {
+    "id": 109,
+    "productId": 20,
+    "name": "Sencha",
+    "sku": "TE-SENCHA",
+    "barcode": "62000000108",
+    "active": true,
+    "baseUnit": "g",
+    "units": [
+      {
+        "unitId": "kg",
+        "baseFactor": 1000
+      },
+      {
+        "unitId": "g",
+        "baseFactor": 1
+      },
+      {
+        "unitId": "pack",
+        "baseFactor": 250
+      }
+    ]
+  },
+  {
+    "id": 110,
+    "productId": 21,
+    "name": "Mint",
+    "sku": "TE-MINT",
+    "barcode": "62000000109",
+    "active": true,
+    "baseUnit": "g",
+    "units": [
+      {
+        "unitId": "kg",
+        "baseFactor": 1000
+      },
+      {
+        "unitId": "g",
+        "baseFactor": 1
+      },
+      {
+        "unitId": "pack",
+        "baseFactor": 250
+      }
+    ]
+  },
+  {
+    "id": 111,
+    "productId": 21,
+    "name": "Chamomile",
+    "sku": "TE-CHAMOMILE",
+    "barcode": "62000000110",
+    "active": true,
+    "baseUnit": "g",
+    "units": [
+      {
+        "unitId": "kg",
+        "baseFactor": 1000
+      },
+      {
+        "unitId": "g",
+        "baseFactor": 1
+      },
+      {
+        "unitId": "pack",
+        "baseFactor": 250
+      }
+    ]
+  },
+  {
+    "id": 112,
+    "productId": 30,
+    "name": "Standard",
+    "sku": "TIN-STD",
+    "barcode": "62000000111",
+    "active": true,
+    "baseUnit": "piece",
+    "units": [
+      {
+        "unitId": "piece",
+        "baseFactor": 1
+      }
+    ]
+  }
+]

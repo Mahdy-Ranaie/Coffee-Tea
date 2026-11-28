@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "name": "Development Super Admin",
+    "mobile": "09000000000",
+    "roles": ["Admin", "Seller"],
+    "isSuperAdmin": true,
+    "isActive": true
+  },
+  {
+    "id": 2,
+    "name": "Development Seller One",
+    "mobile": "09000000001",
+    "roles": ["Seller"],
+    "isSuperAdmin": false,
+    "isActive": true
+  },
+  {
+    "id": 3,
+    "name": "Development Seller Two",
+    "mobile": "09000000002",
+    "roles": ["Seller"],
+    "isSuperAdmin": false,
+    "isActive": true
+  }
+]

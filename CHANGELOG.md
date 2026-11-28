@@ -1,7 +1,24 @@
 # Changelog
 
+## [Unreleased] — Milestone 01 foundation
+
+- Initialize the Next.js application, localized theme and route shells, public catalog entry and synthetic demo.
+- Add typed server-side data grid, versioned REST contracts, Zod validation, shared modal and confirmation, and a browser-scoped synthetic label edit.
+- Add an npm lockfile, Docker configuration, GitHub Actions, Vitest, Playwright and a comment-only migration checkpoint.
+- Synchronize all five canonical prompts and Word copies with the database freeze and pre-commit and pre-push owner approval.
+- Refactor the working demo behind typed application and repository interfaces with request-scoped dependency injection.
+- Add reusable in-memory reads, a specialized demo repository and a callback Unit of Work with rollback tests.
+- Define both login contracts and add an isolated RS256 adapter with typed claims, local key rotation, configuration checks and ephemeral-key tests.
+- Document the architecture, dependency lifetimes, persistence and authentication. Live authentication, persistent catalog and business modules remain planned.
+- Add opt-in development staff access through server composition and a localized staff-layout indicator. Bind the development server to loopback and verify that production denies staff access even with the flag enabled.
+- Mark temporary fake data and providers with the standardized TODO. Track their SQL Server replacements, draft names and status in one inventory.
+- Simplify development staff access to the development mode and environment flag checks, route sign-in to the dashboard when active, and track the temporary Development Super Admin provider.
+- Implement seller and administrator order screens, revision acceptance, exact IRR pricing and FIFO completion backed by local JSON transactions.
+- Add isolated seller profiles, searchable customer and product selectors, Jalali order history and a final invoice JSON download. PDF and secure review-link adapters remain planned.
+
 ## [Unreleased] — specification v0.0.1 (2026-11-28)
+
 - Consolidate nine owner-confirmed requirements interviews; supersede unrelated barbecue design and conflicting version claims.
 - Define SQL Server/Prisma architecture, dual login, protected dynamic RBAC, FIFO stock, order lifecycle and invoice documents, no payments, informational debts, Customer Club, reports and multilingual UI.
 - Add canonical Markdown prompts, generated DOCX counterparts, AGENTS.md, media guidance and repeatable document generator.
-- Application code, CI, deployment and release tag are not implemented; review baseline before merging.
+- Record the initial documentation-only state before foundation work.
