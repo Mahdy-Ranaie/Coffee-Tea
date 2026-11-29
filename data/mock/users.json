@@ -1,25 +1,57 @@
 [
   {
     "id": 1,
-    "name": "Development Super Admin",
+    "name": "Development Admin",
     "mobile": "09000000000",
-    "roles": ["Admin", "Seller"],
+    "accountTypeId": 101,
+    "roleIds": [201, 202],
     "isSuperAdmin": true,
     "isActive": true
   },
   {
     "id": 2,
-    "name": "Development Seller One",
+    "name": "Development Seller A",
     "mobile": "09000000001",
-    "roles": ["Seller"],
+    "accountTypeId": 101,
+    "roleIds": [202],
     "isSuperAdmin": false,
     "isActive": true
   },
   {
     "id": 3,
-    "name": "Development Seller Two",
+    "name": "Development Seller B",
     "mobile": "09000000002",
-    "roles": ["Seller"],
+    "accountTypeId": 101,
+    "roleIds": [202],
+    "isSuperAdmin": false,
+    "isActive": true
+  },
+  {
+    "id": 4,
+    "name": "Development Customer A",
+    "mobile": "09000000003",
+    "accountTypeId": 102,
+    "customerId": 1,
+    "roleIds": [203],
+    "isSuperAdmin": false,
+    "isActive": true
+  },
+  {
+    "id": 5,
+    "name": "Development Customer B",
+    "mobile": "09000000004",
+    "accountTypeId": 102,
+    "customerId": 2,
+    "roleIds": [203],
+    "isSuperAdmin": false,
+    "isActive": true
+  },
+  {
+    "id": 6,
+    "name": "Development Accountant",
+    "mobile": "09000000005",
+    "accountTypeId": 101,
+    "roleIds": [204],
     "isSuperAdmin": false,
     "isActive": true
   }

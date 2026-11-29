@@ -4,7 +4,13 @@ Product Flow | Specification v0.0.1 | 2026-11-28 | Proposed baseline for owner r
 
 ## 1. Agent contract
 
-Read AGENTS.md, all five canonical prompts and relevant repository files before edits. Reuse confirmed answers; ask about material business, security or architectural ambiguity, decide minor implementation details independently and disclose them. Do not silently expand scope. Work in small testable increments; implement first, measure, refactor continuously. Keep source clean, SOLID, modular and typed; prefer clear arrow functions where suitable, avoid unnecessary dependencies/duplication. Never claim tests, commit, push or deployment without actual evidence.
+Read AGENTS.md and use `PROJECT-INDEX.json` as the primary navigation and status reference before edits. Identify the relevant service, module or use case and retrieve the applicable requirements and supporting documentation. Approved master prompts remain canonical for business requirements.
+
+Prioritize services under implementation, refactoring, testing or review. Read finalized service contracts when dependencies require them. Retrieve complete finalized implementations when necessary to investigate behavior, verify compatibility or make an approved change. Treat finalized status as a work status and evaluate defects on their evidence. Preserve contract compatibility and reopen finalized work when approved requirements affect it. Avoid repeatedly analyzing unrelated files.
+
+Keep index entries concise. Reuse stable service identifiers across refactors and keep repository-relative source paths accurate. Track implementation, persistence and documentation status separately. Synchronize the index with affected documentation during consolidated pre-commit preparation.
+
+Reuse confirmed answers; ask about material business, security or architectural ambiguity, decide minor implementation details independently and disclose them. Do not silently expand scope. Work in small testable increments; implement first, measure, refactor continuously. Keep source clean, SOLID, modular and typed; prefer clear arrow functions where suitable, avoid unnecessary dependencies/duplication. Never claim tests, commit, push or deployment without actual evidence.
 
 ## 2. Layering and security
 
@@ -14,7 +20,7 @@ Apply SOLID with focused responsibilities, compatible substitutes, narrow contra
 
 Trusted handlers select stable action codes and validate verified session identity, account status, current grants, resource ownership, allocations and sensitive fields. The protected source registry maps actions to database permissions. Super Admin bypasses RBAC only. Keep client-provided permissions, costs and totals outside trusted decisions. Protect RS256 signing keys and credentials. Never log secrets, OTPs, tokens or unnecessary personal data. Preserve integrity with transaction boundaries, concurrency and idempotency safeguards, constraints and audit.
 
-Resolve the temporary staff identity through the server-only authentication factory and guard. The local development server binds to loopback. Set `DEV_AUTH_ENABLED=true` in `.env.local` for local development. The factory admits the synthetic account only with `NODE_ENV=development` and the exact flag value `true`. Check staff identity at protected pages and at each protected read or mutation entry point. Apply the standard workflow safeguards before executing operations against synthetic repositories.
+Resolve temporary browser identities through server-only composition. The selector and session endpoint require loopback development and DEV_AUTH_ENABLED=true. Revalidate current account, role and ownership at protected reads and writes.
 
 ## 3. Forms and rendering standards
 
@@ -22,7 +28,21 @@ One reusable ConfirmDialog for all create/update/delete mutations and consequent
 
 ## 4. Verification and delivery
 
-Use Vitest for unit and integration tests and Playwright for browser tests. Test Zod limits, confirmation, cancellation, failure recovery, mutation without a full-page reload, responsive RTL/LTR, themes and keyboard interactions. Add tests for role changes, object ownership, login, FIFO and other business rules as those modules are introduced. Run npm ci, formatting, lint, typecheck, tests, build, Word synchronization and applicable E2E checks. Record outcomes and limitations. Prepare the local branch and updated documentation for review. Obtain explicit owner approval before commit or push and follow Prompt04 for remote changes.
+Require meaningful TSDoc or JSDoc summaries using `/** ... */` for interfaces and their methods, entities, enums, DTOs, services, repositories, Unit of Work contracts and implementations, and important utility and business logic. Use parameter, return, exception, remarks, example, cross-reference and type-parameter tags where they clarify the actual contract. Document constraints, authorization, transaction scope, retries, rollback and other relevant effects. Update comments as behavior changes and use `@inheritDoc` for complete shared contracts. Pay particular attention to pricing and discounts, FIFO, ownership, role checks, transitions, JSON persistence, hierarchy rules and authentication. Run documentation linting and `npm run docs:code:check` as quality gates.
+
+Use Vitest for unit and integration tests and Playwright for browser tests. Test Zod limits, confirmation, cancellation, failure recovery, mutation without a full-page reload, responsive RTL/LTR, themes and keyboard interactions. Add tests for role changes, object ownership, login, FIFO and other business rules as those modules are introduced.
+
+Master prompt synchronization is a mandatory pre-commit quality gate for every branch. During active development, accumulate implementation, refactoring, bug fixes and requirement revisions without requiring prompt synchronization or DOCX regeneration after each task. Keep source-code documentation, interface summaries and TODO: Fake Data markers current throughout those iterations. This supersedes the previous per-task synchronization requirement.
+
+Before requesting owner approval to commit and push, complete one consolidated review of all changes since the previous commit.
+
+1. Review the Git diff against the latest approved requirements. Verify source documentation and TODO: Fake Data markers.
+2. Review `PROJECT-INDEX.json`, all five canonical Markdown master prompts it lists, AGENTS.md, README.md, CHANGELOG.md, `docs/FAKE-DATA-TRACKING.md`, and relevant architecture and use-case documents and migration drafts. Synchronize affected index entries, paths and statuses with affected documentation and record the accumulated changes in CHANGELOG.md. Distinguish approved requirements, implemented functionality, pending functionality and proposed architecture. Avoid duplicating requirements or adding unapproved business rules.
+3. Regenerate the DOCX copies with `node scripts/generate-master-prompts.cjs`. Verify with `node scripts/generate-master-prompts.cjs --check` and `npm run docs:check`.
+4. Run the applicable quality gates, including `npm ci`, formatting, documentation checks, lint, type checking, unit and integration tests, browser tests and the production build. Verify that credentials, secrets, real customer data and runtime files are excluded from the proposed commit.
+5. Prepare a consolidated implementation report with actual check results, limitations and a proposed Conventional Commit message. Request explicit owner approval before committing or pushing. Commit implementation and synchronized documentation together after approval. Follow Prompt04 for remote changes and obtain separate owner approval before merging a pull request.
+
+Review of a migration draft leaves SQL Server access and migration execution subject to explicit owner approval.
 
 ## 5. Approved milestone roadmap
 
@@ -54,4 +74,6 @@ Keep standard JSON fixtures free of comments. Register the fixture file paths an
 
 During final database integration, search the full project for `TODO: Fake Data` and reconcile the results with the inventory. Replace temporary persistence providers with Prisma repositories and preserve service and dependency injection contracts. Verify business workflows against SQL Server before removing temporary runtime code and its markers. Retain isolated test fixtures where needed. Migration execution requires explicit owner approval.
 
-The local order implementation keeps seed JSON read-only and publishes new mutable JSON generations through `JsonUnitOfWork`. Each generation is staged fully before publication, and concurrent conflicts are retried against the latest snapshot. Keep writes behind the application interfaces and run validation and authorization on the server. Use the `admin`, `seller` and `seller2` development profiles to verify management and ownership boundaries.
+The local order implementation keeps seed JSON read-only and publishes new mutable JSON generations through `JsonUnitOfWork`. Each generation is staged fully before publication, and concurrent conflicts are retried against the latest snapshot. Keep writes behind the application interfaces and run validation and authorization on the server. Use explicitly selected Development Admin, Seller A and Seller B browser sessions to verify management and ownership boundaries.
+
+For missing product images follow AGENTS.md and keep docs/MEDIA-FILES.md current. Test that placeholders and hidden images preserve catalog and order functionality.

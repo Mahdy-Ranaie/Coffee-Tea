@@ -1,16 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import type {
   CustomerFilters,
   CustomerOption,
   CustomerQuery,
   CustomerSort,
   FilterChoice,
-  ProductFilters,
-  ProductOption,
-  ProductQuery,
-  ProductSort,
 } from "@/application/dto/orders";
 import { ServerDataGrid } from "@/components/data-grid/server-data-grid";
 import { Button } from "@/components/ui/button";
@@ -18,7 +13,7 @@ import { gridSearchParams } from "@/lib/data-grid-url";
 import { getMessages } from "@/lib/messages";
 import type { Locale } from "@/lib/preferences";
 import type { GridPage } from "@/types/data-grid";
-import { displayQuantity, rialFormat } from "./display";
+import { rialFormat } from "./display";
 import { getOrderMessages } from "./messages";
 import { orderFetch, ordersApi } from "./order-api";
 
@@ -104,112 +99,6 @@ export function CustomerSelector({
               onClick={() => onSelect(item)}
             >
               {labels.select}
-            </Button>
-          ),
-        },
-      ]}
-    />
-  );
-}
-
-// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
-export function ProductSelector({
-  locale,
-  customerId,
-  categories,
-  onAdd,
-}: {
-  locale: Locale;
-  customerId: number;
-  categories: FilterChoice[];
-  onAdd: (product: ProductOption) => void;
-}) {
-  const labels = getOrderMessages(locale);
-  const gridLabels = getMessages(locale).grid;
-  const fetchPage = (query: ProductQuery, signal: AbortSignal) => {
-    const params = gridSearchParams(query);
-    params.set("kind", "products");
-    params.set("customerId", String(customerId));
-    return orderFetch<GridPage<ProductOption>>(ordersApi + "/options?" + params, { signal });
-  };
-  return (
-    <ServerDataGrid<ProductOption, ProductSort, ProductFilters>
-      label={labels.selectProducts}
-      labels={{ ...gridLabels, searchSubmit: gridLabels.search }}
-      locale={locale}
-      queryKey={["order-products", customerId]}
-      initialRequest={{
-        page: 1,
-        pageSize: 10,
-        sortBy: "name",
-        sortOrder: "asc",
-        search: "",
-        filters: {},
-      }}
-      rowKey={(product) => product.id}
-      fetchPage={fetchPage}
-      filters={[{ field: "category", label: labels.category, options: categories }]}
-      columns={[
-        {
-          key: "name",
-          header: labels.product,
-          sortBy: "name",
-          cell: (item) => (
-            <div className="flex min-w-36 items-center gap-3">
-              {item.thumbnail && (
-                <Image
-                  src={item.thumbnail}
-                  alt=""
-                  width={48}
-                  height={48}
-                  className="size-12 rounded-md object-cover"
-                />
-              )}
-              <span>
-                <span className="block font-semibold">{item.name}</span>
-                {item.variantName}
-              </span>
-            </div>
-          ),
-        },
-        { key: "sku", header: labels.sku, sortBy: "sku", cell: (item) => <bdi>{item.sku}</bdi> },
-        {
-          key: "category",
-          header: labels.category,
-          sortBy: "category",
-          cell: (item) => item.category,
-        },
-        {
-          key: "price",
-          header: labels.price,
-          sortBy: "price",
-          cell: (item) => (
-            <span>
-              {rialFormat(item.units[0].price, locale)} {labels.rial}
-              <span className="block text-muted-foreground">{item.units[0].label}</span>
-            </span>
-          ),
-        },
-        {
-          key: "stock",
-          header: labels.available,
-          sortBy: "stock",
-          cell: (item) => (
-            <span className={item.allocatedMilli === "0" ? "text-destructive" : undefined}>
-              {displayQuantity(item.allocatedMilli, locale)} {item.baseUnit}
-            </span>
-          ),
-        },
-        {
-          key: "add",
-          header: labels.add,
-          cell: (item) => (
-            <Button
-              variant="outline"
-              aria-label={labels.add + " " + item.sku}
-              onClick={() => onAdd(item)}
-            >
-              {labels.add}
             </Button>
           ),
         },

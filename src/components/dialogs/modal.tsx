@@ -4,9 +4,11 @@ import * as Dialog from "@radix-ui/react-dialog";
 import type { ReactElement, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
-export const dialogOverlay = "fixed inset-0 z-40 bg-black/55";
+/** Shared palette-aware scrim for modal and confirmation portals. */
+export const dialogOverlay = "fixed inset-0 z-40 bg-overlay opacity-60";
+/** Shared dialog surface, border, and elevation inherited from the root palette. */
 export const dialogContent =
-  "fixed inset-0 z-50 m-auto h-fit max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-xl";
+  "fixed inset-0 z-50 m-auto h-fit max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-dialog";
 
 type ModalProps = {
   trigger: ReactElement;

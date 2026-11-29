@@ -32,6 +32,34 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 
 ## Current inventory
 
+### UC-004 Multi-View Product Catalog
+
+| Field                          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Module                         | Public catalog, seller product selection and customer presentation                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Source files                   | `src/infrastructure/persistence/repositories/json/order-store.ts`, `src/infrastructure/persistence/repositories/json/order-repositories.ts`, `src/server/composition/orders.ts`, `src/app/api/v1/catalog/route.ts`, `src/app/api/v1/staff/catalog/route.ts`, `src/app/(public)/catalog/page.tsx`, `src/app/(presentation)/staff/catalog/presentation/page.tsx`, `src/features/catalog/product-catalog.tsx`, `src/features/catalog/catalog-views.tsx`, `tests/integration/product-catalog.test.ts`, `tests/e2e/product-catalog.spec.ts` |
+| JSON data files                | `data/mock/product-categories.json`, `data/mock/products.json`, `data/mock/product-variants.json`, `data/mock/units.json`, `data/mock/product-prices.json`, `data/mock/customers.json`, `data/mock/inventory-batches.json` and `data/mock/seller-allocations.json`. Current balances come from ignored order snapshots when present.                                                                                                                                                                                                   |
+| Purpose                        | Exercise shared paged product reads, seller allocations, customer-specific pricing and a safe presentation response.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Current implementation         | Shared JSON catalog adapter and read snapshots. Catalog rows use a shared placeholder while owner images are pending. Retained synthetic files and requested replacements are listed in `docs/MEDIA-FILES.md`. Preferences stay in browser cookies.                                                                                                                                                                                                                                                                                    |
+| Planned SQL Server replacement | Prisma catalog queries over approved category, product, variant, unit, price, stock and media records. Preserve the service and safe projections.                                                                                                                                                                                                                                                                                                                                                                                      |
+| Repository interface           | `IProductCatalogRepository` and `IOrderCatalogRepository`                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Migration draft                | `0007_seller_order_workflow_draft.sql` provides the order dependency. Catalog persistence design is pending.                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Replacement status             | `FAKE`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+
+### Account classification fixtures
+
+| Field                          | Entry                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Module                         | Authentication and account classification                                                                                                                                                                                                                                                                                                                                                |
+| Source files                   | `src/infrastructure/persistence/repositories/json/account-repositories.ts`, `src/infrastructure/persistence/repositories/json/order-repositories.ts`, `src/infrastructure/authentication/development.ts`, `src/server/composition/accounts.ts`, `src/server/composition/authentication.ts`, `tests/unit/account-classification.test.ts`, `tests/unit/development-authentication.test.ts` |
+| JSON data files                | `data/mock/account-types.json`, `data/mock/roles.json`, `data/mock/users.json`                                                                                                                                                                                                                                                                                                           |
+| Purpose                        | Resolve local profiles and seller choices using protected classifications and role assignments.                                                                                                                                                                                                                                                                                          |
+| Current implementation         | Validated JSON fixtures and a typed read-only reference repository. Policy validates the enum, excludes incompatible rows and uses stable classification codes.                                                                                                                                                                                                                          |
+| Planned SQL Server replacement | Prisma readers backed by protected `account_types`, `users`, `roles` and `user_roles`, connected to the approved session and authorization flow.                                                                                                                                                                                                                                         |
+| Repository interface           | `IAccountTypeRepository` and the development provider's injected classified-account reader.                                                                                                                                                                                                                                                                                              |
+| Migration draft                | `0008_account_types_reference_draft.sql`                                                                                                                                                                                                                                                                                                                                                 |
+| Replacement status             | `FAKE`                                                                                                                                                                                                                                                                                                                                                                                   |
+
 ### Demo catalog fixtures
 
 **Source files**
@@ -153,41 +181,61 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 | Migration draft                | `0001_foundation_no_schema_changes.sql`                                                                                                        |
 | Replacement status             | `FAKE`                                                                                                                                         |
 
-### Development staff identity and authorization
+### Development browser sessions and authorization
 
 **Source files**
 
 - `src/infrastructure/authentication/development.ts`
 - `src/server/composition/authentication.ts`
 - `src/server/authorization/staff.ts`
+- `src/server/authorization/identity.ts`
+- `src/server/authorization/customer.ts`
+- `src/app/api/dev/session/route.ts`
 
 | Field                          | Details                                                                                                                                                                                                                                                   |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| JSON data file                 | `data/mock/users.json`                                                                                                                                                                                                                                    |
-| Purpose                        | Allow local staff development before live sign-in is available.                                                                                                                                                                                           |
-| Current implementation         | Server composition loads Development Super Admin and two seller-only profiles from the JSON fixture. The development flag and environment gate the provider and the launcher binds to loopback.                                                           |
+| JSON data file                 | `data/mock/users.json`, `data/mock/roles.json`, `data/mock/account-types.json`                                                                                                                                                                            |
+| Purpose                        | Allow isolated local customer and staff development before live sign-in is available.                                                                                                                                                                     |
+| Current implementation         | Six classified accounts are selected explicitly. The loopback-only provider uses an expiring in-memory token registry and one opaque HttpOnly cookie per browser.                                                                                         |
 | Planned SQL Server replacement | Use verified sessions, active accounts and current role and permission grants from Prisma-backed repositories in SQL Server. Preserve `IAuthenticationService` and server composition. Retire the temporary provider after the live workflow is verified. |
 | Repository interface           | `IAuthenticationService` is the current port. User, session and RBAC repository contracts are planned.                                                                                                                                                    |
-| Migration draft                | `0001_foundation_no_schema_changes.sql`                                                                                                                                                                                                                   |
+| Migration draft                | `0008_account_types_reference_draft.sql`. Live session schema design is pending.                                                                                                                                                                          |
 | Replacement status             | `FAKE`                                                                                                                                                                                                                                                    |
 
-### Development staff layout, dashboard and sign-in redirect
+### Development identity selection and area controls
 
 **Source files**
 
 - `src/app/(auth)/auth/login/page.tsx`
 - `src/app/(staff)/layout.tsx`
 - `src/app/(staff)/staff/dashboard/page.tsx`
+- `src/app/(public)/page.tsx`
+- `src/app/(customer)/layout.tsx`
+- `src/components/layouts/development-session-controls.tsx`
 
-| Field                          | Details                                                                                                                                                                                |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| JSON data file                 | None                                                                                                                                                                                   |
-| Purpose                        | Show the local staff identity and route sign-in to the dashboard while it is active.                                                                                                   |
-| Current implementation         | The sign-in page redirects to the dashboard if the shared guard resolves the temporary identity. The staff layout shows the development indicator and the dashboard displays the name. |
-| Planned SQL Server replacement | Use verified Prisma-backed accounts and permissions for staff display and authenticated navigation, and retire the development-only indicator with the provider.                       |
-| Repository interface           | `IAuthenticationService` via the staff guard. Staff account and authorization repositories are planned.                                                                                |
-| Migration draft                | `0001_foundation_no_schema_changes.sql`                                                                                                                                                |
-| Replacement status             | `FAKE`                                                                                                                                                                                 |
+| Field                          | Details                                                                                                                                                                                               |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JSON data file                 | None                                                                                                                                                                                                  |
+| Purpose                        | Select, identify and replace local browser sessions.                                                                                                                                                  |
+| Current implementation         | The selector displays eligible accounts. An authenticated request to the sign-in page goes to its own dashboard unless the user explicitly opens the switcher. Both area layouts expose the switcher. |
+| Planned SQL Server replacement | Use verified Prisma-backed accounts and permissions for staff display and authenticated navigation, and retire the development-only indicator with the provider.                                      |
+| Repository interface           | `IAuthenticationService` via the staff guard. Staff account and authorization repositories are planned.                                                                                               |
+| Migration draft                | `0001_foundation_no_schema_changes.sql`                                                                                                                                                               |
+| Replacement status             | `FAKE`                                                                                                                                                                                                |
+
+### Customer dashboard
+
+| Field                          | Details                                                                                                                                                                           |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Module                         | Customer profile and order summaries                                                                                                                                              |
+| Source files                   | `src/app/(customer)/customer/dashboard/page.tsx`, `src/infrastructure/persistence/repositories/json/customer-dashboard-repository.ts`, `src/server/composition/orders.ts`         |
+| JSON data files                | `data/mock/customers.json`, `data/mock/users.json`, `data/mock/orders.json`, `data/mock/invoices.json`. Order and invoice changes come from the current ignored runtime snapshot. |
+| Purpose                        | Exercise read-only access to an owned profile, visible order history and final invoice numbers.                                                                                   |
+| Current implementation         | A validated customer account association scopes the JSON read model before fields are projected.                                                                                  |
+| Planned SQL Server replacement | A Prisma customer dashboard reader scoped by the current verified account and user-to-customer relationship.                                                                      |
+| Repository interface           | `ICustomerDashboardRepository`                                                                                                                                                    |
+| Migration draft                | `0008_account_types_reference_draft.sql` and `0007_seller_order_workflow_draft.sql`                                                                                               |
+| Replacement status             | `FAKE`                                                                                                                                                                            |
 
 ### Demo and repository test fixtures
 
@@ -232,6 +280,7 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 - `tests/unit/authentication-contracts.test.ts`
 - `tests/unit/jwt-token-service.test.ts`
 - `tests/e2e/staff-development.spec.ts`
+- `tests/e2e/development-identity.ts`
 
 | Field                          | Details                                                                                                                                                                                                             |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -305,7 +354,7 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | JSON data files                | `data/mock/customers.json`, `data/mock/products.json`, `data/mock/orders.json`, `data/mock/invoices.json`                                |
 | Purpose                        | Present JSON-backed staff data, order progress, invoice snapshots and confirmed actions.                                                 |
-| Current implementation         | The staff UI consumes server-authorized DTOs. Product cards use generated placeholders in `public/mock/orders/`.                         |
+| Current implementation         | The staff UI consumes server-authorized DTOs. Product cards use the shared placeholder icon while owner images are pending.              |
 | Planned SQL Server replacement | Keep the UI and grid contracts and use the Prisma-backed application services. Replace temporary thumbnails with approved product media. |
 | Repository interface           | Server use cases behind `IOrderReadRepository`, `IOrderCatalogRepository` and `IOrderTransactionRepository`.                             |
 | Migration draft                | `0007_seller_order_workflow_draft.sql`                                                                                                   |

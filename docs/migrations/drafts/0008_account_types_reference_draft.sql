@@ -1,0 +1,20 @@
+-- Draft design checkpoint for protected account classifications.
+-- Dependencies include the approved users, roles and user_roles schema, the authorization model
+-- in Prompt01, and the existing order creator and seller allocation relationships.
+--
+-- Proposed changes after approval:
+-- Add account_types with an integer primary key, a unique case-sensitive stable code,
+-- is_system and is_active flags. Seed the protected STAFF and CUSTOMER rows.
+-- Add users.account_type_id and roles.account_type_id as required foreign keys to account_types
+-- with restrictive deletion. Backfill by the approved classification and resolve ambiguous or
+-- incompatible rows before enforcing non-null foreign keys.
+-- Keep all existing user and role IDs, order relationships, and seller allocation references.
+-- Require active and compatible account and role classifications when writing role assignments.
+-- Restrict Super Admin to staff and system-row mutation to an approved administration or
+-- deployment path. Enforce cross-table invariants at the transactional application boundary
+-- and review database enforcement during final schema design.
+-- Validate enum/reference consistency and existing assignments before enabling the new policy.
+-- Review an optional user-to-customer foreign key for portal ownership. Require a valid
+-- customer association for portal access and restrict the association to CUSTOMER accounts.
+--
+-- Comment-only draft. Database design and execution require explicit owner approval.

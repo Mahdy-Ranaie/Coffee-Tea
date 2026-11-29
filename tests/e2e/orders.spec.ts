@@ -1,14 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-
-const devUrl = "http://127.0.0.1:3101";
-const localeCookie = { name: "pf-locale", value: "en", url: devUrl };
+import { developmentURL as devUrl, openDevelopmentIdentity } from "./development-identity";
 
 async function confirmAction(page: Page, button: string) {
   await page.getByRole("button", { name: button, exact: true }).click();
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Confirm", exact: true }).click();
-  await expect(dialog).toHaveCount(0);
+  await expect(dialog).toHaveCount(0, { timeout: 15_000 });
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
@@ -17,16 +15,26 @@ test("creates, reviews and completes a persisted order and refreshes another ses
   page,
 }) => {
   test.setTimeout(120_000);
-  const routeReady = { timeout: 20_000 };
-  await page.context().addCookies([localeCookie]);
+  const routeReady = { timeout: 45_000 };
   const administrator = await browser.newContext();
+  const otherSeller = await browser.newContext();
+  const customer = await browser.newContext();
+  const otherCustomer = await browser.newContext();
   try {
-    await administrator.addCookies([localeCookie]);
     const adminPage = await administrator.newPage();
+    const otherSellerPage = await otherSeller.newPage();
+    const customerPage = await customer.newPage();
+    const otherCustomerPage = await otherCustomer.newPage();
+    await Promise.all([
+      openDevelopmentIdentity(adminPage, "Admin"),
+      openDevelopmentIdentity(page, "Seller A"),
+      openDevelopmentIdentity(otherSellerPage, "Seller B"),
+      openDevelopmentIdentity(customerPage, "Customer A"),
+      openDevelopmentIdentity(otherCustomerPage, "Customer B"),
+    ]);
     await adminPage.goto(devUrl + "/staff/admin/orders");
     await expect(adminPage.getByRole("heading", { name: "Manage orders" })).toBeVisible();
 
-    await page.goto(devUrl + "/staff/dashboard");
     await page.getByRole("link", { name: "Create Customer Order" }).click();
     await expect(page).toHaveURL(/\/staff\/orders\/create$/, routeReady);
     const timeOrigin = await page.evaluate(() => performance.timeOrigin);
@@ -55,6 +63,13 @@ test("creates, reviews and completes a persisted order and refreshes another ses
     await expect(page).toHaveURL(/\/staff\/orders\/[0-9a-f-]+$/, routeReady);
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
     const number = await page.getByRole("heading", { level: 1 }).innerText();
+    const detailPath = new URL(page.url()).pathname;
+    const otherSellerRead = await otherSellerPage.request.get(
+      devUrl + detailPath.replace("/staff/", "/api/v1/staff/"),
+    );
+    expect(otherSellerRead.status()).toBe(404);
+    await customerPage.reload();
+    await expect(customerPage.getByText(number, { exact: true })).toHaveCount(0);
     await expect(adminPage.getByRole("link", { name: number, exact: true })).toBeVisible();
     await expect(page.locator('[aria-current="step"]')).toHaveText("Draft");
 
@@ -97,8 +112,17 @@ test("creates, reviews and completes a persisted order and refreshes another ses
       revision: { revision: 2 },
     });
     expect(creates).toBe(1);
+    await Promise.all([customerPage.reload(), otherCustomerPage.reload()]);
+    await expect(customerPage.getByText(number, { exact: true })).toBeVisible();
+    await expect(customerPage.getByText("Credit limit exceeded")).toHaveCount(0);
+    await expect(otherCustomerPage.getByText(number, { exact: true })).toHaveCount(0);
   } finally {
-    await administrator.close();
+    await Promise.all([
+      administrator.close(),
+      otherSeller.close(),
+      customer.close(),
+      otherCustomer.close(),
+    ]);
   }
 });
 

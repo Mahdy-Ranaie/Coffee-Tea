@@ -1,35 +1,38 @@
 import Link from "next/link";
-import { canSell } from "@/application/services/order-service";
+import { canManageOrders, canSell } from "@/application/services/order-service";
 import { buttonStyles } from "@/components/ui/button";
 import { orderStatuses } from "@/domain/entities/order";
 import { rialFormat } from "@/features/orders/display";
 import { getOrderMessages } from "@/features/orders/messages";
 import { createJalaliDateFormatter } from "@/lib/dates";
 import { getMessages } from "@/lib/messages";
-import { requireOrderPageActor } from "@/server/authorization/orders";
+import { requireStaffPageIdentity } from "@/server/authorization/staff";
 import { createOrderService } from "@/server/composition/orders";
 import { getPreferences } from "@/server/composition/preferences";
 import { getShopTimeZone } from "@/server/config/shop";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
+/** Shows staff identity and loads seller-owned metrics only for staff with seller access. */
 export default async function StaffDashboard() {
-  const user = await requireOrderPageActor("view");
+  const { user } = await requireStaffPageIdentity();
   const [{ locale }, stats] = await Promise.all([
     getPreferences(),
-    createOrderService().dashboard(user),
+    canSell(user) ? createOrderService().dashboard(user) : null,
   ]);
   const labels = getOrderMessages(locale);
   const date = createJalaliDateFormatter(locale, getShopTimeZone());
   const number = new Intl.NumberFormat(locale);
-  const metrics = [
-    { label: labels.totalOrders, count: stats.total, href: "/staff/orders" },
-    ...orderStatuses.map((status) => ({
-      label: labels[status],
-      count: stats.statuses[status],
-      href: "/staff/orders?status=" + status,
-    })),
-  ];
+  const metrics = stats
+    ? [
+        { label: labels.totalOrders, count: stats.total, href: "/staff/orders" },
+        ...orderStatuses.map((status) => ({
+          label: labels[status],
+          count: stats.statuses[status],
+          href: "/staff/orders?status=" + status,
+        })),
+      ]
+    : [];
 
   return (
     <section className="space-y-8">
@@ -46,7 +49,7 @@ export default async function StaffDashboard() {
           </Link>
         )}
       </header>
-      {canSell(user) ? (
+      {stats ? (
         <>
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">{labels.myOrders}</h2>
@@ -96,10 +99,12 @@ export default async function StaffDashboard() {
             )}
           </section>
         </>
-      ) : (
+      ) : canManageOrders(user) ? (
         <Link href="/staff/admin/orders" className={buttonStyles()}>
           {labels.adminOrders}
         </Link>
+      ) : (
+        <p className="text-muted-foreground">{getMessages(locale).noStaffOrderAccess}</p>
       )}
     </section>
   );

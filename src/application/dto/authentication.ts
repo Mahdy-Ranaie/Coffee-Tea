@@ -1,18 +1,26 @@
+import type { AccountType } from "@/domain/entities/account";
+/** Mobile credentials submitted to the password authentication port. */
 export type PasswordLoginInput = { mobile: string; password: string };
+/** Mobile credentials with a text code that preserves leading zeroes. */
 export type OtpLoginInput = { mobile: string; otp: string };
 
+/** Request identity projected from a verified provider with current account and role codes. */
 export type AuthenticatedIdentity = Readonly<{
   source: "development" | "session";
   user: Readonly<{
     id: number;
     name: string;
     mobile: string;
+    accountType: AccountType;
+    /** Verified customer association used for ownership checks. */
+    customerId?: number;
     roles: readonly string[];
     isSuperAdmin: boolean;
     isActive: boolean;
   }>;
 }>;
 
+/** Discriminated login outcome with issued session tokens or a declared authentication failure. */
 export type AuthenticationResult =
   | {
       ok: true;

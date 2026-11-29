@@ -1,14 +1,18 @@
 # Authentication and JWT
 
+The account directory resolves user and role `accountTypeId` values through the protected `IAccountTypeRepository` reference set. `AccountClassificationService` validates the exact enum code set, uses active references and roles, and rejects incompatible assignments, customer Super Admin flags and customer associations on staff accounts. Guards and order authorization consume the classified account code.
+
 Milestone 01 defines `ILoginService` for mobile/password and mobile/OTP workflows, and `IJwtTokenService` for signing and verifying access tokens. The login DTOs and Zod schemas validate the shape of normalized international mobile numbers, preserve password input and handle OTPs as strings so leading zeroes are preserved. Account lookup, credential verification, OTP delivery and the session lifecycle belong to Milestone 03. The sign-in page remains a shell.
 
-## Temporary local staff access
+## Temporary local browser sessions
 
-`IAuthenticationService.getCurrentIdentity` provides the current server-side identity. The composition root supplies the synthetic Development Super Admin with Admin and Seller roles only when `NODE_ENV=development` and the server-side flag `DEV_AUTH_ENABLED` is exactly `true`. Elsewhere the current provider resolves no identity and the protected staff pages redirect to the sign-in shell. The local account requires no credentials, cookies, JWT configuration or persistence.
+`IAuthenticationService.getCurrentIdentity` resolves the browser's opaque credential to a server-side account binding and revalidates classification, roles and activity on every request. The registry stores token hashes and expires sessions after eight hours or on process restart. The host-only cookie is HttpOnly and SameSite Strict. HTTPS adds Secure. The development launcher supports loopback HTTP. The same-origin POST replaces the browser's previous credential only after validating the selected account.
 
-Set the flag in `.env.local` and run `npm run dev` on loopback. The staff layout marks development mode, and the sign-in route redirects to the dashboard when the shared guard resolves the temporary identity. Protected Server Components use `requireStaffPageIdentity`. Staff REST handlers and Server Actions use `getStaffIdentity` at their entry points and must reject an absent identity before accessing data. Keep business validation, inventory constraints, confirmations and order-status transitions in the existing workflow boundaries.
+The selector is available when `NODE_ENV=development`, `DEV_AUTH_ENABLED=true` and the request uses a loopback host. `npm run dev` binds to loopback. The selector posts to `/api/dev/session` and navigates to the selected account type's dashboard. Visiting another area redirects an authenticated browser to its own dashboard. Both layouts include **Switch user**. The endpoint returns 404 outside the permitted environment.
 
-Development identities are loaded server-side from `data/mock/users.json`. The default `DEV_AUTH_PROFILE=admin` resolves the existing Development Super Admin. Set `seller` or `seller2` for distinct seller-only actors when testing order ownership. Choose profiles through local server configuration.
+The six selectable accounts are defined in `data/mock/users.json` and `data/mock/roles.json`. Two customer accounts link to existing customer IDs 1 and 2. The dashboard projects only the verified customer's profile and the ten most recent orders that reached confirmation, including final invoice numbers. Staff order endpoints retain role and seller ownership checks. The accountant can access the staff dashboard with an Accountant role and has no order workflow grants.
+
+The owner approved these development rules for consolidation in Prompt01 section 3, Prompt03 sections 2–4 and 6, Prompt04 section 4, and Prompt05 sections 2 and 8 at the next pre-commit review. Synchronize the existing authentication and customer experience index entries at that time.
 
 ## Access token implementation
 

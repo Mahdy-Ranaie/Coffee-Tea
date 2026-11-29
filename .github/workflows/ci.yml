@@ -26,6 +26,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run docs:check
+      - run: npm run docs:code:check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

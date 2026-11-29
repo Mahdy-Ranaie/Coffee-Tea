@@ -22,13 +22,17 @@ test("serves public and customer pages and closes staff access in production eve
   await page.getByRole("link", { name: /^Customer/ }).click();
   await expect(page).toHaveURL(/\/catalog$/);
   await page.getByRole("link", { name: "Customer" }).click();
-  await expect(page).toHaveURL(/\/customer\/dashboard$/);
+  await expect(page).toHaveURL(/\/auth\/login$/);
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Development Customer A" })).toHaveCount(0);
+  const selector = await page.request.post("/api/dev/session", { form: { identity: "1" } });
+  expect(selector.status()).toBe(404);
   await page.getByRole("link", { name: "Product Flow" }).click();
   await page.getByRole("link", { name: /^Staff/ }).click();
   await expect(page).toHaveURL(/\/auth\/login$/);
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.getByText("Development mode", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("Development Super Admin")).toHaveCount(0);
+  await expect(page.getByText("Development Admin")).toHaveCount(0);
 });
 
 test("keeps the mobile RTL grid within the viewport, supports Arabic and saves themes", async ({

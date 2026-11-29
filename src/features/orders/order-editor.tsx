@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import type { CatalogCategory } from "@/application/dto/catalog";
 import type {
   CustomerOption,
   FilterChoice,
@@ -14,14 +15,17 @@ import type {
 } from "@/application/dto/orders";
 import { orderDraftSchema } from "@/application/validation/orders";
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import type { OrderRecord } from "@/domain/entities/order";
 import type { Locale } from "@/lib/preferences";
+import type { CatalogPreferences } from "@/lib/catalog-preferences";
+import { ProductCatalog } from "@/features/catalog/product-catalog";
+import { getCatalogMessages } from "@/features/catalog/messages";
 import { displayQuantity, rialFormat } from "./display";
 import { getOrderMessages } from "./messages";
 import { orderErrorMessage, orderListKey, orderMutation, ordersApi } from "./order-api";
 import { DiscountField, PricingSummary, zeroDiscount } from "./pricing-fields";
-import { CustomerSelector, ProductSelector } from "./selectors";
+import { CustomerSelector } from "./selectors";
 
 type Line = OrderLineInput & { key: string; product: ProductOption };
 type Selection = {
@@ -32,7 +36,8 @@ type Selection = {
 type Props = {
   locale: Locale;
   groups: FilterChoice[];
-  categories: FilterChoice[];
+  categories: readonly CatalogCategory[];
+  catalogPreferences: CatalogPreferences;
   initial?: Selection;
 };
 
@@ -69,7 +74,8 @@ function initialLines(initial?: Selection): Line[] {
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
-export function OrderEditor({ locale, groups, categories, initial }: Props) {
+/** Owns customer and draft line state while the shared catalog supplies priced variant selections. */
+export function OrderEditor({ locale, groups, categories, catalogPreferences, initial }: Props) {
   const labels = getOrderMessages(locale);
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -114,7 +120,8 @@ export function OrderEditor({ locale, groups, categories, initial }: Props) {
     setChoosingCustomer(false);
   }
 
-  function addProduct(product: ProductOption) {
+  /** Adds a variant and optional POS selections to the existing draft without changing inventory. */
+  function addProduct(product: ProductOption, unitId = product.units[0].id, quantity = "1") {
     setLines((current) =>
       current.length < 40
         ? [
@@ -123,8 +130,8 @@ export function OrderEditor({ locale, groups, categories, initial }: Props) {
               key: crypto.randomUUID(),
               product,
               variantId: product.id,
-              unitId: product.units[0].id,
-              quantity: "1",
+              unitId,
+              quantity,
               discount: zeroDiscount,
             },
           ]
@@ -217,12 +224,24 @@ export function OrderEditor({ locale, groups, categories, initial }: Props) {
       {customer && (
         <>
           <section className="space-y-3">
-            <h2 className="text-xl font-semibold">{labels.selectProducts}</h2>
-            <ProductSelector
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl font-semibold">{labels.selectProducts}</h2>
+              <a
+                className={buttonStyles("outline")}
+                href={"/staff/catalog/presentation?customerId=" + customer.id}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {getCatalogMessages(locale).presentation}
+              </a>
+            </div>
+            <ProductCatalog
               key={customer.id}
+              audience="selection"
               locale={locale}
               customerId={customer.id}
               categories={categories}
+              initialPreferences={catalogPreferences}
               onAdd={addProduct}
             />
           </section>

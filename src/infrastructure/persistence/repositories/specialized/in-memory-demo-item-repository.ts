@@ -20,6 +20,7 @@ function findByCode(rows: ReadonlyMap<number, DemoItem>, code: string) {
   return null;
 }
 
+/** Configures demo catalog search, category and status filters over the shared in-memory reader. */
 export class InMemoryDemoItemReadRepository implements IDemoItemReadRepository {
   private readonly reader: InMemoryReadRepository<DemoItem, number, DemoQuery>;
 
@@ -35,19 +36,23 @@ export class InMemoryDemoItemReadRepository implements IDemoItemReadRepository {
     });
   }
 
+  /** {@inheritDoc application/interfaces/repository!IReadRepository#findById} */
   findById(id: number) {
     return this.reader.findById(id);
   }
 
+  /** {@inheritDoc application/interfaces/repository!IReadRepository#findMany} */
   findMany(query: DemoQuery) {
     return this.reader.findMany(query);
   }
 
+  /** {@inheritDoc application/interfaces/demo-item-repository!IDemoItemReadRepository#findByCode} */
   async findByCode(code: string) {
     return findByCode(await this.readRows(), code);
   }
 }
 
+/** Binds demo reads and the sample-label update to the draft snapshot of a single transaction. */
 export function createDemoItemTransactionRepository(
   draft: DemoItemSnapshot,
 ): IDemoItemTransactionRepository {

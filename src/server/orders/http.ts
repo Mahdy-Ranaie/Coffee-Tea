@@ -26,13 +26,21 @@ function response<T>(data: ApiResult<T>, status = 200) {
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Resolves a staff actor, invokes the use case and maps domain errors to private uncached responses. */
 export async function orderResponse<T>(
   operation: (actor: OrderActor, service: ReturnType<typeof createOrderService>) => Promise<T>,
   status = 200,
 ) {
+  return businessResponse(
+    async () => operation(await requireOrderApiActor(), createOrderService()),
+    status,
+  );
+}
+
+/** Maps domain failures and successes to an uncached response without exposing internal error details. */
+export async function businessResponse<T>(operation: () => Promise<T>, status = 200) {
   try {
-    const actor = await requireOrderApiActor();
-    const data = await operation(actor, createOrderService());
+    const data = await operation();
     return data instanceof Response ? data : response({ ok: true, data }, status);
   } catch (error) {
     if (error instanceof OrderError) {
@@ -40,25 +48,25 @@ export async function orderResponse<T>(
       return response({ ok: false, error: { code: error.code, fields } }, statusCodes[error.code]);
     }
 
-    console.error(
-      "Staff order request failed.",
-      error instanceof Error ? error.name : "UnknownError",
-    );
+    console.error("Business request failed.", error instanceof Error ? error.name : "UnknownError");
     return response({ ok: false, error: { code: "INTERNAL_ERROR" } }, 500);
   }
 }
 
+/** Validates unique query parameters against the endpoint's grid schema. */
 export function orderQuery<Shape extends ZodRawShape>(request: Request, schema: ZodObject<Shape>) {
   const parsed = parseGridQuery(schema, new URL(request.url).searchParams);
   if (!parsed.ok) throw new OrderError("INVALID_INPUT", Object.keys(parsed.fields)[0]);
   return parsed.data;
 }
 
+/** Validates a route identifier and hides malformed values behind the standard not-found response. */
 export function orderId(id: string) {
   if (!orderIdSchema.safeParse(id).success) throw new OrderError("NOT_FOUND");
   return id;
 }
 
+/** Accepts JSON mutation bodies and rejects a foreign Origin header when one is supplied. */
 export async function orderBody(request: Request): Promise<unknown> {
   const origin = request.headers.get("origin");
   if (
@@ -78,6 +86,7 @@ export async function orderBody(request: Request): Promise<unknown> {
   }
 }
 
+/** Returns an invoice snapshot as a private, downloadable JSON attachment. */
 export function invoiceResponse(invoice: unknown) {
   return Response.json(invoice, {
     headers: {

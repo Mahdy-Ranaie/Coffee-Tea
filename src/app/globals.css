@@ -11,67 +11,95 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-ring: var(--ring);
-  --color-gold: #b89164;
+  --color-overlay: var(--overlay);
+  --shadow-dialog: 0 20px 36px var(--dialog-shadow);
 }
 
 :root {
   color-scheme: light;
-  --background: #f5f0e8;
-  --foreground: #38271e;
-  --card: #fffcf7;
-  --muted: #ece2d5;
-  --muted-foreground: #655044;
-  --border: #9a7a5c;
-  --primary: #765335;
-  --primary-foreground: #fffaf2;
-  --destructive: #9a2825;
-  --destructive-foreground: #fffaf2;
-  --accent: #456242;
-  --ring: #52734d;
+  /* Display mode selects the page canvas. The palette supplies all contextual surfaces. */
+  --background: var(--family-background);
+  --family-background: light-dark(#eff5fb, #101a29);
+  --foreground: light-dark(#15263c, #edf5ff);
+  --card: light-dark(#f8fbff, #1b2b41);
+  --muted: light-dark(#e3edf7, #273a52);
+  --muted-foreground: light-dark(#415671, #bed0e6);
+  --border: light-dark(#5c7592, #829dbb);
+  --primary: light-dark(#215a97, #9cc8fb);
+  --primary-foreground: light-dark(#ffffff, #102035);
+  --ring: light-dark(#215a97, #9cc8fb);
+  --overlay: light-dark(#15263c, #101a29);
+  --dialog-shadow: color-mix(in srgb, var(--overlay) 38%, transparent);
+  /* Status colors retain the same meaning across all content families. */
+  --success: light-dark(#456242, #b3cfae);
+  --warning: light-dark(#795000, #ffd179);
+  --info: light-dark(#265a88, #a2d1ff);
+  --destructive: light-dark(#9a2825, #ffb4a9);
+  --destructive-foreground: light-dark(#fffaf2, #38271e);
+}
+
+:root[data-theme-color="classic-coffee"] {
+  --family-background: light-dark(#f5f0e8, #231911);
+  --foreground: light-dark(#38271e, #f5f0e8);
+  --card: light-dark(#fffcf7, #38271e);
+  --muted: light-dark(#ece2d5, #453126);
+  --muted-foreground: light-dark(#655044, #e0cbb5);
+  --border: light-dark(#9a7a5c, #a38466);
+  --primary: light-dark(#765335, #e1b280);
+  --primary-foreground: light-dark(#fffaf2, #38271e);
+  --ring: var(--primary);
+  --overlay: light-dark(#38271e, #231911);
+}
+
+:root[data-theme-color="classic-tea"] {
+  --family-background: light-dark(#f0f6ef, #122219);
+  --foreground: light-dark(#1f3729, #edf7ed);
+  --card: light-dark(#f8fcf8, #1c3326);
+  --muted: light-dark(#e3efe4, #2b4435);
+  --muted-foreground: light-dark(#405b49, #c1dbc8);
+  --border: light-dark(#64836b, #88ab92);
+  --primary: light-dark(#39734d, #86c99a);
+  --primary-foreground: light-dark(#ffffff, #13281b);
+  --ring: light-dark(#39734d, #86c99a);
+  --overlay: light-dark(#1f3729, #122219);
+}
+
+:root[data-theme="light"] {
+  --background: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #000000;
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
     color-scheme: dark;
-    --background: #231911;
-    --foreground: #f5f0e8;
-    --card: #38271e;
-    --muted: #453126;
-    --muted-foreground: #e0cbb5;
-    --border: #a38466;
-    --primary: #e1b280;
-    --primary-foreground: #38271e;
-    --destructive: #ffb4a9;
-    --destructive-foreground: #38271e;
-    --accent: #b3cfae;
-    --ring: #b3cfae;
   }
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --background: #231911;
-  --foreground: #f5f0e8;
-  --card: #38271e;
-  --muted: #453126;
-  --muted-foreground: #e0cbb5;
-  --border: #a38466;
-  --primary: #e1b280;
-  --primary-foreground: #38271e;
-  --destructive: #ffb4a9;
-  --destructive-foreground: #38271e;
-  --accent: #b3cfae;
-  --ring: #b3cfae;
-}
-
 @layer base {
+  html {
+    background-color: var(--background);
+    accent-color: var(--primary);
+    scrollbar-color: var(--border) var(--muted);
+  }
+
   body {
     min-height: 100vh;
     background-color: var(--background);
     color: var(--foreground);
     font-family: system-ui, sans-serif;
+  }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
   }
 
   :lang(fa),
@@ -91,6 +119,22 @@
 }
 
 @layer components {
+  .catalog-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (width >= 40rem) {
+    .catalog-card-grid {
+      grid-template-columns: repeat(var(--catalog-tablet-columns), minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .catalog-card-grid {
+      grid-template-columns: repeat(var(--catalog-columns), minmax(0, 1fr));
+    }
+  }
+
   .control {
     min-height: 2.75rem;
     min-width: 0;
@@ -100,8 +144,13 @@
     padding: 0.5rem 0.75rem;
     color: var(--foreground);
   }
+
+  .control::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
 }
 
 .entry-link {
-  border-block-start: 3px solid var(--color-gold);
+  border-block-start: 3px solid var(--primary);
 }

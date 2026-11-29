@@ -1,3 +1,4 @@
+import { AccountType } from "@/domain/entities/account";
 import { beforeEach, afterEach, describe, expect, it } from "vitest";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
@@ -15,23 +16,30 @@ import {
 } from "@/infrastructure/persistence/repositories/json/order-repositories";
 import { JsonOrderStore } from "@/infrastructure/persistence/repositories/json/order-store";
 import { JsonUnitOfWork } from "@/infrastructure/persistence/unit-of-work/json-unit-of-work";
+import { createAccountReader } from "@/server/composition/accounts";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 const seller: OrderActor = {
+  accountType: AccountType.STAFF,
+  isActive: true,
   id: 2,
-  name: "Development Seller One",
+  name: "Development Seller A",
   roles: ["Seller"],
   isSuperAdmin: false,
 };
 const otherSeller: OrderActor = {
+  accountType: AccountType.STAFF,
+  isActive: true,
   id: 3,
-  name: "Development Seller Two",
+  name: "Development Seller B",
   roles: ["Seller"],
   isSuperAdmin: false,
 };
 const administrator: OrderActor = {
+  accountType: AccountType.STAFF,
+  isActive: true,
   id: 1,
-  name: "Development Super Admin",
+  name: "Development Admin",
   roles: ["Admin"],
   isSuperAdmin: true,
 };
@@ -48,7 +56,7 @@ let store: JsonOrderStore;
 let service: OrderService;
 const compose = (source: JsonOrderStore) =>
   new OrderService(
-    (owner) => new JsonOrderReadRepository(source, owner, "Asia/Tehran"),
+    (owner) => new JsonOrderReadRepository(source, owner, "Asia/Tehran", createAccountReader()),
     new JsonOrderCatalogRepository(source, now),
     new JsonUnitOfWork(source),
     new OrderPricingService(),

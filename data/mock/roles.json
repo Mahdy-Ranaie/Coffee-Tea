@@ -1,0 +1,6 @@
+[
+  { "id": 201, "code": "Admin", "accountTypeId": 101, "isActive": true },
+  { "id": 202, "code": "Seller", "accountTypeId": 101, "isActive": true },
+  { "id": 203, "code": "Customer", "accountTypeId": 102, "isActive": true },
+  { "id": 204, "code": "Accountant", "accountTypeId": 101, "isActive": true }
+]

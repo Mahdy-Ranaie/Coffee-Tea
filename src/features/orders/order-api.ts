@@ -5,6 +5,7 @@ import type { OrderMessages } from "./messages";
 export const ordersApi = "/api/v1/staff/orders";
 export const orderListKey = ["staff-orders"] as const;
 
+/** Carries a structured staff order API error into UI mutation and query state. */
 export class OrderApiError extends Error {
   constructor(readonly error: RequestError) {
     super(error.code);
@@ -12,6 +13,7 @@ export class OrderApiError extends Error {
   }
 }
 
+/** Fetches the typed order API response and surfaces transport and API errors. */
 export async function orderFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { cache: "no-store", ...init });
   const result: ApiResult<T> = await response.json();
@@ -20,6 +22,7 @@ export async function orderFetch<T>(url: string, init?: RequestInit): Promise<T>
   return result.data;
 }
 
+/** Sends a JSON mutation through the shared order API response boundary. */
 export function orderMutation<T>(url: string, method: "POST" | "PATCH", body: unknown) {
   return orderFetch<T>(url, {
     method,
@@ -28,6 +31,7 @@ export function orderMutation<T>(url: string, method: "POST" | "PATCH", body: un
   });
 }
 
+/** Maps the API failure to an available localized order message. */
 export function orderErrorMessage(error: unknown, labels: OrderMessages) {
   if (!(error instanceof OrderApiError)) return labels.failed;
   switch (error.error.code) {

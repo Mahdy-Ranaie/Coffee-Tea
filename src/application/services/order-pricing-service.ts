@@ -21,20 +21,29 @@ import {
   scaledDecimal,
 } from "@/domain/services/order-arithmetic";
 
+/**
+ * Resolves an active customer from the catalog.
+ * @throws OrderError if the customer cannot be selected.
+ */
 export function requireOrderCustomer(catalog: OrderCatalog, id: number) {
   const customer = catalog.customers.find((item) => item.id === id && item.active);
   if (!customer) throw new OrderError("INVALID_INPUT", "customerId");
   return customer;
 }
 
+/** Returns the fixed customer price when available, otherwise the selected list price, or null if unusable. */
 export function priceUnit(
   catalog: OrderCatalog,
-  customer: CatalogCustomer,
+  customer: Pick<CatalogCustomer, "priceList"> & Partial<Pick<CatalogCustomer, "id">>,
   variantId: number,
   unitId: string,
 ) {
   const fixed = catalog.prices.find(
-    (p) => p.variantId === variantId && p.unitId === unitId && p.customerId === customer.id,
+    (p) =>
+      customer.id !== undefined &&
+      p.variantId === variantId &&
+      p.unitId === unitId &&
+      p.customerId === customer.id,
   );
   const list = catalog.prices.find(
     (p) => p.variantId === variantId && p.unitId === unitId && p.priceList === customer.priceList,
@@ -45,6 +54,7 @@ export function priceUnit(
     : null;
 }
 
+/** Requires both the SKU and its parent product to be active before pricing. */
 function activeVariant(catalog: OrderCatalog, variantId: number) {
   const variant = catalog.variants.find((item) => item.id === variantId && item.active);
   const product =
@@ -53,6 +63,7 @@ function activeVariant(catalog: OrderCatalog, variantId: number) {
   return { variant, product };
 }
 
+/** Requires an allowed sale unit and positive quantity within that unit's decimal precision. */
 function requireUnit(
   catalog: OrderCatalog,
   variant: CatalogVariant,
@@ -74,7 +85,18 @@ function requireUnit(
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Builds reproducible quotes and invoice totals with integer arithmetic in rial and thousandths of a unit. */
 export class OrderPricingService {
+  /**
+   * Prices each selected SKU and returns the current allocation shortages independently of pricing.
+   * @param catalog - Active customer, product, unit, price and inventory reference data.
+   * @param allocations - Current seller allocation balances.
+   * @param sellerId - Seller whose available stock is evaluated.
+   * @param input - Validated order draft.
+   * @param at - Timestamp used to evaluate eligible batches.
+   * @returns Priced line snapshots, aggregate totals and per-SKU shortages.
+   * @throws OrderError for unavailable selections, prices or invalid discounts.
+   */
   quote(
     catalog: OrderCatalog,
     allocations: SellerAllocation[],
@@ -131,6 +153,10 @@ export class OrderPricingService {
     };
   }
 
+  /**
+   * Rechecks product activity, unit and conversion consistency against the live catalog.
+   * @throws OrderError if a persisted line can no longer be fulfilled in its saved unit.
+   */
   validateSavedLines(catalog: OrderCatalog, lines: OrderLineSnapshot[]) {
     for (const line of lines) {
       const { variant, product } = activeVariant(catalog, line.variantId);
@@ -141,6 +167,11 @@ export class OrderPricingService {
     }
   }
 
+  /**
+   * Combines item, order and customer reductions before the optional final offer, then adds tax and charges.
+   * @remarks The policy either stacks reductions in sequence or selects the largest of the first three. Saved line gross amounts are reused.
+   * @throws OrderError when a supplied discount exceeds the applicable limits.
+   */
   totals(
     lines: OrderLineSnapshot[],
     orderDiscount: Discount,

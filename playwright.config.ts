@@ -25,7 +25,6 @@ export default defineConfig({
       env: {
         NODE_ENV: "development",
         DEV_AUTH_ENABLED: "true",
-        DEV_AUTH_PROFILE: "admin",
         PRODUCT_FLOW_ORDER_DATA_DIR: ".cache/playwright-orders-" + process.pid,
         ORDER_REFRESH_INTERVAL_MS: "1000",
         PRODUCT_FLOW_PLAYWRIGHT_DEV: "1",

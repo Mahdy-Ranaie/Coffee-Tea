@@ -15,6 +15,9 @@
 - Simplify development staff access to the development mode and environment flag checks, route sign-in to the dashboard when active, and track the temporary Development Super Admin provider.
 - Implement seller and administrator order screens, revision acceptance, exact IRR pricing and FIFO completion backed by local JSON transactions.
 - Add isolated seller profiles, searchable customer and product selectors, Jalali order history and a final invoice JSON download. PDF and secure review-link adapters remain planned.
+- Classify synthetic accounts and roles through protected reference rows and enforce staff-only Super Admin and compatible role assignments.
+- Add independent Modern Blue, Classic Coffee and Classic Tea palettes with persisted display mode, and verify all palette and display combinations.
+- Document code contracts and business workflows, add ESLint documentation rules and TypeDoc validation, and draft the future account type schema and foreign keys.
 
 ## [Unreleased] — specification v0.0.1 (2026-11-28)
 

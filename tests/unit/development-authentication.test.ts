@@ -1,39 +1,58 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createAuthenticationService } from "@/server/composition/authentication";
+import { AccountType } from "@/domain/entities/account";
+import {
+  createDevelopmentAuthenticationService,
+  developmentSessionSeconds,
+  replaceDevelopmentSession,
+} from "@/infrastructure/authentication/development";
+import {
+  allowsDevelopmentAuthentication,
+  createAuthenticationService,
+} from "@/server/composition/authentication";
+import { createAccountReader } from "@/server/composition/accounts";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
-describe("development staff authentication", () => {
-  afterEach(() => vi.unstubAllEnvs());
+describe("development browser authentication", () => {
+  const readUsers = createAccountReader();
+  const resolve = (token?: string) =>
+    createDevelopmentAuthenticationService(readUsers, async () => token);
 
-  it("resolves the synthetic account in explicitly enabled development", async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("DEV_AUTH_ENABLED", "true");
-    vi.stubEnv("DEV_AUTH_PROFILE", undefined);
-    const service = createAuthenticationService();
-    await expect(service.getCurrentIdentity()).resolves.toEqual({
-      source: "development",
-      user: {
-        id: 1,
-        name: "Development Super Admin",
-        mobile: "09000000000",
-        roles: ["Admin", "Seller"],
-        isSuperAdmin: true,
-        isActive: true,
-      },
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("binds independent opaque sessions and invalidates only the old token on switch", async () => {
+    const customer = replaceDevelopmentSession(4);
+    const seller = replaceDevelopmentSession(2);
+    expect(customer).not.toBe(seller);
+    expect(customer).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    await expect(resolve(customer).getCurrentIdentity()).resolves.toMatchObject({
+      user: { id: 4, customerId: 1, accountType: AccountType.CUSTOMER, roles: ["Customer"] },
+    });
+    const accountant = replaceDevelopmentSession(6, seller);
+    await expect(resolve(seller).getCurrentIdentity()).resolves.toBeNull();
+    await expect(resolve(customer).getCurrentIdentity()).resolves.toMatchObject({
+      user: { id: 4 },
+    });
+    await expect(resolve(accountant).getCurrentIdentity()).resolves.toMatchObject({
+      user: { id: 6, accountType: AccountType.STAFF, roles: ["Accountant"] },
     });
   });
 
-  it.each([
-    ["seller", 2],
-    ["seller2", 3],
-  ] as const)("resolves %s as a seller without admin privileges", async (profile, id) => {
-    vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("DEV_AUTH_ENABLED", "true");
-    vi.stubEnv("DEV_AUTH_PROFILE", profile);
-    await expect(createAuthenticationService().getCurrentIdentity()).resolves.toMatchObject({
-      user: { id, roles: ["Seller"], isSuperAdmin: false },
-    });
+  it("rejects anonymous, unknown, expired and revoked-account sessions", async () => {
+    await expect(resolve().getCurrentIdentity()).resolves.toBeNull();
+    await expect(resolve("A".repeat(43)).getCurrentIdentity()).resolves.toBeNull();
+    const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+    const token = replaceDevelopmentSession(2);
+    const unavailable = createDevelopmentAuthenticationService(
+      async () => [],
+      async () => token,
+    );
+    await expect(unavailable.getCurrentIdentity()).resolves.toBeNull();
+    now.mockReturnValue(1_000_000 + developmentSessionSeconds * 1000);
+    await expect(resolve(token).getCurrentIdentity()).resolves.toBeNull();
   });
 
   it.each([undefined, "", "false", "TRUE", "1", "true "])(
@@ -41,18 +60,27 @@ describe("development staff authentication", () => {
     async (flag) => {
       vi.stubEnv("NODE_ENV", "development");
       vi.stubEnv("DEV_AUTH_ENABLED", flag);
-      const service = createAuthenticationService();
-      await expect(service.getCurrentIdentity()).resolves.toBeNull();
+      await expect(createAuthenticationService().getCurrentIdentity()).resolves.toBeNull();
     },
   );
 
   it.each(["production", "test", undefined])(
-    "keeps access closed in %j even with the flag enabled",
+    "denies access in %j even with the flag",
     async (mode) => {
       vi.stubEnv("NODE_ENV", mode);
       vi.stubEnv("DEV_AUTH_ENABLED", "true");
-      const service = createAuthenticationService();
-      await expect(service.getCurrentIdentity()).resolves.toBeNull();
+      await expect(createAuthenticationService().getCurrentIdentity()).resolves.toBeNull();
     },
   );
+
+  it("only enables the provider for an explicit local host", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("DEV_AUTH_ENABLED", "true");
+    expect(allowsDevelopmentAuthentication("localhost:3000")).toBe(true);
+    expect(allowsDevelopmentAuthentication("127.0.0.1:3101")).toBe(true);
+    expect(allowsDevelopmentAuthentication("[::1]:3000")).toBe(true);
+    expect(allowsDevelopmentAuthentication("localhost.example.com")).toBe(false);
+    expect(allowsDevelopmentAuthentication("192.168.0.12:3000")).toBe(false);
+    expect(allowsDevelopmentAuthentication(null)).toBe(false);
+  });
 });

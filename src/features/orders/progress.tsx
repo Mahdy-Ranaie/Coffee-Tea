@@ -33,7 +33,7 @@ export function OrderProgress({
               (stage === status
                 ? "border-primary bg-primary text-primary-foreground"
                 : reached.has(stage)
-                  ? "border-accent/40 bg-muted text-accent"
+                  ? "border-success/40 bg-muted text-success"
                   : "border-border/40 text-muted-foreground")
             }
           >

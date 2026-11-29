@@ -12,11 +12,8 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { join } from "node:path";
-import type {
-  CatalogUser,
-  OrderCatalog,
-  OrderState,
-} from "@/application/interfaces/order-repository";
+import type { OrderCatalog, OrderState } from "@/application/interfaces/order-repository";
+import type { CatalogCategory } from "@/application/dto/catalog";
 
 const collections = {
   orders: "orders",
@@ -32,6 +29,7 @@ const collections = {
 const filePath = (root: string, name: string) => join(root, name + ".json");
 const snapshotPattern = /^r-[0-9]{10}$/;
 
+/** Parses one UTF-8 collection from the selected seed or committed snapshot directory. */
 async function readJson<T>(root: string, name: string): Promise<T> {
   return JSON.parse(await readFile(filePath(root, name), "utf8")) as T;
 }
@@ -41,32 +39,33 @@ function missing(error: unknown) {
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
-export function readOrderUsers(seedRoot = join(process.cwd(), "data", "mock")) {
-  return readJson<CatalogUser[]>(seedRoot, "users");
-}
-
-// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Reads immutable seed data and publishes complete versioned order snapshots to a separate runtime directory. */
 export class JsonOrderStore {
   constructor(
     readonly runtimeRoot: string,
     private readonly seedRoot = join(process.cwd(), "data", "mock"),
   ) {}
 
-  async readCatalog(): Promise<OrderCatalog> {
-    const [users, customers, products, variants, units, prices, batches, policy] =
-      await Promise.all([
-        readOrderUsers(this.seedRoot),
-        readJson<OrderCatalog["customers"]>(this.seedRoot, "customers"),
-        readJson<OrderCatalog["products"]>(this.seedRoot, "products"),
-        readJson<OrderCatalog["variants"]>(this.seedRoot, "product-variants"),
-        readJson<OrderCatalog["units"]>(this.seedRoot, "units"),
-        readJson<OrderCatalog["prices"]>(this.seedRoot, "product-prices"),
-        readJson<OrderCatalog["batches"]>(this.seedRoot, "inventory-batches"),
-        readJson<OrderCatalog["policy"]>(this.seedRoot, "pricing-policy"),
-      ]);
-    return { users, customers, products, variants, units, prices, batches, policy };
+  /** Loads the synthetic category hierarchy independently of the product collection. */
+  readCategories() {
+    return readJson<CatalogCategory[]>(this.seedRoot, "product-categories");
   }
 
+  /** Loads current seed references for customer selection, order pricing and stock eligibility. */
+  async readCatalog(): Promise<OrderCatalog> {
+    const [customers, products, variants, units, prices, batches, policy] = await Promise.all([
+      readJson<OrderCatalog["customers"]>(this.seedRoot, "customers"),
+      readJson<OrderCatalog["products"]>(this.seedRoot, "products"),
+      readJson<OrderCatalog["variants"]>(this.seedRoot, "product-variants"),
+      readJson<OrderCatalog["units"]>(this.seedRoot, "units"),
+      readJson<OrderCatalog["prices"]>(this.seedRoot, "product-prices"),
+      readJson<OrderCatalog["batches"]>(this.seedRoot, "inventory-batches"),
+      readJson<OrderCatalog["policy"]>(this.seedRoot, "pricing-policy"),
+    ]);
+    return { customers, products, variants, units, prices, batches, policy };
+  }
+
+  /** Reads the newest committed snapshot or the seed when no version has been published. */
   async readState() {
     let names: string[];
     try {
@@ -93,6 +92,13 @@ export class JsonOrderStore {
     };
   }
 
+  /**
+   * Writes every collection into a staging directory and atomically renames it into the next version.
+   * @param version - Version the transaction read before it started.
+   * @param state - Complete snapshot to publish.
+   * @returns True after publication or false if another writer won that version.
+   * @remarks Staging files are cleaned after failure or a conflicting publication.
+   */
   async publish(version: number, state: OrderState) {
     const next = "r-" + String(version + 1).padStart(10, "0");
     if (!snapshotPattern.test(next)) throw new Error("Order snapshot version exhausted.");

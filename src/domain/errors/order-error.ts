@@ -1,3 +1,4 @@
+/** Expected order workflow failures mapped to localized messages and HTTP statuses. */
 export type OrderErrorCode =
   | "INVALID_INPUT"
   | "UNAUTHENTICATED"
@@ -8,6 +9,7 @@ export type OrderErrorCode =
   | "SHORT_STOCK"
   | "UNAVAILABLE_PRODUCT";
 
+/** Carries a known workflow failure and an optional field path to the delivery boundary. */
 export class OrderError extends Error {
   constructor(
     public readonly code: OrderErrorCode,

@@ -1,3 +1,4 @@
+import { AccountType } from "@/domain/entities/account";
 import type {
   CustomerQuery,
   OrderActor,
@@ -49,16 +50,24 @@ const managementCommand: Partial<Record<OrderStatus, OrderCommandName>> = {
   READY: "complete",
 };
 
-export const canSell = (actor: OrderActor) => actor.roles.includes("Seller");
+/** Checks that the actor is an active staff member assigned the seller role. */
+export const canSell = (actor: OrderActor) =>
+  actor.isActive && actor.accountType === AccountType.STAFF && actor.roles.includes("Seller");
+/** Checks that the actor is active staff with an admin role or Super Admin assignment. */
 export const canManageOrders = (actor: OrderActor) =>
-  actor.isSuperAdmin || actor.roles.includes("Admin");
+  actor.isActive &&
+  actor.accountType === AccountType.STAFF &&
+  (actor.isSuperAdmin || actor.roles.includes("Admin"));
+/** Checks ownership by creator ID after verifying the actor still has seller access. */
 const ownsOrder = (actor: OrderActor, order: OrderRecord) =>
   canSell(actor) && actor.id === order.creatorId;
 
+/** Allows edits only by the seller who owns a draft. */
 function canEdit(actor: OrderActor, order: OrderRecord) {
   return ownsOrder(actor, order) && order.status === "DRAFT";
 }
 
+/** Derives eligible commands from draft ownership, current revision acceptance, manager role and status. */
 function availableActions(
   actor: OrderActor,
   order: OrderRecord,
@@ -80,6 +89,7 @@ function availableActions(
   return actions;
 }
 
+/** Maps schema rejection to the order error contract with the first failing field path. */
 function validate<T>(schema: ZodType<T>, input: unknown) {
   const parsed = schema.safeParse(input);
   if (!parsed.success)
@@ -87,10 +97,12 @@ function validate<T>(schema: ZodType<T>, input: unknown) {
   return parsed.data;
 }
 
+/** Enforces seller permissions before catalog and draft operations. */
 function requireSeller(actor: OrderActor) {
   if (!canSell(actor)) throw new OrderError("FORBIDDEN");
 }
 
+/** Finds the saved header, lines and acceptance for the exact current revision. */
 function requireCurrentRevision(tx: IOrderTransactionRepository, order: OrderRecord) {
   const matches = (item: { orderId: string; revision: number }) =>
     item.orderId === order.id && item.revision === order.revision;
@@ -100,6 +112,7 @@ function requireCurrentRevision(tx: IOrderTransactionRepository, order: OrderRec
   return { revision, items, acceptance: tx.state.acceptances.find(matches) };
 }
 
+/** Appends immutable customer, policy and pricing snapshots while updating the draft's current totals. */
 function saveRevision(
   tx: IOrderTransactionRepository,
   order: OrderRecord,
@@ -133,6 +146,7 @@ function saveRevision(
   );
 }
 
+/** Appends an actor and revision audit entry to the current transaction. */
 function audit(
   tx: IOrderTransactionRepository,
   order: OrderRecord,
@@ -149,6 +163,7 @@ function audit(
   });
 }
 
+/** Records the previous and next statuses together with the actor and note. */
 function logTransition(
   tx: IOrderTransactionRepository,
   order: OrderRecord,
@@ -168,6 +183,7 @@ function logTransition(
   });
 }
 
+/** Appends an invoice snapshot and rejects a duplicate kind for the same order. */
 function saveInvoice(
   tx: IOrderTransactionRepository,
   order: OrderRecord,
@@ -195,6 +211,7 @@ function saveInvoice(
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Enforces order ownership and workflow rules across seller drafts and staff fulfillment. */
 export class OrderService {
   constructor(
     private readonly readers: (ownerId: number | null) => IOrderReadRepository,
@@ -204,11 +221,13 @@ export class OrderService {
     private readonly now: () => string,
   ) {}
 
+  /** Returns dashboard totals from the current actor's order scope. */
   dashboard(actor: OrderActor) {
     if (!canSell(actor) && !canManageOrders(actor)) throw new OrderError("FORBIDDEN");
     return this.readers(actor.id).dashboard();
   }
 
+  /** Lists seller-owned orders or all orders under an explicitly authorized management scope. */
   list(actor: OrderActor, scope: OrderScope, query: OrderQuery) {
     if (scope === "admin") {
       if (!canManageOrders(actor)) throw new OrderError("FORBIDDEN");
@@ -218,11 +237,16 @@ export class OrderService {
     return this.readers(actor.id).findMany(query);
   }
 
+  /** Returns cross-seller and customer filter choices for an authorized manager. */
   filterOptions(actor: OrderActor) {
     if (!canManageOrders(actor)) throw new OrderError("FORBIDDEN");
     return this.readers(null).filterOptions();
   }
 
+  /**
+   * Loads the visible order and computes actions from its current revision.
+   * @throws OrderError when the actor lacks order permissions or the order falls outside their visibility.
+   */
   async detail(actor: OrderActor, id: string) {
     if (!canSell(actor) && !canManageOrders(actor)) throw new OrderError("FORBIDDEN");
     const detail = await this.readers(canManageOrders(actor) ? null : actor.id).getDetail(id);
@@ -234,16 +258,19 @@ export class OrderService {
     };
   }
 
+  /** Lists active customer choices for an authorized seller. */
   customers(actor: OrderActor, query: CustomerQuery) {
     requireSeller(actor);
     return this.catalog.findCustomers(query);
   }
 
+  /** Lists active products priced for the selected customer and stock scoped to the seller. */
   products(actor: OrderActor, customerId: number, query: ProductQuery) {
     requireSeller(actor);
     return this.catalog.findProducts(customerId, actor.id, query);
   }
 
+  /** Lists usable category and customer-group filters for an authorized seller. */
   async editorFilters(actor: OrderActor) {
     requireSeller(actor);
     const [categories, groups] = await Promise.all([
@@ -253,6 +280,7 @@ export class OrderService {
     return { categories, groups };
   }
 
+  /** Hydrates existing editor choices only after verifying that the actor owns the editable draft. */
   async editorSelection(actor: OrderActor, id: string) {
     requireSeller(actor);
     const detail = await this.detail(actor, id);
@@ -268,6 +296,12 @@ export class OrderService {
     return { detail, customer, products };
   }
 
+  /**
+   * Validates draft input and prices it against current allocations without writing an order.
+   * @param actor - Active seller requesting a quote.
+   * @param body - Untrusted customer, line and discount fields.
+   * @returns A quote with current shortage information.
+   */
   async quote(actor: OrderActor, body: unknown) {
     requireSeller(actor);
     const input = validate(orderDraftSchema, body);
@@ -275,6 +309,12 @@ export class OrderService {
     return this.pricing.quote(catalog, allocations, actor.id, input, this.now());
   }
 
+  /**
+   * Creates an owned draft, initial revision, history and audit records atomically.
+   * @param actor - Active seller who will own the draft.
+   * @param body - Untrusted draft payload, validated before opening the transaction.
+   * @returns The persisted draft header.
+   */
   create(actor: OrderActor, body: unknown) {
     requireSeller(actor);
     const input = validate(orderDraftSchema, body);
@@ -309,6 +349,10 @@ export class OrderService {
     });
   }
 
+  /**
+   * Appends a new priced revision to the actor's draft without reusing the previous acceptance.
+   * @throws OrderError for a missing or hidden draft, stale revision, changed status or invalid input.
+   */
   edit(actor: OrderActor, id: string, body: unknown) {
     requireSeller(actor);
     const input = validate(orderEditSchema, body);
@@ -332,6 +376,14 @@ export class OrderService {
     });
   }
 
+  /**
+   * Applies a command to the current revision within a single order and inventory transaction.
+   * @param actor - Active seller or manager authorized for the requested transition.
+   * @param id - Order identifier from the route.
+   * @param body - Untrusted command containing the expected revision and action fields.
+   * @returns The saved order after the transition or acceptance.
+   * @throws OrderError when ownership, role, acceptance, revision, status or stock rules fail.
+   */
   command(actor: OrderActor, id: string, body: unknown) {
     if (!canSell(actor) && !canManageOrders(actor)) throw new OrderError("FORBIDDEN");
     const command = validate(orderCommandSchema, body);
@@ -367,6 +419,7 @@ export class OrderService {
     });
   }
 
+  /** Records acceptance separately from status changes. Confirmation rechecks stock and snapshots an invoice. Completion deducts FIFO stock and persists final totals in the same transaction. */
   private applyCommand(
     tx: IOrderTransactionRepository,
     order: OrderRecord,

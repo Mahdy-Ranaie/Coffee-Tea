@@ -1,17 +1,25 @@
 import Link from "next/link";
 import { buttonStyles } from "@/components/ui/button";
+import { ProductCatalog } from "@/features/catalog/product-catalog";
+import { StaffQueryProvider as CatalogQueryProvider } from "@/features/orders/staff-query-provider";
 import { getMessages } from "@/lib/messages";
-import { getPreferences } from "@/server/composition/preferences";
+import { createProductCatalogService } from "@/server/composition/orders";
+import { getCatalogPreferences, getPreferences } from "@/server/composition/preferences";
 
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Opens the public catalog with category navigation and browser-specific presentation preferences. */
 export default async function Catalog() {
-  const { locale } = await getPreferences();
+  const [{ locale }, categories, preferences] = await Promise.all([
+    getPreferences(),
+    createProductCatalogService().categories(),
+    getCatalogPreferences("public"),
+  ]);
   const labels = getMessages(locale);
 
   return (
-    <section>
+    <section className="space-y-6">
       <h1 className="text-4xl font-semibold">{labels.catalog}</h1>
-      <p className="mt-3 text-muted-foreground">{labels.catalogDescription}</p>
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3">
         <Link href="/customer/dashboard" className={buttonStyles()}>
           {labels.customer}
         </Link>
@@ -19,6 +27,14 @@ export default async function Catalog() {
           {labels.demo}
         </Link>
       </div>
+      <CatalogQueryProvider>
+        <ProductCatalog
+          audience="public"
+          locale={locale}
+          categories={categories}
+          initialPreferences={preferences}
+        />
+      </CatalogQueryProvider>
     </section>
   );
 }

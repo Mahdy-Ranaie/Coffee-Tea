@@ -17,8 +17,10 @@ const rows = Array.from({ length: 124 }, (_, index): DemoItem => {
   });
 });
 
+/** Map of immutable demo catalog records keyed by their fixture identifiers. */
 export type DemoItemSnapshot = Map<number, DemoItem>;
 
+/** Creates an isolated demo snapshot with the supplied label on the editable sample. */
 export function createDemoItemSnapshot(label?: string): DemoItemSnapshot {
   const snapshot: DemoItemSnapshot = new Map(rows.map((row) => [row.id, row]));
   const sample = snapshot.get(demoSample.id);

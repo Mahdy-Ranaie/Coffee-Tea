@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 import type { JoseJwtConfig } from "@/infrastructure/authentication/jwt/jose-jwt-token-service";
 
+/** Read-only server environment used to load JWT issuance and verification settings. */
 export type JwtEnvironment = Readonly<Record<string, string | undefined>>;
 
 const keyId = z.string().regex(/^[A-Za-z0-9._-]{1,64}$/);
@@ -29,6 +30,10 @@ const environmentSchema = z.object({
 
 const previousPublicKeys = z.record(keyId, pem);
 
+/**
+ * Parses trusted key and token policy settings without exposing credential values.
+ * @throws Error if required settings or the verification key map are invalid.
+ */
 export function readJwtConfiguration(env: JwtEnvironment): JoseJwtConfig {
   const result = environmentSchema.safeParse(env);
   if (!result.success) {

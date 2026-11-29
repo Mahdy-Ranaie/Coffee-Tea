@@ -1,7 +1,9 @@
+/** Formats integer-rial amounts for the active interface locale. */
 export function rialFormat(amount: string, locale: string) {
   return new Intl.NumberFormat(locale).format(BigInt(amount));
 }
 
+/** Formats an integer thousandths quantity in base units for the active locale. */
 export function displayQuantity(milli: string, locale: string) {
   const scaled = BigInt(milli);
   const whole = scaled / 1000n;

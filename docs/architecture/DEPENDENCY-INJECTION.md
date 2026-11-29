@@ -1,5 +1,7 @@
 # Dependency injection
 
+The development authentication composition injects a classified-account reader into the local provider. The JSON implementation loads user and role seeds, and the classification service takes an `IAccountTypeRepository`. Keep the reference port read-only so ordinary account and role workflows cannot mutate system classifications.
+
 Server composition lives in `src/server/composition`. Keep application dependencies explicit in constructors, type them against ports, and assemble them with TypeScript factories. The demo service takes an item read repository and a Unit of Work. Its factory binds both to the same request-scoped snapshot store. Tests can substitute that store or supply isolated repository and Unit of Work doubles directly.
 
 | Lifetime                      | Examples and scope                                                                                                                                                                 |

@@ -88,7 +88,7 @@ export function DemoLabelForm({ labels, initialLabel, gridKey }: Props) {
           </p>
         )}
         {saved && (
-          <p role="status" className="mt-2 text-accent">
+          <p role="status" className="mt-2 text-success">
             {labels.saved}
           </p>
         )}

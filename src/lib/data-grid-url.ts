@@ -1,5 +1,6 @@
 import type { GridFilters, GridRequest } from "@/types/data-grid";
 
+/** Serializes the grid request and prefixes present filter keys for HTTP transport. */
 export function gridSearchParams<SortField extends string, Filters extends GridFilters>(
   request: GridRequest<SortField, Filters>,
 ) {

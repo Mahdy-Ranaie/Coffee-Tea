@@ -1,5 +1,7 @@
 # Repositories and Unit of Work
 
+`IAccountTypeRepository` exposes the complete reference set for enum consistency checks, including inactive rows the application must reject at classification time. The SQL Server replacement will use unique codes and foreign keys from users and roles. Keep this protected reference outside generic write repositories. See the [account type draft](../migrations/drafts/0008_account_types_reference_draft.sql).
+
 The application defines `IReadRepository`, `IUpdateRepository`, `IWriteRepository`, and `IRepository`. Read contracts accept an ID and a module-specific query constrained by `GridRequest` and return `GridPage` from list operations. Create and update input types are separate from entity types. Business workflows decide which write operations to expose and enforce invariants at that boundary.
 
 `InMemoryReadRepository` reuses the list pipeline with a typed search, filter and comparison policy. It returns null for missing IDs. The specialized demo repository adds lookup by code and an explicitly scoped transaction repository for updating the editable sample. Future FIFO, allocations and ownership-aware reads belong in specialized ports.

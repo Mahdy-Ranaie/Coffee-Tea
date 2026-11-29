@@ -152,4 +152,5 @@ export function getOrderMessages(locale: Locale) {
     Object.entries(labels).map(([key, values]) => [key, values[index]]),
   ) as Record<keyof typeof labels, string>;
 }
+/** Localized text for seller and staff order views. */
 export type OrderMessages = ReturnType<typeof getOrderMessages>;

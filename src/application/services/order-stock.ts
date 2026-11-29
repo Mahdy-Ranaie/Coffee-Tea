@@ -3,6 +3,7 @@ import type { OrderLineSnapshot, SellerAllocation } from "@/domain/entities/orde
 import { OrderError } from "@/domain/errors/order-error";
 import { quantityScale, roundAmount } from "@/domain/services/order-arithmetic";
 
+/** Selects received, unexpired positive allocations for the seller and orders them by receipt time, batch ID and allocation ID. */
 function eligible(
   catalog: OrderCatalog,
   allocations: SellerAllocation[],
@@ -35,6 +36,7 @@ function eligible(
     );
 }
 
+/** Sums eligible allocation balances for a seller and variant in thousandths of the base unit. */
 export function availableStock(
   catalog: OrderCatalog,
   allocations: SellerAllocation[],
@@ -48,6 +50,7 @@ export function availableStock(
   );
 }
 
+/** Aggregates all requested lines by SKU before comparing demand with eligible seller stock. */
 export function orderShortages(
   catalog: OrderCatalog,
   allocations: SellerAllocation[],
@@ -80,6 +83,16 @@ export function orderShortages(
   });
 }
 
+/**
+ * Consumes eligible stock in receipt order and appends costed movements to the same transaction snapshot.
+ * @param catalog - Reference batches and variant units.
+ * @param state - Mutable transaction snapshot holding allocations and movements.
+ * @param sellerId - Seller who owns the allocation used for fulfillment.
+ * @param orderId - Order recorded on each movement.
+ * @param items - Saved line quantities in base units.
+ * @param at - Eligibility timestamp and movement timestamp.
+ * @throws OrderError if the order has a stock shortage before any deduction.
+ */
 export function deductFifo(
   catalog: OrderCatalog,
   state: OrderState,

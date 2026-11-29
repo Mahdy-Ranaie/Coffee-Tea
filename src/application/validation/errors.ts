@@ -1,6 +1,7 @@
 import type { ZodError } from "zod";
 import type { FieldErrors } from "@/types/api";
 
+/** Groups schema issue codes by field path for transport and form feedback. */
 export function validationFields(error: ZodError): FieldErrors {
   const fields = new Map<string, string[]>();
   for (const issue of error.issues) {

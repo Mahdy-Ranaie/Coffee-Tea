@@ -8,6 +8,8 @@ Root / is a small entry page, not a marketing homepage or embedded catalog. Show
 
 ## 2. Public and authentication pages
 
+The shared root header exposes localized language, display mode and content color controls. Persist the display mode and content color independently. Apply the selected palette and document direction on the server across the public, authentication, customer and staff layouts.
+
 /catalog: public catalog with search, category filters, sorting, responsive optimized images, configured public price list and availability status. /catalog/[id]: public product detail. No private cost, exact stock, checkout or order creation. /auth/login: mobile+password or mobile+OTP, password recovery using verified OTP, shared authentication. Customers can self-register; staff creation restricted. Verify authorization and account status server-side; route names or navigation choices do not grant access.
 
 ## 3. Customer experience
@@ -24,7 +26,7 @@ Use reusable confirmation and form standards in Prompt02 and Prompt05. On mutati
 
 ## 6. Foundation route status
 
-The root links customers to the separate public catalog and staff to the dashboard. The catalog links to the customer entry page and to `/demo` for sample records. The customer and sign-in pages are informational shells pending authentication. With development authentication enabled, the dashboard opens directly on loopback and `/auth/login` redirects to it. Outside enabled development, the dashboard redirects to the sign-in shell.
+The public catalog is browsable with public selling prices. In enabled loopback development the sign-in route offers explicit identity selection and switching. Customer sessions open their own dashboard with a read-only profile and recent visible order and invoice summaries. Staff sessions open the staff dashboard with role-gated actions. Production denies temporary sessions while live sign-in remains pending.
 
 Seller orders use `/staff/orders`, `/staff/orders/create`, `/staff/orders/[id]` and `/staff/orders/[id]/edit`. The dashboard links its own status counts to the corresponding list filter. Administrators use `/staff/admin/orders` to find drafts and manage transitions within their permissions. Final invoice snapshots are downloadable as JSON in the local workflow. PDF and secure review links are deferred.
 
@@ -33,3 +35,5 @@ Only public synthetic data is available in the demo and versioned endpoint. The 
 The demo Server Component, REST route and Server Action use the same composed application service. The sign-in shell will consume typed password and OTP workflows in Milestone 03. The isolated RS256 adapter is currently exercised by automated tests.
 
 Mark the source paths that provide or consume the synthetic demo records and temporary staff identity. Track those paths and their planned replacements in `docs/FAKE-DATA-TRACKING.md`.
+
+The seller editor embeds UC-004. Customer presentation opens separately in the same seller session and uses a server allowlist for product descriptions, variants, selling prices and coarse availability.

@@ -1,5 +1,7 @@
 # Product Flow architecture
 
+Account classification belongs to the application policy layer. The enum supplies stable codes and the read-only reference port supplies storage identifiers. User and role associations resolve against that data before protected services receive a principal. The root layout also resolves the locale, display mode and content color independently and maps them to centralized semantic CSS variables.
+
 The initial foundation placed demo orchestration, cookie persistence and query logic in server modules. The refactor moves the demo’s decisions and interfaces into the application layer and binds the implementation at the server composition root. The existing routes, grid contract and confirmed label edit continue to run against synthetic data.
 
 | Location                                    | Responsibility                                                                     |

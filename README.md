@@ -11,22 +11,24 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. To override the Jalali display time zone, copy `.env.example` to `.env.local` and set `SHOP_TIME_ZONE`. The default is `Asia/Tehran`. Persian is the default language. The header supports Arabic, English, and light, dark and system themes.
+Open http://localhost:3000. To override the Jalali display time zone, copy `.env.example` to `.env.local` and set `SHOP_TIME_ZONE`. The default is `Asia/Tehran`. Persian is the default language. The header also supports Arabic and English.
+
+Choose Modern Blue, Classic Coffee or Classic Tea in the header. Content color and Light, Dark or System display mode persist in separate cookies. Modern Blue and System are the defaults.
 
 | Route                 | Foundation behavior                                                     |
 | --------------------- | ----------------------------------------------------------------------- |
 | `/`                   | Separate Customer and Staff entry choices                               |
 | `/catalog`            | Public catalog shell with links to the customer area and synthetic demo |
 | `/demo`               | Sample grid, modal and confirmed label edit                             |
-| `/auth/login`         | Sign-in shell or redirect to the staff dashboard in enabled development |
-| `/customer/dashboard` | Customer entry shell                                                    |
+| `/auth/login`         | Development identity selector or production sign-in shell               |
+| `/customer/dashboard` | Read-only profile, recent visible orders and invoice summaries          |
 | `/staff/dashboard`    | Staff dashboard with gated local development access                     |
 
-### Local staff access
+### Local development identities
 
-Set `DEV_AUTH_ENABLED=true` in the ignored `.env.local` file and restart with `npm run dev`. The development server listens on loopback. With the flag enabled in development, the dashboard opens as Development Super Admin, the staff layout displays a development-mode indicator, and `/auth/login` redirects to the dashboard. Outside enabled development, staff navigation redirects to the sign-in shell. [Staff dashboard](http://localhost:3000/staff/dashboard)
+Set `DEV_AUTH_ENABLED=true` in the ignored `.env.local` file and restart with `npm run dev`. Open `/auth/login` or either dashboard and choose Development Admin, Seller A, Seller B, Customer A, Customer B, or Accountant. Each browser context gets its own local session. Use **Switch user** to replace that session. A server restart clears active sessions. The selector and session endpoint are disabled outside enabled loopback development. [Authentication guide](docs/architecture/AUTHENTICATION-AND-JWT.md)
 
-Use `DEV_AUTH_PROFILE=admin` for the default Development Super Admin with both order roles. Set `seller` or `seller2` in `.env.local` and restart to exercise two distinct seller identities with no management privilege. The profile is selected by server configuration. [Authentication guide](docs/architecture/AUTHENTICATION-AND-JWT.md)
+The customer dashboard shows the signed-in customer's own profile and recent orders that reached confirmation, with final invoice numbers when available. The accountant can open the staff dashboard. Order selling and management remain gated by the existing order roles.
 
 ### Seller and administrator orders
 
@@ -60,23 +62,28 @@ npm run lint
 npm run typecheck
 npm test
 npm run docs:check
+npm run docs:code:check
 npm run build
 node node_modules/@playwright/test/cli.js install chromium
 npm run test:e2e
 ```
 
-The Playwright suite starts the production build on loopback port 3100 and a development server with an isolated build directory on port 3101. Both receive `DEV_AUTH_ENABLED=true` so the suite verifies direct staff access and the sign-in redirect in development, as well as denial in production. Set `PLAYWRIGHT_CHANNEL=chrome` or `PLAYWRIGHT_CHANNEL=msedge` to use an existing browser. CI uses bundled Chromium. Vitest covers validation, filtering and stable pagination. Browser coverage includes the live REST route, responsive RTL/LTR, preferences, keyboard confirmation, cancel, retry and query refresh after a save.
+The Playwright suite starts the production build on loopback port 3100 and a development server with an isolated build directory on port 3101. Both receive `DEV_AUTH_ENABLED=true` so tests cover independent local identities and production denial. Set `PLAYWRIGHT_CHANNEL=chrome` or `PLAYWRIGHT_CHANNEL=msedge` to use an existing browser. CI uses bundled Chromium. Browser coverage includes the live REST route, responsive RTL/LTR, preferences, keyboard confirmation, cancel, retry and query refresh after a save.
 
 The Dockerfile builds a standalone production image. With Docker available, run `docker build -t product-flow .` and `docker run --rm -p 3000:3000 product-flow`.
 
-The seller order workflow passed formatting, lint, type checking, 90 Vitest tests, the production build and Word synchronization. All 11 Playwright tests passed on installed Chrome, including cross-session refresh and the final-invoice download. Docker image and GitHub Actions verification remain pending.
+Run `npm run docs:code` to generate the TypeDoc reference in the ignored `docs/api-reference/` directory. ESLint checks source documentation summaries and tags. Keep doc comments current when contracts or business rules change.
+
+The account classification and theme update passed a clean lockfile install, formatting, lint, type checking, 103 Vitest tests, the production build, TypeDoc validation and generation, and Word synchronization. All 12 Playwright tests passed on installed Chrome. Coverage includes all nine theme combinations, both system color schemes, mobile RTL and LTR, development staff access, production denial, and the seller order workflow. The clean install emitted a deprecation warning for the existing ESLint 9 baseline. Docker and GitHub Actions verification remain pending.
 
 ## Status and specifications
 
-The public catalog, customer area and sign-in page are placeholders. The authentication foundation includes password and OTP contracts, Zod input schemas and a server-only RS256 access-token adapter. Public routes and temporary staff access run with the JWT settings in `.env.example` unset. Milestone 03 covers live sign-in, account management, refresh token persistence and dynamic RBAC. Persistent catalog data, media processing and business modules are future work.
+The public catalog and live sign-in remain placeholders. The authentication foundation includes password and OTP contracts, Zod input schemas and a server-only RS256 access-token adapter. Public routes and temporary development sessions run with the JWT settings in `.env.example` unset. Milestone 03 covers live sign-in, account management, refresh token persistence and dynamic RBAC. Persistent catalog data, media processing and other business modules are future work.
 
 SQL Server and Prisma are the approved future data stack. The database freeze applies until the owner explicitly approves the final design and execution. The [comment-only checkpoint](docs/migrations/drafts/0001_foundation_no_schema_changes.sql) records the foundation schema status.
 
+Development accounts and roles reference protected STAFF or CUSTOMER classifications. The stable codes govern staff and order authorization. See the [authentication architecture](docs/architecture/AUTHENTICATION-AND-JWT.md) and [account type migration draft](docs/migrations/drafts/0008_account_types_reference_draft.sql).
+
 Track temporary fake business data, the affected code and each planned Prisma replacement in the [fake data inventory](docs/FAKE-DATA-TRACKING.md).
 
-Read [AGENTS.md](AGENTS.md), [CHANGELOG.md](CHANGELOG.md) and the [five canonical master prompts](docs/master-prompts/). Markdown is canonical. Run `node scripts/generate-master-prompts.cjs` to regenerate Word copies and `node scripts/generate-master-prompts.cjs --check` to verify them. Commit and push require explicit owner approval. The pull request targets `develop` and requires separate owner approval to merge.
+Start with [PROJECT-INDEX.json](PROJECT-INDEX.json) to find a service's requirements, contracts, source paths, tests and statuses. The [approved Markdown master prompts](docs/master-prompts/) define business requirements. Follow [AGENTS.md](AGENTS.md) for the consolidated pre-commit review, including index updates and DOCX regeneration. See [CHANGELOG.md](CHANGELOG.md) for recorded changes. Commit and push require explicit owner approval. The pull request targets `develop` and requires separate owner approval to merge.

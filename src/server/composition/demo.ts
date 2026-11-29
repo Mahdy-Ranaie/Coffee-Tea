@@ -14,6 +14,7 @@ import {
 } from "@/infrastructure/persistence/unit-of-work/in-memory-unit-of-work";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Binds demo reads and transactional writes to the same request cookie store. */
 export function createDemoItemService(
   store: InMemorySnapshotStore<DemoItemSnapshot> = new DemoCookieSnapshotStore(),
 ): IDemoItemService {

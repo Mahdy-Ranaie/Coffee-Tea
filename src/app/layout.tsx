@@ -11,13 +11,14 @@ export const metadata: Metadata = {
   title: "Product Flow",
 };
 
+/** Applies request preferences to the shared document so routes and portaled UI inherit the same theme. */
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const { locale, theme } = await getPreferences();
+  const { locale, theme, themeColor } = await getPreferences();
   const labels = getMessages(locale);
   const direction = locale === "en" ? "ltr" : "rtl";
 
   return (
-    <html lang={locale} dir={direction} data-theme={theme}>
+    <html lang={locale} dir={direction} data-theme={theme} data-theme-color={themeColor}>
       <body>
         <a
           href="#main-content"
@@ -33,18 +34,23 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               dir="ltr"
               className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight"
             >
-              <span aria-hidden="true" className="size-3 rounded-sm bg-gold" />
+              <span aria-hidden="true" className="size-3 rounded-sm bg-primary" />
               Product Flow
             </Link>
             <PreferencesControls
               locale={locale}
               theme={theme}
+              themeColor={themeColor}
               labels={{
                 language: labels.language,
                 theme: labels.theme,
                 system: labels.system,
                 light: labels.light,
                 dark: labels.dark,
+                themeColor: labels.themeColor,
+                "modern-blue": labels.modernBlue,
+                "classic-coffee": labels.classicCoffee,
+                "classic-tea": labels.classicTea,
               }}
             />
           </div>

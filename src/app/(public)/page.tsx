@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { getMessages } from "@/lib/messages";
+import { getCurrentIdentity } from "@/server/authorization/identity";
+import { hasDevelopmentAuthentication } from "@/server/composition/authentication";
 import { getPreferences } from "@/server/composition/preferences";
 
+/** Renders localized customer and staff entry links with the shared theme tokens. */
 export default async function Home() {
   const { locale } = await getPreferences();
-  const { customer, staff, landing } = getMessages(locale);
+  const { customer, staff, landing, chooseDevelopmentIdentity, switchUser } = getMessages(locale);
+  // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+  // TODO: Fake Data - Replace with real authentication and SQL Server.
+  const development = await hasDevelopmentAuthentication();
+  const identity = development ? await getCurrentIdentity() : null;
   const entries = [
     { href: "/catalog", label: customer, description: landing.customerDescription },
     { href: "/staff/dashboard", label: staff, description: landing.staffDescription },
@@ -12,7 +19,7 @@ export default async function Home() {
 
   return (
     <section className="py-6 sm:py-16">
-      <div aria-hidden="true" className="mb-8 h-1 w-14 rounded-full bg-gold" />
+      <div aria-hidden="true" className="mb-8 h-1 w-14 rounded-full bg-primary" />
       <h1 className="max-w-3xl text-4xl leading-tight font-semibold tracking-tight sm:text-6xl">
         {landing.heading}
       </h1>
@@ -31,6 +38,15 @@ export default async function Home() {
           </Link>
         ))}
       </div>
+      {development && (
+        <Link
+          href={identity ? "/auth/login?switch=1" : "/auth/login"}
+          prefetch={false}
+          className="mt-6 inline-block font-semibold text-primary underline underline-offset-4"
+        >
+          {identity ? switchUser : chooseDevelopmentIdentity}
+        </Link>
+      )}
     </section>
   );
 }

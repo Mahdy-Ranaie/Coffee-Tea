@@ -30,6 +30,7 @@ const verifiedClaims = subjectClaims.extend({
   jti: identifier,
 });
 
+/** Trusted key material and issuance settings supplied from the server environment. */
 export type JoseJwtConfig = {
   issuer: string;
   audience: string;
@@ -40,8 +41,10 @@ export type JoseJwtConfig = {
   previousPublicKeys: Record<string, string>;
 };
 
+/** Issuer, audience, lifetime and active key identifier used for each issued token. */
 type TokenPolicy = Pick<JoseJwtConfig, "issuer" | "audience" | "ttlSeconds" | "activeKeyId">;
 
+/** JOSE adapter that signs RS256 access tokens and resolves verification keys from a trusted local map. */
 class JoseJwtTokenService implements IJwtTokenService {
   constructor(
     private readonly policy: TokenPolicy,
@@ -49,6 +52,7 @@ class JoseJwtTokenService implements IJwtTokenService {
     private readonly verificationKeys: ReadonlyMap<string, CryptoKey>,
   ) {}
 
+  /** {@inheritDoc application/interfaces/jwt-token-service!IJwtTokenService#signAccessToken} */
   async signAccessToken(claims: AccessTokenClaims) {
     const { sub, sid } = subjectClaims.parse(claims);
     const issuedAt = Math.floor(Date.now() / 1000);
@@ -63,6 +67,7 @@ class JoseJwtTokenService implements IJwtTokenService {
       .sign(this.signingKey);
   }
 
+  /** {@inheritDoc application/interfaces/jwt-token-service!IJwtTokenService#verifyAccessToken} */
   async verifyAccessToken(token: string): Promise<VerifiedAccessTokenClaims> {
     try {
       if (token.length > maximumTokenLength) throw new InvalidAccessTokenError();
@@ -100,6 +105,7 @@ class JoseJwtTokenService implements IJwtTokenService {
   }
 }
 
+/** Rejects RSA keys below the configured minimum modulus size. */
 function ensureStrongRsaKey(key: CryptoKey) {
   const modulusLength = "modulusLength" in key.algorithm ? key.algorithm.modulusLength : undefined;
   if (typeof modulusLength !== "number" || modulusLength < minimumModulusLength) {
@@ -108,6 +114,10 @@ function ensureStrongRsaKey(key: CryptoKey) {
   return key;
 }
 
+/**
+ * Imports trusted keys and verifies that the active public key matches the signing key.
+ * @throws Error if key material is invalid, too weak, duplicated or mismatched.
+ */
 export async function loadJoseJwtTokenService({
   privateKey,
   publicKey,

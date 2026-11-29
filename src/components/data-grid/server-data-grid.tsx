@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, type QueryKey } from "@tanstack/react-query";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { gridSearch, gridSearchMaxLength } from "@/application/validation/grid-query";
 import {
@@ -9,6 +9,7 @@ import {
   type GridFilters,
   type GridPage,
   type GridRequest,
+  type SortOrder,
 } from "@/types/data-grid";
 
 type Column<Row, SortField> = {
@@ -44,6 +45,7 @@ type GridLabels = Record<
   string
 >;
 
+/** Binds a bounded server query to table rendering or an alternate view of the same results. */
 type GridProps<Row, SortField extends string, Filters extends GridFilters> = {
   label: string;
   labels: GridLabels;
@@ -59,8 +61,21 @@ type GridProps<Row, SortField extends string, Filters extends GridFilters> = {
     request: GridRequest<SortField, Filters>,
     signal: AbortSignal,
   ) => Promise<GridPage<Row>>;
+  renderRows?: (rows: readonly Row[]) => ReactNode;
+  searchDelay?: number;
+  refetchOnWindowFocus?: boolean;
+  cellClassName?: string;
+  sorting?: {
+    fieldLabel: string;
+    directionLabel: string;
+    ascending: string;
+    descending: string;
+    fields: readonly { value: SortField; label: string }[];
+    onChange: (field: SortField, direction: SortOrder) => void;
+  };
 };
 
+/** Runs one bounded query and renders either the accessible table or a supplied view of the same page. */
 export function ServerDataGrid<Row, SortField extends string, Filters extends GridFilters>({
   label,
   labels,
@@ -73,6 +88,11 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
   refetchInterval,
   pageSizes = gridPageSizes,
   fetchPage,
+  renderRows,
+  searchDelay,
+  refetchOnWindowFocus,
+  cellClassName = "px-4 py-3",
+  sorting,
 }: GridProps<Row, SortField, Filters>) {
   const [request, setRequest] = useState(initialRequest);
   const [searchText, setSearchText] = useState(initialRequest.search);
@@ -81,16 +101,33 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
     queryFn: ({ signal }) => fetchPage(request, signal),
     staleTime: 15_000,
     refetchInterval,
+    refetchOnWindowFocus,
     retry: false,
   });
   const data = query.data;
   const format = new Intl.NumberFormat(locale);
   const lastPage = Math.max(1, data?.totalPages ?? 1);
 
+  useEffect(() => {
+    if (searchDelay === undefined) return;
+    const timer = window.setTimeout(() => {
+      const parsed = gridSearch.safeParse(searchText);
+      if (parsed.success)
+        setRequest((current) =>
+          current.search === parsed.data ? current : { ...current, search: parsed.data, page: 1 },
+        );
+    }, searchDelay);
+    return () => window.clearTimeout(timer);
+  }, [searchDelay, searchText]);
+
+  /** Applies the current search immediately and resets pagination only when the search changes. */
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = gridSearch.safeParse(searchText);
-    if (parsed.success) setRequest((current) => ({ ...current, search: parsed.data, page: 1 }));
+    if (parsed.success)
+      setRequest((current) =>
+        current.search === parsed.data ? current : { ...current, search: parsed.data, page: 1 },
+      );
   }
 
   function changePage(page: number) {
@@ -109,13 +146,20 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
     );
   }
 
-  function changeSort(sortBy: SortField) {
+  /** Applies a server sort and persists it when a caller provides a preference handler. */
+  function changeSort(
+    sortBy: SortField,
+    sortOrder: SortOrder = request.sortBy === sortBy && request.sortOrder === "asc"
+      ? "desc"
+      : "asc",
+  ) {
     setRequest((current) => ({
       ...current,
       page: 1,
       sortBy,
-      sortOrder: current.sortBy === sortBy && current.sortOrder === "asc" ? "desc" : "asc",
+      sortOrder,
     }));
+    sorting?.onChange(sortBy, sortOrder);
   }
 
   return (
@@ -171,6 +215,40 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
             )}
           </label>
         ))}
+        {sorting && (
+          <>
+            <label className="grid gap-1 text-sm font-medium">
+              {sorting.fieldLabel}
+              <select
+                className="control"
+                value={request.sortBy}
+                onChange={(event) => {
+                  const field = sorting.fields.find(({ value }) => value === event.target.value);
+                  if (field) changeSort(field.value, request.sortOrder);
+                }}
+              >
+                {sorting.fields.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              {sorting.directionLabel}
+              <select
+                className="control"
+                value={request.sortOrder}
+                onChange={(event) => {
+                  changeSort(request.sortBy, event.target.value === "desc" ? "desc" : "asc");
+                }}
+              >
+                <option value="asc">{sorting.ascending}</option>
+                <option value="desc">{sorting.descending}</option>
+              </select>
+            </label>
+          </>
+        )}
         <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>
           {labels.refresh}
         </Button>
@@ -182,72 +260,89 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
         tabIndex={0}
         className="overflow-x-auto rounded-lg border border-border bg-card"
       >
-        <table className="w-full min-w-[36rem] text-start text-sm">
-          <caption className="sr-only">{label}</caption>
-          <thead className="bg-muted">
-            <tr>
-              {columns.map((column) => {
-                const sortBy = column.sortBy;
-                const sorted = sortBy !== undefined && request.sortBy === sortBy;
-                return (
-                  <th
-                    key={column.key}
-                    scope="col"
-                    aria-sort={
-                      sorted
-                        ? request.sortOrder === "asc"
-                          ? "ascending"
-                          : "descending"
-                        : undefined
-                    }
-                    className="px-4 py-2 text-start font-semibold"
-                  >
-                    {sortBy === undefined ? (
-                      column.header
-                    ) : (
-                      <button
-                        type="button"
-                        className="min-h-9 rounded-sm text-start hover:underline"
-                        onClick={() => changeSort(sortBy)}
-                      >
-                        {column.header}
-                        {sorted && (
-                          <span aria-hidden="true" className="ms-1">
-                            {request.sortOrder === "asc" ? "↑" : "↓"}
-                          </span>
-                        )}
-                      </button>
-                    )}
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {query.isPending || query.isError || !data?.items.length ? (
+        {renderRows ? (
+          query.isPending || query.isError || !data?.items.length ? (
+            <p
+              role={query.isError ? "alert" : "status"}
+              className="p-6 text-center text-muted-foreground"
+            >
+              {query.isPending ? labels.loading : query.isError ? labels.error : labels.empty}
+            </p>
+          ) : (
+            renderRows(data.items)
+          )
+        ) : (
+          <table className="w-full min-w-[36rem] text-start text-sm">
+            <caption className="sr-only">{label}</caption>
+            <thead className="bg-muted">
               <tr>
-                <td
-                  colSpan={columns.length}
-                  className="px-4 py-8 text-center text-muted-foreground"
-                >
-                  <p role={query.isError ? "alert" : "status"}>
-                    {query.isPending ? labels.loading : query.isError ? labels.error : labels.empty}
-                  </p>
-                </td>
+                {columns.map((column) => {
+                  const sortBy = column.sortBy;
+                  const sorted = sortBy !== undefined && request.sortBy === sortBy;
+                  return (
+                    <th
+                      key={column.key}
+                      scope="col"
+                      aria-sort={
+                        sorted
+                          ? request.sortOrder === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : undefined
+                      }
+                      className="px-4 py-2 text-start font-semibold"
+                    >
+                      {sortBy === undefined ? (
+                        column.header
+                      ) : (
+                        <button
+                          type="button"
+                          className="min-h-9 rounded-sm text-start hover:underline"
+                          onClick={() => changeSort(sortBy)}
+                        >
+                          {column.header}
+                          {sorted && (
+                            <span aria-hidden="true" className="ms-1">
+                              {request.sortOrder === "asc" ? "↑" : "↓"}
+                            </span>
+                          )}
+                        </button>
+                      )}
+                    </th>
+                  );
+                })}
               </tr>
-            ) : (
-              data.items.map((row) => (
-                <tr key={rowKey(row)} className="border-t border-border/50">
-                  {columns.map((column) => (
-                    <td key={column.key} className="px-4 py-3">
-                      {column.cell(row)}
-                    </td>
-                  ))}
+            </thead>
+            <tbody>
+              {query.isPending || query.isError || !data?.items.length ? (
+                <tr>
+                  <td
+                    colSpan={columns.length}
+                    className="px-4 py-8 text-center text-muted-foreground"
+                  >
+                    <p role={query.isError ? "alert" : "status"}>
+                      {query.isPending
+                        ? labels.loading
+                        : query.isError
+                          ? labels.error
+                          : labels.empty}
+                    </p>
+                  </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                data.items.map((row) => (
+                  <tr key={rowKey(row)} className="border-t border-border/50">
+                    {columns.map((column) => (
+                      <td key={column.key} className={cellClassName}>
+                        {column.cell(row)}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        )}
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
         <p aria-live="polite">

@@ -3,35 +3,45 @@
     "id": 10,
     "name": "House Coffee",
     "category": "Coffee",
+    "categoryCode": "coffee",
+    "description": "A house blend for espresso or filter brewing.",
     "active": true,
-    "thumbnail": "/mock/orders/coffee.webp"
+    "published": true
   },
   {
     "id": 11,
     "name": "Single-Origin Coffee",
     "category": "Coffee",
+    "categoryCode": "coffee",
+    "description": "Single-origin beans with distinct roast options.",
     "active": true,
-    "thumbnail": "/mock/orders/coffee.webp"
+    "published": true
   },
   {
     "id": 20,
     "name": "Loose Leaf Tea",
     "category": "Tea",
+    "categoryCode": "tea",
+    "description": "Loose leaves for brewing by the cup or pot.",
     "active": true,
-    "thumbnail": "/mock/orders/tea.webp"
+    "published": true
   },
   {
     "id": 21,
     "name": "Herbal Tea",
     "category": "Tea",
+    "categoryCode": "herbal-tea",
+    "description": "A fragrant herbal infusion for hot or iced brewing.",
     "active": true,
-    "thumbnail": "/mock/orders/tea.webp"
+    "published": true
   },
   {
     "id": 30,
     "name": "Reusable Tin",
     "category": "Accessories",
+    "categoryCode": "accessories",
+    "description": "A reusable metal tin for storing coffee or loose tea.",
     "active": true,
-    "thumbnail": "/mock/orders/tin.webp"
+    "published": true
   }
 ]

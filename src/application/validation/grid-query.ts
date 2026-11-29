@@ -17,6 +17,7 @@ export const gridQueryFields = {
   sortOrder: z.enum(sortOrders).default("asc"),
 };
 
+/** Rejects unknown and repeated parameters before validating grid values and defaults. */
 export function parseGridQuery<Shape extends z.ZodRawShape>(
   schema: z.ZodObject<Shape>,
   params: Iterable<[string, string]>,

@@ -1,19 +1,21 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
-import { cache } from "react";
-import { createAuthenticationService } from "@/server/composition/authentication";
+import { canAccessStaffArea } from "@/application/services/account-access";
+import { getCurrentIdentity, identityDashboard } from "@/server/authorization/identity";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
-export const getStaffIdentity = cache(async () => {
-  const identity = await createAuthenticationService().getCurrentIdentity();
-  // Live session identities will need the staff authorization policy when it is implemented.
-  return identity?.source === "development" && identity.user.isActive ? identity : null;
-});
+/** Returns the current verified identity only if its active staff role permits area access. */
+export async function getStaffIdentity() {
+  const identity = await getCurrentIdentity();
+  return identity && canAccessStaffArea(identity.user) ? identity : null;
+}
 
+/** Returns the active staff identity or redirects to selection or the current account's own area. */
 export async function requireStaffPageIdentity() {
-  const identity = await getStaffIdentity();
+  const identity = await getCurrentIdentity();
   if (!identity) redirect("/auth/login");
+  if (!canAccessStaffArea(identity.user)) redirect(identityDashboard(identity.user));
   return identity;
 }

@@ -1,3 +1,4 @@
+/** Normalizes Persian and Arabic-Indic digits and the Arabic decimal separator for input parsing. */
 export function asciiDigits(value: string) {
   return value
     .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
