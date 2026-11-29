@@ -2,6 +2,9 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTypeScript from "eslint-config-next/typescript";
 import jsdoc from "eslint-plugin-jsdoc";
+import tsdoc from "./tsdoc.json" with { type: "json" };
+
+const projectTags = tsdoc.tagDefinitions.map(({ tagName }) => tagName.slice(1));
 
 const documentationContexts = [
   "TSInterfaceDeclaration",
@@ -16,17 +19,22 @@ export default defineConfig([
   ...nextVitals,
   ...nextTypeScript,
   {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ["src/**/*.{ts,tsx}", "scripts/**/*.cjs"],
     plugins: { jsdoc },
     settings: { jsdoc: { mode: "typescript", tagNamePreference: { typeParam: "typeParam" } } },
     rules: {
       "jsdoc/check-tag-names": [
         "error",
         {
-          definedTags: ["remarks"],
+          definedTags: ["remarks", ...projectTags],
           inlineTags: ["link", "linkcode", "linkplain", "tutorial", "inheritDoc"],
         },
       ],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
       "jsdoc/check-param-names": "error",
       "jsdoc/require-jsdoc": [
         "error",

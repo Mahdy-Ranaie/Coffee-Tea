@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/tsdoc/v0/tsdoc.schema.json",
+  "tagDefinitions": [
+    { "tagName": "@module", "syntaxKind": "block" },
+    { "tagName": "@serviceId", "syntaxKind": "block" },
+    { "tagName": "@refactor", "syntaxKind": "block", "allowMultiple": true },
+    { "tagName": "@techDebt", "syntaxKind": "block", "allowMultiple": true }
+  ]
+}

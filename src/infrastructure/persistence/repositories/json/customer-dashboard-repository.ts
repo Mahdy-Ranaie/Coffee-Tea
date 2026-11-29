@@ -1,10 +1,18 @@
+/**
+ * Provides customer-owned profile, order and invoice reads.
+ * @module customer-experience
+ */
+
 import "server-only";
 
 import type { ICustomerDashboardRepository } from "@/application/interfaces/customer-dashboard-repository";
 import type { JsonOrderStore } from "./order-store";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
-/** Projects the owned profile and externally visible orders from a single committed order snapshot. */
+/**
+ * Projects the owned profile and externally visible orders from a single committed order snapshot.
+ * @serviceId public-customer-experience
+ */
 export class JsonCustomerDashboardRepository implements ICustomerDashboardRepository {
   constructor(private readonly store: JsonOrderStore) {}
 

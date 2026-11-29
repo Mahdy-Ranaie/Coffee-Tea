@@ -1,3 +1,8 @@
+/**
+ * Provides classification of accounts and roles.
+ * @module accounts
+ */
+
 import type { AuthenticatedIdentity } from "@/application/dto/authentication";
 import type { IAccountTypeRepository } from "@/application/interfaces/account-type-repository";
 import {
@@ -14,7 +19,10 @@ const reservedRoleTypes = new Map<string, AccountType>([
   ["Customer", AccountType.CUSTOMER],
 ]);
 
-/** Resolves foreign keys to stable classifications before accounts can enter authorization policy. */
+/**
+ * Resolves foreign keys to stable classifications before accounts can enter authorization policy.
+ * @serviceId account-classification
+ */
 export class AccountClassificationService {
   constructor(private readonly accountTypes: IAccountTypeRepository) {}
 

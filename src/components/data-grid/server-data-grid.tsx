@@ -1,3 +1,8 @@
+/**
+ * Provides shared server-driven data grid.
+ * @module data-grid
+ */
+
 "use client";
 
 import { useQuery, type QueryKey } from "@tanstack/react-query";
@@ -85,7 +90,10 @@ type GridProps<Row, SortField extends string, Filters extends GridFilters> = {
   };
 };
 
-/** Runs one bounded query and renders either the accessible table or a supplied view of the same page. */
+/**
+ * Runs one bounded query and renders either the accessible table or a supplied view of the same page.
+ * @serviceId server-data-grid
+ */
 export function ServerDataGrid<Row, SortField extends string, Filters extends GridFilters>({
   label,
   labels,

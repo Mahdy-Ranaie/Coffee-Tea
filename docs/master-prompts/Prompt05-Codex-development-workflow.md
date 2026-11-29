@@ -1,6 +1,6 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.2 | 2026-11-29 | Development workflow
+Product Flow | Specification v0.0.3 | 2026-11-30 | Development workflow
 
 ## 1. Agent contract
 
@@ -8,9 +8,9 @@ Read AGENTS.md and use `PROJECT-INDEX.json` as the primary navigation and status
 
 Prioritize services under implementation, refactoring, testing or review. Read finalized service contracts when dependencies require them. Retrieve complete finalized implementations when necessary to investigate behavior, verify compatibility or make an approved change. Treat finalized status as a work status and evaluate defects on their evidence. Preserve contract compatibility and reopen finalized work when approved requirements affect it. Avoid repeatedly analyzing unrelated files.
 
-Keep index entries concise. Reuse stable service identifiers across refactors and keep repository-relative source paths accurate. Track implementation, persistence and documentation status separately. Synchronize the index with affected documentation during consolidated pre-commit preparation.
+Keep index entries concise. Reuse stable service identifiers across refactors and keep repository-relative source paths accurate. Track implementation, persistence, documentation and clean-code verification independently. Update affected tracking during development and reconcile accumulated changes during consolidated pre-commit preparation.
 
-Reuse confirmed answers; ask about material business, security or architectural ambiguity, decide minor implementation details independently and disclose them. Do not silently expand scope. Work in small testable increments; implement first, measure, refactor continuously. Apply the mandatory clean-code standard in section 9. Never claim tests, commit, push or deployment without actual evidence.
+Reuse confirmed answers; ask about material business, security or architectural ambiguity, decide minor implementation details independently and disclose them. Work in small testable increments under the lifecycle in section 10 and the clean-code standard in section 9. Never claim tests, commit, push or deployment without actual evidence.
 
 ## 2. Layering and security
 
@@ -32,11 +32,11 @@ Require meaningful TSDoc or JSDoc summaries using `/** ... */` for interfaces an
 
 Use Vitest for unit and integration tests and Playwright for browser tests. Test Zod limits, confirmation, cancellation, failure recovery, mutation without a full-page reload, responsive RTL/LTR, themes and keyboard interactions. Add tests for role changes, object ownership, login, FIFO and other business rules as those modules are introduced.
 
-Master prompt synchronization is a mandatory pre-commit quality gate for every branch. During active development, accumulate implementation, refactoring, bug fixes and requirement revisions without requiring prompt synchronization or DOCX regeneration after each task. Keep source-code documentation, interface summaries and TODO: Fake Data markers current throughout those iterations. This supersedes the previous per-task synchronization requirement.
+Master prompt synchronization is a mandatory pre-commit quality gate for every branch. During active development, record approved requirement changes when applicable and keep source documentation, tracking and TODO: Fake Data markers current. Consolidate broader documentation synchronization and DOCX regeneration at the gate. Source-code changes alone do not require master prompt edits or version increments.
 
 Before requesting owner approval to commit and push, complete one consolidated review of all changes since the previous commit.
 
-1. Review the Git diff against the latest approved requirements. Verify source documentation and TODO: Fake Data markers.
+1. Review the Git diff against the latest approved requirements. Verify clean-code compliance, source documentation, tracking tags, project-index references and TODO: Fake Data markers.
 2. Review `PROJECT-INDEX.json`, all five canonical Markdown master prompts it lists, AGENTS.md, README.md, CHANGELOG.md, `docs/FAKE-DATA-TRACKING.md`, and relevant architecture and use-case documents and migration drafts. Synchronize affected index entries, paths and statuses with affected documentation and record the accumulated changes in CHANGELOG.md. Distinguish approved requirements, implemented functionality, pending functionality and proposed architecture. Avoid duplicating requirements or adding unapproved business rules.
 3. Regenerate the DOCX copies with `node scripts/generate-master-prompts.cjs`. Verify with `node scripts/generate-master-prompts.cjs --check` and `npm run docs:check`.
 4. Run the applicable quality gates, including `npm ci`, formatting, documentation checks, lint, type checking, unit and integration tests, browser tests and the production build. Verify that credentials, secrets, real customer data and runtime files are excluded from the proposed commit.
@@ -80,9 +80,65 @@ For missing product images follow AGENTS.md and keep docs/MEDIA-FILES.md current
 
 ## 9. Mandatory project-wide clean-code standard
 
-Apply this standard to all new and modified first-party code across the project. Review finalized modules when undertaking a project-wide refactor. Keep the existing business rules, public contracts, security boundaries, dependency direction and user-visible behavior unless the owner approves a separate change.
+Apply this standard to all new and modified first-party code across the project. Its version is `0.0.2`, the Prompt05 version that introduced these rules. Advance the standard version when the rules themselves change. Keep the existing business rules, public contracts, security boundaries, dependency direction and user-visible behavior unless the owner approves a separate change.
 
 - Apply Single Responsibility and the other SOLID principles. Keep functions and components focused, separate business decisions from presentation and delivery, and follow section 2 for dependency injection. Keep closely related code together. Split modules when the responsibility or contract warrants it.
 - Choose names that explain what a value represents or what an operation does. Prefer clear arrow functions where suitable. Use guard clauses for invalid or exceptional cases when they clarify the main path. Remove unnecessary branching, duplicated decisions and dependencies. Reuse existing helpers and abstractions where they express the same behavior.
 - Keep strict TypeScript and reuse shared contracts at boundaries. Document intent, constraints and side effects with meaningful TSDoc or JSDoc as specified in section 4. Maintain fake-data markers under section 8.
 - Refactor in small, reviewable module-level changes. Run regression checks against the normal entry points, and report actual results, decisions, remaining work and blockers under section 4.
+
+## 10. Development lifecycle and affected files
+
+1. Read AGENTS.md and `PROJECT-INDEX.json`. Use the index to locate applicable approved prompt sections and supporting documents.
+2. Determine the affected files, modules, services, classes, components, methods and direct dependencies. Retrieve the relevant contracts and implementations. Read finalized dependency contracts as needed and retrieve complete finalized implementations when investigation, compatibility or the requested change requires them.
+3. Search the affected source scope for `@refactor` and `@techDebt`. Evaluate their relevance to the current task. Keep unrelated debt and verified implementations outside that scope.
+4. Implement the request under section 9. Review modified code, reuse existing implementations and refactor existing code or directly affected dependencies where the evidence justifies it.
+5. Maintain source documentation, tracking tags, the corresponding index entries and mandatory fake-data markers. Review and update related tests, then run applicable quality and regression checks. Record actual results, update verification status and continue to the next task.
+
+| File or area                              | Action                                                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| AGENTS.md and `PROJECT-INDEX.json`        | Read before development. Update affected tracking entries.                                    |
+| Canonical master prompts                  | Read applicable sections and record approved requirement changes. Preserve unrelated prompts. |
+| Source files and direct dependencies      | Review the affected scope and change or refactor where justified. Preserve unrelated files.   |
+| Source documentation and related tests    | Maintain comments and tags during implementation. Review, update and run relevant tests.      |
+| `docs/FAKE-DATA-TRACKING.md`              | Update when temporary implementations are affected.                                           |
+| Architecture guides and README.md         | Update affected architectural decisions and applicable user or developer instructions.        |
+| CHANGELOG.md and master prompt DOCX files | Synchronize during the consolidated pre-commit gate in section 4.                             |
+| Migration drafts and database             | Update drafts when required and preserve the database execution freeze.                       |
+
+Reopen finalized work when new requirements, defects, vulnerabilities, architecture or dependency changes, incompatible contracts, regression failures or approved technical debt justify it. Review and refactor within the affected scope for routine requests.
+
+## 11. Initial clean-code baseline
+
+Establish a one-time baseline across the entire first-party codebase, including finalized implementations. Check previous reviews, refactors and verification evidence and continue the unfinished or unverified work. Preserve behavior and review or refactor incrementally under section 9. Run applicable checks and regressions, and record the reviewed modules, evidence and limitations in the index. Subsequent comprehensive reviews or refactors require explicit owner request or approval. Routine development uses section 10.
+
+## 12. Source identification and verification tracking
+
+Use documentation comments on important services, repositories, classes, components, methods or workflows. Use stable identifiers already in the index and choose one declaration for each tracked identity. Keep trivial functions and private helpers free of incidental tags. Mutable verification status belongs in the index.
+
+| Tag           | Use                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `@module`     | Stable functional module name in the leading file-level documentation comment.                                                         |
+| `@serviceId`  | Existing `PROJECT-INDEX.json` identifier on the representative declaration for the tracked service or module.                          |
+| `@refactor`   | Unique identifier for a specific outstanding refactoring requirement, listed under the owning entry.                                   |
+| `@techDebt`   | Concrete description of a known limitation. Pair it with the refactoring identifier when the limitation calls for tracked refactoring. |
+| `@see`        | Reference to a related contract or implementation.                                                                                     |
+| `@deprecated` | Implementation scheduled for replacement. Document the replacement when known.                                                         |
+
+For example, a catalog service can declare `@module catalog` in its file header and `@serviceId uc-004-product-catalog` on the service. Use `@refactor REF-001` on the method that owns an outstanding requirement, with `@techDebt` describing the limitation. Continue using the exact fake-data markers and removal conditions in section 8.
+
+Extend existing index entries with `module` and a `cleanCode` object containing `status`, `standardVersion` and `openRefactors`. Use the existing `id`, `title`, `sourcePaths`, `contracts`, `dependencies` and `tests` to locate and verify tracked implementations. Use repository-relative paths and group cohesive files by directory where appropriate. Record shared initial review evidence under `cleanCodeBaseline` and record specific verification limitations in `cleanCode.limitations`. Track at a meaningful service or module level. Keep ESLint, TSDoc, TypeDoc and the project-index check compatible with the conventions. Run `npm run docs:code:check` to validate the index and source references together with the code documentation.
+
+| Clean-code status | Meaning                                                                |
+| ----------------- | ---------------------------------------------------------------------- |
+| `UNREVIEWED`      | Existing implementation awaits review.                                 |
+| `IN_PROGRESS`     | Review or refactoring is underway.                                     |
+| `NEEDS_REVIEW`    | Changes or outstanding verification require review.                    |
+| `NEEDS_REFACTOR`  | A specific refactoring requirement exists.                             |
+| `VERIFIED`        | Review and applicable verification passed under the recorded standard. |
+
+During the baseline, move from `UNREVIEWED` through `IN_PROGRESS` to `VERIFIED` when supported by evidence. During later work, keep unaffected `VERIFIED` entries, move affected entries to `NEEDS_REVIEW` when earlier evidence is insufficient, and use `NEEDS_REFACTOR` when a necessary refactor is identified. Use `IN_PROGRESS` during implementation. Return to `VERIFIED` after review and applicable checks pass. Record failed or unexecuted required checks and leave verification open. After successful correction and verification, remove the resolved `@refactor` tag, the associated `@techDebt` and the index reference together.
+
+## 13. Development reporting
+
+Report affected modules and services, new, modified and refactored files, relevant dependencies reviewed, resolved refactoring IDs, remaining technical debt, updated verification status, actual checks, architectural decisions, limitations and blockers. Keep routine reports concise and use the consolidated delivery gate in section 4 before requesting approval to commit and push.

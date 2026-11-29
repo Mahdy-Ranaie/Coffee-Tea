@@ -1,3 +1,8 @@
+/**
+ * Provides access-token issuance and verification.
+ * @module session-authentication
+ */
+
 import "server-only";
 
 import { SignJWT, importPKCS8, importSPKI, jwtVerify } from "jose";
@@ -44,7 +49,10 @@ export type JoseJwtConfig = {
 /** Issuer, audience, lifetime and active key identifier used for each issued token. */
 type TokenPolicy = Pick<JoseJwtConfig, "issuer" | "audience" | "ttlSeconds" | "activeKeyId">;
 
-/** JOSE adapter that signs RS256 access tokens and resolves verification keys from a trusted local map. */
+/**
+ * JOSE adapter that signs RS256 access tokens and resolves verification keys from a trusted local map.
+ * @serviceId session-authentication
+ */
 class JoseJwtTokenService implements IJwtTokenService {
   constructor(
     private readonly policy: TokenPolicy,

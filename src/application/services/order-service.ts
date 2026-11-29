@@ -1,3 +1,8 @@
+/**
+ * Provides seller and administrator order workflows.
+ * @module orders
+ */
+
 import { AccountType } from "@/domain/entities/account";
 import type {
   CustomerQuery,
@@ -211,7 +216,10 @@ function saveInvoice(
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
-/** Enforces order ownership and workflow rules across seller drafts and staff fulfillment. */
+/**
+ * Enforces order ownership and workflow rules across seller drafts and staff fulfillment.
+ * @serviceId seller-orders
+ */
 export class OrderService {
   constructor(
     private readonly readers: (ownerId: number | null) => IOrderReadRepository,
