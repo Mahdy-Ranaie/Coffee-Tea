@@ -4,7 +4,7 @@ import { OrderError } from "@/domain/errors/order-error";
 import { quantityScale, roundAmount } from "@/domain/services/order-arithmetic";
 
 /** Selects received, unexpired positive allocations for the seller and orders them by receipt time, batch ID and allocation ID. */
-function eligible(
+function eligibleAllocations(
   catalog: OrderCatalog,
   allocations: SellerAllocation[],
   sellerId: number,
@@ -24,9 +24,9 @@ function eligible(
   return allocations
     .flatMap((allocation) => {
       const batch = batches.get(allocation.batchId);
-      return batch && allocation.sellerId === sellerId && BigInt(allocation.remainingMilli) > 0n
-        ? [{ batch, allocation }]
-        : [];
+      if (!batch || allocation.sellerId !== sellerId || BigInt(allocation.remainingMilli) <= 0n)
+        return [];
+      return [{ batch, allocation }];
     })
     .sort(
       (a, b) =>
@@ -44,7 +44,7 @@ export function availableStock(
   variantId: number,
   at: string,
 ) {
-  return eligible(catalog, allocations, sellerId, variantId, at).reduce(
+  return eligibleAllocations(catalog, allocations, sellerId, variantId, at).reduce(
     (sum, row) => sum + BigInt(row.allocation.remainingMilli),
     0n,
   );
@@ -69,17 +69,16 @@ export function orderShortages(
   }
   return [...required].flatMap(([variantId, item]) => {
     const available = availableStock(catalog, allocations, sellerId, variantId, at);
-    return available < item.quantity
-      ? [
-          {
-            variantId,
-            sku: item.sku,
-            baseUnit: item.baseUnit,
-            requiredMilli: String(item.quantity),
-            availableMilli: String(available),
-          },
-        ]
-      : [];
+    if (available >= item.quantity) return [];
+    return [
+      {
+        variantId,
+        sku: item.sku,
+        baseUnit: item.baseUnit,
+        requiredMilli: String(item.quantity),
+        availableMilli: String(available),
+      },
+    ];
   });
 }
 
@@ -106,7 +105,7 @@ export function deductFifo(
   }
   for (const line of items) {
     let outstanding = BigInt(line.baseQuantityMilli);
-    for (const { batch, allocation } of eligible(
+    for (const { batch, allocation } of eligibleAllocations(
       catalog,
       state.allocations,
       sellerId,

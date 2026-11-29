@@ -1,5 +1,12 @@
 {
   "schemaVersion": 1,
+  "canonicalPromptVersions": {
+    "prompt01": "0.0.1",
+    "prompt02": "0.0.1",
+    "prompt03": "0.0.1",
+    "prompt04": "0.0.1",
+    "prompt05": "0.0.2"
+  },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
     "prompt02": "docs/master-prompts/Prompt02-Reference-design.md",

@@ -1,6 +1,6 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.1 | 2026-11-28 | Proposed baseline for owner review
+Product Flow | Specification v0.0.2 | 2026-11-29 | Development workflow
 
 ## 1. Agent contract
 
@@ -10,7 +10,7 @@ Prioritize services under implementation, refactoring, testing or review. Read f
 
 Keep index entries concise. Reuse stable service identifiers across refactors and keep repository-relative source paths accurate. Track implementation, persistence and documentation status separately. Synchronize the index with affected documentation during consolidated pre-commit preparation.
 
-Reuse confirmed answers; ask about material business, security or architectural ambiguity, decide minor implementation details independently and disclose them. Do not silently expand scope. Work in small testable increments; implement first, measure, refactor continuously. Keep source clean, SOLID, modular and typed; prefer clear arrow functions where suitable, avoid unnecessary dependencies/duplication. Never claim tests, commit, push or deployment without actual evidence.
+Reuse confirmed answers; ask about material business, security or architectural ambiguity, decide minor implementation details independently and disclose them. Do not silently expand scope. Work in small testable increments; implement first, measure, refactor continuously. Apply the mandatory clean-code standard in section 9. Never claim tests, commit, push or deployment without actual evidence.
 
 ## 2. Layering and security
 
@@ -77,3 +77,12 @@ During final database integration, search the full project for `TODO: Fake Data`
 The local order implementation keeps seed JSON read-only and publishes new mutable JSON generations through `JsonUnitOfWork`. Each generation is staged fully before publication, and concurrent conflicts are retried against the latest snapshot. Keep writes behind the application interfaces and run validation and authorization on the server. Use explicitly selected Development Admin, Seller A and Seller B browser sessions to verify management and ownership boundaries.
 
 For missing product images follow AGENTS.md and keep docs/MEDIA-FILES.md current. Test that placeholders and hidden images preserve catalog and order functionality.
+
+## 9. Mandatory project-wide clean-code standard
+
+Apply this standard to all new and modified first-party code across the project. Review finalized modules when undertaking a project-wide refactor. Keep the existing business rules, public contracts, security boundaries, dependency direction and user-visible behavior unless the owner approves a separate change.
+
+- Apply Single Responsibility and the other SOLID principles. Keep functions and components focused, separate business decisions from presentation and delivery, and follow section 2 for dependency injection. Keep closely related code together. Split modules when the responsibility or contract warrants it.
+- Choose names that explain what a value represents or what an operation does. Prefer clear arrow functions where suitable. Use guard clauses for invalid or exceptional cases when they clarify the main path. Remove unnecessary branching, duplicated decisions and dependencies. Reuse existing helpers and abstractions where they express the same behavior.
+- Keep strict TypeScript and reuse shared contracts at boundaries. Document intent, constraints and side effects with meaningful TSDoc or JSDoc as specified in section 4. Maintain fake-data markers under section 8.
+- Refactor in small, reviewable module-level changes. Run regression checks against the normal entry points, and report actual results, decisions, remaining work and blockers under section 4.

@@ -58,6 +58,91 @@ const densityClasses = {
   [CatalogDensity.Spacious]: "px-5 py-5",
 };
 
+/** Builds the grid columns for the selected display fields without altering the catalog query. */
+function catalogColumns(
+  locale: Locale,
+  preferences: CatalogPreferences,
+  audience: CatalogMode["audience"],
+  onAdd?: AddCatalogItem,
+) {
+  const labels = getCatalogMessages(locale);
+  const { fields } = preferences;
+  return [
+    {
+      key: "name",
+      header: labels.name,
+      sortBy: "name" as const,
+      cell: (item: CatalogRow) => (
+        <div className="min-w-36 space-y-2">
+          <CatalogImage item={item} preferences={preferences} />
+          <p>
+            <strong className="block">{item.name}</strong>
+            {item.variantName}
+          </p>
+        </div>
+      ),
+    },
+    ...(fields.includes("sku")
+      ? [
+          {
+            key: "sku",
+            header: labels.sku,
+            sortBy: "sku" as const,
+            cell: (item: CatalogRow) => <bdi>{item.sku}</bdi>,
+          },
+        ]
+      : []),
+    ...(fields.includes("description")
+      ? [
+          {
+            key: "description",
+            header: labels.description,
+            cell: (item: CatalogRow) => item.description,
+          },
+        ]
+      : []),
+    ...(fields.includes("category")
+      ? [
+          {
+            key: "category",
+            header: labels.category,
+            sortBy: "category" as const,
+            cell: (item: CatalogRow) => item.category,
+          },
+        ]
+      : []),
+    ...(fields.includes("price")
+      ? [
+          {
+            key: "price",
+            header: labels.price,
+            sortBy: "price" as const,
+            cell: (item: CatalogRow) => <CatalogPrice item={item} locale={locale} />,
+          },
+        ]
+      : []),
+    ...(fields.includes("availability")
+      ? [
+          {
+            key: "stock",
+            header: audience === "selection" ? labels.stock : labels.availability,
+            sortBy: audience === "selection" ? ("stock" as const) : undefined,
+            cell: (item: CatalogRow) => <CatalogAvailability item={item} locale={locale} />,
+          },
+        ]
+      : []),
+    ...(onAdd
+      ? [
+          {
+            key: "add",
+            header: getOrderMessages(locale).add,
+            cell: (item: CatalogRow) => <CatalogAdd item={item} locale={locale} onAdd={onAdd} />,
+          },
+        ]
+      : []),
+  ];
+}
+
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Keeps the shared server query mounted as layouts or media preferences change. */
 export function ProductCatalog({
@@ -76,7 +161,6 @@ export function ProductCatalog({
   const saved = useRef(initialPreferences);
   const labels = getCatalogMessages(locale);
   const grid = getMessages(locale).grid;
-  const fields = preferences.fields;
   const allowedSorts = productSorts.filter(
     (field) => field !== "stock" || audience === "selection",
   );
@@ -161,82 +245,7 @@ export function ProductCatalog({
                 <CatalogViews rows={rows} locale={locale} preferences={preferences} onAdd={onAdd} />
               )
         }
-        columns={[
-          {
-            key: "name",
-            header: labels.name,
-            sortBy: "name",
-            cell: (item) => (
-              <div className="min-w-36 space-y-2">
-                <CatalogImage item={item} preferences={preferences} />
-                <p>
-                  <strong className="block">{item.name}</strong>
-                  {item.variantName}
-                </p>
-              </div>
-            ),
-          },
-          ...(fields.includes("sku")
-            ? [
-                {
-                  key: "sku",
-                  header: labels.sku,
-                  sortBy: "sku" as const,
-                  cell: (item: CatalogRow) => <bdi>{item.sku}</bdi>,
-                },
-              ]
-            : []),
-          ...(fields.includes("description")
-            ? [
-                {
-                  key: "description",
-                  header: labels.description,
-                  cell: (item: CatalogRow) => item.description,
-                },
-              ]
-            : []),
-          ...(fields.includes("category")
-            ? [
-                {
-                  key: "category",
-                  header: labels.category,
-                  sortBy: "category" as const,
-                  cell: (item: CatalogRow) => item.category,
-                },
-              ]
-            : []),
-          ...(fields.includes("price")
-            ? [
-                {
-                  key: "price",
-                  header: labels.price,
-                  sortBy: "price" as const,
-                  cell: (item: CatalogRow) => <CatalogPrice item={item} locale={locale} />,
-                },
-              ]
-            : []),
-          ...(fields.includes("availability")
-            ? [
-                {
-                  key: "stock",
-                  header: audience === "selection" ? labels.stock : labels.availability,
-                  sortBy: audience === "selection" ? ("stock" as const) : undefined,
-                  cell: (item: CatalogRow) => <CatalogAvailability item={item} locale={locale} />,
-                },
-              ]
-            : []),
-          ...(onAdd
-            ? [
-                {
-                  key: "add",
-                  header: getOrderMessages(locale).add,
-                  cell: (item: CatalogRow) => (
-                    <CatalogAdd item={item} locale={locale} onAdd={onAdd} />
-                  ),
-                },
-              ]
-            : []),
-        ]}
+        columns={catalogColumns(locale, preferences, audience, onAdd)}
       />
     </div>
   );

@@ -45,6 +45,16 @@ type GridLabels = Record<
   string
 >;
 
+/** Validates a search and resets the page only when the normalized term changes. */
+function applySearch<SortField extends string, Filters extends GridFilters>(
+  request: GridRequest<SortField, Filters>,
+  input: string,
+) {
+  const result = gridSearch.safeParse(input);
+  if (!result.success || request.search === result.data) return request;
+  return { ...request, search: result.data, page: 1 };
+}
+
 /** Binds a bounded server query to table rendering or an alternate view of the same results. */
 type GridProps<Row, SortField extends string, Filters extends GridFilters> = {
   label: string;
@@ -111,11 +121,7 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
   useEffect(() => {
     if (searchDelay === undefined) return;
     const timer = window.setTimeout(() => {
-      const parsed = gridSearch.safeParse(searchText);
-      if (parsed.success)
-        setRequest((current) =>
-          current.search === parsed.data ? current : { ...current, search: parsed.data, page: 1 },
-        );
+      setRequest((current) => applySearch(current, searchText));
     }, searchDelay);
     return () => window.clearTimeout(timer);
   }, [searchDelay, searchText]);
@@ -123,11 +129,7 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
   /** Applies the current search immediately and resets pagination only when the search changes. */
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = gridSearch.safeParse(searchText);
-    if (parsed.success)
-      setRequest((current) =>
-        current.search === parsed.data ? current : { ...current, search: parsed.data, page: 1 },
-      );
+    setRequest((current) => applySearch(current, searchText));
   }
 
   function changePage(page: number) {

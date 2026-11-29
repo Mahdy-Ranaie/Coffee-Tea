@@ -20,12 +20,8 @@ export async function requireOrderApiActor(): Promise<OrderActor> {
 /** Requires staff identity and hides the order page if the requested role is unavailable. */
 export async function requireOrderPageActor(access: "sell" | "manage" | "view") {
   const { user } = await requireStaffPageIdentity();
-  const permitted =
-    access === "sell"
-      ? canSell(user)
-      : access === "manage"
-        ? canManageOrders(user)
-        : canSell(user) || canManageOrders(user);
-  if (!permitted) notFound();
-  return user;
+  if (access === "sell" && canSell(user)) return user;
+  if (access === "manage" && canManageOrders(user)) return user;
+  if (access === "view" && (canSell(user) || canManageOrders(user))) return user;
+  notFound();
 }

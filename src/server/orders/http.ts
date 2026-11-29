@@ -69,12 +69,10 @@ export function orderId(id: string) {
 /** Accepts JSON mutation bodies and rejects a foreign Origin header when one is supplied. */
 export async function orderBody(request: Request): Promise<unknown> {
   const origin = request.headers.get("origin");
-  if (
-    origin &&
-    origin !== new URL(request.url).origin &&
-    origin !== new URL(request.url).protocol + "//" + request.headers.get("host")
-  ) {
-    throw new OrderError("FORBIDDEN");
+  if (origin) {
+    const url = new URL(request.url);
+    const hostOrigin = url.protocol + "//" + request.headers.get("host");
+    if (origin !== url.origin && origin !== hostOrigin) throw new OrderError("FORBIDDEN");
   }
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") {
     throw new OrderError("INVALID_INPUT");
