@@ -24,11 +24,16 @@ function createOrderStore() {
   );
 }
 
+/** Supplies the UTC timestamp used by both order fulfillment and catalog availability. */
+function nowUtc() {
+  return new Date().toISOString();
+}
+
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Binds all catalog audiences to the shared product and order catalog adapter. */
 export function createProductCatalogService() {
   return new ProductCatalogService(
-    new JsonOrderCatalogRepository(createOrderStore(), () => new Date().toISOString()),
+    new JsonOrderCatalogRepository(createOrderStore(), nowUtc),
     process.env.PUBLIC_CATALOG_PRICE_LIST ?? "retail",
   );
 }
@@ -37,15 +42,14 @@ export function createProductCatalogService() {
 /** Binds order ports to a shared runtime snapshot store and the configured shop clock. */
 export function createOrderService() {
   const store = createOrderStore();
-  const now = () => new Date().toISOString();
   const timeZone = getShopTimeZone();
   const readUsers = createAccountReader();
   return new OrderService(
     (ownerId) => new JsonOrderReadRepository(store, ownerId, timeZone, readUsers),
-    new JsonOrderCatalogRepository(store, now),
+    new JsonOrderCatalogRepository(store, nowUtc),
     new JsonUnitOfWork(store),
     new OrderPricingService(),
-    now,
+    nowUtc,
   );
 }
 

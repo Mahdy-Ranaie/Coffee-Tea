@@ -10,6 +10,11 @@ import { canSell } from "@/application/services/order-service";
 import { OrderError } from "@/domain/errors/order-error";
 import type { GridPage } from "@/types/data-grid";
 
+/** Rejects exact-stock sorting before an audience-safe catalog query runs. */
+function requireCustomerSafeSort(query: CatalogQuery) {
+  if (query.sortBy === "stock") throw new OrderError("FORBIDDEN");
+}
+
 /** Projects a public or presentation page without internal allocation, pricing source or unit conversion fields. */
 function customerPage(page: GridPage<SellerCatalogItem>): GridPage<CustomerCatalogItem> {
   return {
@@ -44,7 +49,7 @@ export class ProductCatalogService implements IProductCatalogService {
 
   /** {@inheritDoc application/interfaces/product-catalog-service!IProductCatalogService#browse} */
   async browse(query: CatalogQuery) {
-    if (query.sortBy === "stock") throw new OrderError("FORBIDDEN");
+    requireCustomerSafeSort(query);
     return customerPage(
       await this.repository.findCatalog({ priceList: this.publicPriceList }, query),
     );
@@ -58,7 +63,7 @@ export class ProductCatalogService implements IProductCatalogService {
 
   /** {@inheritDoc application/interfaces/product-catalog-service!IProductCatalogService#present} */
   async present(actor: OrderActor, customerId: number, query: CatalogQuery) {
-    if (query.sortBy === "stock") throw new OrderError("FORBIDDEN");
+    requireCustomerSafeSort(query);
     return customerPage(await this.select(actor, customerId, query));
   }
 }

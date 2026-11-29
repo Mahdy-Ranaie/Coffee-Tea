@@ -20,9 +20,13 @@ const processRegistry = globalThis as typeof globalThis & {
 
 /** Converts a well-formed browser token to the registry key. */
 function sessionKey(token?: string) {
-  return token && /^[A-Za-z0-9_-]{43}$/.test(token)
-    ? createHash("sha256").update(token).digest("hex")
-    : undefined;
+  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return undefined;
+  return hashToken(token);
+}
+
+/** Derives the opaque registry key without retaining the browser credential. */
+function hashToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
 }
 
 /** Creates an opaque session and invalidates the previous credential from this browser. */
@@ -35,7 +39,7 @@ export function replaceDevelopmentSession(userId: number, previousToken?: string
   const previous = sessionKey(previousToken);
   if (previous) sessions.delete(previous);
   const token = randomBytes(32).toString("base64url");
-  sessions.set(createHash("sha256").update(token).digest("hex"), {
+  sessions.set(hashToken(token), {
     userId,
     expiresAt: now + developmentSessionSeconds * 1000,
   });
