@@ -1,0 +1,5 @@
+-- Milestone 01 foundation checkpoint
+-- Purpose: document the schema baseline for the foundation and its in-memory architecture refactor.
+-- Dependencies: none. SQL Server and Prisma are reserved for later milestones.
+-- Proposed schema changes: none. This draft contains only comments.
+-- Migration execution is frozen pending explicit owner approval of the final design and execution.

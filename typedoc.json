@@ -1,0 +1,17 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "Product Flow code reference",
+  "entryPoints": [
+    "src/application",
+    "src/domain",
+    "src/infrastructure",
+    "src/server",
+    "src/lib",
+    "src/types"
+  ],
+  "entryPointStrategy": "expand",
+  "out": "docs/api-reference",
+  "readme": "none",
+  "excludePrivate": true,
+  "treatWarningsAsErrors": true
+}

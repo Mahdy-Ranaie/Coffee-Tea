@@ -1,0 +1,11 @@
+package-lock.json
+.next/
+.cache/
+data/runtime/
+coverage/
+playwright-report/
+test-results/
+next-env.d.ts
+docs/master-prompts/*.docx
+docs/api-reference/
+scripts/generate-master-prompts.cjs

@@ -25,6 +25,7 @@ function generate(md){
   return zip([['[Content_Types].xml',types],['_rels/.rels',rels('officeDocument','word/document.xml')],['word/document.xml',document],['word/styles.xml',styles],['word/_rels/document.xml.rels',rels('styles','styles.xml')]]);
 }
 for(const file of fs.readdirSync(folder).filter(f=>/^Prompt0[1-5]-.*\.md$/.test(f)).sort()){
-  const target=path.join(folder,file.replace(/\.md$/,'.docx')), data=generate(fs.readFileSync(path.join(folder,file),'utf8'));
+  const markdown = fs.readFileSync(path.join(folder, file), 'utf8').replace(/\r\n/g, '\n');
+  const target=path.join(folder,file.replace(/\.md$/,'.docx')), data=generate(markdown);
   if(process.argv.includes('--check')){if(!fs.existsSync(target)||!fs.readFileSync(target).equals(data)){console.error('Out of sync: '+file);process.exitCode=1;}}else fs.writeFileSync(target,data);
 }

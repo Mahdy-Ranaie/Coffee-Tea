@@ -1,0 +1,35 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const baseURL = "http://127.0.0.1:3100";
+
+export default defineConfig({
+  testDir: "./tests/e2e",
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 2 : undefined,
+  use: { baseURL, trace: "retain-on-failure", channel: process.env.PLAYWRIGHT_CHANNEL },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: [
+    {
+      command: "npm run start -- --hostname 127.0.0.1 --port 3100",
+      url: baseURL,
+      env: {
+        NODE_ENV: "production",
+        DEV_AUTH_ENABLED: "true",
+      },
+      timeout: 60_000,
+    },
+    {
+      command: "npm run dev -- --port 3101",
+      url: "http://127.0.0.1:3101",
+      env: {
+        NODE_ENV: "development",
+        DEV_AUTH_ENABLED: "true",
+        PRODUCT_FLOW_ORDER_DATA_DIR: ".cache/playwright-orders-" + process.pid,
+        ORDER_REFRESH_INTERVAL_MS: "1000",
+        PRODUCT_FLOW_PLAYWRIGHT_DEV: "1",
+      },
+      timeout: 60_000,
+    },
+  ],
+});

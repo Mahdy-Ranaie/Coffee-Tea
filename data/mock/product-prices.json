@@ -1,0 +1,416 @@
+[
+  {
+    "variantId": 101,
+    "unitId": "kg",
+    "priceList": "retail",
+    "amount": "900000"
+  },
+  {
+    "variantId": 101,
+    "unitId": "kg",
+    "priceList": "wholesale",
+    "amount": "810000"
+  },
+  {
+    "variantId": 101,
+    "unitId": "g",
+    "priceList": "retail",
+    "amount": "900"
+  },
+  {
+    "variantId": 101,
+    "unitId": "g",
+    "priceList": "wholesale",
+    "amount": "810"
+  },
+  {
+    "variantId": 101,
+    "unitId": "pack",
+    "priceList": "retail",
+    "amount": "225000"
+  },
+  {
+    "variantId": 101,
+    "unitId": "pack",
+    "priceList": "wholesale",
+    "amount": "202500"
+  },
+  {
+    "variantId": 102,
+    "unitId": "kg",
+    "priceList": "retail",
+    "amount": "940000"
+  },
+  {
+    "variantId": 102,
+    "unitId": "kg",
+    "priceList": "wholesale",
+    "amount": "846000"
+  },
+  {
+    "variantId": 102,
+    "unitId": "g",
+    "priceList": "retail",
+    "amount": "940"
+  },
+  {
+    "variantId": 102,
+    "unitId": "g",
+    "priceList": "wholesale",
+    "amount": "846"
+  },
+  {
+    "variantId": 102,
+    "unitId": "pack",
+    "priceList": "retail",
+    "amount": "235000"
+  },
+  {
+    "variantId": 102,
+    "unitId": "pack",
+    "priceList": "wholesale",
+    "amount": "211500"
+  },
+  {
+    "variantId": 103,
+    "unitId": "kg",
+    "priceList": "retail",
+    "amount": "980000"
+  },
+  {
+    "variantId": 103,
+    "unitId": "kg",
+    "priceList": "wholesale",
+    "amount": "882000"
+  },
+  {
+    "variantId": 103,
+    "unitId": "g",
+    "priceList": "retail",
+    "amount": "980"
+  },
+  {
+    "variantId": 103,
+    "unitId": "g",
+    "priceList": "wholesale",
+    "amount": "882"
+  },
+  {
+    "variantId": 103,
+    "unitId": "pack",
+    "priceList": "retail",
+    "amount": "245000"
+  },
+  {
+    "variantId": 103,
+    "unitId": "pack",
+    "priceList": "wholesale",
+    "amount": "220500"
+  },
+  {
+    "variantId": 104,
+    "unitId": "kg",
+    "priceList": "retail",
+    "amount": "1020000"
+  },
+  {
+    "variantId": 104,
+    "unitId": "kg",
+    "priceList": "wholesale",
+    "amount": "918000"
+  },
+  {
+    "variantId": 104,
+    "unitId": "g",
+    "priceList": "retail",
+    "amount": "1020"
+  },
+  {
+    "variantId": 104,
+    "unitId": "g",
+    "priceList": "wholesale",
+    "amount": "918"
+  },
+  {
+    "variantId": 104,
+    "unitId": "pack",
+    "priceList": "retail",
+    "amount": "255000"
+  },
+  {
+    "variantId": 104,
+    "unitId": "pack",
+    "priceList": "wholesale",
+    "amount": "229500"
+  },
+  {
+    "variantId": 105,
+    "unitId": "kg",
+    "priceList": "retail",
+    "amount": "1060000"
+  },
+  {
+    "variantId": 105,
+    "unitId": "kg",
+    "priceList": "wholesale",
+    "amount": "954000"
+  },
+  {
+    "variantId": 105,
+    "unitId": "g",
+    "priceList": "retail",
+    "amount": "1060"
+  },
+  {
+    "variantId": 105,
+    "unitId": "g",
+    "priceList": "wholesale",
+    "amount": "954"
+  },
+  {
+    "variantId": 105,
+    "unitId": "pack",
+    "priceList": "retail",
+    "amount": "265000"
+  },
+  {
+    "variantId": 105,
+    "unitId": "pack",
+    "priceList": "wholesale",
+    "amount": "238500"
+  },
+  {
+    "variantId": 106,
+    "unitId": "kg",
+    "priceList": "retail",
+    "amount": "1100000"
+  },
+  {
+    "variantId": 106,
+    "unitId": "kg",
+    "priceList": "wholesale",
+    "amount": "990000"
+  },
+  {
+    "variantId": 106,
+    "unitId": "g",
+    "priceList": "retail",
+    "amount": "1100"
+  },
+  {
+    "variantId": 106,
+    "unitId": "g",
+    "priceList": "wholesale",
+    "amount": "990"
+  },
+  {
+    "variantId": 106,
+    "unitId": "pack",
+    "priceList": "retail",
+    "amount": "275000"
+  },
+  {
+    "variantId": 106,
+    "unitId": "pack",
+    "priceList": "wholesale",
+    "amount": "247500"
+  },
+  {
+    "variantId": 107,
+    "unitId": "kg",
+    "priceList": "retail",
+    "amount": "1140000"
+  },
+  {
+    "variantId": 107,
+    "unitId": "kg",
+    "priceList": "wholesale",
+    "amount": "1026000"
+  },
+  {
+    "variantId": 107,
+    "unitId": "g",
+    "priceList": "retail",
+    "amount": "1140"
+  },
+  {
+    "variantId": 107,
+    "unitId": "g",
+    "priceList": "wholesale",
+    "amount": "1026"
+  },
+  {
+    "variantId": 107,
+    "unitId": "pack",
+    "priceList": "retail",
+    "amount": "285000"
+  },
+  {
+    "variantId": 107,
+    "unitId": "pack",
+    "priceList": "wholesale",
+    "amount": "256500"
+  },
+  {
+    "variantId": 108,
+    "unitId": "kg",
+    "priceList": "retail",
+    "amount": "1180000"
+  },
+  {
+    "variantId": 108,
+    "unitId": "kg",
+    "priceList": "wholesale",
+    "amount": "1062000"
+  },
+  {
+    "variantId": 108,
+    "unitId": "g",
+    "priceList": "retail",
+    "amount": "1180"
+  },
+  {
+    "variantId": 108,
+    "unitId": "g",
+    "priceList": "wholesale",
+    "amount": "1062"
+  },
+  {
+    "variantId": 108,
+    "unitId": "pack",
+    "priceList": "retail",
+    "amount": "295000"
+  },
+  {
+    "variantId": 108,
+    "unitId": "pack",
+    "priceList": "wholesale",
+    "amount": "265500"
+  },
+  {
+    "variantId": 109,
+    "unitId": "kg",
+    "priceList": "retail",
+    "amount": "1220000"
+  },
+  {
+    "variantId": 109,
+    "unitId": "kg",
+    "priceList": "wholesale",
+    "amount": "1098000"
+  },
+  {
+    "variantId": 109,
+    "unitId": "g",
+    "priceList": "retail",
+    "amount": "1220"
+  },
+  {
+    "variantId": 109,
+    "unitId": "g",
+    "priceList": "wholesale",
+    "amount": "1098"
+  },
+  {
+    "variantId": 109,
+    "unitId": "pack",
+    "priceList": "retail",
+    "amount": "305000"
+  },
+  {
+    "variantId": 109,
+    "unitId": "pack",
+    "priceList": "wholesale",
+    "amount": "274500"
+  },
+  {
+    "variantId": 110,
+    "unitId": "kg",
+    "priceList": "retail",
+    "amount": "1260000"
+  },
+  {
+    "variantId": 110,
+    "unitId": "kg",
+    "priceList": "wholesale",
+    "amount": "1134000"
+  },
+  {
+    "variantId": 110,
+    "unitId": "g",
+    "priceList": "retail",
+    "amount": "1260"
+  },
+  {
+    "variantId": 110,
+    "unitId": "g",
+    "priceList": "wholesale",
+    "amount": "1134"
+  },
+  {
+    "variantId": 110,
+    "unitId": "pack",
+    "priceList": "retail",
+    "amount": "315000"
+  },
+  {
+    "variantId": 110,
+    "unitId": "pack",
+    "priceList": "wholesale",
+    "amount": "283500"
+  },
+  {
+    "variantId": 111,
+    "unitId": "kg",
+    "priceList": "retail",
+    "amount": "1300000"
+  },
+  {
+    "variantId": 111,
+    "unitId": "kg",
+    "priceList": "wholesale",
+    "amount": "1170000"
+  },
+  {
+    "variantId": 111,
+    "unitId": "g",
+    "priceList": "retail",
+    "amount": "1300"
+  },
+  {
+    "variantId": 111,
+    "unitId": "g",
+    "priceList": "wholesale",
+    "amount": "1170"
+  },
+  {
+    "variantId": 111,
+    "unitId": "pack",
+    "priceList": "retail",
+    "amount": "325000"
+  },
+  {
+    "variantId": 111,
+    "unitId": "pack",
+    "priceList": "wholesale",
+    "amount": "292500"
+  },
+  {
+    "variantId": 112,
+    "unitId": "piece",
+    "priceList": "retail",
+    "amount": "95000"
+  },
+  {
+    "variantId": 112,
+    "unitId": "piece",
+    "priceList": "wholesale",
+    "amount": "85500"
+  },
+  {
+    "variantId": 101,
+    "unitId": "kg",
+    "customerId": 1,
+    "amount": "775000"
+  }
+]

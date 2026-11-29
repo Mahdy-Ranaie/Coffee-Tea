@@ -1,0 +1,7 @@
+[
+  { "code": "beverages", "label": "Beverages" },
+  { "code": "coffee", "label": "Coffee", "parent": "beverages" },
+  { "code": "tea", "label": "Tea", "parent": "beverages" },
+  { "code": "herbal-tea", "label": "Herbal Tea", "parent": "tea" },
+  { "code": "accessories", "label": "Accessories" }
+]

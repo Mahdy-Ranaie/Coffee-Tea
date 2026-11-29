@@ -1,0 +1,62 @@
+import "server-only";
+
+import { resolve } from "node:path";
+import { OrderService } from "@/application/services/order-service";
+import { OrderPricingService } from "@/application/services/order-pricing-service";
+import { ProductCatalogService } from "@/application/services/product-catalog-service";
+import {
+  JsonOrderCatalogRepository,
+  JsonOrderReadRepository,
+} from "@/infrastructure/persistence/repositories/json/order-repositories";
+import { JsonOrderStore } from "@/infrastructure/persistence/repositories/json/order-store";
+import { JsonCustomerDashboardRepository } from "@/infrastructure/persistence/repositories/json/customer-dashboard-repository";
+import { JsonUnitOfWork } from "@/infrastructure/persistence/unit-of-work/json-unit-of-work";
+import { createAccountReader } from "@/server/composition/accounts";
+import { getShopTimeZone } from "@/server/config/shop";
+
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Opens the order snapshot store shared by staff writes and customer reads. */
+function createOrderStore() {
+  return new JsonOrderStore(
+    resolve(
+      /* turbopackIgnore: true */ process.env.PRODUCT_FLOW_ORDER_DATA_DIR ?? "data/runtime/orders",
+    ),
+  );
+}
+
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Binds all catalog audiences to the shared product and order catalog adapter. */
+export function createProductCatalogService() {
+  return new ProductCatalogService(
+    new JsonOrderCatalogRepository(createOrderStore(), () => new Date().toISOString()),
+    process.env.PUBLIC_CATALOG_PRICE_LIST ?? "retail",
+  );
+}
+
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Binds order ports to a shared runtime snapshot store and the configured shop clock. */
+export function createOrderService() {
+  const store = createOrderStore();
+  const now = () => new Date().toISOString();
+  const timeZone = getShopTimeZone();
+  const readUsers = createAccountReader();
+  return new OrderService(
+    (ownerId) => new JsonOrderReadRepository(store, ownerId, timeZone, readUsers),
+    new JsonOrderCatalogRepository(store, now),
+    new JsonUnitOfWork(store),
+    new OrderPricingService(),
+    now,
+  );
+}
+
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Binds the customer dashboard read port to the current local order snapshots. */
+export function createCustomerDashboardRepository() {
+  return new JsonCustomerDashboardRepository(createOrderStore());
+}
+
+/** Reads the configured polling interval and falls back if it is outside one to sixty seconds. */
+export function orderRefreshInterval() {
+  const parsed = Number(process.env.ORDER_REFRESH_INTERVAL_MS ?? 5000);
+  return Number.isSafeInteger(parsed) && parsed >= 1000 && parsed <= 60_000 ? parsed : 5000;
+}

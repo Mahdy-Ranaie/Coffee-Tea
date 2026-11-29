@@ -1,0 +1,170 @@
+[
+  {
+    "id": 1000,
+    "variantId": 101,
+    "receivedAt": "2024-09-04T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "500"
+  },
+  {
+    "id": 1001,
+    "variantId": 101,
+    "receivedAt": "2024-10-08T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "515"
+  },
+  {
+    "id": 1002,
+    "variantId": 102,
+    "receivedAt": "2024-09-04T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "525"
+  },
+  {
+    "id": 1003,
+    "variantId": 102,
+    "receivedAt": "2024-10-08T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "540"
+  },
+  {
+    "id": 1004,
+    "variantId": 103,
+    "receivedAt": "2024-09-04T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "550"
+  },
+  {
+    "id": 1005,
+    "variantId": 103,
+    "receivedAt": "2024-10-08T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "565"
+  },
+  {
+    "id": 1006,
+    "variantId": 104,
+    "receivedAt": "2024-09-04T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "575"
+  },
+  {
+    "id": 1007,
+    "variantId": 104,
+    "receivedAt": "2024-10-08T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "590"
+  },
+  {
+    "id": 1008,
+    "variantId": 105,
+    "receivedAt": "2024-09-04T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "600"
+  },
+  {
+    "id": 1009,
+    "variantId": 105,
+    "receivedAt": "2024-10-08T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "615"
+  },
+  {
+    "id": 1010,
+    "variantId": 106,
+    "receivedAt": "2024-09-04T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "625"
+  },
+  {
+    "id": 1011,
+    "variantId": 106,
+    "receivedAt": "2024-10-08T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "640"
+  },
+  {
+    "id": 1012,
+    "variantId": 107,
+    "receivedAt": "2024-09-04T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "650"
+  },
+  {
+    "id": 1013,
+    "variantId": 107,
+    "receivedAt": "2024-10-08T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "665"
+  },
+  {
+    "id": 1014,
+    "variantId": 108,
+    "receivedAt": "2024-09-04T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "675"
+  },
+  {
+    "id": 1015,
+    "variantId": 108,
+    "receivedAt": "2024-10-08T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "690"
+  },
+  {
+    "id": 1016,
+    "variantId": 109,
+    "receivedAt": "2024-09-04T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "700"
+  },
+  {
+    "id": 1017,
+    "variantId": 109,
+    "receivedAt": "2024-10-08T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "715"
+  },
+  {
+    "id": 1018,
+    "variantId": 110,
+    "receivedAt": "2024-09-04T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "725"
+  },
+  {
+    "id": 1019,
+    "variantId": 110,
+    "receivedAt": "2024-10-08T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "740"
+  },
+  {
+    "id": 1020,
+    "variantId": 111,
+    "receivedAt": "2024-09-04T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "750"
+  },
+  {
+    "id": 1021,
+    "variantId": 111,
+    "receivedAt": "2024-10-08T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "765"
+  },
+  {
+    "id": 1022,
+    "variantId": 112,
+    "receivedAt": "2024-09-04T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "50000"
+  },
+  {
+    "id": 1023,
+    "variantId": 112,
+    "receivedAt": "2024-10-08T08:00:00.000Z",
+    "expiresAt": null,
+    "costPerBaseUnit": "50000"
+  }
+]

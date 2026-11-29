@@ -1,0 +1,19 @@
+{
+  "orderPrefix": "PF",
+  "invoicePrefix": "INV",
+  "combination": "stack",
+  "sellerDiscountLimitBps": 2500,
+  "finalOfferLimitBps": 5000,
+  "taxes": [
+    {
+      "code": "DEMO_TAX",
+      "basisPoints": 1000
+    }
+  ],
+  "charges": [
+    {
+      "code": "HANDLING",
+      "amount": "15000"
+    }
+  ]
+}

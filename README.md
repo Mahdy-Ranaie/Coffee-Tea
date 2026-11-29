@@ -1,7 +1,89 @@
-# Coffee-Tea — Product Flow
-A responsive single-shop retail/wholesale product flow web application, initially for coffee and tea. Planned scope: public catalog, staff and customer experiences, stock, purchases, orders, invoices, customer club and business reporting; no payment processing or records.
+# Product Flow
 
-## Specification baseline
-See `AGENTS.md` and the five canonical Markdown files in `docs/master-prompts/`. Matching Word copies are generated with `node scripts/generate-master-prompts.cjs`; verify synchronization using `node scripts/generate-master-prompts.cjs --check` (Node.js required). See `CHANGELOG.md` and `docs/MEDIA-FILES.md`.
+Product Flow is a single-shop retail and wholesale management application for coffee and tea. Milestone 01 establishes the application shell and a working synthetic-data demo.
 
-Status: documentation baseline v0.0.1 under review; application not yet initialized. Start implementation with the foundation milestone after owner approval. Never commit secrets or real customer data.
+## Run locally
+
+Use Node.js 22.13 or newer in the Node 22 line and npm. The approved stack uses the Next.js App Router, React, strict TypeScript, Tailwind CSS, shadcn-style Radix components, Zod and TanStack Query.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. To override the Jalali display time zone, copy `.env.example` to `.env.local` and set `SHOP_TIME_ZONE`. The default is `Asia/Tehran`. Persian is the default language. The header also supports Arabic and English.
+
+Choose Modern Blue, Classic Coffee or Classic Tea in the header. Content color and Light, Dark or System display mode persist in separate cookies. Modern Blue and System are the defaults.
+
+| Route                 | Foundation behavior                                                     |
+| --------------------- | ----------------------------------------------------------------------- |
+| `/`                   | Separate Customer and Staff entry choices                               |
+| `/catalog`            | Public catalog shell with links to the customer area and synthetic demo |
+| `/demo`               | Sample grid, modal and confirmed label edit                             |
+| `/auth/login`         | Development identity selector or production sign-in shell               |
+| `/customer/dashboard` | Read-only profile, recent visible orders and invoice summaries          |
+| `/staff/dashboard`    | Staff dashboard with gated local development access                     |
+
+### Local development identities
+
+Set `DEV_AUTH_ENABLED=true` in the ignored `.env.local` file and restart with `npm run dev`. Open `/auth/login` or either dashboard and choose Development Admin, Seller A, Seller B, Customer A, Customer B, or Accountant. Each browser context gets its own local session. Use **Switch user** to replace that session. A server restart clears active sessions. The selector and session endpoint are disabled outside enabled loopback development. [Authentication guide](docs/architecture/AUTHENTICATION-AND-JWT.md)
+
+The customer dashboard shows the signed-in customer's own profile and recent orders that reached confirmation, with final invoice numbers when available. The accountant can open the staff dashboard. Order selling and management remain gated by the existing order roles.
+
+### Seller and administrator orders
+
+Open `/staff/orders` for your orders, `/staff/orders/create` for the customer-first draft editor, or `/staff/admin/orders` with management permission. The seller dashboard links each persisted count to its status filter. Saved drafts can be edited by their creator, and every edit creates a new revision that needs its own customer acceptance. The administrator grid polls every five seconds by default. Set `ORDER_REFRESH_INTERVAL_MS` to a value between 1000 and 60000 to change the cadence.
+
+Sellers record acceptance and submit their own drafts. They may cancel their own drafts or pending orders. Administrators can cancel any order before completion and move pending orders through confirmation, processing, ready and completion.
+
+The synthetic pricing policy is in `data/mock/pricing-policy.json`. A customer-specific unit price takes precedence over the applicable price list. The default applies item, order and optional customer discounts in that order. The alternative best-discount policy picks the largest applicable reduction. The final offer is a separate administrator reduction on the accepted snapshot. Taxes apply to the discounted subtotal and configured charges are added afterward. Line extensions, tax and discounts round half up to a whole IRR. Quantities use fixed scale and each unit defines its permitted precision.
+
+Drafts and confirmation leave allocated quantities available. Completion rechecks current eligibility and deductions, then publishes FIFO movements and actual costs, the immutable final invoice snapshot, audit and status together. Final invoices are downloadable as JSON. Preliminary PDF, final PDF and secure review links are deferred behind the order documents interface. Customer acceptance is recorded on the seller's saved revision after external review.
+
+Immutable seed fixtures live under `data/mock`. Mutable generations live under the ignored `data/runtime/orders` directory and survive normal restarts. Use `PRODUCT_FLOW_ORDER_DATA_DIR` to select an isolated runtime directory for tests. Each published generation contains a full set of mutable collections so readers see a complete transaction. The development adapter retains prior generations.
+
+## Architecture and API
+
+Server Components render the route shells and preferences. The demo alone mounts a TanStack Query provider. Its typed ServerDataGrid fetches only the requested page, and the demo label Server Action invalidates the matching grid queries after a confirmed save. The demo uses 124 generated rows, and a confirmed change to PF-001 lives in the current browser for one hour.
+
+The demo route, page and action resolve an interface-based service through server-only composition. The service uses a specialized repository for the demo and a transaction callback over an in-memory snapshot for changes. The request-scoped adapter persists the sample label in a cookie. See the [architecture](docs/architecture/ARCHITECTURE.md), [dependency injection](docs/architecture/DEPENDENCY-INJECTION.md), [repository and Unit of Work](docs/architecture/REPOSITORY-AND-UNIT-OF-WORK.md) and [authentication](docs/architecture/AUTHENTICATION-AND-JWT.md) guides.
+
+```text
+GET /api/v1/demo/items?page=1&pageSize=25&search=blend&filter.category=coffee&filter.status=available&sortBy=name&sortOrder=asc
+```
+
+The API accepts page sizes of 10, 25, 50 and 100, validates allowed category, status and sort values, and rejects unsupported or repeated query keys. See the [grid contract](docs/master-prompts/Prompt05-Codex-development-workflow.md) for request fields, response envelopes, operation order and page boundaries.
+
+## Checks
+
+```sh
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run docs:check
+npm run docs:code:check
+npm run build
+node node_modules/@playwright/test/cli.js install chromium
+npm run test:e2e
+```
+
+The Playwright suite starts the production build on loopback port 3100 and a development server with an isolated build directory on port 3101. Both receive `DEV_AUTH_ENABLED=true` so tests cover independent local identities and production denial. Set `PLAYWRIGHT_CHANNEL=chrome` or `PLAYWRIGHT_CHANNEL=msedge` to use an existing browser. CI uses bundled Chromium. Browser coverage includes the live REST route, responsive RTL/LTR, preferences, keyboard confirmation, cancel, retry and query refresh after a save.
+
+The Dockerfile builds a standalone production image. With Docker available, run `docker build -t product-flow .` and `docker run --rm -p 3000:3000 product-flow`.
+
+Run `npm run docs:code` to generate the TypeDoc reference in the ignored `docs/api-reference/` directory. ESLint checks source documentation summaries and tags. Keep doc comments current when contracts or business rules change.
+
+The account classification and theme update passed a clean lockfile install, formatting, lint, type checking, 103 Vitest tests, the production build, TypeDoc validation and generation, and Word synchronization. All 12 Playwright tests passed on installed Chrome. Coverage includes all nine theme combinations, both system color schemes, mobile RTL and LTR, development staff access, production denial, and the seller order workflow. The clean install emitted a deprecation warning for the existing ESLint 9 baseline. Docker and GitHub Actions verification remain pending.
+
+## Status and specifications
+
+The public catalog and live sign-in remain placeholders. The authentication foundation includes password and OTP contracts, Zod input schemas and a server-only RS256 access-token adapter. Public routes and temporary development sessions run with the JWT settings in `.env.example` unset. Milestone 03 covers live sign-in, account management, refresh token persistence and dynamic RBAC. Persistent catalog data, media processing and other business modules are future work.
+
+SQL Server and Prisma are the approved future data stack. The database freeze applies until the owner explicitly approves the final design and execution. The [comment-only checkpoint](docs/migrations/drafts/0001_foundation_no_schema_changes.sql) records the foundation schema status.
+
+Development accounts and roles reference protected STAFF or CUSTOMER classifications. The stable codes govern staff and order authorization. See the [authentication architecture](docs/architecture/AUTHENTICATION-AND-JWT.md) and [account type migration draft](docs/migrations/drafts/0008_account_types_reference_draft.sql).
+
+Track temporary fake business data, the affected code and each planned Prisma replacement in the [fake data inventory](docs/FAKE-DATA-TRACKING.md).
+
+Start with [PROJECT-INDEX.json](PROJECT-INDEX.json) to find a service's requirements, contracts, source paths, tests and statuses. The [approved Markdown master prompts](docs/master-prompts/) define business requirements. Follow [AGENTS.md](AGENTS.md) for the consolidated pre-commit review, including index updates and DOCX regeneration. See [CHANGELOG.md](CHANGELOG.md) for recorded changes. Commit and push require explicit owner approval. The pull request targets `develop` and requires separate owner approval to merge.

@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "canonicalPrompts": {
+    "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
+    "prompt02": "docs/master-prompts/Prompt02-Reference-design.md",
+    "prompt03": "docs/master-prompts/Prompt03-Homepage.md",
+    "prompt04": "docs/master-prompts/Prompt04-GitHub-workflow.md",
+    "prompt05": "docs/master-prompts/Prompt05-Codex-development-workflow.md"
+  },
+  "entries": [
+    {
+      "id": "account-classification",
+      "title": "Account classification and role compatibility",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "synthetic-json",
+        "documentation": "documented"
+      },
+      "requirements": {
+        "prompt01": [3, 9]
+      },
+      "contracts": ["src/application/interfaces/account-type-repository.ts"],
+      "sourcePaths": [
+        "src/application/services/account-classification-service.ts",
+        "src/server/composition/accounts.ts"
+      ],
+      "documents": [
+        "docs/architecture/AUTHENTICATION-AND-JWT.md",
+        "docs/migrations/drafts/0008_account_types_reference_draft.sql"
+      ],
+      "tests": ["tests/unit/account-classification.test.ts"]
+    },
+    {
+      "id": "staff-authentication",
+      "title": "Development staff identity and route protection",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "synthetic-json",
+        "documentation": "documented"
+      },
+      "requirements": {
+        "prompt01": [3],
+        "prompt03": [2, 6],
+        "prompt05": [2]
+      },
+      "dependencies": ["account-classification"],
+      "contracts": ["src/application/interfaces/authentication-service.ts"],
+      "sourcePaths": [
+        "src/server/composition/authentication.ts",
+        "src/server/authorization/staff.ts",
+        "src/app/api/dev/session/route.ts"
+      ],
+      "documents": ["docs/architecture/AUTHENTICATION-AND-JWT.md"],
+      "tests": [
+        "tests/unit/development-authentication.test.ts",
+        "tests/e2e/staff-development.spec.ts"
+      ]
+    },
+    {
+      "id": "session-authentication",
+      "title": "RS256 adapter, login and session lifecycle",
+      "status": {
+        "implementation": "partial",
+        "persistence": "planned",
+        "documentation": "documented"
+      },
+      "requirements": {
+        "prompt01": [3],
+        "prompt03": [2],
+        "prompt05": [5]
+      },
+      "dependencies": ["account-classification"],
+      "contracts": [
+        "src/application/interfaces/jwt-token-service.ts",
+        "src/application/interfaces/login-service.ts"
+      ],
+      "sourcePaths": ["src/infrastructure/authentication/jwt/jose-jwt-token-service.ts"],
+      "documents": ["docs/architecture/AUTHENTICATION-AND-JWT.md"],
+      "tests": [
+        "tests/unit/authentication-contracts.test.ts",
+        "tests/unit/jwt-token-service.test.ts"
+      ]
+    },
+    {
+      "id": "seller-orders",
+      "title": "Seller drafts, fulfillment, pricing and FIFO",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "synthetic-json-snapshots",
+        "documentation": "documented"
+      },
+      "requirements": {
+        "prompt01": [4, 5],
+        "prompt03": [4, 6]
+      },
+      "dependencies": ["staff-authentication", "repository-unit-of-work", "server-data-grid"],
+      "contracts": [
+        "src/application/dto/orders.ts",
+        "src/application/interfaces/order-repository.ts"
+      ],
+      "sourcePaths": [
+        "src/server/composition/orders.ts",
+        "src/application/services/order-service.ts",
+        "src/application/services/order-pricing-service.ts",
+        "src/application/services/order-stock.ts"
+      ],
+      "documents": ["README.md", "docs/migrations/drafts/0007_seller_order_workflow_draft.sql"],
+      "tests": ["tests/integration/order-workflow.test.ts", "tests/e2e/orders.spec.ts"]
+    },
+    {
+      "id": "order-documents",
+      "title": "Invoice snapshots, PDFs and secure review links",
+      "status": {
+        "implementation": "partial",
+        "persistence": "synthetic-json-snapshots",
+        "documentation": "partial"
+      },
+      "requirements": {
+        "prompt01": [5],
+        "prompt03": [3, 5, 6]
+      },
+      "dependencies": ["seller-orders"],
+      "contracts": ["src/application/interfaces/order-documents.ts"],
+      "sourcePaths": ["src/app/api/v1/staff/orders/[id]/invoice/route.ts"],
+      "documents": ["README.md"]
+    },
+    {
+      "id": "repository-unit-of-work",
+      "title": "Repository ports and transaction-scoped persistence",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "synthetic-adapters",
+        "documentation": "documented"
+      },
+      "requirements": {
+        "prompt01": [2, 9],
+        "prompt05": [7, 8]
+      },
+      "contracts": [
+        "src/application/interfaces/repository.ts",
+        "src/application/interfaces/unit-of-work.ts"
+      ],
+      "sourcePaths": [
+        "src/infrastructure/persistence/unit-of-work/in-memory-unit-of-work.ts",
+        "src/infrastructure/persistence/unit-of-work/json-unit-of-work.ts"
+      ],
+      "documents": [
+        "docs/architecture/REPOSITORY-AND-UNIT-OF-WORK.md",
+        "docs/architecture/DEPENDENCY-INJECTION.md",
+        "docs/FAKE-DATA-TRACKING.md"
+      ]
+    },
+    {
+      "id": "server-data-grid",
+      "title": "Shared server-driven grid and query validation",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "none",
+        "documentation": "documented"
+      },
+      "requirements": {
+        "prompt02": [2, 5],
+        "prompt05": [6]
+      },
+      "contracts": ["src/types/data-grid.ts"],
+      "sourcePaths": [
+        "src/components/data-grid/server-data-grid.tsx",
+        "src/application/validation/grid-query.ts"
+      ],
+      "tests": ["tests/unit/in-memory-repository.test.ts", "tests/e2e/foundation.spec.ts"]
+    },
+    {
+      "id": "demo-catalog",
+      "title": "Synthetic catalog and browser-scoped label editing",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "synthetic-in-memory-and-cookie",
+        "documentation": "documented"
+      },
+      "requirements": {
+        "prompt03": [6],
+        "prompt05": [6, 8]
+      },
+      "dependencies": ["repository-unit-of-work", "server-data-grid"],
+      "contracts": [
+        "src/application/interfaces/demo-item-service.ts",
+        "src/application/interfaces/demo-item-repository.ts"
+      ],
+      "sourcePaths": [
+        "src/server/composition/demo.ts",
+        "src/application/services/demo-item-service.ts"
+      ],
+      "documents": ["README.md", "docs/FAKE-DATA-TRACKING.md"],
+      "tests": ["tests/integration/demo-api.test.ts"]
+    },
+    {
+      "id": "interface-preferences",
+      "title": "Locale, display mode and content color",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "browser-cookies",
+        "documentation": "documented"
+      },
+      "requirements": {
+        "prompt02": [1, 2],
+        "prompt03": [1, 2]
+      },
+      "contracts": ["src/lib/preferences.ts"],
+      "sourcePaths": [
+        "src/server/composition/preferences.ts",
+        "src/components/layouts/preferences-controls.tsx",
+        "src/app/globals.css"
+      ],
+      "documents": ["README.md", "docs/architecture/CONTENT-THEME.md"],
+      "tests": ["tests/e2e/theme-preferences.spec.ts"]
+    },
+    {
+      "id": "public-customer-experience",
+      "title": "Public catalog and customer area",
+      "status": {
+        "implementation": "partial",
+        "persistence": "synthetic-json-snapshots",
+        "documentation": "partial"
+      },
+      "requirements": {
+        "prompt01": [4, 6],
+        "prompt03": [2, 3, 6]
+      },
+      "dependencies": ["session-authentication"],
+      "sourcePaths": [
+        "src/app/(public)/catalog/page.tsx",
+        "src/app/(customer)/customer/dashboard/page.tsx",
+        "src/infrastructure/persistence/repositories/json/customer-dashboard-repository.ts"
+      ],
+      "documents": ["README.md"],
+      "tests": ["tests/e2e/foundation.spec.ts"]
+    },
+    {
+      "id": "uc-004-product-catalog",
+      "title": "Multi-view product catalog and customer presentation",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "synthetic-json-and-browser-cookies",
+        "documentation": "documented"
+      },
+      "requirements": {
+        "prompt01": [4],
+        "prompt02": [2, 3, 4],
+        "prompt03": [2, 4]
+      },
+      "dependencies": ["server-data-grid", "seller-orders"],
+      "contracts": [
+        "src/application/interfaces/product-catalog-service.ts",
+        "src/application/interfaces/product-catalog-repository.ts"
+      ],
+      "sourcePaths": [
+        "src/features/catalog/product-catalog.tsx",
+        "src/application/services/product-catalog-service.ts"
+      ],
+      "documents": ["docs/use-cases/UC-004-product-catalog.md", "docs/MEDIA-FILES.md"],
+      "tests": ["tests/e2e/product-catalog.spec.ts", "tests/integration/product-catalog.test.ts"]
+    }
+  ]
+}

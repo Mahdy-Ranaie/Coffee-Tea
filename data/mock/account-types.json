@@ -1,0 +1,4 @@
+[
+  { "id": 101, "code": "STAFF", "isSystem": true, "isActive": true },
+  { "id": 102, "code": "CUSTOMER", "isSystem": true, "isActive": true }
+]
