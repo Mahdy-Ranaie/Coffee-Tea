@@ -1,3 +1,8 @@
+/**
+ * Provides atomic execution over staged repository snapshots.
+ * @module persistence
+ */
+
 import "server-only";
 
 import type { IUnitOfWork } from "@/application/interfaces/unit-of-work";
@@ -19,7 +24,10 @@ export class UnitOfWorkInProgressError extends Error {
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
-/** Isolates transaction mutations in a clone and publishes a second detached copy on success. */
+/**
+ * Isolates transaction mutations in a clone and publishes a second detached copy on success.
+ * @serviceId repository-unit-of-work
+ */
 export class InMemoryUnitOfWork<TState, TRepositories> implements IUnitOfWork<TRepositories> {
   private active = false;
 

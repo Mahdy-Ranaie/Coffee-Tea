@@ -1,3 +1,8 @@
+/**
+ * Provides request-scoped display and catalog preferences.
+ * @module preferences
+ */
+
 import "server-only";
 
 import { cookies } from "next/headers";
@@ -14,7 +19,10 @@ import {
   themes,
 } from "@/lib/preferences";
 
-/** Reads allowlisted locale, display mode and content color from independent request cookies. */
+/**
+ * Reads allowlisted locale, display mode and content color from independent request cookies.
+ * @serviceId interface-preferences
+ */
 export async function getPreferences() {
   const jar = await cookies();
   return {

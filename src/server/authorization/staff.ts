@@ -1,3 +1,8 @@
+/**
+ * Provides guarded access to staff pages and data.
+ * @module staff-authentication
+ */
+
 import "server-only";
 
 import { redirect } from "next/navigation";
@@ -6,7 +11,10 @@ import { getCurrentIdentity, identityDashboard } from "@/server/authorization/id
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
-/** Returns the current verified identity only if its active staff role permits area access. */
+/**
+ * Returns the current verified identity only if its active staff role permits area access.
+ * @serviceId staff-authentication
+ */
 export async function getStaffIdentity() {
   const identity = await getCurrentIdentity();
   return identity && canAccessStaffArea(identity.user) ? identity : null;

@@ -1,3 +1,8 @@
+/**
+ * Provides audience-specific product catalog delivery.
+ * @module catalog
+ */
+
 import type {
   CatalogQuery,
   CustomerCatalogItem,
@@ -35,7 +40,11 @@ function customerPage(page: GridPage<SellerCatalogItem>): GridPage<CustomerCatal
   };
 }
 
-/** Applies audience authorization before querying and projects customer-visible fields on the server. */
+/**
+ * Applies audience authorization before querying and projects customer-visible fields on the server.
+ * @serviceId uc-004-product-catalog
+ * @see {@link IProductCatalogService}
+ */
 export class ProductCatalogService implements IProductCatalogService {
   constructor(
     private readonly repository: IProductCatalogRepository,

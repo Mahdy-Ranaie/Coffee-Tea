@@ -1,3 +1,8 @@
+/**
+ * Provides synthetic catalog queries and browser-scoped label editing.
+ * @module demo
+ */
+
 import { demoSample, type DemoLabelUpdate, type DemoQuery } from "@/application/dto/demo";
 import type {
   DemoTransactionRepositories,
@@ -11,7 +16,10 @@ import { DemoItemNotFoundError } from "@/domain/errors/demo-item-not-found";
 import type { ApiResult } from "@/types/api";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
-/** Coordinates validated demo catalog requests with read and transactional repository ports. */
+/**
+ * Coordinates validated demo catalog requests with read and transactional repository ports.
+ * @serviceId demo-catalog
+ */
 export class DemoItemService implements IDemoItemService {
   constructor(
     private readonly reader: IDemoItemReadRepository,

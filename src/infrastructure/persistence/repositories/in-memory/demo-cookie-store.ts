@@ -16,14 +16,14 @@ const labelLifetimeSeconds = 60 * 60;
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Adapts request cookie preferences to the isolated demo snapshot store. */
 export class DemoCookieSnapshotStore implements InMemorySnapshotStore<DemoItemSnapshot> {
-  /** {@inheritDoc infrastructure/persistence/unit-of-work/in-memory-unit-of-work!InMemorySnapshotStore#read} */
+  /** {@inheritDoc persistence!InMemorySnapshotStore#read} */
   async read() {
     const jar = await cookies();
     const result = demoLabelSchema.safeParse({ label: jar.get(cookieName)?.value });
     return createDemoItemSnapshot(result.success ? result.data.label : undefined);
   }
 
-  /** {@inheritDoc infrastructure/persistence/unit-of-work/in-memory-unit-of-work!InMemorySnapshotStore#commit} */
+  /** {@inheritDoc persistence!InMemorySnapshotStore#commit} */
   async commit(snapshot: DemoItemSnapshot) {
     const sample = snapshot.get(demoSample.id);
     if (!sample) throw new DemoItemNotFoundError();

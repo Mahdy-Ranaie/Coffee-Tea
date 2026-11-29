@@ -29,6 +29,10 @@ export const discountSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
+/** Caps draft lines and note length consistently in browser controls and server validation. */
+export const orderDraftLimits = { maxLines: 40, maxNoteLength: 1000 } as const;
+
+/** Validates a draft from an untrusted caller before pricing or saving it. */
 export const orderDraftSchema = z.strictObject({
   customerId: identifier,
   lines: z
@@ -46,10 +50,10 @@ export const orderDraftSchema = z.strictObject({
       }),
     )
     .min(1)
-    .max(40),
+    .max(orderDraftLimits.maxLines),
   orderDiscount: discountSchema,
   useCustomerOffer: z.boolean(),
-  notes: z.string().trim().max(1000),
+  notes: z.string().trim().max(orderDraftLimits.maxNoteLength),
 });
 export const orderEditSchema = z.strictObject({ revision: identifier, draft: orderDraftSchema });
 export const orderCommandSchema = z

@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Establish targeted development and the initial clean-code baseline in Prompt05 v0.0.3. Track verification and refactor references in the project index, and validate source tags with the documentation checks.
+- Share order draft limits between the editor and server validation. Clarify the DOCX generator and align Git checkout line endings with the existing formatter.
 - Initialize the Next.js application, localized theme and route shells, public catalog entry and synthetic demo.
 - Establish the mandatory clean-code standard in Prompt05 v0.0.2 and simplify authorization, stock calculations, catalog rendering and grid search.
 - Add typed server-side data grid, versioned REST contracts, Zod validation, shared modal and confirmation, and a browser-scoped synthetic label edit.

@@ -13,7 +13,7 @@ import type {
   OrderQuote,
   ProductOption,
 } from "@/application/dto/orders";
-import { orderDraftSchema } from "@/application/validation/orders";
+import { orderDraftLimits, orderDraftSchema } from "@/application/validation/orders";
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
 import { Button, buttonStyles } from "@/components/ui/button";
 import type { OrderRecord } from "@/domain/entities/order";
@@ -123,7 +123,7 @@ export function OrderEditor({ locale, groups, categories, catalogPreferences, in
   /** Adds a variant and optional POS selections to the existing draft without changing inventory. */
   function addProduct(product: ProductOption, unitId = product.units[0].id, quantity = "1") {
     setLines((current) =>
-      current.length < 40
+      current.length < orderDraftLimits.maxLines
         ? [
             ...current,
             {
@@ -342,7 +342,7 @@ export function OrderEditor({ locale, groups, categories, catalogPreferences, in
                 {labels.notes}
                 <textarea
                   className="control min-h-20"
-                  maxLength={1000}
+                  maxLength={orderDraftLimits.maxNoteLength}
                   value={notes}
                   onChange={(event) => setNotes(event.currentTarget.value)}
                 />

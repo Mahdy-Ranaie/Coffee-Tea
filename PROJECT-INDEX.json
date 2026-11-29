@@ -1,11 +1,11 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "canonicalPromptVersions": {
     "prompt01": "0.0.1",
     "prompt02": "0.0.1",
     "prompt03": "0.0.1",
     "prompt04": "0.0.1",
-    "prompt05": "0.0.2"
+    "prompt05": "0.0.3"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -14,14 +14,45 @@
     "prompt04": "docs/master-prompts/Prompt04-GitHub-workflow.md",
     "prompt05": "docs/master-prompts/Prompt05-Codex-development-workflow.md"
   },
+  "cleanCodeBaseline": {
+    "standardVersion": "0.0.2",
+    "priorRefactorCommit": "e3544a564d2382a0e15aa7baba9a3d6d82900a63",
+    "reviewedOn": "2026-11-30",
+    "scope": "13 entries covering 143 first-party source, test and script files plus repository tooling configuration.",
+    "evidence": [
+      "Completed an isolated offline npm ci from the project lockfile (460 packages).",
+      "Passed Prettier, ESLint, TypeScript and a dependency-direction check for the application and domain layers.",
+      "Passed 107 Vitest unit and integration tests and the Next.js production build.",
+      "Passed all 16 Playwright tests on installed Chrome with one worker. The first parallel run had two failures during development route loading. The serial run exited successfully after the local test servers were stopped.",
+      "Passed index, tag and TypeDoc checks, including invalid reference probes. Generated TypeDoc HTML and validated the synchronized DOCX copies."
+    ],
+    "resolvedRefactors": [
+      {
+        "id": "REF-001",
+        "entry": "seller-orders",
+        "summary": "Share draft limits between the order editor and server validation."
+      },
+      {
+        "id": "REF-002",
+        "entry": "development-workflow",
+        "summary": "Clarify deterministic DOCX generation and run Prettier on the generator."
+      }
+    ]
+  },
   "entries": [
     {
       "id": "account-classification",
       "title": "Account classification and role compatibility",
+      "module": "accounts",
       "status": {
         "implementation": "implemented",
         "persistence": "synthetic-json",
         "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
       },
       "requirements": {
         "prompt01": [3, 9]
@@ -29,7 +60,10 @@
       "contracts": ["src/application/interfaces/account-type-repository.ts"],
       "sourcePaths": [
         "src/application/services/account-classification-service.ts",
-        "src/server/composition/accounts.ts"
+        "src/server/composition/accounts.ts",
+        "src/application/services/account-access.ts",
+        "src/domain/entities/account.ts",
+        "src/infrastructure/persistence/repositories/json/account-repositories.ts"
       ],
       "documents": [
         "docs/architecture/AUTHENTICATION-AND-JWT.md",
@@ -40,10 +74,16 @@
     {
       "id": "staff-authentication",
       "title": "Development staff identity and route protection",
+      "module": "staff-authentication",
       "status": {
         "implementation": "implemented",
         "persistence": "synthetic-json",
         "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
       },
       "requirements": {
         "prompt01": [3],
@@ -55,21 +95,34 @@
       "sourcePaths": [
         "src/server/composition/authentication.ts",
         "src/server/authorization/staff.ts",
-        "src/app/api/dev/session/route.ts"
+        "src/app/api/dev/session/route.ts",
+        "src/app/(auth)/auth/login/page.tsx",
+        "src/app/(auth)/layout.tsx",
+        "src/app/(staff)/layout.tsx",
+        "src/components/layouts/development-session-controls.tsx",
+        "src/infrastructure/authentication/development.ts",
+        "src/server/authorization/identity.ts"
       ],
       "documents": ["docs/architecture/AUTHENTICATION-AND-JWT.md"],
       "tests": [
         "tests/unit/development-authentication.test.ts",
-        "tests/e2e/staff-development.spec.ts"
+        "tests/e2e/staff-development.spec.ts",
+        "tests/e2e/development-identity.ts"
       ]
     },
     {
       "id": "session-authentication",
       "title": "RS256 adapter, login and session lifecycle",
+      "module": "session-authentication",
       "status": {
         "implementation": "partial",
         "persistence": "planned",
         "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
       },
       "requirements": {
         "prompt01": [3],
@@ -81,7 +134,13 @@
         "src/application/interfaces/jwt-token-service.ts",
         "src/application/interfaces/login-service.ts"
       ],
-      "sourcePaths": ["src/infrastructure/authentication/jwt/jose-jwt-token-service.ts"],
+      "sourcePaths": [
+        "src/infrastructure/authentication/jwt/jose-jwt-token-service.ts",
+        "src/application/dto/authentication.ts",
+        "src/application/errors/invalid-access-token.ts",
+        "src/application/validation/authentication.ts",
+        "src/server/config/jwt.ts"
+      ],
       "documents": ["docs/architecture/AUTHENTICATION-AND-JWT.md"],
       "tests": [
         "tests/unit/authentication-contracts.test.ts",
@@ -91,16 +150,27 @@
     {
       "id": "seller-orders",
       "title": "Seller drafts, fulfillment, pricing and FIFO",
+      "module": "orders",
       "status": {
         "implementation": "implemented",
         "persistence": "synthetic-json-snapshots",
         "documentation": "documented"
       },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
+      },
       "requirements": {
         "prompt01": [4, 5],
         "prompt03": [4, 6]
       },
-      "dependencies": ["staff-authentication", "repository-unit-of-work", "server-data-grid"],
+      "dependencies": [
+        "staff-authentication",
+        "repository-unit-of-work",
+        "server-data-grid",
+        "account-classification"
+      ],
       "contracts": [
         "src/application/dto/orders.ts",
         "src/application/interfaces/order-repository.ts"
@@ -109,7 +179,25 @@
         "src/server/composition/orders.ts",
         "src/application/services/order-service.ts",
         "src/application/services/order-pricing-service.ts",
-        "src/application/services/order-stock.ts"
+        "src/application/services/order-stock.ts",
+        "src/app/(staff)/staff/admin/orders/page.tsx",
+        "src/app/(staff)/staff/dashboard/page.tsx",
+        "src/app/(staff)/staff/orders/[id]/edit/page.tsx",
+        "src/app/(staff)/staff/orders/[id]/page.tsx",
+        "src/app/(staff)/staff/orders/create/page.tsx",
+        "src/app/(staff)/staff/orders/page.tsx",
+        "src/app/api/v1/staff/orders/[id]/route.ts",
+        "src/app/api/v1/staff/orders/options/route.ts",
+        "src/app/api/v1/staff/orders/quote/route.ts",
+        "src/app/api/v1/staff/orders/route.ts",
+        "src/application/validation/orders.ts",
+        "src/domain/entities/order.ts",
+        "src/domain/errors/order-error.ts",
+        "src/domain/services/order-arithmetic.ts",
+        "src/features/orders",
+        "src/lib/decimal-text.ts",
+        "src/server/authorization/orders.ts",
+        "src/server/orders"
       ],
       "documents": ["README.md", "docs/migrations/drafts/0007_seller_order_workflow_draft.sql"],
       "tests": ["tests/integration/order-workflow.test.ts", "tests/e2e/orders.spec.ts"]
@@ -117,10 +205,16 @@
     {
       "id": "order-documents",
       "title": "Invoice snapshots, PDFs and secure review links",
+      "module": "order-documents",
       "status": {
         "implementation": "partial",
         "persistence": "synthetic-json-snapshots",
         "documentation": "partial"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
       },
       "requirements": {
         "prompt01": [5],
@@ -129,15 +223,22 @@
       "dependencies": ["seller-orders"],
       "contracts": ["src/application/interfaces/order-documents.ts"],
       "sourcePaths": ["src/app/api/v1/staff/orders/[id]/invoice/route.ts"],
-      "documents": ["README.md"]
+      "documents": ["README.md"],
+      "tests": ["tests/integration/order-workflow.test.ts", "tests/e2e/orders.spec.ts"]
     },
     {
       "id": "repository-unit-of-work",
       "title": "Repository ports and transaction-scoped persistence",
+      "module": "persistence",
       "status": {
         "implementation": "implemented",
         "persistence": "synthetic-adapters",
         "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
       },
       "requirements": {
         "prompt01": [2, 9],
@@ -149,21 +250,35 @@
       ],
       "sourcePaths": [
         "src/infrastructure/persistence/unit-of-work/in-memory-unit-of-work.ts",
-        "src/infrastructure/persistence/unit-of-work/json-unit-of-work.ts"
+        "src/infrastructure/persistence/unit-of-work/json-unit-of-work.ts",
+        "src/infrastructure/persistence/repositories/generic/in-memory-read-repository.ts",
+        "src/infrastructure/persistence/repositories/json/order-repositories.ts",
+        "src/infrastructure/persistence/repositories/json/order-store.ts"
       ],
       "documents": [
         "docs/architecture/REPOSITORY-AND-UNIT-OF-WORK.md",
         "docs/architecture/DEPENDENCY-INJECTION.md",
         "docs/FAKE-DATA-TRACKING.md"
+      ],
+      "tests": [
+        "tests/unit/in-memory-repository.test.ts",
+        "tests/unit/in-memory-unit-of-work.test.ts",
+        "tests/integration/order-workflow.test.ts"
       ]
     },
     {
       "id": "server-data-grid",
       "title": "Shared server-driven grid and query validation",
+      "module": "data-grid",
       "status": {
         "implementation": "implemented",
         "persistence": "none",
         "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
       },
       "requirements": {
         "prompt02": [2, 5],
@@ -172,17 +287,26 @@
       "contracts": ["src/types/data-grid.ts"],
       "sourcePaths": [
         "src/components/data-grid/server-data-grid.tsx",
-        "src/application/validation/grid-query.ts"
+        "src/application/validation/grid-query.ts",
+        "src/application/validation/errors.ts",
+        "src/lib/data-grid-url.ts",
+        "src/types/api.ts"
       ],
       "tests": ["tests/unit/in-memory-repository.test.ts", "tests/e2e/foundation.spec.ts"]
     },
     {
       "id": "demo-catalog",
       "title": "Synthetic catalog and browser-scoped label editing",
+      "module": "demo",
       "status": {
         "implementation": "implemented",
         "persistence": "synthetic-in-memory-and-cookie",
         "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
       },
       "requirements": {
         "prompt03": [6],
@@ -195,18 +319,38 @@
       ],
       "sourcePaths": [
         "src/server/composition/demo.ts",
-        "src/application/services/demo-item-service.ts"
+        "src/application/services/demo-item-service.ts",
+        "src/app/(public)/demo/page.tsx",
+        "src/app/api/v1/demo/items",
+        "src/application/dto/demo.ts",
+        "src/application/validation/demo.ts",
+        "src/domain/entities/demo-item.ts",
+        "src/domain/errors/demo-item-not-found.ts",
+        "src/features/demo",
+        "src/infrastructure/persistence/repositories/in-memory",
+        "src/infrastructure/persistence/repositories/specialized/in-memory-demo-item-repository.ts",
+        "src/server/actions/demo.ts"
       ],
       "documents": ["README.md", "docs/FAKE-DATA-TRACKING.md"],
-      "tests": ["tests/integration/demo-api.test.ts"]
+      "tests": [
+        "tests/integration/demo-api.test.ts",
+        "tests/unit/demo-label.test.ts",
+        "tests/e2e/foundation.spec.ts"
+      ]
     },
     {
       "id": "interface-preferences",
       "title": "Locale, display mode and content color",
+      "module": "preferences",
       "status": {
         "implementation": "implemented",
         "persistence": "browser-cookies",
         "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
       },
       "requirements": {
         "prompt02": [1, 2],
@@ -216,7 +360,10 @@
       "sourcePaths": [
         "src/server/composition/preferences.ts",
         "src/components/layouts/preferences-controls.tsx",
-        "src/app/globals.css"
+        "src/app/globals.css",
+        "src/app/layout.tsx",
+        "src/lib/dates.ts",
+        "src/server/config/shop.ts"
       ],
       "documents": ["README.md", "docs/architecture/CONTENT-THEME.md"],
       "tests": ["tests/e2e/theme-preferences.spec.ts"]
@@ -224,48 +371,156 @@
     {
       "id": "public-customer-experience",
       "title": "Public catalog and customer area",
+      "module": "customer-experience",
       "status": {
         "implementation": "partial",
         "persistence": "synthetic-json-snapshots",
         "documentation": "partial"
       },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
+      },
       "requirements": {
         "prompt01": [4, 6],
         "prompt03": [2, 3, 6]
       },
-      "dependencies": ["session-authentication"],
+      "dependencies": [
+        "session-authentication",
+        "staff-authentication",
+        "seller-orders",
+        "uc-004-product-catalog"
+      ],
       "sourcePaths": [
         "src/app/(public)/catalog/page.tsx",
         "src/app/(customer)/customer/dashboard/page.tsx",
-        "src/infrastructure/persistence/repositories/json/customer-dashboard-repository.ts"
+        "src/infrastructure/persistence/repositories/json/customer-dashboard-repository.ts",
+        "src/app/(customer)/layout.tsx",
+        "src/server/authorization/customer.ts"
       ],
       "documents": ["README.md"],
-      "tests": ["tests/e2e/foundation.spec.ts"]
+      "tests": ["tests/e2e/foundation.spec.ts", "tests/e2e/staff-development.spec.ts"],
+      "contracts": ["src/application/interfaces/customer-dashboard-repository.ts"]
     },
     {
       "id": "uc-004-product-catalog",
       "title": "Multi-view product catalog and customer presentation",
+      "module": "catalog",
       "status": {
         "implementation": "implemented",
         "persistence": "synthetic-json-and-browser-cookies",
         "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
       },
       "requirements": {
         "prompt01": [4],
         "prompt02": [2, 3, 4],
         "prompt03": [2, 4]
       },
-      "dependencies": ["server-data-grid", "seller-orders"],
+      "dependencies": [
+        "server-data-grid",
+        "seller-orders",
+        "interface-preferences",
+        "staff-authentication"
+      ],
       "contracts": [
         "src/application/interfaces/product-catalog-service.ts",
         "src/application/interfaces/product-catalog-repository.ts"
       ],
       "sourcePaths": [
         "src/features/catalog/product-catalog.tsx",
-        "src/application/services/product-catalog-service.ts"
+        "src/application/services/product-catalog-service.ts",
+        "src/app/(presentation)/staff/catalog/presentation/page.tsx",
+        "src/app/api/v1/catalog/route.ts",
+        "src/app/api/v1/staff/catalog/route.ts",
+        "src/application/dto/catalog.ts",
+        "src/application/validation/catalog.ts",
+        "src/components/ui/product-image-placeholder.tsx",
+        "src/features/catalog/catalog-controls.tsx",
+        "src/features/catalog/catalog-views.tsx",
+        "src/features/catalog/messages.ts",
+        "src/lib/catalog-preferences.ts"
       ],
       "documents": ["docs/use-cases/UC-004-product-catalog.md", "docs/MEDIA-FILES.md"],
       "tests": ["tests/e2e/product-catalog.spec.ts", "tests/integration/product-catalog.test.ts"]
+    },
+    {
+      "id": "shared-presentation",
+      "title": "Shared layouts, navigation, dialogs and controls",
+      "module": "presentation",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "none",
+        "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
+      },
+      "requirements": {
+        "prompt02": [1, 2, 5],
+        "prompt03": [1],
+        "prompt05": [3]
+      },
+      "dependencies": ["interface-preferences"],
+      "sourcePaths": [
+        "src/app/(public)/layout.tsx",
+        "src/app/(public)/page.tsx",
+        "src/components/dialogs",
+        "src/components/layouts/area-layout.tsx",
+        "src/components/ui/button.tsx",
+        "src/lib/messages.ts",
+        "src/lib/utils.ts"
+      ],
+      "tests": ["tests/e2e/foundation.spec.ts"]
+    },
+    {
+      "id": "development-workflow",
+      "title": "Development launcher, quality checks and documentation tooling",
+      "module": "development-workflow",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "none",
+        "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": []
+      },
+      "requirements": {
+        "prompt04": [2, 3, 4],
+        "prompt05": [4, 9, 10, 11, 12, 13]
+      },
+      "sourcePaths": [
+        "scripts",
+        "eslint.config.mjs",
+        "tsdoc.json",
+        "typedoc.json",
+        "next.config.ts",
+        "playwright.config.ts",
+        "vitest.config.mts",
+        "postcss.config.mjs",
+        "tsconfig.json",
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "package.json",
+        ".prettierrc.json",
+        ".prettierignore",
+        "components.json",
+        ".dockerignore",
+        ".gitignore",
+        ".gitattributes",
+        ".node-version",
+        ".env.example"
+      ],
+      "documents": ["AGENTS.md", "README.md"]
     }
   ]
 }

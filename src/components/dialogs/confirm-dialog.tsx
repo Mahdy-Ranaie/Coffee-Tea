@@ -1,3 +1,8 @@
+/**
+ * Provides accessible shared controls for consequential UI actions.
+ * @module presentation
+ */
+
 "use client";
 
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
@@ -19,6 +24,11 @@ type ConfirmDialogProps = {
   destructive?: boolean;
 };
 
+/**
+ * Confirms an action before invoking it, prevents duplicate submissions, and returns focus on close.
+ * Keeps the confirmation open after a failed action so the caller can show feedback and allow retry.
+ * @serviceId shared-presentation
+ */
 export function ConfirmDialog({
   open,
   onOpenChange,
