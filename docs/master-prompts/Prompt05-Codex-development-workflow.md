@@ -1,10 +1,12 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.3 | 2026-11-30 | Development workflow
+Product Flow | Specification v0.0.4 | 2026-11-30 | Development workflow
 
 ## 1. Agent contract
 
 Read AGENTS.md and use `PROJECT-INDEX.json` as the primary navigation and status reference before edits. Identify the relevant service, module or use case and retrieve the applicable requirements and supporting documentation. Approved master prompts remain canonical for business requirements.
+
+Apply the latest approved lifecycle, architecture, security, documentation, source identification and verification requirements and the clean-code standard as first-party code is written or changed. This applies to application code, tests, scripts, validators, report generators and development tooling. Before declaring completion, review the affected code, correct scoped violations, maintain comments, tracking tags and applicable fake-data markers, and run the required quality and regression checks. Update affected index entries with actual evidence. Leave verification incomplete and record the blocker when a required check fails or cannot run.
 
 Prioritize services under implementation, refactoring, testing or review. Read finalized service contracts when dependencies require them. Retrieve complete finalized implementations when necessary to investigate behavior, verify compatibility or make an approved change. Treat finalized status as a work status and evaluate defects on their evidence. Preserve contract compatibility and reopen finalized work when approved requirements affect it. Avoid repeatedly analyzing unrelated files.
 
@@ -37,7 +39,7 @@ Master prompt synchronization is a mandatory pre-commit quality gate for every b
 Before requesting owner approval to commit and push, complete one consolidated review of all changes since the previous commit.
 
 1. Review the Git diff against the latest approved requirements. Verify clean-code compliance, source documentation, tracking tags, project-index references and TODO: Fake Data markers.
-2. Review `PROJECT-INDEX.json`, all five canonical Markdown master prompts it lists, AGENTS.md, README.md, CHANGELOG.md, `docs/FAKE-DATA-TRACKING.md`, and relevant architecture and use-case documents and migration drafts. Synchronize affected index entries, paths and statuses with affected documentation and record the accumulated changes in CHANGELOG.md. Distinguish approved requirements, implemented functionality, pending functionality and proposed architecture. Avoid duplicating requirements or adding unapproved business rules.
+2. Review `PROJECT-INDEX.json`, all five canonical Markdown master prompts it lists, AGENTS.md, README.md, CHANGELOG.md, `docs/FAKE-DATA-TRACKING.md`, and relevant architecture and use-case documents and migration drafts. Synchronize affected index entries, paths and statuses with affected documentation, refresh the consolidated status report under section 14, and record the accumulated changes in CHANGELOG.md. Distinguish approved requirements, implemented functionality, pending functionality and proposed architecture. Avoid duplicating requirements or adding unapproved business rules.
 3. Regenerate the DOCX copies with `node scripts/generate-master-prompts.cjs`. Verify with `node scripts/generate-master-prompts.cjs --check` and `npm run docs:check`.
 4. Run the applicable quality gates, including `npm ci`, formatting, documentation checks, lint, type checking, unit and integration tests, browser tests and the production build. Verify that credentials, secrets, real customer data and runtime files are excluded from the proposed commit.
 5. Prepare a consolidated implementation report with actual check results, limitations and a proposed Conventional Commit message. Request explicit owner approval before committing or pushing. Commit implementation and synchronized documentation together after approval. Follow Prompt04 for remote changes and obtain separate owner approval before merging a pull request.
@@ -89,11 +91,11 @@ Apply this standard to all new and modified first-party code across the project.
 
 ## 10. Development lifecycle and affected files
 
-1. Read AGENTS.md and `PROJECT-INDEX.json`. Use the index to locate applicable approved prompt sections and supporting documents.
+1. Read AGENTS.md and `PROJECT-INDEX.json`. Identify affected workflows through `docs/USE-CASE-INDEX.json` and use both indexes to locate applicable approved prompt sections and supporting documents.
 2. Determine the affected files, modules, services, classes, components, methods and direct dependencies. Retrieve the relevant contracts and implementations. Read finalized dependency contracts as needed and retrieve complete finalized implementations when investigation, compatibility or the requested change requires them.
 3. Search the affected source scope for `@refactor` and `@techDebt`. Evaluate their relevance to the current task. Keep unrelated debt and verified implementations outside that scope.
 4. Implement the request under section 9. Review modified code, reuse existing implementations and refactor existing code or directly affected dependencies where the evidence justifies it.
-5. Maintain source documentation, tracking tags, the corresponding index entries and mandatory fake-data markers. Review and update related tests, then run applicable quality and regression checks. Record actual results, update verification status and continue to the next task.
+5. Maintain source documentation, tracking tags, affected business and technical index entries and mandatory fake-data markers. Review and update related tests, then run applicable quality and regression checks. Record actual results, update verification status and continue to the next task.
 
 | File or area                              | Action                                                                                        |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -142,3 +144,11 @@ During the baseline, move from `UNREVIEWED` through `IN_PROGRESS` to `VERIFIED` 
 ## 13. Development reporting
 
 Report affected modules and services, new, modified and refactored files, relevant dependencies reviewed, resolved refactoring IDs, remaining technical debt, updated verification status, actual checks, architectural decisions, limitations and blockers. Keep routine reports concise and use the consolidated delivery gate in section 4 before requesting approval to commit and push.
+
+## 14. Business use-case inventory and project status
+
+Maintain approved actor workflows in `docs/USE-CASE-INDEX.json`. Preserve established IDs and record the primary milestone, actors, prompt sections, scoped implementation, persistence, verification evidence, workflow dependencies and linked technical implementation IDs. Use `IMPLEMENTED`, `PARTIAL`, `PLANNED`, `IN_PROGRESS` and `BLOCKED` for implementation. A blocked workflow needs a documented dependency or decision that prevents implementation. Keep technical contracts, paths, tests and clean-code status in `PROJECT-INDEX.json`. Engineering services and milestones have their own records.
+
+Update only affected entries during development. Scope verification to the functionality exercised and record limits on synthetic or partial evidence. Treat proposed priorities and the development sequence as planning guidance under the approved requirements. Use the roadmap, prerequisites, existing implementation, security and applicable owner approvals to explain the order. When a refactor closes under section 12, record its identifier, technical entry and summary in the technical index's `resolvedRefactors` history. Keep the initial baseline evidence intact.
+
+Refresh `docs/PROJECT-STATUS.md` when the owner requests current status and during the consolidated pre-commit review. Record the inspected commit and branch, date, quality checks, GitHub findings, milestone assessments, changes since the prior report, proposed sequence and blockers in `docs/PROJECT-STATUS-EVIDENCE.json`. Generate the report with `npm run docs:status`. Compute implementation counts and completion percentage from the inventories, and present persistence, production readiness and clean-code verification independently. `npm run docs:code:check` validates cross-references during development. `npm run docs:check` additionally verifies the consolidated report and DOCX copies.

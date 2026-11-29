@@ -1,0 +1,828 @@
+{
+  "schemaVersion": 1,
+  "technicalIndex": "PROJECT-INDEX.json",
+  "entries": [
+    {
+      "id": "UC-001",
+      "title": "Open the localized shop and choose an application area",
+      "description": "The root entry and localized area links are available through the foundation browser flow.",
+      "module": "Public experience",
+      "milestone": "02",
+      "actors": ["Visitor", "Customer", "Staff"],
+      "requirements": {
+        "prompt01": [1],
+        "prompt02": [1],
+        "prompt03": [1]
+      },
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "persistence": "NONE",
+        "verification": "LOCAL_CHECKS_RECORDED"
+      },
+      "priority": "P2",
+      "dependencies": [],
+      "implementations": ["shared-presentation", "interface-preferences"],
+      "remainingWork": [],
+      "blockers": [],
+      "verificationEvidence": "Foundation browser coverage for public and customer routes."
+    },
+    {
+      "id": "UC-002",
+      "title": "Choose language, display mode and content color",
+      "description": "Users choose Persian, Arabic or English and persist display mode and palette independently.",
+      "module": "Public experience",
+      "milestone": "02",
+      "actors": ["Visitor", "Customer", "Staff"],
+      "requirements": {
+        "prompt02": [1, 2, 5],
+        "prompt03": [1, 2]
+      },
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "persistence": "BROWSER_COOKIES",
+        "verification": "LOCAL_CHECKS_RECORDED"
+      },
+      "priority": "P2",
+      "dependencies": [],
+      "implementations": ["interface-preferences", "shared-presentation"],
+      "remainingWork": [],
+      "blockers": [],
+      "verificationEvidence": "Theme and responsive foundation browser coverage."
+    },
+    {
+      "id": "UC-003",
+      "title": "View a published product detail",
+      "description": "Open a dedicated public product page with the approved publish, price, media and availability rules.",
+      "module": "Catalog and media",
+      "milestone": "04",
+      "actors": ["Visitor", "Customer"],
+      "requirements": {
+        "prompt01": [1, 4],
+        "prompt02": [3],
+        "prompt03": [2]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-004"],
+      "implementations": ["uc-004-product-catalog", "public-customer-experience"],
+      "remainingWork": ["Implement /catalog/[id] and verify its public field projection."],
+      "blockers": []
+    },
+    {
+      "id": "UC-004",
+      "title": "Browse and present the multi-view product catalog",
+      "description": "Browse, search, sort and filter published products or use seller selection and customer presentation with independent saved layouts.",
+      "module": "Catalog and media",
+      "milestone": "04",
+      "actors": ["Visitor", "Customer", "Seller"],
+      "requirements": {
+        "prompt01": [1, 4],
+        "prompt02": [2, 3, 4, 5],
+        "prompt03": [2, 4, 6]
+      },
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "persistence": "SYNTHETIC_JSON_AND_BROWSER_COOKIES",
+        "verification": "LOCAL_CHECKS_RECORDED"
+      },
+      "priority": "P2",
+      "dependencies": [],
+      "implementations": ["uc-004-product-catalog", "seller-orders"],
+      "documents": ["docs/use-cases/UC-004-product-catalog.md"],
+      "remainingWork": [
+        "Replace the fixture repository under the approved SQL Server design. Register supplied images through UC-010."
+      ],
+      "blockers": [],
+      "verificationEvidence": "Catalog integration and browser coverage for layouts, field projection, draft preservation and placeholders."
+    },
+    {
+      "id": "UC-005",
+      "title": "Register customer accounts and provision staff accounts",
+      "description": "Support customer registration and authorized staff account creation.",
+      "module": "Identity and access",
+      "milestone": "03",
+      "actors": ["Customer", "Authorized administrator"],
+      "requirements": {
+        "prompt01": [3],
+        "prompt03": [2]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P1",
+      "dependencies": ["UC-006", "UC-007"],
+      "implementations": [],
+      "remainingWork": [
+        "Implement registration and provisioning with account classification, role assignment and audit."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "UC-006",
+      "title": "Sign in, recover access and manage an authenticated session",
+      "description": "Use mobile password or OTP sign-in, OTP recovery and rotating, revocable sessions.",
+      "module": "Identity and access",
+      "milestone": "03",
+      "actors": ["Customer", "Staff"],
+      "requirements": {
+        "prompt01": [3, 9],
+        "prompt03": [2, 6]
+      },
+      "status": {
+        "implementation": "PARTIAL",
+        "persistence": "DEFERRED",
+        "verification": "PARTIAL_EVIDENCE"
+      },
+      "priority": "P1",
+      "dependencies": [],
+      "implementations": [
+        "session-authentication",
+        "staff-authentication",
+        "account-classification"
+      ],
+      "remainingWork": [
+        "Implement live credential and OTP workflows, verified identity resolution, refresh, revocation and session persistence."
+      ],
+      "blockers": [
+        "Owner approval of the SMS provider and the database design and execution are required for live completion."
+      ],
+      "verificationEvidence": "RSA and login contract tests plus browser tests for loopback selection and production denial. Live flows remain unverified."
+    },
+    {
+      "id": "UC-007",
+      "title": "Manage roles and authorize protected actions",
+      "description": "Manage compatible role assignments and action permission mappings with current-grant, ownership and audit enforcement.",
+      "module": "Identity and access",
+      "milestone": "03",
+      "actors": ["Authorized administrator", "Super Admin", "Staff", "Customer"],
+      "requirements": {
+        "prompt01": [3],
+        "prompt03": [4]
+      },
+      "status": {
+        "implementation": "PARTIAL",
+        "persistence": "SYNTHETIC_JSON",
+        "verification": "PARTIAL_EVIDENCE"
+      },
+      "priority": "P1",
+      "dependencies": ["UC-006"],
+      "implementations": ["account-classification", "staff-authentication", "seller-orders"],
+      "remainingWork": [
+        "Implement role and permission administration, the protected action registry mapping workflow, grant invalidation and audit."
+      ],
+      "blockers": [
+        "Database approval is required for persistent role, permission and action records."
+      ],
+      "verificationEvidence": "Classification and staff/order tests cover the current synthetic roles and route checks. Dynamic grants remain unverified."
+    },
+    {
+      "id": "UC-008",
+      "title": "Maintain products, categories, variants and units",
+      "description": "Maintain nested categories, attributes, identifiers and compatible selling units. Archive and restore with stock and history safeguards.",
+      "module": "Catalog and media",
+      "milestone": "04",
+      "actors": ["Authorized staff"],
+      "requirements": {
+        "prompt01": [4],
+        "prompt02": [2],
+        "prompt03": [4]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-007"],
+      "implementations": ["uc-004-product-catalog"],
+      "remainingWork": [
+        "Implement confirmed management workflows and validate SKU, unit conversions and archival constraints. Fixtures already represent catalog data."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "UC-009",
+      "title": "Configure price lists, offers, discounts, taxes and charges",
+      "description": "Maintain group and customer prices and configure discount precedence, limits, taxes and charges.",
+      "module": "Catalog and media",
+      "milestone": "04",
+      "actors": ["Authorized staff"],
+      "requirements": {
+        "prompt01": [4, 5, 8],
+        "prompt03": [4]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-007", "UC-008"],
+      "implementations": ["seller-orders", "uc-004-product-catalog"],
+      "remainingWork": [
+        "Implement authorized configuration and approve trade, rounding and tax policies for real use. The local pricing engine consumes fixture policy."
+      ],
+      "blockers": [
+        "Confirm the real-use pricing and tax policy under Prompt01 before production use."
+      ]
+    },
+    {
+      "id": "UC-010",
+      "title": "Manage owner-supplied product media",
+      "description": "Associate supplied originals and responsive variants with products and deliver optimized images securely.",
+      "module": "Catalog and media",
+      "milestone": "04",
+      "actors": ["Owner", "Authorized staff"],
+      "requirements": {
+        "prompt01": [4, 8],
+        "prompt02": [3],
+        "prompt03": [2, 4]
+      },
+      "status": {
+        "implementation": "PARTIAL",
+        "persistence": "DEFERRED",
+        "verification": "PARTIAL_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-007", "UC-008"],
+      "implementations": ["uc-004-product-catalog"],
+      "documents": ["docs/MEDIA-FILES.md"],
+      "remainingWork": [
+        "Implement uploads, validation, metadata, derivative jobs and private storage. Follow the owner-supplied asset intake in MEDIA-FILES.md."
+      ],
+      "blockers": [
+        "Owner-provided assets must be verified and registered before catalog use. Storage and job providers require an owner decision."
+      ],
+      "verificationEvidence": "Browser tests cover missing and hidden media behavior. Upload, storage and derivative jobs remain unverified."
+    },
+    {
+      "id": "UC-011",
+      "title": "Maintain suppliers and record purchase orders",
+      "description": "Maintain supplier records and initiate purchases for catalog items.",
+      "module": "Purchases and inventory",
+      "milestone": "05",
+      "actors": ["Authorized inventory staff"],
+      "requirements": {
+        "prompt01": [1, 4],
+        "prompt03": [4]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-007", "UC-008"],
+      "implementations": [],
+      "remainingWork": [
+        "Implement supplier records and purchase order entry as distinct from receipt and invoicing."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "UC-012",
+      "title": "Receive purchases and record supplier invoices",
+      "description": "Receive against purchase orders, recognize new batches and stock, and capture supplier invoices separately.",
+      "module": "Purchases and inventory",
+      "milestone": "05",
+      "actors": ["Authorized inventory staff", "Accountant"],
+      "requirements": {
+        "prompt01": [4, 5],
+        "prompt03": [4]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-011"],
+      "implementations": ["repository-unit-of-work"],
+      "remainingWork": [
+        "Implement receipt and invoice states, batch provenance, costs, expiry and atomic posting."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "UC-013",
+      "title": "Transfer stock and manage seller allocations",
+      "description": "Transfer stock between central and seller locations while preserving batch and cost.",
+      "module": "Purchases and inventory",
+      "milestone": "05",
+      "actors": ["Authorized inventory staff", "Seller"],
+      "requirements": {
+        "prompt01": [3, 4],
+        "prompt03": [4]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-007", "UC-012"],
+      "implementations": ["seller-orders", "repository-unit-of-work"],
+      "remainingWork": [
+        "Implement both sides of transfers atomically. Stock allocation fixtures support existing seller sales."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "UC-014",
+      "title": "Inspect stock and record inventory adjustments",
+      "description": "Review stock and movement history with allowed visibility and record opening balances, damage, expiry and reasoned adjustments.",
+      "module": "Purchases and inventory",
+      "milestone": "05",
+      "actors": ["Authorized inventory staff", "Seller"],
+      "requirements": {
+        "prompt01": [3, 4, 7],
+        "prompt03": [4]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-008", "UC-012", "UC-013"],
+      "implementations": ["seller-orders"],
+      "remainingWork": [
+        "Implement management and inspection workflows, low-stock thresholds and movement history. Completion already records sale deductions."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "UC-015",
+      "title": "Maintain customer profiles, groups and notes",
+      "description": "Maintain individual and business customer records, contacts, addresses, grouping and time-stamped notes.",
+      "module": "Customers and balances",
+      "milestone": "06",
+      "actors": ["Authorized staff"],
+      "requirements": {
+        "prompt01": [3, 6],
+        "prompt03": [4]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-007"],
+      "implementations": ["public-customer-experience", "seller-orders"],
+      "remainingWork": [
+        "Implement authorized profile changes, duplicate merge with history and soft deletion. Existing workflows consume customer fixtures."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "UC-016",
+      "title": "Maintain reported outstanding balances and credit references",
+      "description": "Record audited changes to informational customer and supplier balances and show allowed staff a non-blocking credit warning.",
+      "module": "Customers and balances",
+      "milestone": "06",
+      "actors": ["Authorized staff", "Accountant"],
+      "requirements": {
+        "prompt01": [5, 6],
+        "prompt03": [4]
+      },
+      "status": {
+        "implementation": "PARTIAL",
+        "persistence": "SYNTHETIC_JSON",
+        "verification": "PARTIAL_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-007", "UC-011", "UC-015"],
+      "implementations": ["seller-orders"],
+      "remainingWork": [
+        "Implement credit reference and balance maintenance with old and new values, reason, actor and timestamp."
+      ],
+      "blockers": [],
+      "verificationEvidence": "Seller and order browser coverage exercises the current customer credit warning. Balance maintenance remains unverified."
+    },
+    {
+      "id": "UC-017",
+      "title": "Review and approve customer reliability levels",
+      "description": "Review a customer's reliability history and approve explainable suggestions.",
+      "module": "Customers and balances",
+      "milestone": "06",
+      "actors": ["Authorized staff"],
+      "requirements": {
+        "prompt01": [6, 8],
+        "prompt03": [4]
+      },
+      "status": {
+        "implementation": "BLOCKED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-015"],
+      "implementations": [],
+      "remainingWork": [
+        "Define owner-approved thresholds before implementing calculation, approval and history."
+      ],
+      "blockers": ["Reliability thresholds require an owner decision under Prompt01 section 8."]
+    },
+    {
+      "id": "UC-018",
+      "title": "Create, quote and revise customer order drafts",
+      "description": "Select a registered customer, quote line and order pricing, then save or revise a draft with relevant warnings.",
+      "module": "Orders and invoices",
+      "milestone": "07",
+      "actors": ["Seller", "Authorized administrator"],
+      "requirements": {
+        "prompt01": [3, 4, 5],
+        "prompt02": [2, 5],
+        "prompt03": [4, 6]
+      },
+      "status": {
+        "implementation": "PARTIAL",
+        "persistence": "SYNTHETIC_JSON_SNAPSHOTS",
+        "verification": "PARTIAL_EVIDENCE"
+      },
+      "priority": "P1",
+      "dependencies": ["UC-007", "UC-004", "UC-008", "UC-009", "UC-013", "UC-015"],
+      "implementations": ["seller-orders", "uc-004-product-catalog"],
+      "remainingWork": [
+        "Cover the approved authorized administrator creation path and replace the fixture adapters. Post-confirmation amendments are tracked in UC-023."
+      ],
+      "blockers": [],
+      "verificationEvidence": "Order integration and browser tests cover seller creation, revisions, pricing and warnings. Administrator creation remains outside that evidence."
+    },
+    {
+      "id": "UC-019",
+      "title": "Record acceptance and submit an order for review",
+      "description": "Record external customer acceptance against a specific saved revision, then submit that revision for management review.",
+      "module": "Orders and invoices",
+      "milestone": "07",
+      "actors": ["Seller", "Customer"],
+      "requirements": {
+        "prompt01": [5],
+        "prompt03": [4, 6]
+      },
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "persistence": "SYNTHETIC_JSON_SNAPSHOTS",
+        "verification": "LOCAL_CHECKS_RECORDED"
+      },
+      "priority": "P1",
+      "dependencies": ["UC-018"],
+      "implementations": ["seller-orders"],
+      "remainingWork": [
+        "Integrate the production account, authorization and persistence paths when approved."
+      ],
+      "blockers": [],
+      "verificationEvidence": "Order integration and browser coverage for acceptance, revision matching and submission."
+    },
+    {
+      "id": "UC-020",
+      "title": "Review, fulfill and cancel orders",
+      "description": "Review the queue, move orders through authorized status transitions, apply a final offer and fulfill or cancel as permitted.",
+      "module": "Orders and invoices",
+      "milestone": "07",
+      "actors": ["Authorized administrator", "Seller"],
+      "requirements": {
+        "prompt01": [4, 5, 6],
+        "prompt03": [4, 5, 6]
+      },
+      "status": {
+        "implementation": "PARTIAL",
+        "persistence": "SYNTHETIC_JSON_SNAPSHOTS",
+        "verification": "PARTIAL_EVIDENCE"
+      },
+      "priority": "P1",
+      "dependencies": ["UC-007", "UC-013", "UC-019"],
+      "implementations": ["seller-orders", "repository-unit-of-work"],
+      "remainingWork": [
+        "Integrate action-level dynamic grants and atomic loyalty posting with FIFO, audit and the invoice. Production stock and transaction verification still applies."
+      ],
+      "blockers": [],
+      "verificationEvidence": "Order integration and browser coverage for status transitions, FIFO, costs, invoice snapshots and simultaneous sessions. Production and loyalty integration remain unverified."
+    },
+    {
+      "id": "UC-021",
+      "title": "Create and deliver final invoice documents",
+      "description": "Save a confirmation snapshot and issue an immutable final invoice with authorized download.",
+      "module": "Orders and invoices",
+      "milestone": "07",
+      "actors": ["Authorized staff", "Customer"],
+      "requirements": {
+        "prompt01": [2, 5],
+        "prompt03": [3, 4, 5, 6]
+      },
+      "status": {
+        "implementation": "PARTIAL",
+        "persistence": "SYNTHETIC_JSON_SNAPSHOTS",
+        "verification": "PARTIAL_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-020"],
+      "implementations": ["order-documents", "seller-orders"],
+      "remainingWork": [
+        "Complete production invoice numbering and after-commit PDF generation, localized fonts, job status, retry, storage and authorized customer access. Local snapshots use a fixture-configured prefix."
+      ],
+      "blockers": [
+        "Owner selection of job and storage providers is required for production PDF delivery."
+      ],
+      "verificationEvidence": "Order integration and browser coverage for invoice snapshots and the staff JSON download. PDF delivery remains unverified."
+    },
+    {
+      "id": "UC-022",
+      "title": "Share a draft revision for customer review",
+      "description": "Share a preliminary PDF or an authenticated, fixed-revision preview that protects private fields.",
+      "module": "Orders and invoices",
+      "milestone": "07",
+      "actors": ["Seller", "Customer"],
+      "requirements": {
+        "prompt01": [5],
+        "prompt03": [3, 4, 5]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-006", "UC-018"],
+      "implementations": ["order-documents"],
+      "remainingWork": [
+        "Implement optional preview PDFs and expiring, revocable, customer-bound review links and invalidation on significant change."
+      ],
+      "blockers": [
+        "Owner selection of job and storage providers is required for production PDF delivery."
+      ]
+    },
+    {
+      "id": "UC-023",
+      "title": "Amend an approved order with a revision history",
+      "description": "Amend a confirmed order through authorized revisions and renew acceptance after significant changes.",
+      "module": "Orders and invoices",
+      "milestone": "07",
+      "actors": ["Authorized staff", "Customer"],
+      "requirements": {
+        "prompt01": [5],
+        "prompt03": [4, 5]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-020", "UC-022"],
+      "implementations": ["seller-orders"],
+      "remainingWork": [
+        "Implement post-confirmation revision, acceptance and link invalidation. The local editor revises drafts."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "UC-024",
+      "title": "Process returns and correct completed orders",
+      "description": "Record full or partial returns against the original lines and issue approved reversal or credit documents.",
+      "module": "Orders and invoices",
+      "milestone": "07",
+      "actors": ["Authorized staff", "Accountant"],
+      "requirements": {
+        "prompt01": [4, 5, 8],
+        "prompt03": [4]
+      },
+      "status": {
+        "implementation": "BLOCKED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-020", "UC-021", "UC-028"],
+      "implementations": [],
+      "remainingWork": [
+        "Confirm the correction and reversal policy, then implement stock, cost, invoice and loyalty adjustments atomically."
+      ],
+      "blockers": ["Return treatment and the linked loyalty rules require owner approval."]
+    },
+    {
+      "id": "UC-025",
+      "title": "View the signed-in customer's own profile",
+      "description": "Read the customer's own profile through an ownership-checked dashboard.",
+      "module": "Customer portal",
+      "milestone": "06",
+      "actors": ["Customer"],
+      "requirements": {
+        "prompt01": [6],
+        "prompt03": [3, 6]
+      },
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "persistence": "SYNTHETIC_JSON_SNAPSHOTS",
+        "verification": "LOCAL_CHECKS_RECORDED"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-006", "UC-015"],
+      "implementations": ["public-customer-experience", "staff-authentication"],
+      "remainingWork": ["Connect the approved live identity and persistent profile providers."],
+      "blockers": [],
+      "verificationEvidence": "Browser coverage checks the customer's own profile and independent development identities."
+    },
+    {
+      "id": "UC-026",
+      "title": "Review order history and invoices in the customer portal",
+      "description": "Review only the customer's own orders, details and authorized invoices.",
+      "module": "Customer portal",
+      "milestone": "07",
+      "actors": ["Customer"],
+      "requirements": {
+        "prompt01": [5, 6],
+        "prompt03": [3, 5, 6]
+      },
+      "status": {
+        "implementation": "PARTIAL",
+        "persistence": "SYNTHETIC_JSON_SNAPSHOTS",
+        "verification": "PARTIAL_EVIDENCE"
+      },
+      "priority": "P2",
+      "dependencies": ["UC-006", "UC-021", "UC-025"],
+      "implementations": ["public-customer-experience", "order-documents"],
+      "remainingWork": [
+        "Implement the dedicated order list and detail pages, historical navigation and customer document downloads."
+      ],
+      "blockers": [],
+      "verificationEvidence": "The local dashboard shows a limited summary of visible orders and invoice numbers. Browser tests cover current customer isolation."
+    },
+    {
+      "id": "UC-027",
+      "title": "Manage memberships, loyalty rules and rewards",
+      "description": "Configure membership levels, authorized overrides, rewards and expiration.",
+      "module": "Customer club",
+      "milestone": "08",
+      "actors": ["Authorized staff"],
+      "requirements": {
+        "prompt01": [6, 8],
+        "prompt03": [4]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P3",
+      "dependencies": ["UC-007", "UC-015"],
+      "implementations": [],
+      "remainingWork": [
+        "Confirm configuration details with the owner and implement membership and reward management."
+      ],
+      "blockers": [
+        "Loyalty rule decisions are required where the approved prompts leave details unresolved."
+      ]
+    },
+    {
+      "id": "UC-028",
+      "title": "Earn, redeem, reverse and expire loyalty points",
+      "description": "Post earn and redemption movements, expiry and linked reversal records in an auditable ledger.",
+      "module": "Customer club",
+      "milestone": "08",
+      "actors": ["Authorized staff", "Customer"],
+      "requirements": {
+        "prompt01": [5, 6, 8],
+        "prompt03": [3, 4]
+      },
+      "status": {
+        "implementation": "BLOCKED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P3",
+      "dependencies": ["UC-020", "UC-027"],
+      "implementations": [],
+      "remainingWork": [
+        "Approve earning, redemption and expiry policies, then integrate posting with completion, returns and the background job."
+      ],
+      "blockers": ["Loyalty rules require an owner decision under Prompt01 section 8."]
+    },
+    {
+      "id": "UC-029",
+      "title": "View membership, points and rewards",
+      "description": "Review the customer's own membership, balances and rewards in the portal.",
+      "module": "Customer club",
+      "milestone": "08",
+      "actors": ["Customer"],
+      "requirements": {
+        "prompt01": [6],
+        "prompt03": [3]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P3",
+      "dependencies": ["UC-025", "UC-027", "UC-028"],
+      "implementations": [],
+      "remainingWork": [
+        "Implement the customer club route and verify ownership for all returned data."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "UC-030",
+      "title": "Record and categorize shop expenses",
+      "description": "Record shop expenses against configurable categories.",
+      "module": "Reporting and expenses",
+      "milestone": "09",
+      "actors": ["Authorized staff", "Accountant"],
+      "requirements": {
+        "prompt01": [1, 5, 7]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P3",
+      "dependencies": ["UC-007"],
+      "implementations": [],
+      "remainingWork": ["Implement confirmed expense and category workflows and report inputs."],
+      "blockers": []
+    },
+    {
+      "id": "UC-031",
+      "title": "Inspect authorized dashboards and operational reports",
+      "description": "Inspect permission-filtered sales, purchasing, stock, customer, club and workflow measures through Jalali ranges and drill-downs.",
+      "module": "Reporting and expenses",
+      "milestone": "09",
+      "actors": ["Authorized staff", "Seller", "Accountant"],
+      "requirements": {
+        "prompt01": [3, 7],
+        "prompt03": [4, 5, 6]
+      },
+      "status": {
+        "implementation": "PARTIAL",
+        "persistence": "SYNTHETIC_JSON_SNAPSHOTS",
+        "verification": "PARTIAL_EVIDENCE"
+      },
+      "priority": "P3",
+      "dependencies": ["UC-007", "UC-012", "UC-014", "UC-020"],
+      "implementations": ["seller-orders", "shared-presentation"],
+      "remainingWork": [
+        "Implement configurable KPIs, filters, comparisons and the remaining report families, including customer club and debt data as their workflows mature."
+      ],
+      "blockers": [],
+      "verificationEvidence": "Browser coverage exercises the current staff order-status dashboard and linked order filters. Broader reports remain unverified."
+    },
+    {
+      "id": "UC-032",
+      "title": "Review order profitability and shop net profit",
+      "description": "Calculate authorized gross and net profit views from invoice snapshots, actual FIFO cost, expenses and approved adjustments.",
+      "module": "Reporting and expenses",
+      "milestone": "09",
+      "actors": ["Authorized staff", "Accountant"],
+      "requirements": {
+        "prompt01": [3, 5, 7, 8]
+      },
+      "status": {
+        "implementation": "BLOCKED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P3",
+      "dependencies": ["UC-020", "UC-024", "UC-030", "UC-031"],
+      "implementations": [],
+      "remainingWork": [
+        "Confirm treatment of charges and returns in profit measures before implementing profitability queries."
+      ],
+      "blockers": [
+        "Owner decision on charges and returns is required before implementing approved reporting rules."
+      ]
+    },
+    {
+      "id": "UC-033",
+      "title": "Export and print authorized reports",
+      "description": "Export or print the authorized, filtered report in Excel, CSV, PDF or print formats.",
+      "module": "Reporting and expenses",
+      "milestone": "09",
+      "actors": ["Authorized staff", "Accountant"],
+      "requirements": {
+        "prompt01": [2, 7],
+        "prompt03": [4, 5]
+      },
+      "status": {
+        "implementation": "PLANNED",
+        "persistence": "DEFERRED",
+        "verification": "NO_EVIDENCE"
+      },
+      "priority": "P3",
+      "dependencies": ["UC-007", "UC-031"],
+      "implementations": [],
+      "remainingWork": [
+        "Implement exports with the same authorization, sensitive-field policy and filters as the source reports. Select background processing for larger exports."
+      ],
+      "blockers": []
+    }
+  ]
+}

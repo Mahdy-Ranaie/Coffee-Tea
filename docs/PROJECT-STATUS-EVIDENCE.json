@@ -1,0 +1,139 @@
+{
+  "repository": "Mahdy-Ranaie/Coffee-Tea",
+  "branch": "feature/use-case-inventory",
+  "sourceBranch": "develop",
+  "commit": "8b2fc58f72dee8c0b3ae5b36dcc1a3712bee3a8c",
+  "generatedOn": "2026-11-30",
+  "previousReport": null,
+  "changes": [
+    "This is the first recorded business status report. It inventories the approved workflows and preserves UC-004.",
+    "The inspected develop commit merges the targeted lifecycle, clean-code baseline and tooling delivered in PR #4.",
+    "The working-tree changes add the business inventory, report tooling and Prompt05 v0.0.4. Business implementation statuses describe the inspected source baseline."
+  ],
+  "milestones": [
+    {
+      "id": "01",
+      "title": "Foundation",
+      "summary": "Baseline delivered with synthetic data, localized shells, shared grid and confirmation, repository contracts, Docker configuration and CI."
+    },
+    {
+      "id": "02",
+      "title": "Initial UI",
+      "summary": "Localized area entry, theme controls and core accessible layouts are present. Planned feature screens will extend this shared UI."
+    },
+    {
+      "id": "03",
+      "title": "Authentication and RBAC",
+      "summary": "Login contracts, RS256 and development identity controls are present. Live authentication, persisted sessions and dynamic RBAC are pending."
+    },
+    {
+      "id": "04",
+      "title": "Products and media",
+      "summary": "The synthetic multi-view catalog is available. Product administration, pricing configuration and the media pipeline remain open."
+    },
+    {
+      "id": "05",
+      "title": "Purchases and inventory",
+      "summary": "The seller order slice consumes synthetic inventory and records FIFO deductions. Purchases, goods receipts, stock transfers and inventory administration remain planned."
+    },
+    {
+      "id": "06",
+      "title": "Customers",
+      "summary": "A read-only profile and seller credit-warning behavior are available with fixtures. Customer management, balances and reliability remain open."
+    },
+    {
+      "id": "07",
+      "title": "Orders",
+      "summary": "Seller drafts, recorded acceptance, administrative transitions, FIFO and final invoice JSON are available locally. PDF, secure links, later amendments and returns remain open."
+    },
+    {
+      "id": "08",
+      "title": "Customer Club",
+      "summary": "Membership, rewards, point postings and the customer club portal are pending."
+    },
+    {
+      "id": "09",
+      "title": "Reports and dashboard",
+      "summary": "The local staff dashboard links order counts to filters. The broader dashboards, reports, expenses and exports remain open."
+    },
+    {
+      "id": "10",
+      "title": "Hardening",
+      "summary": "Foundation checks already run in CI. Full application performance, accessibility, security and deployment verification belong to the hardening milestone."
+    }
+  ],
+  "githubFindings": [
+    {
+      "label": "Pull request #4",
+      "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/4",
+      "summary": "The targeted workflow and clean-code baseline merged into develop at the inspected commit. The repository default branch is main."
+    },
+    {
+      "label": "Foundation quality checks",
+      "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/actions/runs/46310819889",
+      "summary": "PR #4 completed successfully. Evidence applies to that pull request, including its application build and browser suite."
+    }
+  ],
+  "nextUseCases": [
+    {
+      "id": "UC-006",
+      "reason": "Start with live sign-in and session boundaries. Confirm the SMS provider and prepare the approved database design before enabling database-backed functionality."
+    },
+    {
+      "id": "UC-007",
+      "reason": "Add protected action mapping, current grants and audited role management on the identity boundary."
+    },
+    {
+      "id": "UC-005",
+      "reason": "Use the classification, session and authorization groundwork for customer registration and authorized staff provisioning."
+    },
+    {
+      "id": "UC-008",
+      "reason": "Build catalog management before management of prices, owner media and inventory."
+    },
+    {
+      "id": "UC-009",
+      "reason": "Confirm real-use pricing and tax policy before production configuration. Reuse the existing seller pricing contracts."
+    },
+    {
+      "id": "UC-015",
+      "reason": "Complete registered customer maintenance for the seller order workflow."
+    },
+    {
+      "id": "UC-011",
+      "reason": "Start the purchase, receipt and stock allocation sequence before expanding seller inventory and production fulfillment."
+    },
+    {
+      "id": "UC-018",
+      "reason": "Complete authorized order creation once customer maintenance, pricing and allocations are in place."
+    },
+    {
+      "id": "UC-020",
+      "reason": "Finish authorization and transactional fulfillment alongside UC-028 once allocation and loyalty rules are ready."
+    },
+    {
+      "id": "UC-021",
+      "reason": "Complete invoice delivery and address the storage and job-provider decisions for PDFs. Plan secure draft links separately under UC-022."
+    }
+  ],
+  "qualityChecks": [
+    {
+      "scope": "Reviewed baseline",
+      "result": "Historical local evidence is stored in PROJECT-INDEX.json. GitHub Actions verified PR #4 separately."
+    },
+    {
+      "scope": "Inventory and reporting",
+      "result": "Passed an isolated offline npm ci (460 packages), npm run lint, npm run format:check, npm run docs:code:check with four tooling tests and TypeDoc, npm run docs:check, Prompt05 DOCX XML validation and git diff --check. Compared technical records with the inspected baseline and verified the established UC-004 document link."
+    },
+    {
+      "scope": "Application coverage",
+      "result": "The change scope covers documentation and development tooling. The application build and regression results are historical evidence from the inspected baseline and PR #4."
+    }
+  ],
+  "limitations": [
+    "SQL Server and Prisma remain the approved future stack. Database creation, connections, schema changes, migration and seed execution require owner approval of design and execution.",
+    "Synthetic workflows use development identities, JSON, in-memory adapters or browser preferences. Production readiness requires approved persistence, live authentication, current authorization and relevant production verification.",
+    "Confirm pricing, tax and rounding for real use, returns and charge treatment, loyalty rules, reliability thresholds, SMS, storage and job providers, and deployment choices under Prompt01 section 8.",
+    "Catalog placeholders cover missing images. Existing local media files were outside the reviewed tracked baseline. Confirm owner provenance and register assets under the media policy before use."
+  ]
+}

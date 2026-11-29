@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Register approved business use cases and generate the consolidated project status report. Prompt05 v0.0.4 adds the inventory and reporting workflow and applies the compliance gate to all first-party changes.
+
 - Establish targeted development and the initial clean-code baseline in Prompt05 v0.0.3. Track verification and refactor references in the project index, and validate source tags with the documentation checks.
 - Share order draft limits between the editor and server validation. Clarify the DOCX generator and align Git checkout line endings with the existing formatter.
 - Initialize the Next.js application, localized theme and route shells, public catalog entry and synthetic demo.

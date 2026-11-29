@@ -3,9 +3,11 @@
  * @module development-workflow
  */
 
-const { existsSync, readdirSync, readFileSync } = require("node:fs");
+const { existsSync, readdirSync, readFileSync, statSync, writeFileSync } = require("node:fs");
 const path = require("node:path");
 const ts = require("typescript");
+const { validateUseCases } = require("./use-case-inventory.cjs");
+const { renderProjectStatus, validateEvidence } = require("./project-status.cjs");
 
 const root = path.join(__dirname, "..");
 const read = (file) => readFileSync(path.join(root, file), "utf8");
@@ -20,8 +22,8 @@ const identity = /^[a-zA-Z0-9][a-zA-Z0-9-]*$/;
 const refactorId = /^[A-Z][A-Z0-9]*-[0-9]+$/;
 const standardVersion = /^\d+\.\d+\.\d+$/;
 
-/** Resolves literal, repository-relative paths used by the index on every supported platform. */
-function projectPath(file) {
+/** Accepts literal, normalized repository-relative paths on every supported platform. */
+function relativeProjectPath(file) {
   return (
     typeof file === "string" &&
     file !== "." &&
@@ -29,9 +31,18 @@ function projectPath(file) {
     path.posix.normalize(file) === file &&
     !file.startsWith("../") &&
     !/[:\\]/.test(file) &&
-    !path.posix.isAbsolute(file) &&
-    existsSync(path.join(root, file))
+    !path.posix.isAbsolute(file)
   );
+}
+
+/** Checks that a repository-relative path points to an existing file or directory. */
+function projectPath(file) {
+  return relativeProjectPath(file) && existsSync(path.join(root, file));
+}
+
+/** Checks that a repository-relative documentation reference points to a Markdown file. */
+function isDocument(file) {
+  return projectPath(file) && file.endsWith(".md") && statSync(path.join(root, file)).isFile();
 }
 
 /** Resolves source entries that point to either an individual file or a feature directory. */
@@ -81,6 +92,7 @@ function validate(index) {
   const entryRefactors = new Map();
   const taggedEntries = new Set();
   const taggedRefactors = new Set();
+  const resolvedRefactors = new Set();
   const promptSections = new Map();
 
   if (!standardVersion.test(index.cleanCodeBaseline?.standardVersion)) {
@@ -149,6 +161,21 @@ function validate(index) {
         errors.push(`${id}: invalid dependency ${dependency}`);
     }
   }
+  for (const { id, entry, summary } of [
+    ...(index.cleanCodeBaseline?.resolvedRefactors ?? []),
+    ...(index.resolvedRefactors ?? []),
+  ]) {
+    if (
+      !refactorId.test(id) ||
+      !entries.has(entry) ||
+      !summary?.trim() ||
+      entryRefactors.has(id) ||
+      resolvedRefactors.has(id)
+    ) {
+      errors.push(`${id}: invalid, duplicate or still-open resolved refactor`);
+    }
+    resolvedRefactors.add(id);
+  }
 
   for (const file of [...taggedSourcePaths("src"), ...taggedSourcePaths("scripts")]) {
     const tags = readTags(file);
@@ -193,14 +220,69 @@ function validate(index) {
   for (const id of entryRefactors.keys()) {
     if (!taggedRefactors.has(id)) errors.push(`${id}: missing source @refactor`);
   }
-  return errors;
+  return { errors, promptSections, implementationIds: new Set(entries.keys()) };
 }
 
-const index = JSON.parse(read("PROJECT-INDEX.json"));
-const errors = validate(index);
-if (errors.length) {
-  console.error(errors.join("\n"));
-  process.exitCode = 1;
-} else {
-  console.log(`Project index verified (${index.entries.length} entries).`);
+/** Finds documented identifiers that must retain their use-case inventory links. */
+function establishedUseCaseDocuments() {
+  const directory = "docs/use-cases";
+  return readdirSync(path.join(root, directory), { withFileTypes: true }).flatMap((entry) => {
+    const id = /^(UC-\d{3,})(?=[-.])/.exec(entry.name)?.[1];
+    return entry.isFile() && id && entry.name.endsWith(".md")
+      ? [[id, `${directory}/${entry.name}`]]
+      : [];
+  });
 }
+
+/**
+ * Validates both inventories and their evidence. In report mode, writes or checks the
+ * deterministic Markdown snapshot. Throws on missing files, invalid references or stale output.
+ */
+async function run(reportMode) {
+  const index = JSON.parse(read("PROJECT-INDEX.json"));
+  const context = validate(index);
+  const { useCaseInventory, statusEvidence, statusReport } = index.projectReporting ?? {};
+  if (
+    !projectPath(useCaseInventory) ||
+    !projectPath(statusEvidence) ||
+    !relativeProjectPath(statusReport) ||
+    !statusReport.endsWith(".md") ||
+    !projectPath(path.posix.dirname(statusReport))
+  ) {
+    throw new Error("Missing or invalid project reporting paths in PROJECT-INDEX.json");
+  }
+  const inventory = JSON.parse(read(useCaseInventory));
+  const evidence = JSON.parse(read(statusEvidence));
+  const errors = [
+    ...context.errors,
+    ...validateEvidence(evidence),
+    ...validateUseCases(inventory, evidence, {
+      promptSections: context.promptSections,
+      implementationIds: context.implementationIds,
+      isDocument,
+      establishedDocuments: establishedUseCaseDocuments(),
+    }),
+  ];
+  if (errors.length) throw new Error(errors.join("\n"));
+
+  if (reportMode) {
+    const reportPath = path.join(root, statusReport);
+    const report = await renderProjectStatus(index, inventory, evidence, reportPath);
+    if (reportMode === "--write-report") {
+      writeFileSync(reportPath, report);
+    } else if (
+      !isDocument(statusReport) ||
+      read(statusReport).replaceAll("\r\n", "\n") !== report
+    ) {
+      throw new Error(`Stale project status report: ${statusReport}. Run npm run docs:status.`);
+    }
+  }
+  console.log(
+    `Project indexes verified (${index.entries.length} technical entries, ${inventory.entries.length} business use cases).`,
+  );
+}
+
+run(process.argv[2]).catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
