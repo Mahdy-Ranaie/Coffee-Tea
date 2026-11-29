@@ -1,6 +1,6 @@
 # Product Flow — agent instructions
 
-Start requirement analysis with `PROJECT-INDEX.json`. Locate the relevant service, module or use case and read its applicable approved master prompt sections and supporting documents. The approved Markdown master prompts in `docs/master-prompts/` remain canonical for business requirements.
+Start requirement analysis with `PROJECT-INDEX.json` and the approved Markdown master prompts in `docs/master-prompts/`. Identify the affected business workflows in [USE-CASE-INDEX.json](docs/USE-CASE-INDEX.json), then follow their technical entries, contracts and tests. Review applicable requirements before implementation and apply the mandatory compliance gate in Prompt05 section 1 as code is written.
 
 Follow [Prompt05 sections 9–13](docs/master-prompts/Prompt05-Codex-development-workflow.md#9-mandatory-project-wide-clean-code-standard). Identify affected source paths and direct dependencies, retrieve relevant contracts and implementations, and check the affected scope for `@refactor` and `@techDebt`. Preserve contract compatibility and reopen verified or finalized work when the evidence justifies it. Reuse baseline evidence and obtain explicit owner authorization for subsequent project-wide reviews or refactors.
 
@@ -25,6 +25,8 @@ Also mark temporary authentication with `TODO: Fake Data - Replace with real aut
 Use owner-provided product images only. Never create artificial or AI-generated product images or automatically download external images. For missing media, record the product name, ID or SKU, required filename, recommended resolution and format, destination directory and intended usage in `docs/MEDIA-FILES.md`, and ask the owner to obtain and supply the files. Keep workflows usable with the shared placeholder. Preserve owner-provided originals and generate resized, compressed, thumbnail, WebP or AVIF derivatives separately. Existing images require owner approval before deletion.
 
 Maintain source documentation, tracking tags and TODO: Fake Data markers throughout development. Use stable index identifiers and current repository-relative paths. Update affected `cleanCode` entries and record actual verification separately from implementation, persistence and documentation status. Synchronize accumulated changes during the mandatory pre-commit gate before requesting owner approval for any branch. Follow Prompt05 for the document review, DOCX regeneration and validation, quality checks, consolidated report and proposed Conventional Commit message. Keep real customer data and secrets out of the repository.
+
+Update affected business use-case records during development. Refresh [PROJECT-STATUS.md](docs/PROJECT-STATUS.md) during pre-commit preparation and when the owner requests current status. Follow Prompt05 section 14 for report evidence, generation and validation.
 
 Prepare local branches and review changes before delivery. Get explicit owner approval before committing or pushing. Commit the implementation and synchronized documentation together. Creating remote branches, opening pull requests, merging and tagging releases also require explicit authorization. A pull request targets develop and has a separate owner approval gate before merge.
 

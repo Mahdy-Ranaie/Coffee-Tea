@@ -15,9 +15,10 @@
     "typecheck": "node node_modules/next/dist/bin/next typegen && node node_modules/typescript/bin/tsc --noEmit",
     "test": "node node_modules/vitest/vitest.mjs run",
     "test:e2e": "node node_modules/@playwright/test/cli.js test",
-    "docs:check": "node scripts/generate-master-prompts.cjs --check",
+    "docs:check": "node scripts/generate-master-prompts.cjs --check && node scripts/check-project-index.cjs --check-report",
+    "docs:status": "node scripts/check-project-index.cjs --write-report",
     "docs:code": "node node_modules/typedoc/bin/typedoc",
-    "docs:code:check": "node scripts/check-project-index.cjs && node node_modules/typedoc/bin/typedoc --emit none"
+    "docs:code:check": "node scripts/check-project-index.cjs && node --test scripts/project-status.test.cjs && node node_modules/typedoc/bin/typedoc --emit none"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.3.0",

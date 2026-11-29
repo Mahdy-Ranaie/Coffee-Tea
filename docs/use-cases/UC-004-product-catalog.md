@@ -20,4 +20,4 @@ The public and presentation versions of Quick Sell are read-only. Catalog UI lab
 
 ## Consolidated documentation
 
-At the next pre-commit review, reconcile this use case with Prompt01 sections 4–5, Prompt02 sections 2–5, Prompt03 sections 2 and 4, Prompt05 sections 3–4 and 6–8, the project index, media guidance and changelog. Review approved SQL Server design separately before introducing catalog persistence or running migrations.
+The [business use-case inventory](../USE-CASE-INDEX.json) records this workflow as UC-004 and links to its technical implementations. The [project status report](../PROJECT-STATUS.md) records progress and evidence. Review the approved SQL Server design before introducing catalog persistence or running migrations.

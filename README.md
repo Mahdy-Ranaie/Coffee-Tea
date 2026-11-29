@@ -15,14 +15,14 @@ Open http://localhost:3000. To override the Jalali display time zone, copy `.env
 
 Choose Modern Blue, Classic Coffee or Classic Tea in the header. Content color and Light, Dark or System display mode persist in separate cookies. Modern Blue and System are the defaults.
 
-| Route                 | Foundation behavior                                                     |
-| --------------------- | ----------------------------------------------------------------------- |
-| `/`                   | Separate Customer and Staff entry choices                               |
-| `/catalog`            | Public catalog shell with links to the customer area and synthetic demo |
-| `/demo`               | Sample grid, modal and confirmed label edit                             |
-| `/auth/login`         | Development identity selector or production sign-in shell               |
-| `/customer/dashboard` | Read-only profile, recent visible orders and invoice summaries          |
-| `/staff/dashboard`    | Staff dashboard with gated local development access                     |
+| Route                 | Foundation behavior                                                  |
+| --------------------- | -------------------------------------------------------------------- |
+| `/`                   | Separate Customer and Staff entry choices                            |
+| `/catalog`            | Public multi-view catalog with synthetic products and selling prices |
+| `/demo`               | Sample grid, modal and confirmed label edit                          |
+| `/auth/login`         | Development identity selector or production sign-in shell            |
+| `/customer/dashboard` | Read-only profile, recent visible orders and invoice summaries       |
+| `/staff/dashboard`    | Staff dashboard with gated local development access                  |
 
 ### Local development identities
 
@@ -74,11 +74,11 @@ The Dockerfile builds a standalone production image. With Docker available, run 
 
 Run `npm run docs:code` to generate the TypeDoc reference in the ignored `docs/api-reference/` directory. ESLint checks source documentation summaries and tags. Keep doc comments current when contracts or business rules change.
 
-The account classification and theme update passed a clean lockfile install, formatting, lint, type checking, 103 Vitest tests, the production build, TypeDoc validation and generation, and Word synchronization. All 12 Playwright tests passed on installed Chrome. Coverage includes all nine theme combinations, both system color schemes, mobile RTL and LTR, development staff access, production denial, and the seller order workflow. The clean install emitted a deprecation warning for the existing ESLint 9 baseline. Docker and GitHub Actions verification remain pending.
+See the [project status report](docs/PROJECT-STATUS.md) for the inspected baseline, verification evidence and known limitations.
 
 ## Status and specifications
 
-The public catalog and live sign-in remain placeholders. The authentication foundation includes password and OTP contracts, Zod input schemas and a server-only RS256 access-token adapter. Public routes and temporary development sessions run with the JWT settings in `.env.example` unset. Milestone 03 covers live sign-in, account management, refresh token persistence and dynamic RBAC. Persistent catalog data, media processing and other business modules are future work.
+The public catalog browses published fixtures and uses a placeholder where product images are missing. The authentication foundation includes password and OTP contracts, Zod input schemas and a server-only RS256 access-token adapter. Public routes and temporary development sessions run with the JWT settings in `.env.example` unset. Milestone 03 covers live sign-in, account management, refresh token persistence and dynamic RBAC. Persistent catalog data, media processing and other business modules are future work.
 
 SQL Server and Prisma are the approved future data stack. The database freeze applies until the owner explicitly approves the final design and execution. The [comment-only checkpoint](docs/migrations/drafts/0001_foundation_no_schema_changes.sql) records the foundation schema status.
 
@@ -86,6 +86,6 @@ Development accounts and roles reference protected STAFF or CUSTOMER classificat
 
 Track temporary fake business data, the affected code and each planned Prisma replacement in the [fake data inventory](docs/FAKE-DATA-TRACKING.md).
 
-Start with [PROJECT-INDEX.json](PROJECT-INDEX.json) to find a service's requirements, contracts, source paths, tests and statuses. Its `cleanCode` entries track review independently of implementation, persistence and documentation. Its `cleanCodeBaseline` records the initial review evidence. `npm run docs:code:check` validates the index, source tags and TypeDoc output model.
+Start with the [business use-case inventory](docs/USE-CASE-INDEX.json) for workflows, prerequisites and status. Follow its references to [PROJECT-INDEX.json](PROJECT-INDEX.json) for technical contracts, source paths, tests and clean-code verification. `npm run docs:code:check` validates both inventories, source tags and TypeDoc. Update the [report evidence](docs/PROJECT-STATUS-EVIDENCE.json) and run `npm run docs:status` to refresh the consolidated snapshot.
 
 The [approved Markdown master prompts](docs/master-prompts/) define business requirements. Follow the affected-file lifecycle in [Prompt05](docs/master-prompts/Prompt05-Codex-development-workflow.md#10-development-lifecycle-and-affected-files) and the consolidated pre-commit review in [AGENTS.md](AGENTS.md). See [CHANGELOG.md](CHANGELOG.md) for recorded changes. Commit and push require explicit owner approval. The pull request targets `develop` and requires separate owner approval to merge.

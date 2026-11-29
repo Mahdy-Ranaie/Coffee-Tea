@@ -5,7 +5,7 @@
     "prompt02": "0.0.1",
     "prompt03": "0.0.1",
     "prompt04": "0.0.1",
-    "prompt05": "0.0.3"
+    "prompt05": "0.0.4"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -13,6 +13,11 @@
     "prompt03": "docs/master-prompts/Prompt03-Homepage.md",
     "prompt04": "docs/master-prompts/Prompt04-GitHub-workflow.md",
     "prompt05": "docs/master-prompts/Prompt05-Codex-development-workflow.md"
+  },
+  "projectReporting": {
+    "useCaseInventory": "docs/USE-CASE-INDEX.json",
+    "statusReport": "docs/PROJECT-STATUS.md",
+    "statusEvidence": "docs/PROJECT-STATUS-EVIDENCE.json"
   },
   "cleanCodeBaseline": {
     "standardVersion": "0.0.2",
@@ -492,11 +497,15 @@
       "cleanCode": {
         "status": "VERIFIED",
         "standardVersion": "0.0.2",
-        "openRefactors": []
+        "openRefactors": [],
+        "evidence": [
+          "2026-11-30 inventory and report tooling. Passed an isolated lockfile install, ESLint, Prettier, four Node.js tooling tests, index and TypeDoc validation, report freshness and DOCX checks.",
+          "Confirmed the 12 unrelated entries, the existing clean-code baseline, technical IDs and business UC-004 against the inspected develop base. Application regression evidence is linked separately in docs/PROJECT-STATUS-EVIDENCE.json."
+        ]
       },
       "requirements": {
         "prompt04": [2, 3, 4],
-        "prompt05": [4, 9, 10, 11, 12, 13]
+        "prompt05": [4, 9, 10, 11, 12, 13, 14]
       },
       "sourcePaths": [
         "scripts",
@@ -520,7 +529,13 @@
         ".node-version",
         ".env.example"
       ],
-      "documents": ["AGENTS.md", "README.md"]
+      "documents": [
+        "AGENTS.md",
+        "README.md",
+        "docs/USE-CASE-INDEX.json",
+        "docs/PROJECT-STATUS-EVIDENCE.json"
+      ],
+      "tests": ["scripts/project-status.test.cjs"]
     }
   ]
 }
