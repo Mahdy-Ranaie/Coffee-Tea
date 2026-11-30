@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { AccountClassificationService } from "@/application/services/account-classification-service";
-import { canManageOrders, canSell } from "@/application/services/order-service";
 import {
   AccountType,
   type AccountTypeReference,
@@ -33,7 +32,7 @@ const customer: User = { ...staff, id: 2, accountTypeId: 704, roleIds: [9], isSu
 describe("account classification", () => {
   const classification = new AccountClassificationService({ list: async () => types });
 
-  it("uses stable codes for permissions regardless of reference row IDs", async () => {
+  it("resolves stable account and role codes regardless of reference row IDs", async () => {
     const [seller, buyer] = await classification.resolveUsers([staff, customer], roles);
     expect(seller).toMatchObject({
       id: staff.id,
@@ -45,11 +44,6 @@ describe("account classification", () => {
       accountType: AccountType.CUSTOMER,
       roles: ["Customer"],
     });
-    expect(canSell(seller)).toBe(true);
-    expect(canManageOrders(seller)).toBe(true);
-    const forgedBuyer = { ...buyer, roles: ["Admin", "Seller"], isSuperAdmin: true };
-    expect(canManageOrders(forgedBuyer)).toBe(false);
-    expect(canSell(forgedBuyer)).toBe(false);
   });
 
   it.each([

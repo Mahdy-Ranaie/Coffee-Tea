@@ -22,8 +22,7 @@ const seller: OrderActor = {
   name: "Development Seller A",
   isActive: true,
   accountType: AccountType.STAFF,
-  roles: ["Seller"],
-  isSuperAdmin: false,
+  actions: new Set(["catalog.select", "catalog.present"]),
 };
 const store = new JsonOrderStore(join(".cache", "catalog-" + randomUUID()));
 const service = new ProductCatalogService(
@@ -121,7 +120,7 @@ describe("shared catalog over JSON order facts", () => {
       code: "FORBIDDEN",
     });
     await expect(
-      service.present({ ...seller, roles: ["Accountant"] }, 1, search),
+      service.present({ ...seller, actions: new Set() }, 1, search),
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(
       service.present({ ...seller, accountType: AccountType.CUSTOMER }, 1, search),

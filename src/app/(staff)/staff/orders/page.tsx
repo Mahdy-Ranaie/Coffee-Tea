@@ -14,7 +14,7 @@ export default async function MyOrdersPage({
 }: {
   searchParams: Promise<{ status?: string | string[] }>;
 }) {
-  await requireOrderPageActor("sell");
+  const { actions } = await requireOrderPageActor("order.list");
   const [{ locale }, filters] = await Promise.all([getPreferences(), searchParams]);
   const labels = getOrderMessages(locale);
   const initialStatus = z.enum(orderStatuses).safeParse(filters.status).data;
@@ -22,9 +22,11 @@ export default async function MyOrdersPage({
     <section className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold sm:text-4xl">{labels.myOrders}</h1>
-        <Link href="/staff/orders/create" className={buttonStyles()}>
-          {labels.create}
-        </Link>
+        {actions.has("order.create") && (
+          <Link href="/staff/orders/create" className={buttonStyles()}>
+            {labels.create}
+          </Link>
+        )}
       </header>
       <OrdersGrid
         key={initialStatus ?? "all"}

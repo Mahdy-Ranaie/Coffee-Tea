@@ -7,7 +7,7 @@ import { getCatalogPreferences, getPreferences } from "@/server/composition/pref
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Opens the seller draft editor with the shared catalog and saved selection preferences. */
 export default async function CreateOrderPage() {
-  const actor = await requireOrderPageActor("sell");
+  const actor = await requireOrderPageActor("order.create", "order.editorOptions");
   const [{ locale }, { groups }, categories, catalogPreferences] = await Promise.all([
     getPreferences(),
     createOrderService().editorFilters(actor),

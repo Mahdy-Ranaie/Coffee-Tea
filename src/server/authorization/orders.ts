@@ -2,7 +2,7 @@ import "server-only";
 
 import { notFound } from "next/navigation";
 import type { OrderActor } from "@/application/dto/orders";
-import { canManageOrders, canSell } from "@/application/services/order-service";
+import type { AuthorizationAction } from "@/application/services/authorization-actions";
 import { OrderError } from "@/domain/errors/order-error";
 import { getStaffIdentity, requireStaffPageIdentity } from "@/server/authorization/staff";
 
@@ -13,15 +13,15 @@ import { getStaffIdentity, requireStaffPageIdentity } from "@/server/authorizati
 export async function requireOrderApiActor(): Promise<OrderActor> {
   const identity = await getStaffIdentity();
   if (!identity) throw new OrderError("UNAUTHENTICATED");
-  if (!canManageOrders(identity.user) && !canSell(identity.user)) throw new OrderError("FORBIDDEN");
-  return identity.user;
+  return { ...identity.user, actions: identity.actions };
 }
 
-/** Requires staff identity and hides the order page if the requested role is unavailable. */
-export async function requireOrderPageActor(access: "sell" | "manage" | "view") {
-  const { user } = await requireStaffPageIdentity();
-  if (access === "sell" && canSell(user)) return user;
-  if (access === "manage" && canManageOrders(user)) return user;
-  if (access === "view" && (canSell(user) || canManageOrders(user))) return user;
-  notFound();
+/** Requires the page's executable action and any additional data dependencies used by the page. */
+export async function requireOrderPageActor(
+  action: AuthorizationAction,
+  ...dependencies: AuthorizationAction[]
+) {
+  const { user, actions } = await requireStaffPageIdentity(action);
+  if (dependencies.some((dependency) => !actions.has(dependency))) notFound();
+  return { ...user, actions };
 }

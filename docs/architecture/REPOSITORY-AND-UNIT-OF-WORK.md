@@ -16,6 +16,10 @@ A Unit of Work instance rejects overlapping calls, including nested calls. Disti
 
 The seller order workflow uses `JsonUnitOfWork`. It starts from the latest numbered generation and stages separate mutable files in a new directory. Only a complete generation becomes visible. Concurrent writers compete for the same next generation, and a failed publisher retries its read and workflow against the latest committed data. Readers hold one immutable generation for their operation. Runtime directories are ignored and prior generations are retained for local inspection.
 
+## Local authorization transactions
+
+The development authorization Unit of Work serializes writes across requests in one process. It binds grant and audit repositories to one detached draft, checks the actor against that draft, and publishes only after successful work. Order writes hold the same authorization serialization boundary while their order transaction completes. The authorization repository retains committed snapshots for reads and all audit records until restart. [Dynamic authorization](AUTHORIZATION.md)
+
 ## SQL Server and Prisma
 
 After database approval, implement interactive Prisma transactions in infrastructure. Supply every participating repository with the same transaction client and keep repository methods confined to that context. Select isolation and concurrency control for each workflow’s invariants. FIFO completion, movement, invoice, loyalty and audit writes belong in one transaction. Schedule PDF generation, SMS and external storage after commit or through a transactional outbox when needed.

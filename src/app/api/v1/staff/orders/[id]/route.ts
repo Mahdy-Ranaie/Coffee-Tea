@@ -1,4 +1,4 @@
-import { orderBody, orderId, orderResponse } from "@/server/orders/http";
+import { orderId, orderMutationResponse, orderResponse } from "@/server/orders/http";
 type Context = { params: Promise<{ id: string }> };
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
@@ -9,13 +9,13 @@ export function GET(_request: Request, context: Context) {
 }
 
 export function PATCH(request: Request, context: Context) {
-  return orderResponse(async (actor, service) =>
-    service.edit(actor, orderId((await context.params).id), await orderBody(request)),
+  return orderMutationResponse(request, async (actor, service, body) =>
+    service.edit(actor, orderId((await context.params).id), body),
   );
 }
 
 export function POST(request: Request, context: Context) {
-  return orderResponse(async (actor, service) =>
-    service.command(actor, orderId((await context.params).id), await orderBody(request)),
+  return orderMutationResponse(request, async (actor, service, body) =>
+    service.command(actor, orderId((await context.params).id), body),
   );
 }

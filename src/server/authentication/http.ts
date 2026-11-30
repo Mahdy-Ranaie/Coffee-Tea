@@ -58,7 +58,10 @@ export function validAuthenticationOrigin(request: NextRequest) {
 }
 
 /** Reads bounded JSON using a streaming byte limit. Returns undefined for invalid input. */
-async function authenticationBody(request: NextRequest): Promise<unknown> {
+export async function readBoundedJson(
+  request: Request,
+  byteLimit = maximumBodyBytes,
+): Promise<unknown> {
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json" || !request.body)
     return undefined;
   const reader = request.body.getReader();
@@ -70,7 +73,7 @@ async function authenticationBody(request: NextRequest): Promise<unknown> {
       const { done, value } = await reader.read();
       if (done) return JSON.parse(json + decoder.decode());
       length += value.byteLength;
-      if (length > maximumBodyBytes) {
+      if (length > byteLimit) {
         await reader.cancel();
         return undefined;
       }
@@ -160,7 +163,7 @@ async function performAuthentication(
     return response;
   }
 
-  const body = await authenticationBody(request);
+  const body = await readBoundedJson(request);
   if (action === "password") {
     const input = passwordLoginSchema.safeParse(body);
     return input.success

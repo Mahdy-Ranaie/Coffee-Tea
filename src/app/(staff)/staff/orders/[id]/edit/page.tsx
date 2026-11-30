@@ -8,7 +8,7 @@ import { orderPageRead, pageOrderId } from "@/server/orders/pages";
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Loads an owned editable draft and its catalog preferences without changing the saved revision. */
 export default async function EditOrderPage({ params }: { params: Promise<{ id: string }> }) {
-  const actor = await requireOrderPageActor("sell");
+  const actor = await requireOrderPageActor("order.edit", "order.detail", "order.editorOptions");
   const id = pageOrderId((await params).id);
   const service = createOrderService();
   const [{ locale }, { groups }, initial, categories, catalogPreferences] = await Promise.all([

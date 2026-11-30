@@ -8,7 +8,7 @@ import {
   developmentSessionCookie,
   listDevelopmentIdentities,
 } from "@/infrastructure/authentication/development";
-import { createAccountReader } from "@/server/composition/accounts";
+import { readCurrentAccounts } from "@/server/composition/accounts";
 import { loadJoseJwtTokenService } from "@/infrastructure/authentication/jwt/jose-jwt-token-service";
 import { readJwtConfiguration, type JwtEnvironment } from "@/server/config/jwt";
 import { authenticationCookies } from "@/server/authentication/cookies";
@@ -29,7 +29,7 @@ export async function hasDevelopmentAuthentication() {
 /** Resolves the selectable local identities only for development requests to loopback. */
 export async function getDevelopmentIdentities() {
   return (await hasDevelopmentAuthentication())
-    ? listDevelopmentIdentities(createAccountReader())
+    ? listDevelopmentIdentities(readCurrentAccounts)
     : [];
 }
 
@@ -50,7 +50,7 @@ export function createAuthenticationService(): IAuthenticationService {
         return runtime ? runtime.sessions.resolve(access) : null;
       }
       return createDevelopmentAuthenticationService(
-        createAccountReader(),
+        readCurrentAccounts,
         async () => store.get(developmentSessionCookie)?.value,
       ).getCurrentIdentity();
     },

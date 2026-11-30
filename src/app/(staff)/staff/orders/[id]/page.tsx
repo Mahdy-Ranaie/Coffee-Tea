@@ -7,7 +7,7 @@ import { orderPageRead, pageOrderId } from "@/server/orders/pages";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
-  const actor = await requireOrderPageActor("view");
+  const actor = await requireOrderPageActor("order.detail");
   const id = pageOrderId((await params).id);
   const [{ locale }, initial] = await Promise.all([
     getPreferences(),

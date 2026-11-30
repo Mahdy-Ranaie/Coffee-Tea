@@ -1,0 +1,118 @@
+import {
+  authorizationActions,
+  registeredActions,
+  type RequiredPermission,
+} from "@/application/services/authorization-actions";
+import type { AuthorizationSnapshot } from "@/application/interfaces/authorization-repository";
+import type { Role, User } from "@/domain/entities/account";
+
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Compatibility grants for existing development roles. Delegated administration starts ungranted. */
+const staffGrants = ["staff.access", "dashboard.view"] as const;
+const defaultGrants: ReadonlyMap<string, readonly RequiredPermission[]> = new Map<
+  string,
+  readonly RequiredPermission[]
+>([
+  [
+    "Admin",
+    [
+      ...staffGrants,
+      "orders.view",
+      "orders.viewAny",
+      "orders.confirm",
+      "orders.process",
+      "orders.ready",
+      "orders.complete",
+      "orders.cancel",
+      "orders.invoice.view",
+    ],
+  ],
+  [
+    "Seller",
+    [
+      ...staffGrants,
+      "catalog.select",
+      "catalog.present",
+      "orders.view",
+      "orders.viewOwn",
+      "orders.create",
+      "orders.edit",
+      "orders.accept",
+      "orders.submit",
+      "orders.cancel",
+      "orders.invoice.view",
+    ],
+  ],
+  ["Accountant", staffGrants],
+  ["Customer", ["customer.profile.view"]],
+]);
+
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Hydrates existing identities, unique relationships, and the source-controlled action mapping. */
+export function createAuthorizationSeed(
+  accounts: readonly User[],
+  existingRoles: readonly Role[],
+  at: string,
+): AuthorizationSnapshot {
+  const roles = existingRoles.map((role) => ({ ...role, label: role.code, description: "" }));
+  const actionCodes = registeredActions();
+  const codes = [...new Set(actionCodes.map((action) => authorizationActions[action][0]))];
+  const permissions = codes.map((code, index) => ({
+    id: index + 1,
+    code,
+    label: code,
+    description: "",
+    isActive: true,
+  }));
+  const permissionIds = new Map(permissions.map(({ id, code }) => [code, id]));
+  function permissionId(code: RequiredPermission) {
+    const id = permissionIds.get(code);
+    if (id === undefined) throw new Error("Unregistered development grant.");
+    return id;
+  }
+  const userRoles = accounts
+    .flatMap(({ id: userId, roleIds }) => roleIds.map((roleId) => ({ userId, roleId })))
+    .map((link, index) => ({ ...link, id: index + 1, assignedAt: at, revokedAt: null }));
+  const rolePermissions = roles
+    .flatMap(({ id: roleId, code }) =>
+      (defaultGrants.get(code) ?? []).map((permission) => ({
+        roleId,
+        permissionId: permissionId(permission),
+      })),
+    )
+    .map((link, index) => ({ ...link, id: index + 1, assignedAt: at, revokedAt: null }));
+  const actions = actionCodes.map((code) => ({
+    code,
+    permissionId: permissionId(authorizationActions[code][0]),
+    isActive: true,
+  }));
+  return {
+    accounts: accounts.map(
+      ({ id, name, mobile, accountTypeId, customerId, isSuperAdmin, isActive }) => ({
+        id,
+        name,
+        mobile,
+        accountTypeId,
+        customerId,
+        isSuperAdmin,
+        isActive,
+      }),
+    ),
+    roles,
+    permissions,
+    userRoles,
+    rolePermissions,
+    actions,
+    audit: [
+      {
+        id: 1,
+        at,
+        actorId: null,
+        action: "registry.synchronize",
+        resourceId: null,
+        outcome: "applied",
+        after: { registered: actions.length },
+      },
+    ],
+  };
+}

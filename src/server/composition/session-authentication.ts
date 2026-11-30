@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { exportPKCS8, exportSPKI, generateKeyPair } from "jose";
 import type { IAuthenticationAccounts } from "@/application/interfaces/authentication-security";
-import { canAccessStaffArea, getCustomerScope } from "@/application/services/account-access";
+import { canAuthenticateAccount } from "@/application/services/account-access";
 import { AuthenticationChallenges } from "@/application/services/authentication-challenges";
 import { AuthenticationCredentials } from "@/application/services/authentication-credentials";
 import { AuthenticationSessions } from "@/application/services/authentication-sessions";
@@ -19,7 +19,7 @@ import {
   localMailboxName,
 } from "@/server/config/authentication";
 import { readJwtConfiguration } from "@/server/config/jwt";
-import { createAccountReader } from "./accounts";
+import { readCurrentAccounts } from "./accounts";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
@@ -61,9 +61,7 @@ async function localTokenService() {
 // TODO: Fake Data - Replace with real authentication and SQL Server.
 /** Reuses the account classifier and constructs replaceable process-local credential services. */
 async function assembleLocalAuthentication() {
-  const read = createAccountReader();
-  const eligible = async () =>
-    (await read()).filter((user) => canAccessStaffArea(user) || getCustomerScope(user) !== null);
+  const eligible = async () => (await readCurrentAccounts()).filter(canAuthenticateAccount);
   const accounts: IAuthenticationAccounts = {
     async byMobile(mobile) {
       const matches = (await eligible()).filter(

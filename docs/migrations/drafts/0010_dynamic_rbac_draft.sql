@@ -1,0 +1,39 @@
+-- Product Flow UC-007 dynamic authorization design draft
+-- Purpose: persist current roles, permissions, relationships and executable action mappings.
+-- Dependencies: 0008 protected account types and 0009 verified session lifecycle.
+-- Requires owner approval of the final SQL Server schema, rollout, migration and execution.
+--
+-- Retain existing users, roles, account_types, user IDs and account associations. Keep
+-- users.is_super_admin staff-only and validate account_types as protected references.
+-- Add role display label and description. Retain inactive rows and stable role codes.
+-- Permissions require an immutable unique code, bounded Unicode label and description,
+-- active flag and timestamps. Use a consistent case-insensitive uniqueness collation
+-- across role and permission identifiers after validating existing codes.
+--
+-- User_roles references users and roles and enforces a unique user_id, role_id pair.
+-- Role_permissions references roles and permissions and enforces a unique role_id,
+-- permission_id pair. Both retain assigned_at and revoked_at. Preserve earlier cycles
+-- in audit and restrict deletion of referenced records. Index active grants by
+-- user ID and by role ID and index reverse permission references for impact checks.
+-- Require compatible active classifications for new assignments. Include validation
+-- of current users and active type codes in authorization reads and mutations.
+--
+-- Actions has a unique stable executable code, required permission_id and active flag.
+-- Use a restricted deployment identity to synchronize exact source registry contents.
+-- Detect unknown, duplicate, missing and mismatched mappings before activation.
+-- Use a transaction to validate permission availability and record the synchronization.
+-- Bound role and permission metadata to the current application validator lengths.
+--
+-- Authorization audit is append-only and includes UTC time, actor ID when available,
+-- action code, affected record ID, result and redacted before/after snapshots. Index
+-- actor/time and action/time. Set production retention and access after owner approval.
+--
+-- Use Prisma transaction-scoped repositories for sensitive grants, role/permission
+-- deactivation, registry synchronization and protected account changes. Lock and
+-- recheck the authorizing grant and affected rows in the transaction. Protect the
+-- last eligible Super Admin under serializable coordination across flag, account
+-- activation and classification writes. Couple committed mutations and success
+-- audit, and record eligible failures after rollback. Integrate high-risk business
+-- writes with transactional authorization before allowing multi-process deployment.
+--
+-- Preserve the SQL Server execution freeze. This file contains descriptive comments.

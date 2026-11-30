@@ -3,7 +3,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import type { AuthenticatedIdentity } from "@/application/dto/authentication";
 import type { IAuthenticationService } from "@/application/interfaces/authentication-service";
-import { canAccessStaffArea, getCustomerScope } from "@/application/services/account-access";
+import { canAuthenticateAccount } from "@/application/services/account-access";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
@@ -64,9 +64,7 @@ export function revokeDevelopmentAccountSessions(userId: number) {
 export async function listDevelopmentIdentities(
   readUsers: () => Promise<readonly AuthenticatedIdentity["user"][]>,
 ) {
-  return (await readUsers()).filter(
-    (user) => canAccessStaffArea(user) || getCustomerScope(user) !== null,
-  );
+  return (await readUsers()).filter(canAuthenticateAccount);
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.

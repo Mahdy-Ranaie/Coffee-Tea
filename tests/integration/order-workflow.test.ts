@@ -16,7 +16,6 @@ import {
 } from "@/infrastructure/persistence/repositories/json/order-repositories";
 import { JsonOrderStore } from "@/infrastructure/persistence/repositories/json/order-store";
 import { JsonUnitOfWork } from "@/infrastructure/persistence/unit-of-work/json-unit-of-work";
-import { createAccountReader } from "@/server/composition/accounts";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 const seller: OrderActor = {
@@ -24,24 +23,43 @@ const seller: OrderActor = {
   isActive: true,
   id: 2,
   name: "Development Seller A",
-  roles: ["Seller"],
-  isSuperAdmin: false,
+  actions: new Set([
+    "order.list",
+    "order.detail",
+    "order.dashboard",
+    "order.editorOptions",
+    "order.quote",
+    "order.create",
+    "order.edit",
+    "order.accept",
+    "order.submit",
+    "order.cancel",
+    "order.invoice",
+  ]),
 };
 const otherSeller: OrderActor = {
   accountType: AccountType.STAFF,
   isActive: true,
   id: 3,
   name: "Development Seller B",
-  roles: ["Seller"],
-  isSuperAdmin: false,
+  actions: seller.actions,
 };
 const administrator: OrderActor = {
   accountType: AccountType.STAFF,
   isActive: true,
   id: 1,
   name: "Development Admin",
-  roles: ["Admin"],
-  isSuperAdmin: true,
+  actions: new Set([
+    "order.manageList",
+    "order.filterOptions",
+    "order.detail",
+    "order.confirm",
+    "order.process",
+    "order.ready",
+    "order.complete",
+    "order.cancel",
+    "order.invoice",
+  ]),
 };
 const now = () => "2026-11-28T12:00:00.000Z";
 const cache = resolve(".cache");
@@ -56,7 +74,8 @@ let store: JsonOrderStore;
 let service: OrderService;
 const compose = (source: JsonOrderStore) =>
   new OrderService(
-    (owner) => new JsonOrderReadRepository(source, owner, "Asia/Tehran", createAccountReader()),
+    (owner) =>
+      new JsonOrderReadRepository(source, owner, "Asia/Tehran", async () => [seller, otherSeller]),
     new JsonOrderCatalogRepository(source, now),
     new JsonUnitOfWork(source),
     new OrderPricingService(),

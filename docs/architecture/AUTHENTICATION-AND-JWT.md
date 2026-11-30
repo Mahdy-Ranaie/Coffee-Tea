@@ -1,6 +1,6 @@
 # Authentication and JWT
 
-The account directory resolves user and role `accountTypeId` values through the protected `IAccountTypeRepository` reference set. `AccountClassificationService` validates the exact enum code set, uses active references and roles, and rejects incompatible assignments, customer Super Admin flags and customer associations on staff accounts. Guards and order authorization consume the classified account code.
+The account directory resolves user and role `accountTypeId` values through the protected `IAccountTypeRepository` reference set. `AccountClassificationService` validates the exact enum code set, uses active references and roles, and rejects incompatible assignments, customer Super Admin flags and customer associations on staff accounts. UC-006 credential and selector sessions share the current account directory with UC-007. The server uses verified identity and evaluates current grants separately on each protected operation. [Dynamic authorization](AUTHORIZATION.md)
 
 UC-006 implements `ILoginService` credential workflows for explicitly enabled local use. The DTOs normalize international numbers and Iranian national fixture numbers, preserve password text and handle localized OTP digits as strings. Existing staff and customer guards resolve the current credential session or the explicit legacy selector through the same `IAuthenticationService` boundary.
 

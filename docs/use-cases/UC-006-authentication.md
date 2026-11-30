@@ -2,6 +2,8 @@
 
 UC-006 remains `PARTIAL`. The credential workflows operate in explicitly enabled loopback development. Production requires the approved SQL Server design and execution, a production SMS provider, secure key provisioning and production verification.
 
+The development implementation merged into `develop` in [PR #6](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/6). UC-007 uses the verified session and shares the current classified account directory. [Dynamic authorization](UC-007-dynamic-rbac.md)
+
 The indexed business counts and separate technical verification counts appear in the [project status report](../PROJECT-STATUS.md). The approved configuration is in [Prompt01 section 3](../master-prompts/Prompt01-Project-initialization.md#3-identity-and-authorization).
 
 ## Approved work

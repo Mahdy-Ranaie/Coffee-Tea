@@ -1,5 +1,5 @@
 import { orderGridSchema } from "@/application/validation/orders";
-import { orderBody, orderQuery, orderResponse } from "@/server/orders/http";
+import { orderMutationResponse, orderQuery, orderResponse } from "@/server/orders/http";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 export function GET(request: Request) {
@@ -18,8 +18,5 @@ export function GET(request: Request) {
 }
 
 export function POST(request: Request) {
-  return orderResponse(
-    async (actor, service) => service.create(actor, await orderBody(request)),
-    201,
-  );
+  return orderMutationResponse(request, (actor, service, body) => service.create(actor, body), 201);
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "canonicalPromptVersions": {
-    "prompt01": "0.0.2",
+    "prompt01": "0.0.3",
     "prompt02": "0.0.1",
     "prompt03": "0.0.1",
     "prompt04": "0.0.1",
@@ -57,7 +57,10 @@
       "cleanCode": {
         "status": "VERIFIED",
         "standardVersion": "0.0.2",
-        "openRefactors": []
+        "openRefactors": [],
+        "evidence": [
+          "2026-11-30. Reviewed active compatible assignments over current fixture IDs and the shared account directory. See docs/use-cases/UC-007-dynamic-rbac.md."
+        ]
       },
       "requirements": {
         "prompt01": [3, 9]
@@ -91,7 +94,8 @@
         "openRefactors": [],
         "evidence": [
           "2026-11-30. Scoped development authentication, authorization and remaining production boundaries reviewed in docs/use-cases/UC-006-authentication.md.",
-          "Passed npm test (119), npm run test:e2e -- --workers=1 --timeout=120000 (19), build, type checking, formatting, lint, dependency-direction and documentation validation."
+          "Passed npm test (119), npm run test:e2e -- --workers=1 --timeout=120000 (19), build, type checking, formatting, lint, dependency-direction and documentation validation.",
+          "2026-11-30. Verified current grants for staff/customer pages, setting visibility, direct requests and existing development selection. See docs/use-cases/UC-007-dynamic-rbac.md."
         ]
       },
       "requirements": {
@@ -99,7 +103,7 @@
         "prompt03": [2, 6],
         "prompt05": [2]
       },
-      "dependencies": ["account-classification", "session-authentication"],
+      "dependencies": ["account-classification", "session-authentication", "dynamic-authorization"],
       "contracts": ["src/application/interfaces/authentication-service.ts"],
       "sourcePaths": [
         "src/server/composition/authentication.ts",
@@ -137,7 +141,8 @@
         "openRefactors": [],
         "evidence": [
           "2026-11-30. Scoped development authentication, authorization and remaining production boundaries reviewed in docs/use-cases/UC-006-authentication.md.",
-          "Passed npm test (119), npm run test:e2e -- --workers=1 --timeout=120000 (19), build, type checking, formatting, lint, dependency-direction and documentation validation."
+          "Passed npm test (119), npm run test:e2e -- --workers=1 --timeout=120000 (19), build, type checking, formatting, lint, dependency-direction and documentation validation.",
+          "2026-11-30. Verified UC-006 credentials, OTP, refresh and logout over the shared classified directory without policy changes. See docs/use-cases/UC-007-dynamic-rbac.md."
         ]
       },
       "requirements": {
@@ -145,7 +150,7 @@
         "prompt03": [2],
         "prompt05": [5]
       },
-      "dependencies": ["account-classification"],
+      "dependencies": ["account-classification", "dynamic-authorization"],
       "contracts": [
         "src/application/interfaces/jwt-token-service.ts",
         "src/application/interfaces/login-service.ts",
@@ -185,6 +190,70 @@
       ]
     },
     {
+      "id": "dynamic-authorization",
+      "title": "Current action grants, role administration and authorization audit",
+      "module": "authorization",
+      "status": {
+        "implementation": "partial",
+        "persistence": "synthetic-in-memory-and-json",
+        "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": [],
+        "evidence": [
+          "2026-11-30. Verified current action evaluation, immediate grant revocation, protected delegation, concurrent Super Admin protection, audit, grid queries and production denial. See docs/use-cases/UC-007-dynamic-rbac.md."
+        ]
+      },
+      "requirements": {
+        "prompt01": [3],
+        "prompt03": [4],
+        "prompt05": [2, 4, 7, 8]
+      },
+      "dependencies": [
+        "account-classification",
+        "repository-unit-of-work",
+        "server-data-grid",
+        "shared-presentation"
+      ],
+      "contracts": [
+        "src/application/interfaces/authorization-repository.ts",
+        "src/application/dto/authorization.ts",
+        "src/domain/entities/authorization.ts"
+      ],
+      "sourcePaths": [
+        "src/application/services/authorization-actions.ts",
+        "src/application/services/authorization-service.ts",
+        "src/application/services/authorization-directory.ts",
+        "src/application/services/authorization-delegation.ts",
+        "src/application/services/authorization-administration.ts",
+        "src/application/services/authorization-changes.ts",
+        "src/application/services/authorization-queries.ts",
+        "src/application/validation/authorization.ts",
+        "src/infrastructure/persistence/repositories/in-memory/authorization-grid.ts",
+        "src/infrastructure/persistence/repositories/in-memory/authorization-repository.ts",
+        "src/infrastructure/persistence/repositories/in-memory/authorization-seed.ts",
+        "src/server/composition/authorization.ts",
+        "src/server/authorization/current.ts",
+        "src/server/authorization/http.ts",
+        "src/app/api/v1/staff/authorization",
+        "src/app/(staff)/staff/settings",
+        "src/features/authorization"
+      ],
+      "documents": [
+        "docs/architecture/AUTHORIZATION.md",
+        "docs/use-cases/UC-007-dynamic-rbac.md",
+        "docs/migrations/drafts/0010_dynamic_rbac_draft.sql",
+        "docs/FAKE-DATA-TRACKING.md"
+      ],
+      "tests": [
+        "tests/unit/authorization-registry.test.ts",
+        "tests/integration/dynamic-authorization.test.ts",
+        "tests/e2e/dynamic-authorization.spec.ts"
+      ]
+    },
+    {
       "id": "seller-orders",
       "title": "Seller drafts, fulfillment, pricing and FIFO",
       "module": "orders",
@@ -196,7 +265,10 @@
       "cleanCode": {
         "status": "VERIFIED",
         "standardVersion": "0.0.2",
-        "openRefactors": []
+        "openRefactors": [],
+        "evidence": [
+          "2026-11-30. Verified individual operation grants, seller boundaries, acceptance, confirmation, allocation and FIFO completion. See docs/use-cases/UC-007-dynamic-rbac.md."
+        ]
       },
       "requirements": {
         "prompt01": [4, 5],
@@ -206,7 +278,8 @@
         "staff-authentication",
         "repository-unit-of-work",
         "server-data-grid",
-        "account-classification"
+        "account-classification",
+        "dynamic-authorization"
       ],
       "contracts": [
         "src/application/dto/orders.ts",
@@ -251,13 +324,16 @@
       "cleanCode": {
         "status": "VERIFIED",
         "standardVersion": "0.0.2",
-        "openRefactors": []
+        "openRefactors": [],
+        "evidence": [
+          "2026-11-30. Verified scoped final invoice JSON and preserved the existing document workflow boundaries. See docs/use-cases/UC-007-dynamic-rbac.md."
+        ]
       },
       "requirements": {
         "prompt01": [5],
         "prompt03": [3, 5, 6]
       },
-      "dependencies": ["seller-orders"],
+      "dependencies": ["seller-orders", "dynamic-authorization"],
       "contracts": ["src/application/interfaces/order-documents.ts"],
       "sourcePaths": ["src/app/api/v1/staff/orders/[id]/invoice/route.ts"],
       "documents": ["README.md"],
@@ -275,7 +351,10 @@
       "cleanCode": {
         "status": "VERIFIED",
         "standardVersion": "0.0.2",
-        "openRefactors": []
+        "openRefactors": [],
+        "evidence": [
+          "2026-11-30. Verified serialized RBAC writes, detached reads, atomic audit and continued JSON order transaction behavior. See docs/use-cases/UC-007-dynamic-rbac.md."
+        ]
       },
       "requirements": {
         "prompt01": [2, 9],
@@ -417,7 +496,10 @@
       "cleanCode": {
         "status": "VERIFIED",
         "standardVersion": "0.0.2",
-        "openRefactors": []
+        "openRefactors": [],
+        "evidence": [
+          "2026-11-30. Verified public browse and protected customer dashboard with own-account projection. See docs/use-cases/UC-007-dynamic-rbac.md."
+        ]
       },
       "requirements": {
         "prompt01": [4, 6],
@@ -427,7 +509,8 @@
         "session-authentication",
         "staff-authentication",
         "seller-orders",
-        "uc-004-product-catalog"
+        "uc-004-product-catalog",
+        "dynamic-authorization"
       ],
       "sourcePaths": [
         "src/app/(public)/catalog/page.tsx",
@@ -452,7 +535,10 @@
       "cleanCode": {
         "status": "VERIFIED",
         "standardVersion": "0.0.2",
-        "openRefactors": []
+        "openRefactors": [],
+        "evidence": [
+          "2026-11-30. Verified dynamic seller catalog decisions, customer-safe presentation, bounded grid behavior and public field projections. See docs/use-cases/UC-007-dynamic-rbac.md."
+        ]
       },
       "requirements": {
         "prompt01": [4],
@@ -463,7 +549,8 @@
         "server-data-grid",
         "seller-orders",
         "interface-preferences",
-        "staff-authentication"
+        "staff-authentication",
+        "dynamic-authorization"
       ],
       "contracts": [
         "src/application/interfaces/product-catalog-service.ts",
@@ -532,7 +619,8 @@
         "openRefactors": [],
         "evidence": [
           "2026-11-30 inventory and report tooling. Passed an isolated lockfile install, ESLint, Prettier, four Node.js tooling tests, index and TypeDoc validation, report freshness and DOCX checks.",
-          "Confirmed the 12 unrelated entries, the existing clean-code baseline, technical IDs and business UC-004 against the inspected develop base. Application regression evidence is linked separately in docs/PROJECT-STATUS-EVIDENCE.json."
+          "Confirmed the 12 unrelated entries, the existing clean-code baseline, technical IDs and business UC-004 against the inspected develop base. Application regression evidence is linked separately in docs/PROJECT-STATUS-EVIDENCE.json.",
+          "2026-11-30. Verified the synthetic JSON and memory persistence classification, index associations, refreshed report and Word synchronization. See docs/use-cases/UC-007-dynamic-rbac.md."
         ]
       },
       "requirements": {

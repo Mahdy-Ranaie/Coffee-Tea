@@ -4,6 +4,7 @@
  */
 
 import { AccountType } from "@/domain/entities/account";
+import type { AuthorizationAction } from "./authorization-actions";
 import type {
   CustomerQuery,
   OrderActor,
@@ -55,24 +56,23 @@ const managementCommand: Partial<Record<OrderStatus, OrderCommandName>> = {
   READY: "complete",
 };
 
-/** Checks that the actor is an active staff member assigned the seller role. */
-export const canSell = (actor: OrderActor) =>
-  actor.isActive && actor.accountType === AccountType.STAFF && actor.roles.includes("Seller");
-/** Checks that the actor is active staff with an admin role or Super Admin assignment. */
-export const canManageOrders = (actor: OrderActor) =>
-  actor.isActive &&
-  actor.accountType === AccountType.STAFF &&
-  (actor.isSuperAdmin || actor.roles.includes("Admin"));
-/** Checks ownership by creator ID after verifying the actor still has seller access. */
-const ownsOrder = (actor: OrderActor, order: OrderRecord) =>
-  canSell(actor) && actor.id === order.creatorId;
+/** Checks the current staff action for navigation and order operations. */
+export const canUseOrderAction = (actor: OrderActor, action: AuthorizationAction) =>
+  actor.isActive && actor.accountType === AccountType.STAFF && actor.actions.has(action);
+
+/** Checks whether the actor may access orders across sellers. */
+const canManageOrders = (actor: OrderActor) => canUseOrderAction(actor, "order.manageList");
+/** Checks ownership independently of the current action grant. */
+const ownsOrder = (actor: OrderActor, order: OrderRecord) => actor.id === order.creatorId;
 
 /** Allows edits only by the seller who owns a draft. */
 function canEdit(actor: OrderActor, order: OrderRecord) {
-  return ownsOrder(actor, order) && order.status === "DRAFT";
+  return (
+    canUseOrderAction(actor, "order.edit") && ownsOrder(actor, order) && order.status === "DRAFT"
+  );
 }
 
-/** Derives eligible commands from draft ownership, current revision acceptance, manager role and status. */
+/** Derives eligible commands from grants, draft ownership, revision acceptance and status. */
 function availableActions(
   actor: OrderActor,
   order: OrderRecord,
@@ -80,9 +80,10 @@ function availableActions(
 ): OrderCommandName[] {
   const actions: OrderCommandName[] = [];
   const manager = canManageOrders(actor);
-  if (canEdit(actor, order)) actions.push(accepted ? "submit" : "accept");
+  if (ownsOrder(actor, order) && order.status === "DRAFT")
+    actions.push(accepted ? "submit" : "accept");
   const next = managementCommand[order.status];
-  if (manager && next) actions.push(next);
+  if ((manager || ownsOrder(actor, order)) && next) actions.push(next);
   if (
     order.status !== "COMPLETED" &&
     order.status !== "CANCELLED" &&
@@ -91,7 +92,7 @@ function availableActions(
   ) {
     actions.push("cancel");
   }
-  return actions;
+  return actions.filter((action) => canUseOrderAction(actor, `order.${action}`));
 }
 
 /** Maps schema rejection to the order error contract with the first failing field path. */
@@ -102,9 +103,9 @@ function validate<T>(schema: ZodType<T>, input: unknown) {
   return parsed.data;
 }
 
-/** Enforces seller permissions before catalog and draft operations. */
-function requireSeller(actor: OrderActor) {
-  if (!canSell(actor)) throw new OrderError("FORBIDDEN");
+/** Requires a current action grant before running a protected order operation. */
+function requireAction(actor: OrderActor, action: AuthorizationAction) {
+  if (!canUseOrderAction(actor, action)) throw new OrderError("FORBIDDEN");
 }
 
 /** Finds the saved header, lines and acceptance for the exact current revision. */
@@ -231,23 +232,23 @@ export class OrderService {
 
   /** Returns dashboard totals from the current actor's order scope. */
   dashboard(actor: OrderActor) {
-    if (!canSell(actor) && !canManageOrders(actor)) throw new OrderError("FORBIDDEN");
+    requireAction(actor, "order.dashboard");
     return this.readers(actor.id).dashboard();
   }
 
   /** Lists seller-owned orders or all orders under an explicitly authorized management scope. */
   list(actor: OrderActor, scope: OrderScope, query: OrderQuery) {
     if (scope === "admin") {
-      if (!canManageOrders(actor)) throw new OrderError("FORBIDDEN");
+      requireAction(actor, "order.manageList");
       return this.readers(null).findMany(query);
     }
-    requireSeller(actor);
+    requireAction(actor, "order.list");
     return this.readers(actor.id).findMany(query);
   }
 
   /** Returns cross-seller and customer filter choices for an authorized manager. */
   filterOptions(actor: OrderActor) {
-    if (!canManageOrders(actor)) throw new OrderError("FORBIDDEN");
+    requireAction(actor, "order.filterOptions");
     return this.readers(null).filterOptions();
   }
 
@@ -256,31 +257,40 @@ export class OrderService {
    * @throws OrderError when the actor lacks order permissions or the order falls outside their visibility.
    */
   async detail(actor: OrderActor, id: string) {
-    if (!canSell(actor) && !canManageOrders(actor)) throw new OrderError("FORBIDDEN");
+    requireAction(actor, "order.detail");
     const detail = await this.readers(canManageOrders(actor) ? null : actor.id).getDetail(id);
     if (!detail) throw new OrderError("NOT_FOUND");
     return {
       ...detail,
+      invoice: canUseOrderAction(actor, "order.invoice") ? detail.invoice : null,
       actions: availableActions(actor, detail.order, !!detail.acceptance),
-      canEdit: canEdit(actor, detail.order),
+      canEdit: canEdit(actor, detail.order) && canUseOrderAction(actor, "order.editorOptions"),
     };
+  }
+
+  /** Returns a final invoice only with its own grant and the actor's order ownership scope. */
+  async invoice(actor: OrderActor, id: string) {
+    requireAction(actor, "order.invoice");
+    const detail = await this.readers(canManageOrders(actor) ? null : actor.id).getDetail(id);
+    if (!detail?.invoice) throw new OrderError("NOT_FOUND");
+    return detail.invoice;
   }
 
   /** Lists active customer choices for an authorized seller. */
   customers(actor: OrderActor, query: CustomerQuery) {
-    requireSeller(actor);
+    requireAction(actor, "order.editorOptions");
     return this.catalog.findCustomers(query);
   }
 
   /** Lists active products priced for the selected customer and stock scoped to the seller. */
   products(actor: OrderActor, customerId: number, query: ProductQuery) {
-    requireSeller(actor);
+    requireAction(actor, "order.editorOptions");
     return this.catalog.findProducts(customerId, actor.id, query);
   }
 
   /** Lists usable category and customer-group filters for an authorized seller. */
   async editorFilters(actor: OrderActor) {
-    requireSeller(actor);
+    requireAction(actor, "order.editorOptions");
     const [categories, groups] = await Promise.all([
       this.catalog.categories(),
       this.catalog.customerGroups(),
@@ -290,7 +300,7 @@ export class OrderService {
 
   /** Hydrates existing editor choices only after verifying that the actor owns the editable draft. */
   async editorSelection(actor: OrderActor, id: string) {
-    requireSeller(actor);
+    requireAction(actor, "order.edit");
     const detail = await this.detail(actor, id);
     if (!detail.canEdit) throw new OrderError("FORBIDDEN");
     const customer = await this.catalog.getCustomer(detail.order.customer.id);
@@ -311,7 +321,7 @@ export class OrderService {
    * @returns A quote with current shortage information.
    */
   async quote(actor: OrderActor, body: unknown) {
-    requireSeller(actor);
+    requireAction(actor, "order.quote");
     const input = validate(orderDraftSchema, body);
     const { catalog, allocations } = await this.catalog.readPricingContext();
     return this.pricing.quote(catalog, allocations, actor.id, input, this.now());
@@ -324,7 +334,7 @@ export class OrderService {
    * @returns The persisted draft header.
    */
   create(actor: OrderActor, body: unknown) {
-    requireSeller(actor);
+    requireAction(actor, "order.create");
     const input = validate(orderDraftSchema, body);
     const id = crypto.randomUUID();
     return this.unitOfWork.execute(async (tx) => {
@@ -362,7 +372,7 @@ export class OrderService {
    * @throws OrderError for a missing or hidden draft, stale revision, changed status or invalid input.
    */
   edit(actor: OrderActor, id: string, body: unknown) {
-    requireSeller(actor);
+    requireAction(actor, "order.edit");
     const input = validate(orderEditSchema, body);
     return this.unitOfWork.execute(async (tx) => {
       const order = tx.findOrder(id);
@@ -390,11 +400,12 @@ export class OrderService {
    * @param id - Order identifier from the route.
    * @param body - Untrusted command containing the expected revision and action fields.
    * @returns The saved order after the transition or acceptance.
-   * @throws OrderError when ownership, role, acceptance, revision, status or stock rules fail.
+   * @throws OrderError when ownership, authorization, acceptance, revision, status or stock rules fail.
    */
   command(actor: OrderActor, id: string, body: unknown) {
-    if (!canSell(actor) && !canManageOrders(actor)) throw new OrderError("FORBIDDEN");
     const command = validate(orderCommandSchema, body);
+    if (!canUseOrderAction(actor, `order.${command.action}`))
+      return Promise.reject(new OrderError("FORBIDDEN"));
     return this.unitOfWork.execute(async (tx) => {
       const order = tx.findOrder(id);
       if (!order || (!ownsOrder(actor, order) && !canManageOrders(actor)))
@@ -405,15 +416,9 @@ export class OrderService {
       ) {
         throw new OrderError("FORBIDDEN");
       }
-      if (
-        ["confirm", "process", "ready", "complete"].includes(command.action) &&
-        !canManageOrders(actor)
-      ) {
-        throw new OrderError("FORBIDDEN");
-      }
       if (order.revision !== command.revision) throw new OrderError("CONFLICT");
       const current = requireCurrentRevision(tx, order);
-      if (command.action === "submit" && canEdit(actor, order) && !current.acceptance) {
+      if (command.action === "submit" && order.status === "DRAFT" && !current.acceptance) {
         throw new OrderError("ACCEPTANCE_REQUIRED");
       }
       if (!availableActions(actor, order, !!current.acceptance).includes(command.action)) {
