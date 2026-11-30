@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
+import { cookies, headers } from "next/headers";
 import { Button } from "@/components/ui/button";
+import { getAuthenticationMessages } from "@/features/authentication/messages";
+import { SignInForm } from "@/features/authentication/sign-in-form";
 import { getMessages } from "@/lib/messages";
 import { getCurrentIdentity, identityDashboard } from "@/server/authorization/identity";
 import {
@@ -7,10 +10,12 @@ import {
   hasDevelopmentAuthentication,
 } from "@/server/composition/authentication";
 import { getPreferences } from "@/server/composition/preferences";
+import { authenticationCookies } from "@/server/authentication/cookies";
+import { getCredentialAuthentication } from "@/server/composition/session-authentication";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
-/** Displays the loopback-only selector or the planned sign-in shell. */
+/** Renders permitted sign-in flows and the existing loopback identity selector. */
 export default async function Login({
   searchParams,
 }: {
@@ -26,6 +31,13 @@ export default async function Login({
     const identity = await getCurrentIdentity();
     if (identity && params.switch !== "1") redirect(identityDashboard(identity.user));
     const choices = await getDevelopmentIdentities();
+    const credentialAuthentication = await getCredentialAuthentication(
+      (await headers()).get("host"),
+    );
+    const renew =
+      !identity &&
+      params.switch !== "1" &&
+      Boolean((await cookies()).get(authenticationCookies.refresh)?.value);
     return (
       <section>
         <h1 className="text-3xl font-semibold sm:text-4xl">
@@ -53,6 +65,9 @@ export default async function Login({
             </Button>
           ))}
         </form>
+        {credentialAuthentication && (
+          <SignInForm labels={getAuthenticationMessages(locale)} renew={renew} />
+        )}
       </section>
     );
   }

@@ -36,14 +36,28 @@ export function replaceDevelopmentSession(userId: number, previousToken?: string
   for (const [key, session] of sessions) {
     if (session.expiresAt <= now) sessions.delete(key);
   }
-  const previous = sessionKey(previousToken);
-  if (previous) sessions.delete(previous);
+  revokeDevelopmentSession(previousToken);
   const token = randomBytes(32).toString("base64url");
   sessions.set(hashToken(token), {
     userId,
     expiresAt: now + developmentSessionSeconds * 1000,
   });
   return token;
+}
+
+/** Invalidates the opaque selector credential for the current browser if one was supplied. */
+export function revokeDevelopmentSession(token?: string) {
+  const key = sessionKey(token);
+  if (key) processRegistry.productFlowDevelopmentSessions?.delete(key);
+}
+
+/** Revokes all existing selector sessions of an account after password recovery. */
+export function revokeDevelopmentAccountSessions(userId: number) {
+  const sessions = processRegistry.productFlowDevelopmentSessions;
+  if (!sessions) return;
+  for (const [key, session] of sessions) {
+    if (session.userId === userId) sessions.delete(key);
+  }
 }
 
 /** Lists eligible synthetic principals after current account and role validation. */

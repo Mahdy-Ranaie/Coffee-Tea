@@ -1,6 +1,6 @@
 # Prompt01 — Project initialization
 
-Product Flow | Specification v0.0.1 | 2026-11-28 | Proposed baseline for owner review
+Product Flow | Specification v0.0.2 | 2026-11-30 | Authentication policy amendment
 
 ## 1. Purpose and scope
 
@@ -22,7 +22,9 @@ Use asymmetric RS256 access tokens. Keep the RSA private signing key in server-s
 
 Refresh tokens are high-entropy opaque values. Persist only hashes alongside server-side session metadata after database integration is approved. Rotate on refresh and enforce expiry, replay detection, revocation and termination. Milestone 01 provides isolated token primitives and login contracts. Milestone 03 implements both login workflows, session persistence and RBAC.
 
-Before Milestone 03, loopback development may use explicitly selected synthetic customer and staff identities in independent browser sessions. Require development mode and DEV_AUTH_ENABLED=true. Resolve an opaque HttpOnly cookie against server-side expiring sessions and validate active classification, roles and ownership. Changing application areas preserves the identity. Live sign-in and database-backed sessions remain pending.
+UC-006 uses 15-minute access tokens and an absolute 24-hour refresh-session limit. Rotation preserves the original deadline. Allow independent concurrent sessions. Revoke the affected session on refresh replay and all account sessions after password reset. Password recovery grants are single-use and require a subsequent sign-in after reset. New passwords require at least 12 characters. Five failed password attempts trigger a fixed 15-minute initial throttle, with additional request-source controls. OTPs are six digits, expire after five minutes, allow resend after 60 seconds and permit at most five verification attempts per challenge. Use a keyed verifier bound to the intended mobile, purpose and opaque challenge identifier. Record redacted security events.
+
+Loopback development may use explicitly selected synthetic customer and staff identities in independent browser sessions when development mode and DEV_AUTH_ENABLED=true are active. The credential workflow also requires explicit DEV_CREDENTIAL_AUTH_ENABLED=true. Resolve current account classification, roles and ownership server-side. Changing application areas preserves the identity. Credential sign-in, recovery and sessions use replaceable synthetic adapters during the database freeze. Production authentication requires approved persistent adapters and a production SMS provider.
 
 ## 4. Products, pricing and inventory
 

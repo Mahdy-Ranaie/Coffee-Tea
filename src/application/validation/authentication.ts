@@ -1,16 +1,49 @@
 import { z } from "zod";
+import { asciiDigits } from "@/lib/decimal-text";
 
-const mobile = z
+/** Input constraints shared by server policy and browser forms. Password text is preserved exactly. */
+export const authenticationInputLimits = {
+  passwordMin: 12,
+  passwordMax: 256,
+  otpDigits: 6,
+} as const;
+
+/** Normalizes localized digits and existing Iranian national fixture mobiles to E.164. */
+export function normalizeAuthenticationMobile(value: string) {
+  const normalized = asciiDigits(value.trim()).replace(/[ ()-]/g, "");
+  return /^09[0-9]{9}$/.test(normalized) ? "+98" + normalized.slice(1) : normalized;
+}
+
+export const authenticationMobileSchema = z
   .string()
-  .trim()
-  .regex(/^\+[1-9][0-9]{1,14}$/, "mobile_format");
+  .max(40)
+  .transform(normalizeAuthenticationMobile)
+  .pipe(z.string().regex(/^\+[1-9][0-9]{1,14}$/, "mobile_format"));
 
 export const passwordLoginSchema = z.strictObject({
-  mobile,
-  password: z.string().min(1, "password_required").max(256, "password_max"),
+  mobile: authenticationMobileSchema,
+  password: z
+    .string()
+    .min(1, "password_required")
+    .max(authenticationInputLimits.passwordMax, "password_max"),
 });
 
 export const otpLoginSchema = z.strictObject({
-  mobile,
-  otp: z.string().regex(/^[0-9]{4,10}$/, "otp_format"),
+  mobile: authenticationMobileSchema,
+  otp: z
+    .string()
+    .max(authenticationInputLimits.otpDigits)
+    .transform(asciiDigits)
+    .pipe(
+      z.string().regex(new RegExp(`^[0-9]{${authenticationInputLimits.otpDigits}}$`), "otp_format"),
+    ),
+});
+
+export const otpRequestSchema = z.strictObject({ mobile: authenticationMobileSchema });
+
+export const resetPasswordSchema = z.strictObject({
+  password: z
+    .string()
+    .max(authenticationInputLimits.passwordMax)
+    .refine((password) => Array.from(password).length >= authenticationInputLimits.passwordMin),
 });

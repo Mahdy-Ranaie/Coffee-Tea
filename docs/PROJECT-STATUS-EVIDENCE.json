@@ -1,14 +1,14 @@
 {
   "repository": "Mahdy-Ranaie/Coffee-Tea",
-  "branch": "feature/use-case-inventory",
+  "branch": "feature/uc-006-authentication",
   "sourceBranch": "develop",
-  "commit": "8b2fc58f72dee8c0b3ae5b36dcc1a3712bee3a8c",
+  "commit": "c49aa01cf813249567bfcbce8faa07f110057253",
   "generatedOn": "2026-11-30",
-  "previousReport": null,
+  "previousReport": "PR #5 status snapshot at feature/use-case-inventory (538505b)",
   "changes": [
-    "This is the first recorded business status report. It inventories the approved workflows and preserves UC-004.",
-    "The inspected develop commit merges the targeted lifecycle, clean-code baseline and tooling delivered in PR #4.",
-    "The working-tree changes add the business inventory, report tooling and Prompt05 v0.0.4. Business implementation statuses describe the inspected source baseline."
+    "Added the UC-006 development credential, recovery and session lifecycle over replaceable synthetic adapters.",
+    "Recorded the approved security settings in Prompt01 v0.0.2 and linked the comment-only SQL Server migration draft.",
+    "UC-006 remains PARTIAL while production persistence and SMS are pending."
   ],
   "milestones": [
     {
@@ -24,7 +24,7 @@
     {
       "id": "03",
       "title": "Authentication and RBAC",
-      "summary": "Login contracts, RS256 and development identity controls are present. Live authentication, persisted sessions and dynamic RBAC are pending."
+      "summary": "Credential sign-in, recovery and the session lifecycle run in explicitly enabled loopback development. Production persistence, SMS delivery and dynamic RBAC remain pending."
     },
     {
       "id": "04",
@@ -64,24 +64,24 @@
   ],
   "githubFindings": [
     {
-      "label": "Pull request #4",
-      "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/4",
-      "summary": "The targeted workflow and clean-code baseline merged into develop at the inspected commit. The repository default branch is main."
+      "label": "Pull request #5",
+      "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/5",
+      "summary": "The use-case inventory and report workflow merged into develop at the inspected commit."
     },
     {
-      "label": "Foundation quality checks",
-      "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/actions/runs/46310819889",
-      "summary": "PR #4 completed successfully. Evidence applies to that pull request, including its application build and browser suite."
+      "label": "Baseline Foundation quality checks",
+      "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/actions/runs/46314278019",
+      "summary": "The PR #5 GitHub Actions run passed. UC-006 current-branch evidence is recorded separately."
     }
   ],
   "nextUseCases": [
     {
       "id": "UC-006",
-      "reason": "Start with live sign-in and session boundaries. Confirm the SMS provider and prepare the approved database design before enabling database-backed functionality."
+      "reason": "Approve persistent authentication design and execution, select production SMS and validate trusted key and request-source provisioning before production activation."
     },
     {
       "id": "UC-007",
-      "reason": "Add protected action mapping, current grants and audited role management on the identity boundary."
+      "reason": "Next development use case. Use the verified identity boundary for dynamic action grants and audited role management, subject to its approved scope."
     },
     {
       "id": "UC-005",
@@ -118,20 +118,25 @@
   ],
   "qualityChecks": [
     {
-      "scope": "Reviewed baseline",
-      "result": "Historical local evidence is stored in PROJECT-INDEX.json. GitHub Actions verified PR #4 separately."
+      "scope": "Dependency install",
+      "result": "Isolated npm ci --prefer-offline with the lockfile and install scripts enabled passed (466 packages). Argon2id loaded. Windows cmd.exe treated the ampersand in the checkout path as a shell separator during the initial install, so the clean install used a temporary directory."
     },
     {
-      "scope": "Inventory and reporting",
-      "result": "Passed an isolated offline npm ci (460 packages), npm run lint, npm run format:check, npm run docs:code:check with four tooling tests and TypeDoc, npm run docs:check, Prompt05 DOCX XML validation and git diff --check. Compared technical records with the inspected baseline and verified the established UC-004 document link."
+      "scope": "Code quality and build",
+      "result": "npm run format:check, npm run lint, npm run typecheck, the domain/application dependency-direction check, npm run build and git diff --check passed."
     },
     {
-      "scope": "Application coverage",
-      "result": "The change scope covers documentation and development tooling. The application build and regression results are historical evidence from the inspected baseline and PR #4."
+      "scope": "Unit, integration and browser",
+      "result": "npm test passed 119 tests. npm run test:e2e -- --workers=1 --timeout=120000 passed all 19 tests in installed Chrome. The first run exposed Chromium clock-skew adjustment of displayed cookie expiries. The passing run compared the server Expires headers, and its local test servers were stopped to finish teardown."
+    },
+    {
+      "scope": "Documentation and status",
+      "result": "npm run docs:code:check passed TypeDoc, source and index references and four tooling tests. npm run docs:status and npm run docs:check passed. Prompt01 DOCX was regenerated and validated."
     }
   ],
   "limitations": [
     "SQL Server and Prisma remain the approved future stack. Database creation, connections, schema changes, migration and seed execution require owner approval of design and execution.",
+    "Local credentials, grants, rate limits and session records are single-process. The synthetic SMS mailbox is private local storage. Production authentication remains closed until adapters and infrastructure are approved.",
     "Synthetic workflows use development identities, JSON, in-memory adapters or browser preferences. Production readiness requires approved persistence, live authentication, current authorization and relevant production verification.",
     "Confirm pricing, tax and rounding for real use, returns and charge treatment, loyalty rules, reliability thresholds, SMS, storage and job providers, and deployment choices under Prompt01 section 8.",
     "Catalog placeholders cover missing images. Existing local media files were outside the reviewed tracked baseline. Confirm owner provenance and register assets under the media policy before use."

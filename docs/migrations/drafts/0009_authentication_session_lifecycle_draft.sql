@@ -1,0 +1,38 @@
+-- Comment-only design for UC-006. Depends on protected classifications and
+-- existing account-role relationships in 0008_account_types_reference_draft.sql.
+--
+-- Normalize mobile to unique E.164 text. Link one account_credentials row
+-- to each eligible user. Store the encoded Argon2id PHC hash, update timestamp
+-- and concurrency version, retaining existing user and classification IDs.
+-- Store auth_sessions with a unique opaque ID, user foreign key, absolute
+-- expiry and revocation time. Index user and expiry.
+-- Store unique refresh_token_hashes as binary(32) with session foreign key,
+-- creation and consumption timestamps. Add a filtered unique index permitting
+-- one unconsumed hash per session. Keep consumed hashes through session expiry.
+-- Store otp_challenges with opaque ID, normalized mobile, purpose, optional
+-- eligible account reference, verifier key identifier, HMAC binary(32),
+-- issue/expiry times and attempts. Index the current challenge by mobile and
+-- purpose and index expiry for purge. Enforce allowed purposes and attempt bounds.
+-- Store recovery_grants indexed by unique binary(32) token hash with account,
+-- deadline and consumption time. A grant deadline cannot exceed OTP expiry.
+-- Store auth_rate_windows under keyed identifiers and operation indexes.
+-- Expire windows and lock deadlines independently of denied attempts.
+-- Store redacted authentication_audit records with event, outcome, reason,
+-- UTC time and optional account. Restrict access, index time/account and
+-- approve retention and purge policies before production.
+--
+-- Within one transaction, lock the session and presented refresh row in
+-- consistent order, consume the current hash and insert the successor.
+-- Preserve the absolute deadline. Commit a detected replay's revocation and
+-- audit without inserting another token. Exercise concurrent writes in SQL.
+-- Serialize verification of each current OTP. Persist failed attempts.
+-- Consume successful OTPs and create the session or grant atomically.
+-- Deliver SMS after commit through an approved mechanism that handles retries.
+-- Reset consumes a grant, updates the hash, revokes all account sessions,
+-- invalidates outstanding grants/challenges and records audit atomically.
+-- Recheck account eligibility and establish lock ordering for competing resets,
+-- sign-ins and refreshes. Verify SQL Server isolation before integration.
+-- Store only keyed OTP verifiers and token hashes. Keep original tokens, codes,
+-- passwords and private keys outside database diagnostics and audit logs.
+--
+-- Database design and execution require separate owner approval.

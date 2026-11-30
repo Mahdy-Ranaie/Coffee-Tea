@@ -4,6 +4,9 @@ export type PasswordLoginInput = { mobile: string; password: string };
 /** Mobile credentials with a text code that preserves leading zeroes. */
 export type OtpLoginInput = { mobile: string; otp: string };
 
+/** Trusted request context. The adapter supplies the source and HttpOnly challenge identifier. */
+export type AuthenticationContext = Readonly<{ source: string; challengeId?: string }>;
+
 /** Request identity projected from a verified provider with current account and role codes. */
 export type AuthenticatedIdentity = Readonly<{
   source: "development" | "session";
@@ -28,5 +31,7 @@ export type AuthenticationResult =
       accessToken: string;
       refreshToken: string;
       accessTokenExpiresAt: number;
+      /** Absolute session expiry in epoch milliseconds, when supplied by the session provider. */
+      sessionExpiresAt?: number;
     }
   | { ok: false; code: "INVALID_CREDENTIALS" | "RATE_LIMITED" | "UNAVAILABLE" };

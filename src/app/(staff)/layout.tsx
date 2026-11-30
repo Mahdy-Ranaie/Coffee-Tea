@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { canManageOrders, canSell } from "@/application/services/order-service";
 import { AreaLayout } from "@/components/layouts/area-layout";
 import { DevelopmentSessionControls } from "@/components/layouts/development-session-controls";
+import { SessionSignOut } from "@/features/authentication/session-sign-out";
+import { getAuthenticationMessages } from "@/features/authentication/messages";
 import { getOrderMessages } from "@/features/orders/messages";
 import { StaffQueryProvider } from "@/features/orders/staff-query-provider";
 import { getMessages } from "@/lib/messages";
@@ -25,6 +27,9 @@ export default async function StaffLayout({ children }: { children: ReactNode })
           label={messages.developmentMode}
           switchLabel={messages.switchUser}
         />
+      )}
+      {identity.source === "session" && (
+        <SessionSignOut labels={getAuthenticationMessages(locale)} />
       )}
       <nav
         aria-label={messages.staff}

@@ -2,7 +2,7 @@
 
 The account directory resolves user and role `accountTypeId` values through the protected `IAccountTypeRepository` reference set. `AccountClassificationService` validates the exact enum code set, uses active references and roles, and rejects incompatible assignments, customer Super Admin flags and customer associations on staff accounts. Guards and order authorization consume the classified account code.
 
-Milestone 01 defines `ILoginService` for mobile/password and mobile/OTP workflows, and `IJwtTokenService` for signing and verifying access tokens. The login DTOs and Zod schemas validate the shape of normalized international mobile numbers, preserve password input and handle OTPs as strings so leading zeroes are preserved. Account lookup, credential verification, OTP delivery and the session lifecycle belong to Milestone 03. The sign-in page remains a shell.
+UC-006 implements `ILoginService` credential workflows for explicitly enabled local use. The DTOs normalize international numbers and Iranian national fixture numbers, preserve password text and handle localized OTP digits as strings. Existing staff and customer guards resolve the current credential session or the explicit legacy selector through the same `IAuthenticationService` boundary.
 
 ## Temporary local browser sessions
 
@@ -12,7 +12,7 @@ The selector is available when `NODE_ENV=development`, `DEV_AUTH_ENABLED=true` a
 
 The six selectable accounts are defined in `data/mock/users.json` and `data/mock/roles.json`. Two customer accounts link to existing customer IDs 1 and 2. The dashboard projects only the verified customer's profile and the ten most recent orders that reached confirmation, including final invoice numbers. Staff order endpoints retain role and seller ownership checks. The accountant can access the staff dashboard with an Accountant role and has no order workflow grants.
 
-The owner approved these development rules for consolidation in Prompt01 section 3, Prompt03 sections 2–4 and 6, Prompt04 section 4, and Prompt05 sections 2 and 8 at the next pre-commit review. Synchronize the existing authentication and customer experience index entries at that time.
+Set both `DEV_AUTH_ENABLED=true` and `DEV_CREDENTIAL_AUTH_ENABLED=true` and start the loopback-only launcher to use credential authentication. The selector continues to accept its original flag. Both paths are unavailable in production. When credential cookies are present, the resolver requires that credential session to validate. Explicit switching revokes the previous browser binding.
 
 ## Access token implementation
 
@@ -25,16 +25,28 @@ Verification enforces the signature, RS256, token type, issuer, one expected aud
 | Setting                      | Purpose                                                  |
 | ---------------------------- | -------------------------------------------------------- |
 | `JWT_ISSUER`, `JWT_AUDIENCE` | Deployment-specific token scope                          |
-| `JWT_ACCESS_TOKEN_TTL`       | Seconds, default 300 and maximum 900                     |
+| `JWT_ACCESS_TOKEN_TTL`       | UC-006 uses 900 seconds                                  |
 | `JWT_ACTIVE_KEY_ID`          | Identifier for the active signing key                    |
 | `JWT_PRIVATE_KEY`            | PKCS#8 PEM for the active signing key                    |
 | `JWT_PUBLIC_KEY`             | SPKI PEM paired with the active signing key              |
 | `JWT_PREVIOUS_PUBLIC_KEYS`   | JSON object mapping previous key IDs to SPKI public PEMs |
 
-The factory explicitly validates settings, RSA modulus size and the active key pair when invoked. Supply secrets through server-side environment injection or a secure secret provider. Separate development, staging, production and test keys. Keep old public keys through the overlap window and remove them after the corresponding tokens expire. Tests generate ephemeral keys in memory. Public routes and the demo run with the example JWT settings unset.
+The factory validates settings, RSA modulus size and the active key pair. Supply secrets through server-side environment injection or a secret provider. Separate development, staging, production and test keys. Keep old public keys through the token overlap window. Tests and the explicitly enabled local runtime can generate ephemeral keys when trusted key settings are absent.
 
 ## Refresh tokens and sessions
 
-Milestone 03 will use high-entropy opaque refresh tokens. Persist only a hash and session metadata once database integration is approved. Rotate on refresh, revoke on replay, logout or account deactivation, and enforce expiration. Plan cookie delivery with Secure, HttpOnly and appropriate SameSite attributes plus CSRF protection. Session persistence, key-provider selection, SMS delivery policy and RBAC remain pending.
+The credential runtime stores SHA-256 indexes of opaque 256-bit refresh tokens. Each rotation atomically consumes the previous hash and adds one successor with the original 24-hour deadline. A replay revokes that session, including a concurrent winner's successor. Protected requests require a matching valid RS256 claim, current server-side session and current account. The login page can request a rotation after a protected page redirects a browser with an expired access credential. A successful identity change opens a fresh document, clearing prior client data caches.
+
+The versioned POST handlers require the exact trusted same origin and bound JSON bodies. Responses exclude credential data and disable caching. Cookies are HttpOnly, host-only and SameSite Strict. The writer applies Secure on HTTPS and in production. Loopback HTTP supports local testing. Logout revokes the server binding before expiring cookies. Reset consumes the recovery grant and atomically changes the hash, revokes credential sessions and invalidates pending challenges and grants. The local adapter also invalidates existing selector sessions.
+
+## Password, OTP and rate policy
+
+Password recovery sets a minimum of 12 characters with a 256-character input cap. Argon2id uses a fresh salt, 19 MiB, two passes and one lane. Unknown or uninitialized accounts run a dummy verification. Five failed attempts trigger a fixed 15-minute lock with a deadline that denied attempts leave intact. [Argon2id guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+
+The HMAC verifier binds a six-digit code to the mobile, purpose and opaque challenge ID. An HttpOnly cookie binds the browser to its challenge. A challenge expires after five minutes, permits five attempts and can be superseded after 60 seconds. A recovery grant expires at the original challenge deadline. The 15-minute source budgets permit 60 password attempts, 30 OTP requests and 120 OTP verifications. The mobile issuance budget permits five OTPs in that window. The loopback listener uses a shared source budget independent of caller-supplied network headers.
+
+The synthetic mailbox uses ignored `data/runtime/auth-otp/<mailbox>/`. It writes a local operator file containing the code, purpose and expiry under the challenge ID. The application serves no mailbox files. Normal running processes remove messages at expiry. A forced stop can leave expired files for local cleanup. Recovery can initialize a synthetic password without a plaintext password fixture. Credentials, sessions, rate counters and redacted audit are held in one process. A restart discards them. Production persistence, trusted source identification, key provisioning, SMS delivery and retention require separate design review and verification.
+
+See the [comment-only migration draft](../migrations/drafts/0009_authentication_session_lifecycle_draft.sql) and [UC-006 verification record](../use-cases/UC-006-authentication.md).
 
 The adapter uses the maintained [JOSE verification API](https://github.com/panva/jose/blob/main/docs/jwt/verify/functions/jwtVerify.md).
