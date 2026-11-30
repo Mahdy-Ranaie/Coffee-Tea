@@ -32,7 +32,7 @@ it("supports independent, typed password and OTP workflows with an injected serv
 });
 
 it("rejects malformed login inputs and extra fields", () => {
-  expect(passwordLoginSchema.safeParse({ mobile: "09120000000", password: "x" }).success).toBe(
+  expect(passwordLoginSchema.safeParse({ mobile: "0912000000", password: "x" }).success).toBe(
     false,
   );
   expect(passwordLoginSchema.safeParse({ mobile: "+989120000000", password: "" }).success).toBe(

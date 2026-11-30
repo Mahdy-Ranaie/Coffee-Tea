@@ -25,6 +25,7 @@
     "@radix-ui/react-alert-dialog": "^1.1.0",
     "@radix-ui/react-dialog": "^1.1.0",
     "@tanstack/react-query": "^5.108.4",
+    "argon2": "0.44.0",
     "clsx": "^2.1.1",
     "jose": "^6.2.18",
     "next": "16.4.6",

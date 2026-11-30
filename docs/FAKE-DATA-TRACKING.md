@@ -32,6 +32,13 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 
 ## Current inventory
 
+### UC-006 local credential and session lifecycle
+
+- **Source paths**. `src/server/composition/session-authentication.ts`, `src/server/composition/authentication.ts`, `src/server/authentication/`, `src/infrastructure/authentication/development.ts`, `src/infrastructure/authentication/memory-authentication-repository.ts`, `src/infrastructure/authentication/local-otp-mailbox.ts`, `src/app/api/v1/auth/[action]/route.ts` and `src/features/authentication/sign-in-form.tsx`.
+- **Fixtures and storage**. `data/mock/users.json`, `data/mock/roles.json` and `data/mock/account-types.json` supply eligible synthetic accounts. Password hashes, OTP HMACs, rate state, recovery grants, refresh hashes, sessions and redacted audit are process-local. The ignored `data/runtime/auth-otp/` directory contains local delivery messages.
+- **Verification fixtures**. `tests/integration/authentication-lifecycle.test.ts` injects synthetic accounts, an isolated store and test keys. `tests/e2e/authentication.spec.ts` reads only its synthetic OTP messages under `data/runtime/auth-otp/playwright/`.
+- **Replacement**. Implement the `IAuthenticationAccounts` and `IAuthenticationRepository` ports with approved Prisma adapters and `IOtpDelivery` with the approved SMS provider. See `0009_authentication_session_lifecycle_draft.sql`. Status `FAKE`.
+
 ### UC-004 Multi-View Product Catalog
 
 | Field                          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |

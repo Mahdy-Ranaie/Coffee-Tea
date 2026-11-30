@@ -5,10 +5,10 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `feature/use-case-inventory` from `develop` at `8b2fc58f72dee8c0b3ae5b36dcc1a3712bee3a8c`. This report includes the current working-tree inventory and documentation.
+- Inspected branch `feature/uc-006-authentication` from `develop` at `c49aa01cf813249567bfcbce8faa07f110057253`. This report includes the current working-tree inventory and documentation.
 - Report generation date 2026-11-30.
 - Technical index schema 2. Business inventory schema 1.
-- Canonical prompt versions `prompt01` v0.0.1, `prompt02` v0.0.1, `prompt03` v0.0.1, `prompt04` v0.0.1, `prompt05` v0.0.4.
+- Canonical prompt versions `prompt01` v0.0.2, `prompt02` v0.0.1, `prompt03` v0.0.1, `prompt04` v0.0.1, `prompt05` v0.0.4.
 
 ## Business implementation
 
@@ -86,7 +86,7 @@ Proposed priorities use P1 for prerequisites or near-term workflow completion, P
 | -------------------------- | ----------- | ------- | ------- | ----------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 01 Foundation              | 0           | 0       | 0       | 0           | 0       | Baseline delivered with synthetic data, localized shells, shared grid and confirmation, repository contracts, Docker configuration and CI.                                      |
 | 02 Initial UI              | 2           | 0       | 0       | 0           | 0       | Localized area entry, theme controls and core accessible layouts are present. Planned feature screens will extend this shared UI.                                               |
-| 03 Authentication and RBAC | 0           | 2       | 1       | 0           | 0       | Login contracts, RS256 and development identity controls are present. Live authentication, persisted sessions and dynamic RBAC are pending.                                     |
+| 03 Authentication and RBAC | 0           | 2       | 1       | 0           | 0       | Credential sign-in, recovery and the session lifecycle run in explicitly enabled loopback development. Production persistence, SMS delivery and dynamic RBAC remain pending.    |
 | 04 Products and media      | 1           | 1       | 3       | 0           | 0       | The synthetic multi-view catalog is available. Product administration, pricing configuration and the media pipeline remain open.                                                |
 | 05 Purchases and inventory | 0           | 0       | 4       | 0           | 0       | The seller order slice consumes synthetic inventory and records FIFO deductions. Purchases, goods receipts, stock transfers and inventory administration remain planned.        |
 | 06 Customers               | 1           | 1       | 1       | 0           | 1       | A read-only profile and seller credit-warning behavior are available with fixtures. Customer management, balances and reliability remain open.                                  |
@@ -112,7 +112,7 @@ Resolved refactors 2.
 
 ## Persistence and production readiness
 
-Business persistence statuses `NONE` 1, `BROWSER_COOKIES` 1, `DEFERRED` 21, `SYNTHETIC_JSON_AND_BROWSER_COOKIES` 1, `SYNTHETIC_JSON` 2, `SYNTHETIC_JSON_SNAPSHOTS` 7.
+Business persistence statuses `NONE` 1, `BROWSER_COOKIES` 1, `DEFERRED` 20, `SYNTHETIC_JSON_AND_BROWSER_COOKIES` 1, `SYNTHETIC_JSON` 3, `SYNTHETIC_JSON_SNAPSHOTS` 7.
 
 Business verification evidence `LOCAL_CHECKS_RECORDED` 5, `NO_EVIDENCE` 19, `PARTIAL_EVIDENCE` 9.
 
@@ -122,27 +122,30 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Recorded quality checks
 
-- **Reviewed baseline**. Historical local evidence is stored in PROJECT-INDEX.json. GitHub Actions verified PR #4 separately.
-- **Inventory and reporting**. Passed an isolated offline npm ci (460 packages), npm run lint, npm run format:check, npm run docs:code:check with four tooling tests and TypeDoc, npm run docs:check, Prompt05 DOCX XML validation and git diff --check. Compared technical records with the inspected baseline and verified the established UC-004 document link.
-- **Application coverage**. The change scope covers documentation and development tooling. The application build and regression results are historical evidence from the inspected baseline and PR #4.
+- **Dependency install**. Isolated npm ci --prefer-offline with the lockfile and install scripts enabled passed (466 packages). Argon2id loaded. Windows cmd.exe treated the ampersand in the checkout path as a shell separator during the initial install, so the clean install used a temporary directory.
+- **Code quality and build**. npm run format:check, npm run lint, npm run typecheck, the domain/application dependency-direction check, npm run build and git diff --check passed.
+- **Unit, integration and browser**. npm test passed 119 tests. npm run test:e2e -- --workers=1 --timeout=120000 passed all 19 tests in installed Chrome. The first run exposed Chromium clock-skew adjustment of displayed cookie expiries. The passing run compared the server Expires headers, and its local test servers were stopped to finish teardown.
+- **Documentation and status**. npm run docs:code:check passed TypeDoc, source and index references and four tooling tests. npm run docs:status and npm run docs:check passed. Prompt01 DOCX was regenerated and validated.
 
 ## GitHub findings
 
-- The targeted workflow and clean-code baseline merged into develop at the inspected commit. The repository default branch is main. [Pull request #4](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/4)
-- PR #4 completed successfully. Evidence applies to that pull request, including its application build and browser suite. [Foundation quality checks](https://github.com/Mahdy-Ranaie/Coffee-Tea/actions/runs/46310819889)
+- The use-case inventory and report workflow merged into develop at the inspected commit. [Pull request #5](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/5)
+- The PR #5 GitHub Actions run passed. UC-006 current-branch evidence is recorded separately. [Baseline Foundation quality checks](https://github.com/Mahdy-Ranaie/Coffee-Tea/actions/runs/46314278019)
 
 ## Changes since the previous report
 
-- This is the first recorded business status report. It inventories the approved workflows and preserves UC-004.
-- The inspected develop commit merges the targeted lifecycle, clean-code baseline and tooling delivered in PR #4.
-- The working-tree changes add the business inventory, report tooling and Prompt05 v0.0.4. Business implementation statuses describe the inspected source baseline.
+Previous report PR #5 status snapshot at feature/use-case-inventory (538505b).
+
+- Added the UC-006 development credential, recovery and session lifecycle over replaceable synthetic adapters.
+- Recorded the approved security settings in Prompt01 v0.0.2 and linked the comment-only SQL Server migration draft.
+- UC-006 remains PARTIAL while production persistence and SMS are pending.
 
 ## Recommended implementation sequence
 
 This order is a proposal. The master prompts govern approved requirements. Dependencies in the inventory describe workflow prerequisites. Existing local slices can use synthetic substitutes during the freeze.
 
-1. `UC-006` **Sign in, recover access and manage an authenticated session**. Start with live sign-in and session boundaries. Confirm the SMS provider and prepare the approved database design before enabling database-backed functionality.
-2. `UC-007` **Manage roles and authorize protected actions**. Add protected action mapping, current grants and audited role management on the identity boundary.
+1. `UC-006` **Sign in, recover access and manage an authenticated session**. Approve persistent authentication design and execution, select production SMS and validate trusted key and request-source provisioning before production activation.
+2. `UC-007` **Manage roles and authorize protected actions**. Next development use case. Use the verified identity boundary for dynamic action grants and audited role management, subject to its approved scope.
 3. `UC-005` **Register customer accounts and provision staff accounts**. Use the classification, session and authorization groundwork for customer registration and authorized staff provisioning.
 4. `UC-008` **Maintain products, categories, variants and units**. Build catalog management before management of prices, owner media and inventory.
 5. `UC-009` **Configure price lists, offers, discounts, taxes and charges**. Confirm real-use pricing and tax policy before production configuration. Reuse the existing seller pricing contracts.
@@ -155,6 +158,7 @@ This order is a proposal. The master prompts govern approved requirements. Depen
 ## Dependencies, decisions and blockers
 
 - SQL Server and Prisma remain the approved future stack. Database creation, connections, schema changes, migration and seed execution require owner approval of design and execution.
+- Local credentials, grants, rate limits and session records are single-process. The synthetic SMS mailbox is private local storage. Production authentication remains closed until adapters and infrastructure are approved.
 - Synthetic workflows use development identities, JSON, in-memory adapters or browser preferences. Production readiness requires approved persistence, live authentication, current authorization and relevant production verification.
 - Confirm pricing, tax and rounding for real use, returns and charge treatment, loyalty rules, reliability thresholds, SMS, storage and job providers, and deployment choices under Prompt01 section 8.
 - Catalog placeholders cover missing images. Existing local media files were outside the reviewed tracked baseline. Confirm owner provenance and register assets under the media policy before use.

@@ -136,7 +136,7 @@
       },
       "status": {
         "implementation": "PARTIAL",
-        "persistence": "DEFERRED",
+        "persistence": "SYNTHETIC_JSON",
         "verification": "PARTIAL_EVIDENCE"
       },
       "priority": "P1",
@@ -147,12 +147,15 @@
         "account-classification"
       ],
       "remainingWork": [
-        "Implement live credential and OTP workflows, verified identity resolution, refresh, revocation and session persistence."
+        "Approve, implement and verify SQL Server account/credential, session, rate limit, challenge and audit adapters under the database freeze.",
+        "Select and approve a production SMS provider and delivery reliability policy, production key provisioning and a trusted request-source strategy."
       ],
       "blockers": [
         "Owner approval of the SMS provider and the database design and execution are required for live completion."
       ],
-      "verificationEvidence": "RSA and login contract tests plus browser tests for loopback selection and production denial. Live flows remain unverified."
+      "verificationEvidence": "Verified the local credential, OTP, recovery and session lifecycle with 12 scoped integration tests, the existing JWT/classification tests and three new browser tests. Production persistence and SMS are outstanding.",
+      "persistenceDetails": "The existing classified account directory is synthetic JSON. Password hashes, challenges, grants, sessions and audit use replaceable process memory.",
+      "documents": ["docs/use-cases/UC-006-authentication.md"]
     },
     {
       "id": "UC-007",

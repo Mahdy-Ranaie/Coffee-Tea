@@ -11,22 +11,14 @@ import {
 import { createAccountReader } from "@/server/composition/accounts";
 import { loadJoseJwtTokenService } from "@/infrastructure/authentication/jwt/jose-jwt-token-service";
 import { readJwtConfiguration, type JwtEnvironment } from "@/server/config/jwt";
+import { authenticationCookies } from "@/server/authentication/cookies";
+import {
+  allowsDevelopmentAuthentication,
+  developmentAuthenticationEnabled,
+} from "@/server/config/authentication";
+import { getCredentialAuthentication } from "./session-authentication";
 
-/** Checks the shared environment gate before looking at a request's host. */
-function developmentAuthenticationEnabled() {
-  return process.env.NODE_ENV === "development" && process.env.DEV_AUTH_ENABLED === "true";
-}
-
-// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
-// TODO: Fake Data - Replace with real authentication and SQL Server.
-/** Allows temporary authentication on explicit development requests to a loopback host. */
-export function allowsDevelopmentAuthentication(host: string | null) {
-  return (
-    developmentAuthenticationEnabled() &&
-    host !== null &&
-    /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i.test(host)
-  );
-}
+export { allowsDevelopmentAuthentication };
 
 /** Reports whether the current request can use the local selector. */
 export async function hasDevelopmentAuthentication() {
@@ -41,14 +33,25 @@ export async function getDevelopmentIdentities() {
     : [];
 }
 
-/** Binds the browser session provider only for explicitly enabled local development. */
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+// TODO: Fake Data - Replace with real authentication and SQL Server.
+/** Selects the configured identity provider. A presented credential session must verify on its own. */
 export function createAuthenticationService(): IAuthenticationService {
   return {
     async getCurrentIdentity() {
-      if (!(await hasDevelopmentAuthentication())) return null;
+      if (!developmentAuthenticationEnabled()) return null;
+      const host = (await headers()).get("host");
+      if (!allowsDevelopmentAuthentication(host)) return null;
+      const store = await cookies();
+      const access = store.get(authenticationCookies.access)?.value;
+      const refresh = store.get(authenticationCookies.refresh)?.value;
+      if (access || refresh) {
+        const runtime = await getCredentialAuthentication(host);
+        return runtime ? runtime.sessions.resolve(access) : null;
+      }
       return createDevelopmentAuthenticationService(
         createAccountReader(),
-        async () => (await cookies()).get(developmentSessionCookie)?.value,
+        async () => store.get(developmentSessionCookie)?.value,
       ).getCurrentIdentity();
     },
   };

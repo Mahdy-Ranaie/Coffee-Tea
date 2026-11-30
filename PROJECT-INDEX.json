@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "canonicalPromptVersions": {
-    "prompt01": "0.0.1",
+    "prompt01": "0.0.2",
     "prompt02": "0.0.1",
     "prompt03": "0.0.1",
     "prompt04": "0.0.1",
@@ -82,20 +82,24 @@
       "module": "staff-authentication",
       "status": {
         "implementation": "implemented",
-        "persistence": "synthetic-json",
+        "persistence": "synthetic-in-memory-and-json",
         "documentation": "documented"
       },
       "cleanCode": {
         "status": "VERIFIED",
         "standardVersion": "0.0.2",
-        "openRefactors": []
+        "openRefactors": [],
+        "evidence": [
+          "2026-11-30. Scoped development authentication, authorization and remaining production boundaries reviewed in docs/use-cases/UC-006-authentication.md.",
+          "Passed npm test (119), npm run test:e2e -- --workers=1 --timeout=120000 (19), build, type checking, formatting, lint, dependency-direction and documentation validation."
+        ]
       },
       "requirements": {
         "prompt01": [3],
         "prompt03": [2, 6],
         "prompt05": [2]
       },
-      "dependencies": ["account-classification"],
+      "dependencies": ["account-classification", "session-authentication"],
       "contracts": ["src/application/interfaces/authentication-service.ts"],
       "sourcePaths": [
         "src/server/composition/authentication.ts",
@@ -106,13 +110,16 @@
         "src/app/(staff)/layout.tsx",
         "src/components/layouts/development-session-controls.tsx",
         "src/infrastructure/authentication/development.ts",
-        "src/server/authorization/identity.ts"
+        "src/server/authorization/identity.ts",
+        "src/app/(customer)/layout.tsx",
+        "src/server/authorization/customer.ts"
       ],
       "documents": ["docs/architecture/AUTHENTICATION-AND-JWT.md"],
       "tests": [
         "tests/unit/development-authentication.test.ts",
         "tests/e2e/staff-development.spec.ts",
-        "tests/e2e/development-identity.ts"
+        "tests/e2e/development-identity.ts",
+        "tests/e2e/authentication.spec.ts"
       ]
     },
     {
@@ -121,35 +128,60 @@
       "module": "session-authentication",
       "status": {
         "implementation": "partial",
-        "persistence": "planned",
+        "persistence": "synthetic-in-memory-and-json",
         "documentation": "documented"
       },
       "cleanCode": {
         "status": "VERIFIED",
         "standardVersion": "0.0.2",
-        "openRefactors": []
+        "openRefactors": [],
+        "evidence": [
+          "2026-11-30. Scoped development authentication, authorization and remaining production boundaries reviewed in docs/use-cases/UC-006-authentication.md.",
+          "Passed npm test (119), npm run test:e2e -- --workers=1 --timeout=120000 (19), build, type checking, formatting, lint, dependency-direction and documentation validation."
+        ]
       },
       "requirements": {
-        "prompt01": [3],
+        "prompt01": [3, 9],
         "prompt03": [2],
         "prompt05": [5]
       },
       "dependencies": ["account-classification"],
       "contracts": [
         "src/application/interfaces/jwt-token-service.ts",
-        "src/application/interfaces/login-service.ts"
+        "src/application/interfaces/login-service.ts",
+        "src/application/interfaces/authentication-security.ts",
+        "src/application/interfaces/session-repository.ts"
       ],
       "sourcePaths": [
         "src/infrastructure/authentication/jwt/jose-jwt-token-service.ts",
         "src/application/dto/authentication.ts",
         "src/application/errors/invalid-access-token.ts",
         "src/application/validation/authentication.ts",
-        "src/server/config/jwt.ts"
+        "src/server/config/jwt.ts",
+        "src/application/services/authentication-challenges.ts",
+        "src/application/services/authentication-credentials.ts",
+        "src/application/services/authentication-limits.ts",
+        "src/application/services/authentication-sessions.ts",
+        "src/features/authentication",
+        "src/infrastructure/authentication/authentication-secrets.ts",
+        "src/infrastructure/authentication/local-otp-mailbox.ts",
+        "src/infrastructure/authentication/memory-authentication-repository.ts",
+        "src/server/authentication",
+        "src/server/composition/session-authentication.ts",
+        "src/server/config/authentication.ts",
+        "src/app/api/v1/auth/[action]/route.ts"
       ],
-      "documents": ["docs/architecture/AUTHENTICATION-AND-JWT.md"],
+      "documents": [
+        "docs/architecture/AUTHENTICATION-AND-JWT.md",
+        "docs/migrations/drafts/0009_authentication_session_lifecycle_draft.sql",
+        "docs/use-cases/UC-006-authentication.md",
+        "docs/FAKE-DATA-TRACKING.md"
+      ],
       "tests": [
         "tests/unit/authentication-contracts.test.ts",
-        "tests/unit/jwt-token-service.test.ts"
+        "tests/unit/jwt-token-service.test.ts",
+        "tests/integration/authentication-lifecycle.test.ts",
+        "tests/e2e/authentication.spec.ts"
       ]
     },
     {

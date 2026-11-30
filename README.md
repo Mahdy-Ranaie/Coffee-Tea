@@ -20,7 +20,7 @@ Choose Modern Blue, Classic Coffee or Classic Tea in the header. Content color a
 | `/`                   | Separate Customer and Staff entry choices                            |
 | `/catalog`            | Public multi-view catalog with synthetic products and selling prices |
 | `/demo`               | Sample grid, modal and confirmed label edit                          |
-| `/auth/login`         | Development identity selector or production sign-in shell            |
+| `/auth/login`         | Development selector and opt-in credential flow                      |
 | `/customer/dashboard` | Read-only profile, recent visible orders and invoice summaries       |
 | `/staff/dashboard`    | Staff dashboard with gated local development access                  |
 
@@ -29,6 +29,12 @@ Choose Modern Blue, Classic Coffee or Classic Tea in the header. Content color a
 Set `DEV_AUTH_ENABLED=true` in the ignored `.env.local` file and restart with `npm run dev`. Open `/auth/login` or either dashboard and choose Development Admin, Seller A, Seller B, Customer A, Customer B, or Accountant. Each browser context gets its own local session. Use **Switch user** to replace that session. A server restart clears active sessions. The selector and session endpoint are disabled outside enabled loopback development. [Authentication guide](docs/architecture/AUTHENTICATION-AND-JWT.md)
 
 The customer dashboard shows the signed-in customer's own profile and recent orders that reached confirmation, with final invoice numbers when available. The accountant can open the staff dashboard. Order selling and management remain gated by the existing order roles.
+
+### Local credential sign-in and recovery
+
+Set both `DEV_AUTH_ENABLED=true` and `DEV_CREDENTIAL_AUTH_ENABLED=true` in the ignored `.env.local` and restart with `npm run dev`. Use the synthetic mobile numbers in `data/mock/users.json` with the one-time-code or recovery form. Read the latest message for that purpose in `data/runtime/auth-otp/local/`. Set `DEV_AUTH_MAILBOX` to choose another local mailbox name. Keep that directory private and use synthetic credentials.
+
+Use recovery to initialize a password, then sign in using the password or an OTP. A restart clears local password hashes and sessions. The form and mailbox are available only in explicitly enabled loopback development. [Authentication architecture](docs/architecture/AUTHENTICATION-AND-JWT.md)
 
 ### Seller and administrator orders
 
@@ -78,7 +84,7 @@ See the [project status report](docs/PROJECT-STATUS.md) for the inspected baseli
 
 ## Status and specifications
 
-The public catalog browses published fixtures and uses a placeholder where product images are missing. The authentication foundation includes password and OTP contracts, Zod input schemas and a server-only RS256 access-token adapter. Public routes and temporary development sessions run with the JWT settings in `.env.example` unset. Milestone 03 covers live sign-in, account management, refresh token persistence and dynamic RBAC. Persistent catalog data, media processing and other business modules are future work.
+The public catalog browses published fixtures and uses a placeholder where product images are missing. UC-006 runs password and OTP sign-in, recovery, refresh and logout with explicitly enabled local adapters. Milestone 03 still requires approved persistent authentication, production SMS and dynamic RBAC.
 
 SQL Server and Prisma are the approved future data stack. The database freeze applies until the owner explicitly approves the final design and execution. The [comment-only checkpoint](docs/migrations/drafts/0001_foundation_no_schema_changes.sql) records the foundation schema status.
 

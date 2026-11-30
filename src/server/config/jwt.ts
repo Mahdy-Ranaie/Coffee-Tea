@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 import type { JoseJwtConfig } from "@/infrastructure/authentication/jwt/jose-jwt-token-service";
+import { authenticationPolicy } from "@/server/config/authentication";
 
 /** Read-only server environment used to load JWT issuance and verification settings. */
 export type JwtEnvironment = Readonly<Record<string, string | undefined>>;
@@ -20,8 +21,8 @@ const environmentSchema = z.object({
     .string()
     .regex(/^[1-9][0-9]*$/)
     .transform(Number)
-    .pipe(z.number().int().min(1).max(900))
-    .default(300),
+    .pipe(z.number().int().min(1).max(authenticationPolicy.accessSeconds))
+    .default(authenticationPolicy.accessSeconds),
   JWT_ACTIVE_KEY_ID: keyId,
   JWT_PRIVATE_KEY: pem,
   JWT_PUBLIC_KEY: pem,

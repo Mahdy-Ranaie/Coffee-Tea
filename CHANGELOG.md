@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Add UC-006 loopback password and OTP sign-in, recovery, RS256 sessions, refresh replay handling, logout and localized forms. Record the approved settings in Prompt01 v0.0.2 and track production SMS and SQL Server authentication as pending.
+
 - Register approved business use cases and generate the consolidated project status report. Prompt05 v0.0.4 adds the inventory and reporting workflow and applies the compliance gate to all first-party changes.
 
 - Establish targeted development and the initial clean-code baseline in Prompt05 v0.0.3. Track verification and refactor references in the project index, and validate source tags with the documentation checks.
