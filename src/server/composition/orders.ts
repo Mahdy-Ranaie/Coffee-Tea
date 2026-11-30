@@ -11,7 +11,7 @@ import {
 import { JsonOrderStore } from "@/infrastructure/persistence/repositories/json/order-store";
 import { JsonCustomerDashboardRepository } from "@/infrastructure/persistence/repositories/json/customer-dashboard-repository";
 import { JsonUnitOfWork } from "@/infrastructure/persistence/unit-of-work/json-unit-of-work";
-import { createAccountReader } from "@/server/composition/accounts";
+import { getAuthorizationRuntime } from "@/server/composition/authorization";
 import { getShopTimeZone } from "@/server/config/shop";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
@@ -43,9 +43,13 @@ export function createProductCatalogService() {
 export function createOrderService() {
   const store = createOrderStore();
   const timeZone = getShopTimeZone();
-  const readUsers = createAccountReader();
+  const readSellers = async () => {
+    const runtime = await getAuthorizationRuntime();
+    if (!runtime) throw new Error("Current authorization is unavailable.");
+    return runtime.service.eligibleAccounts("order.create");
+  };
   return new OrderService(
-    (ownerId) => new JsonOrderReadRepository(store, ownerId, timeZone, readUsers),
+    (ownerId) => new JsonOrderReadRepository(store, ownerId, timeZone, readSellers),
     new JsonOrderCatalogRepository(store, nowUtc),
     new JsonUnitOfWork(store),
     new OrderPricingService(),

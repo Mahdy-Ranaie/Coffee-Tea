@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { canManageOrders, canSell } from "@/application/services/order-service";
 import { buttonStyles } from "@/components/ui/button";
 import { orderStatuses } from "@/domain/entities/order";
 import { rialFormat } from "@/features/orders/display";
@@ -15,10 +14,10 @@ import { getShopTimeZone } from "@/server/config/shop";
 // TODO: Fake Data - Replace with real authentication and SQL Server.
 /** Shows staff identity and loads seller-owned metrics only for staff with seller access. */
 export default async function StaffDashboard() {
-  const { user } = await requireStaffPageIdentity();
+  const { user, actions } = await requireStaffPageIdentity("staff.dashboard");
   const [{ locale }, stats] = await Promise.all([
     getPreferences(),
-    canSell(user) ? createOrderService().dashboard(user) : null,
+    actions.has("order.dashboard") ? createOrderService().dashboard({ ...user, actions }) : null,
   ]);
   const labels = getOrderMessages(locale);
   const date = createJalaliDateFormatter(locale, getShopTimeZone());
@@ -43,7 +42,7 @@ export default async function StaffDashboard() {
             {getMessages(locale).staffIdentity.replace("{name}", user.name)}
           </p>
         </div>
-        {canSell(user) && (
+        {actions.has("order.create") && (
           <Link href="/staff/orders/create" className={buttonStyles()}>
             {labels.create}
           </Link>
@@ -99,7 +98,7 @@ export default async function StaffDashboard() {
             )}
           </section>
         </>
-      ) : canManageOrders(user) ? (
+      ) : actions.has("order.manageList") ? (
         <Link href="/staff/admin/orders" className={buttonStyles()}>
           {labels.adminOrders}
         </Link>

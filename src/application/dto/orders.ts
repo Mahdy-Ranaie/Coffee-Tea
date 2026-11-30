@@ -11,6 +11,7 @@ import type {
 } from "@/domain/entities/order";
 import type { GridRequest } from "@/types/data-grid";
 import type { AccountType } from "@/domain/entities/account";
+import type { AuthorizationAction } from "@/application/services/authorization-actions";
 
 export const orderSorts = [
   "number",
@@ -62,14 +63,13 @@ export type ProductQuery = GridRequest<ProductSort, ProductFilters>;
 /** Requested order list visibility, subject to server authorization. */
 export type OrderScope = "mine" | "admin";
 
-/** Validated account classification and roles used to authorize order operations. */
+/** Verified staff principal and current executable actions supplied by server authorization. */
 export type OrderActor = {
   id: number;
   name: string;
   accountType: AccountType;
   isActive: boolean;
-  roles: readonly string[];
-  isSuperAdmin: boolean;
+  actions: ReadonlySet<AuthorizationAction>;
 };
 /** Active customer choice with pricing context and a derived credit warning. */
 export type CustomerOption = {

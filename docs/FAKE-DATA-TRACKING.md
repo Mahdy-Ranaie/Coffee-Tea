@@ -39,6 +39,13 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 - **Verification fixtures**. `tests/integration/authentication-lifecycle.test.ts` injects synthetic accounts, an isolated store and test keys. `tests/e2e/authentication.spec.ts` reads only its synthetic OTP messages under `data/runtime/auth-otp/playwright/`.
 - **Replacement**. Implement the `IAuthenticationAccounts` and `IAuthenticationRepository` ports with approved Prisma adapters and `IOtpDelivery` with the approved SMS provider. See `0009_authentication_session_lifecycle_draft.sql`. Status `FAKE`.
 
+### UC-007 local authorization and settings
+
+- **Seeds**. `data/mock/account-types.json`, `data/mock/users.json` and `data/mock/roles.json` preserve the existing IDs. `src/infrastructure/persistence/repositories/in-memory/authorization-seed.ts` projects the initial assignments, permission definitions and protected mappings.
+- **Runtime**. `src/server/composition/authorization.ts`, `src/server/composition/accounts.ts`, `src/infrastructure/persistence/repositories/in-memory/authorization-repository.ts` and `authorization-grid.ts` bind process-memory writes, audit and server-paged reads. The staff settings page, `src/features/authorization/` and the versioned authorization route consume this local provider.
+- **Test fixtures**. `tests/unit/authorization-registry.test.ts`, `tests/integration/dynamic-authorization.test.ts` and `tests/e2e/dynamic-authorization.spec.ts` exercise isolated synthetic authorization. The updated order, catalog and classification tests retain their synthetic actors and data.
+- **Replacement**. Implement `IAuthorizationReader`, transaction repositories and `IAuthorizationUnitOfWork` with approved Prisma adapters. Preserve role and assignment histories and share the protected account directory with authentication. See [dynamic RBAC draft](migrations/drafts/0010_dynamic_rbac_draft.sql). Status `FAKE`.
+
 ### UC-004 Multi-View Product Catalog
 
 | Field                          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |

@@ -11,7 +11,7 @@ import type {
 import type { OrderActor } from "@/application/dto/orders";
 import type { IProductCatalogRepository } from "@/application/interfaces/product-catalog-repository";
 import type { IProductCatalogService } from "@/application/interfaces/product-catalog-service";
-import { canSell } from "@/application/services/order-service";
+import { canUseOrderAction } from "@/application/services/order-service";
 import { OrderError } from "@/domain/errors/order-error";
 import type { GridPage } from "@/types/data-grid";
 
@@ -66,13 +66,16 @@ export class ProductCatalogService implements IProductCatalogService {
 
   /** {@inheritDoc application/interfaces/product-catalog-service!IProductCatalogService#select} */
   select(actor: OrderActor, customerId: number, query: CatalogQuery) {
-    if (!canSell(actor)) throw new OrderError("FORBIDDEN");
+    if (!canUseOrderAction(actor, "catalog.select")) throw new OrderError("FORBIDDEN");
     return this.repository.findCatalog({ customerId, sellerId: actor.id }, query);
   }
 
   /** {@inheritDoc application/interfaces/product-catalog-service!IProductCatalogService#present} */
   async present(actor: OrderActor, customerId: number, query: CatalogQuery) {
+    if (!canUseOrderAction(actor, "catalog.present")) throw new OrderError("FORBIDDEN");
     requireCustomerSafeSort(query);
-    return customerPage(await this.select(actor, customerId, query));
+    return customerPage(
+      await this.repository.findCatalog({ customerId, sellerId: actor.id }, query),
+    );
   }
 }

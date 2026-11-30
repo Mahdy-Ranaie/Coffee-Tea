@@ -7,7 +7,7 @@ import { getShopTimeZone } from "@/server/config/shop";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 export default async function AdminOrdersPage() {
-  const actor = await requireOrderPageActor("manage");
+  const actor = await requireOrderPageActor("order.manageList", "order.filterOptions");
   const [{ locale }, options] = await Promise.all([
     getPreferences(),
     createOrderService().filterOptions(actor),

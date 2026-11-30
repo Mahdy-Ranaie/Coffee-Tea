@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Add UC-007 dynamic action authorization, localized access settings, revocable role and permission assignments, and protected Super Admin and audit workflows. Record the approved policy in Prompt01 v0.0.3 and draft the SQL Server design.
+
 - Add UC-006 loopback password and OTP sign-in, recovery, RS256 sessions, refresh replay handling, logout and localized forms. Record the approved settings in Prompt01 v0.0.2 and track production SMS and SQL Server authentication as pending.
 
 - Register approved business use cases and generate the consolidated project status report. Prompt05 v0.0.4 adds the inventory and reporting workflow and applies the compliance gate to all first-party changes.

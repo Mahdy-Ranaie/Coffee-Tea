@@ -5,6 +5,9 @@ import { parseGridQuery } from "@/application/validation/grid-query";
 import { orderIdSchema } from "@/application/validation/orders";
 import { OrderError, type OrderErrorCode } from "@/domain/errors/order-error";
 import { requireOrderApiActor } from "@/server/authorization/orders";
+import { getAuthorizationRuntime } from "@/server/composition/authorization";
+import { isAuthorizationError } from "@/application/services/authorization-service";
+import { readBoundedJson } from "@/server/authentication/http";
 import { createOrderService } from "@/server/composition/orders";
 import type { ApiResult } from "@/types/api";
 import type { ZodObject, ZodRawShape } from "zod";
@@ -29,12 +32,30 @@ function response<T>(data: ApiResult<T>, status = 200) {
 /** Resolves a staff actor, invokes the use case and maps domain errors to private uncached responses. */
 export async function orderResponse<T>(
   operation: (actor: OrderActor, service: ReturnType<typeof createOrderService>) => Promise<T>,
+) {
+  return businessResponse(async () =>
+    operation(await requireOrderApiActor(), createOrderService()),
+  );
+}
+
+/** Validates the request body before keeping grants stable across the business write transaction. */
+export async function orderMutationResponse<T>(
+  request: Request,
+  operation: (
+    actor: OrderActor,
+    service: ReturnType<typeof createOrderService>,
+    body: unknown,
+  ) => Promise<T>,
   status = 200,
 ) {
-  return businessResponse(
-    async () => operation(await requireOrderApiActor(), createOrderService()),
-    status,
-  );
+  return businessResponse(async () => {
+    const runtime = await getAuthorizationRuntime();
+    if (!runtime) throw new OrderError("UNAUTHENTICATED");
+    const body = await orderBody(request);
+    return runtime.repository.withStableRead(async () =>
+      operation(await requireOrderApiActor(), createOrderService(), body),
+    );
+  }, status);
 }
 
 /** Maps domain failures and successes to an uncached response without exposing internal error details. */
@@ -46,6 +67,15 @@ export async function businessResponse<T>(operation: () => Promise<T>, status = 
     if (error instanceof OrderError) {
       const fields = error.field ? { [error.field]: [error.code] } : undefined;
       return response({ ok: false, error: { code: error.code, fields } }, statusCodes[error.code]);
+    }
+    if (isAuthorizationError(error)) {
+      return response(
+        {
+          ok: false,
+          error: { code: error.code === "UNAVAILABLE" ? "INTERNAL_ERROR" : error.code },
+        },
+        error.code === "UNAVAILABLE" ? 503 : statusCodes[error.code],
+      );
     }
 
     console.error("Business request failed.", error instanceof Error ? error.name : "UnknownError");
@@ -74,14 +104,9 @@ export async function orderBody(request: Request): Promise<unknown> {
     const hostOrigin = url.protocol + "//" + request.headers.get("host");
     if (origin !== url.origin && origin !== hostOrigin) throw new OrderError("FORBIDDEN");
   }
-  if (request.headers.get("content-type")?.split(";")[0] !== "application/json") {
-    throw new OrderError("INVALID_INPUT");
-  }
-  try {
-    return await request.json();
-  } catch {
-    throw new OrderError("INVALID_INPUT");
-  }
+  const body = await readBoundedJson(request, 256 * 1024);
+  if (body === undefined) throw new OrderError("INVALID_INPUT");
+  return body;
 }
 
 /** Returns an invoice snapshot as a private, downloadable JSON attachment. */

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { canManageOrders, canSell } from "@/application/services/order-service";
 import { AreaLayout } from "@/components/layouts/area-layout";
 import { DevelopmentSessionControls } from "@/components/layouts/development-session-controls";
 import { SessionSignOut } from "@/features/authentication/session-sign-out";
 import { getAuthenticationMessages } from "@/features/authentication/messages";
+import { getAuthorizationLabels } from "@/features/authorization/messages";
+import { authorizedSettings } from "@/features/authorization/navigation";
 import { getOrderMessages } from "@/features/orders/messages";
 import { StaffQueryProvider } from "@/features/orders/staff-query-provider";
 import { getMessages } from "@/lib/messages";
@@ -13,12 +14,13 @@ import { getPreferences } from "@/server/composition/preferences";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
-/** Protects the staff area and exposes only navigation available to the current staff role. */
+/** Protects staff entry and exposes navigation for currently granted actions. */
 export default async function StaffLayout({ children }: { children: ReactNode }) {
   const identity = await requireStaffPageIdentity();
   const { locale } = await getPreferences();
   const labels = getOrderMessages(locale);
   const messages = getMessages(locale);
+  const [settings] = authorizedSettings(identity.actions);
 
   return (
     <AreaLayout area="staff">
@@ -35,17 +37,24 @@ export default async function StaffLayout({ children }: { children: ReactNode })
         aria-label={messages.staff}
         className="mb-7 flex flex-wrap gap-x-5 gap-y-2 border-b border-border/60 pb-3 text-sm font-semibold"
       >
-        <Link className="hover:underline" href="/staff/dashboard">
-          {labels.dashboard}
-        </Link>
-        {canSell(identity.user) && (
+        {identity.actions.has("staff.dashboard") && (
+          <Link className="hover:underline" href="/staff/dashboard">
+            {labels.dashboard}
+          </Link>
+        )}
+        {identity.actions.has("order.list") && (
           <Link className="hover:underline" href="/staff/orders">
             {labels.myOrders}
           </Link>
         )}
-        {canManageOrders(identity.user) && (
+        {identity.actions.has("order.manageList") && (
           <Link className="hover:underline" href="/staff/admin/orders">
             {labels.adminOrders}
+          </Link>
+        )}
+        {settings && (
+          <Link className="hover:underline" href={"/staff/settings/" + settings}>
+            {getAuthorizationLabels(locale).settings}
           </Link>
         )}
       </nav>

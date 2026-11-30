@@ -14,7 +14,7 @@ export default async function CustomerPresentationPage({
 }: {
   searchParams: Promise<{ customerId?: string }>;
 }) {
-  await requireOrderPageActor("sell");
+  await requireOrderPageActor("catalog.present");
   const customer = catalogCustomerId.safeParse((await searchParams).customerId);
   if (!customer.success) notFound();
   const [{ locale }, categories, preferences] = await Promise.all([

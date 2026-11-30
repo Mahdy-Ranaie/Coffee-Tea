@@ -26,7 +26,6 @@ import type {
 } from "@/application/interfaces/order-repository";
 import { priceUnit, requireOrderCustomer } from "@/application/services/order-pricing-service";
 import { availableStock } from "@/application/services/order-stock";
-import { AccountType } from "@/domain/entities/account";
 import { orderStatuses, type OrderRecord, type OrderStatus } from "@/domain/entities/order";
 import { InMemoryReadRepository } from "@/infrastructure/persistence/repositories/generic/in-memory-read-repository";
 import type { JsonOrderStore } from "@/infrastructure/persistence/repositories/json/order-store";
@@ -107,7 +106,9 @@ export class JsonOrderReadRepository implements IOrderReadRepository {
     private readonly store: JsonOrderStore,
     private readonly ownerId: number | null,
     timeZone: string,
-    private readonly readUsers: () => Promise<readonly AuthenticatedIdentity["user"][]>,
+    private readonly readSellers: () => Promise<
+      readonly Pick<AuthenticatedIdentity["user"], "id" | "name">[]
+    >,
   ) {
     this.day = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn", {
       timeZone,
@@ -202,16 +203,12 @@ export class JsonOrderReadRepository implements IOrderReadRepository {
 
   /** {@inheritDoc application/interfaces/order-repository!IOrderReadRepository#filterOptions} */
   async filterOptions() {
-    const [users, { customers }] = await Promise.all([this.readUsers(), this.store.readCatalog()]);
+    const [sellers, { customers }] = await Promise.all([
+      this.readSellers(),
+      this.store.readCatalog(),
+    ]);
     return {
-      sellers: users
-        .filter(
-          (user) =>
-            user.isActive &&
-            user.accountType === AccountType.STAFF &&
-            user.roles.includes("Seller"),
-        )
-        .map((user) => ({ value: String(user.id), label: user.name })),
+      sellers: sellers.map((user) => ({ value: String(user.id), label: user.name })),
       customers: customers.map((customer) => ({
         value: String(customer.id),
         label: customer.code + " · " + customer.name,

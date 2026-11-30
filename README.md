@@ -28,13 +28,17 @@ Choose Modern Blue, Classic Coffee or Classic Tea in the header. Content color a
 
 Set `DEV_AUTH_ENABLED=true` in the ignored `.env.local` file and restart with `npm run dev`. Open `/auth/login` or either dashboard and choose Development Admin, Seller A, Seller B, Customer A, Customer B, or Accountant. Each browser context gets its own local session. Use **Switch user** to replace that session. A server restart clears active sessions. The selector and session endpoint are disabled outside enabled loopback development. [Authentication guide](docs/architecture/AUTHENTICATION-AND-JWT.md)
 
-The customer dashboard shows the signed-in customer's own profile and recent orders that reached confirmation, with final invoice numbers when available. The accountant can open the staff dashboard. Order selling and management remain gated by the existing order roles.
+The customer dashboard shows the signed-in customer's own profile and recent orders that reached confirmation, with final invoice numbers when available. The accountant can open the staff dashboard. Current grants govern order selling and management.
 
 ### Local credential sign-in and recovery
 
 Set both `DEV_AUTH_ENABLED=true` and `DEV_CREDENTIAL_AUTH_ENABLED=true` in the ignored `.env.local` and restart with `npm run dev`. Use the synthetic mobile numbers in `data/mock/users.json` with the one-time-code or recovery form. Read the latest message for that purpose in `data/runtime/auth-otp/local/`. Set `DEV_AUTH_MAILBOX` to choose another local mailbox name. Keep that directory private and use synthetic credentials.
 
 Use recovery to initialize a password, then sign in using the password or an OTP. A restart clears local password hashes and sessions. The form and mailbox are available only in explicitly enabled loopback development. [Authentication architecture](docs/architecture/AUTHENTICATION-AND-JWT.md)
+
+### Local access settings
+
+Sign in as Development Admin and open **Access settings**. Use Roles and Permissions for definitions, Assignments for compatible account and role grants, Action registry for read-only mappings, and Authorization audit to review changes. Authorized sections and controls appear according to current grants. Review the IDs in the settings grids before assigning a role or permission. Changes apply to active sessions on their next protected operation. Settings changes and audit records reset on a server restart. [Authorization architecture](docs/architecture/AUTHORIZATION.md)
 
 ### Seller and administrator orders
 
@@ -84,7 +88,7 @@ See the [project status report](docs/PROJECT-STATUS.md) for the inspected baseli
 
 ## Status and specifications
 
-The public catalog browses published fixtures and uses a placeholder where product images are missing. UC-006 runs password and OTP sign-in, recovery, refresh and logout with explicitly enabled local adapters. Milestone 03 still requires approved persistent authentication, production SMS and dynamic RBAC.
+The public catalog browses published fixtures and uses a placeholder where product images are missing. Milestone 03 provides local credential sign-in, sessions and dynamic RBAC. Production requires approved persistence, SMS delivery and deployment verification.
 
 SQL Server and Prisma are the approved future data stack. The database freeze applies until the owner explicitly approves the final design and execution. The [comment-only checkpoint](docs/migrations/drafts/0001_foundation_no_schema_changes.sql) records the foundation schema status.
 
