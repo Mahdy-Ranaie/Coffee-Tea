@@ -1,6 +1,5 @@
 import "server-only";
 
-import { resolve } from "node:path";
 import { OrderService } from "@/application/services/order-service";
 import { OrderPricingService } from "@/application/services/order-pricing-service";
 import { ProductCatalogService } from "@/application/services/product-catalog-service";
@@ -13,14 +12,13 @@ import { JsonCustomerDashboardRepository } from "@/infrastructure/persistence/re
 import { JsonUnitOfWork } from "@/infrastructure/persistence/unit-of-work/json-unit-of-work";
 import { getAuthorizationRuntime } from "@/server/composition/authorization";
 import { getShopTimeZone } from "@/server/config/shop";
+import { orderDataRoot } from "@/server/config/order-data";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Opens the order snapshot store shared by staff writes and customer reads. */
 function createOrderStore() {
-  return new JsonOrderStore(
-    resolve(
-      /* turbopackIgnore: true */ process.env.PRODUCT_FLOW_ORDER_DATA_DIR ?? "data/runtime/orders",
-    ),
+  return new JsonOrderStore(orderDataRoot(), undefined, async () =>
+    (await getAuthorizationRuntime())?.repository.readCustomers(),
   );
 }
 

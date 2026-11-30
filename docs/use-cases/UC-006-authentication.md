@@ -4,6 +4,10 @@ UC-006 remains `PARTIAL`. The credential workflows operate in explicitly enabled
 
 The development implementation merged into `develop` in [PR #6](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/6). UC-007 uses the verified session and shares the current classified account directory. [Dynamic authorization](UC-007-dynamic-rbac.md)
 
+The subsequent FIXAUTH amendment removes the original selector and initializes 17 credential-based synthetic accounts. The tasks below record the PR #6 implementation history. See the [manual workflow](../MANUAL-AUTHENTICATION-TESTING.md) and [current QA-001 evidence](../TEST-STATUS.md).
+
+UC-005 binds the existing credential operations to the shared directory and adds isolated onboarding challenge purposes. [Provisioning and session integration](../architecture/ACCOUNT-PROVISIONING.md)
+
 The indexed business counts and separate technical verification counts appear in the [project status report](../PROJECT-STATUS.md). The approved configuration is in [Prompt01 section 3](../master-prompts/Prompt01-Project-initialization.md#3-identity-and-authorization).
 
 ## Approved work

@@ -20,8 +20,10 @@ The seller order workflow uses `JsonUnitOfWork`. It starts from the latest numbe
 
 The development authorization Unit of Work serializes writes across requests in one process. It binds grant and audit repositories to one detached draft, checks the actor against that draft, and publishes only after successful work. Order writes hold the same authorization serialization boundary while their order transaction completes. The authorization repository retains committed snapshots for reads and all audit records until restart. [Dynamic authorization](AUTHORIZATION.md)
 
+Provisioning extends that publication boundary to the account directory, new customer records, first credentials, invitation and verification state, sessions and current assignments. Authentication uses a typed view of the same store. Read-only session resolution can revalidate the actor while a protected writer holds the serialization boundary. [Account provisioning](ACCOUNT-PROVISIONING.md)
+
 ## SQL Server and Prisma
 
 After database approval, implement interactive Prisma transactions in infrastructure. Supply every participating repository with the same transaction client and keep repository methods confined to that context. Select isolation and concurrency control for each workflow’s invariants. FIFO completion, movement, invoice, loyalty and audit writes belong in one transaction. Schedule PDF generation, SMS and external storage after commit or through a transactional outbox when needed.
 
-The current snapshot tests exercise in-process behavior. SQL Server isolation, locking, durability and concurrency across processes require integration tests against the approved database. Keep draft migrations descriptive, unique and documented under `docs/migrations/drafts/` while the database execution freeze applies.
+The local JSON order store discards staged changes after failure, rejects an unexpected regular file at a generation destination and retries competing publications from the winning snapshot. The local tests cover these filesystem behaviors. SQL Server isolation, locking, durability and concurrency across processes require integration tests against the approved database. Keep draft migrations descriptive, unique and documented under `docs/migrations/drafts/` while the database execution freeze applies.

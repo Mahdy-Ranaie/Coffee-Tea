@@ -1,0 +1,102 @@
+import type { Locale } from "@/lib/preferences";
+
+const labels = {
+  registration: ["Create customer account", "ایجاد حساب مشتری", "إنشاء حساب عميل"],
+  activation: ["Activate account", "فعال‌سازی حساب", "تفعيل الحساب"],
+  accounts: ["Accounts", "حساب‌ها", "الحسابات"],
+  provision: ["Provision account", "ساخت حساب", "إنشاء حساب"],
+  staff: ["Staff", "کارکنان", "موظف"],
+  customer: ["Customer", "مشتری", "عميل"],
+  id: ["Account ID", "شناسه حساب", "معرّف الحساب"],
+  name: ["Display name", "نام نمایشی", "اسم العرض"],
+  classification: ["Account type", "نوع حساب", "نوع الحساب"],
+  roles: ["Roles", "نقش‌ها", "الأدوار"],
+  staffRoles: ["Select staff roles", "انتخاب نقش‌های کارکنان", "اختيار أدوار الموظف"],
+  status: ["Status", "وضعیت", "الحالة"],
+  ACTIVE: ["Active", "فعال", "نشط"],
+  INACTIVE: ["Inactive", "غیرفعال", "غير نشط"],
+  PENDING_ACTIVATION: ["Pending activation", "در انتظار فعال‌سازی", "بانتظار التفعيل"],
+  confirmation: ["Confirm password", "تکرار گذرواژه", "تأكيد كلمة المرور"],
+  passwordMismatch: [
+    "Enter matching passwords.",
+    "گذرواژه‌ها باید یکسان باشند.",
+    "أدخل كلمتي مرور متطابقتين.",
+  ],
+  review: ["Review change", "بررسی تغییر", "مراجعة التغيير"],
+  cancel: ["Cancel", "انصراف", "إلغاء"],
+  apply: ["Apply change", "اعمال تغییر", "تطبيق التغيير"],
+  confirm: [
+    "Apply this account change?",
+    "تغییر حساب اعمال شود؟",
+    "هل تريد تطبيق هذا التغيير على الحساب؟",
+  ],
+  verified: [
+    "Mobile verified. Set your password.",
+    "شماره تأیید شد. گذرواژه را تعیین کنید.",
+    "تم التحقق من رقم الهاتف. عيّن كلمة مرورك.",
+  ],
+  proofInvalid: [
+    "Verify your mobile again to continue.",
+    "برای ادامه شماره را دوباره تأیید کنید.",
+    "تحقّق من رقم هاتفك مجددًا للمتابعة.",
+  ],
+  reviewRequired: [
+    "Ask an authorized staff member to review this mobile.",
+    "از مسئول مجاز بخواهید این شماره را بررسی کند.",
+    "اطلب من موظف مخوّل مراجعة هذا الرقم.",
+  ],
+  existingCustomer: [
+    "Reviewed customer record ID",
+    "شناسه پروندهٔ بررسی‌شده مشتری",
+    "معرّف سجل العميل الذي تمت مراجعته",
+  ],
+  existingOptional: [
+    "Enter an ID only after reviewing the matching customer record.",
+    "شناسه را پس از بررسی پروندهٔ مطابق وارد کنید.",
+    "أدخل المعرّف بعد مراجعة سجل العميل المطابق.",
+  ],
+  selected: ["Selected roles", "نقش‌های انتخاب‌شده", "الأدوار المختارة"],
+  details: ["Details", "جزئیات", "التفاصيل"],
+  update: ["Update display name", "تغییر نام نمایشی", "تحديث اسم العرض"],
+  deactivate: ["Deactivate account", "غیرفعال کردن حساب", "إلغاء تفعيل الحساب"],
+  reactivate: ["Reactivate account", "فعال‌سازی دوباره حساب", "إعادة تفعيل الحساب"],
+  renew: ["Renew invitation", "تمدید دعوت‌نامه", "تجديد الدعوة"],
+  invitation: ["Invitation expires", "انقضای دعوت‌نامه", "انتهاء الدعوة"],
+  inviteInstructions: [
+    "Ask the recipient to open Activate account and verify the provisioned mobile.",
+    "از دریافت‌کننده بخواهید با گزینهٔ فعال‌سازی حساب، شماره را تأیید کند.",
+    "اطلب من المستلم فتح صفحة تفعيل الحساب والتحقق من رقم الهاتف.",
+  ],
+  saved: ["Change applied.", "تغییر اعمال شد.", "تم تطبيق التغيير."],
+  conflict: [
+    "This change conflicts with a record or protected account rule.",
+    "این تغییر با یک پرونده یا قاعدهٔ محافظت‌شده ناسازگار است.",
+    "يتعارض هذا التغيير مع سجل أو قاعدة حساب محمية.",
+  ],
+  forbidden: [
+    "Your current access does not allow this change.",
+    "دسترسی فعلی شما اجازهٔ این تغییر را نمی‌دهد.",
+    "صلاحيتك الحالية لا تسمح بهذا التغيير.",
+  ],
+  failure: [
+    "The account change could not be saved.",
+    "تغییر حساب ذخیره نشد.",
+    "تعذّر حفظ تغيير الحساب.",
+  ],
+  invalid: [
+    "Check the required fields.",
+    "فیلدهای الزامی را بررسی کنید.",
+    "تحقّق من الحقول المطلوبة.",
+  ],
+} as const;
+
+/** Localized account lifecycle, provisioning and verified onboarding labels. */
+export type ProvisioningLabels = Record<keyof typeof labels, string>;
+
+/** Resolves the labels for the current display locale. */
+export function getProvisioningLabels(locale: Locale): ProvisioningLabels {
+  const index = { en: 0, fa: 1, ar: 2 }[locale];
+  return Object.fromEntries(
+    Object.entries(labels).map(([key, values]) => [key, values[index]]),
+  ) as ProvisioningLabels;
+}

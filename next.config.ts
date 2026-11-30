@@ -1,9 +1,37 @@
 import type { NextConfig } from "next";
+import { resolve } from "node:path";
 
+const qaCoverage = process.env.PRODUCT_FLOW_QA_APP_COVERAGE === "1";
+const playwrightDevelopment = process.env.PRODUCT_FLOW_PLAYWRIGHT_DEV === "1";
 const nextConfig: NextConfig = {
-  distDir: process.env.PRODUCT_FLOW_PLAYWRIGHT_DEV === "1" ? ".next/playwright" : ".next",
+  distDir: qaCoverage
+    ? playwrightDevelopment
+      ? ".next/qa-development"
+      : ".next/qa-production"
+    : playwrightDevelopment
+      ? ".next/playwright"
+      : ".next",
+  ...(qaCoverage && {
+    turbopack: {
+      rules: {
+        "*": {
+          condition: { all: [{ not: "foreign" }, { path: /(?:^|\/)src\/.+\.tsx?$/ }] },
+          loaders: [resolve("scripts/qa-instrument-source.cjs")],
+        },
+      },
+    },
+  }),
   output: process.env.PRODUCT_FLOW_STANDALONE === "1" ? "standalone" : undefined,
   poweredByHeader: false,
+  outputFileTracingExcludes: {
+    "/*": [
+      "./data/local/**/*",
+      "./data/runtime/**/*",
+      "./data/mock/users.json",
+      "./data/mock/roles.json",
+      "./data/mock/account-types.json",
+    ],
+  },
   images: {
     imageSizes: [160, 320],
     deviceSizes: [640, 1280],

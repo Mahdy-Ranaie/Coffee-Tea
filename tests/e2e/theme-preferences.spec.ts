@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./qa-test";
 import { themeColors, themes } from "../../src/lib/preferences";
 
 const familyColors = {

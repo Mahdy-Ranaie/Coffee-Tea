@@ -5,6 +5,7 @@ import type { AuthorizationRow } from "@/application/dto/authorization";
 import type { AuthorizationMutation } from "@/application/validation/authorization";
 import { Button } from "@/components/ui/button";
 import type { AccountTypeReference } from "@/domain/entities/account";
+import { useFormReady } from "@/lib/use-form-ready";
 import type { AuthorizationLabels } from "./messages";
 
 /** Queues one validated mutation for the shared confirmation dialog. */
@@ -31,6 +32,7 @@ export function DefinitionForm({
   review: ReviewChange;
   close?: () => void;
 }) {
+  const ready = useFormReady();
   const title = row ? labels.edit : kind === "role" ? labels.createRole : labels.createPermission;
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,7 +47,11 @@ export function DefinitionForm({
     review(`${kind}.${row ? "update" : "create"}`, body, submitter(event), title);
   }
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-lg border border-border bg-card p-4">
+    <form
+      method="post"
+      onSubmit={submit}
+      className="grid gap-3 rounded-lg border border-border bg-card p-4"
+    >
       <h2 className="font-semibold">
         {title}
         {row && (
@@ -103,7 +109,9 @@ export function DefinitionForm({
         </label>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit">{labels.save}</Button>
+        <Button type="submit" disabled={!ready}>
+          {labels.save}
+        </Button>
         {close && (
           <Button type="button" variant="outline" onClick={close}>
             {labels.cancel}
@@ -124,6 +132,7 @@ export function AssignmentForm({
   labels: AuthorizationLabels;
   review: ReviewChange;
 }) {
+  const ready = useFormReady();
   const userRole = kind === "role";
   const subject = userRole ? "userId" : "roleId";
   const grant = userRole ? "roleId" : "permissionId";
@@ -139,7 +148,11 @@ export function AssignmentForm({
     );
   }
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-lg border border-border bg-card p-4">
+    <form
+      method="post"
+      onSubmit={submit}
+      className="space-y-3 rounded-lg border border-border bg-card p-4"
+    >
       <h2 className="font-semibold">{title}</h2>
       <div className="flex flex-wrap items-end gap-3">
         {([subject, grant] as const).map((field) => (
@@ -156,7 +169,9 @@ export function AssignmentForm({
             />
           </label>
         ))}
-        <Button type="submit">{labels.save}</Button>
+        <Button type="submit" disabled={!ready}>
+          {labels.save}
+        </Button>
       </div>
     </form>
   );

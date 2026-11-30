@@ -7,12 +7,16 @@ export type SessionRecord = Readonly<{
 }>;
 
 /** OTP purposes are disjoint and each challenge is bound to a normalized mobile identifier. */
-export type OtpPurpose = "login" | "recovery";
+export type AuthenticationOtpPurpose = "login" | "recovery";
+
+/** Each credential workflow uses its own challenge key and browser binding. */
+export type OtpPurpose = AuthenticationOtpPurpose | "registration" | "activation";
 
 /** Durable verification material for one OTP, with times expressed in epoch milliseconds. */
 export type OtpChallenge = Readonly<{
   id: string;
   accountId?: number;
+  invitationRevision?: number;
   mobile: string;
   purpose: OtpPurpose;
   digest: string;
@@ -39,6 +43,8 @@ export type AuthenticationAuditEvent = Readonly<{
     | "otp.issue"
     | "otp.verify"
     | "recovery.verify"
+    | "registration.verify"
+    | "activation.verify"
     | "password.reset"
     | "session.refresh"
     | "session.replay"
@@ -69,6 +75,8 @@ export interface IAuthenticationTransaction {
   saveRecovery(hash: string, grant: RecoveryGrant): TransactionResult<void>;
   /** Invalidates all outstanding OTP challenges and recovery grants belonging to this account. */
   clearRecoveryAndChallenges(accountId: number): TransactionResult<void>;
+  /** Invalidates all outstanding current challenges for the normalized mobile. */
+  clearMobileChallenges(mobile: string): TransactionResult<void>;
   /** Reads a rate limit bucket without revealing the original identifier. */
   counter(key: string): TransactionResult<AuthenticationCounter | undefined>;
   /** Replaces the bucket or deletes it when no value is supplied. */
@@ -93,6 +101,8 @@ export interface IAuthenticationTransaction {
 
 /** Atomic boundary for credentials, challenges, refresh rotation, revocation and audit. */
 export interface IAuthenticationRepository {
+  /** Returns a detached committed session without entering a write boundary. */
+  readSession(id: string): Promise<SessionRecord | undefined>;
   /**
    * Runs isolated work and commits it together on success. A thrown error rolls back changes.
    * Implementations serialize competing writes and must preserve consumed hashes until the

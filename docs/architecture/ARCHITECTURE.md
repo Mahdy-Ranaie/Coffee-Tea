@@ -34,3 +34,4 @@ Milestone 01 implements the synthetic demo and an isolated RS256 token adapter. 
 - [Repositories and Unit of Work](REPOSITORY-AND-UNIT-OF-WORK.md)
 - [Authentication and JWT](AUTHENTICATION-AND-JWT.md)
 - [Dynamic authorization](AUTHORIZATION.md)
+- [Account provisioning and lifecycle](ACCOUNT-PROVISIONING.md)

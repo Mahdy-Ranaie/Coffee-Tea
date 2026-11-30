@@ -33,7 +33,12 @@ async function fixture() {
   const types = new JsonAccountTypeRepository(root);
   const directory = new AuthorizationDirectory(types);
   const source = await readAccountDirectory(root);
-  const seed = createAuthorizationSeed(source.accounts, source.availableRoles, at);
+  // Keep the single Super Admin and original grid topology for these isolated policy cases.
+  const seed = createAuthorizationSeed(
+    source.accounts.filter(({ id }) => id <= 6),
+    source.availableRoles,
+    at,
+  );
   const store = new MemoryAuthorizationRepository(seed);
   const service = new AuthorizationService(store, directory);
   const admin = new AuthorizationAdministration(store, service, directory, () => at);
@@ -102,6 +107,10 @@ describe("dynamic authorization over the transactional development store", () =>
       roleId: detail,
       permissionId: f.permissionId("orders.view"),
     });
+    await expect(f.service.require(session, "order.detail")).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    await expect(f.service.require(session, "order.invoice")).resolves.toBeDefined();
     await f.run("role.deactivate", { id: invoice });
     const updated = await f.service.current(session);
     expect(updated.actions.has("order.detail")).toBe(false);

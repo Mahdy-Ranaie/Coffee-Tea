@@ -187,5 +187,44 @@
     "debt": "0",
     "creditLimit": "2000000",
     "offerBps": 0
+  },
+  {
+    "id": 1001,
+    "code": "C-SYNTH-1001",
+    "name": "Development Customer C",
+    "mobile": "+12025550111",
+    "type": "individual",
+    "group": "Retail",
+    "active": true,
+    "priceList": "retail",
+    "debt": "0",
+    "creditLimit": "0",
+    "offerBps": 0
+  },
+  {
+    "id": 1002,
+    "code": "C-SYNTH-1002",
+    "name": "Development Inactive Customer",
+    "mobile": "+12025550113",
+    "type": "individual",
+    "group": "Retail",
+    "active": true,
+    "priceList": "retail",
+    "debt": "0",
+    "creditLimit": "0",
+    "offerBps": 0
+  },
+  {
+    "id": 1003,
+    "code": "C-SYNTH-1003",
+    "name": "Development Pending Customer",
+    "mobile": "+12025550115",
+    "type": "individual",
+    "group": "Retail",
+    "active": false,
+    "priceList": "retail",
+    "debt": "0",
+    "creditLimit": "0",
+    "offerBps": 0
   }
 ]

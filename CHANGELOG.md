@@ -2,6 +2,14 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Extend QA-001 coverage to include actual browser, server and tooling execution. Verify administration grid recovery, domain value boundaries and JSON repository failure behavior. Preserve preexisting snapshot destinations and gate authorization submissions on client readiness.
+
+- Replace direct identity selection with normal password and OTP sign-in for 17 synthetic accounts. Generate private local credentials, preserve existing IDs and validate the production fixture boundary.
+
+- Record QA-001 and FIXAUTH verification requirements in Prompt05 v0.0.5. Add centralized evidence, minimum coverage gates and generated task outcomes. Prompt01 v0.0.5 and Prompt03 v0.0.2 describe the credential-based development workflow.
+
+- Add UC-005 verified customer registration, invited account activation, limited lifecycle administration and shared account transactions. Record the approved policy in Prompt01 v0.0.4 and draft the SQL Server design.
+
 - Add UC-007 dynamic action authorization, localized access settings, revocable role and permission assignments, and protected Super Admin and audit workflows. Record the approved policy in Prompt01 v0.0.3 and draft the SQL Server design.
 
 - Add UC-006 loopback password and OTP sign-in, recovery, RS256 sessions, refresh replay handling, logout and localized forms. Record the approved settings in Prompt01 v0.0.2 and track production SMS and SQL Server authentication as pending.

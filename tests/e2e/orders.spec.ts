@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
-import { developmentURL as devUrl, openDevelopmentIdentity } from "./development-identity";
+import { expect, test } from "./qa-test";
+import { type Page } from "@playwright/test";
+import { developmentURL as devUrl, signInWithFixture } from "./development-identity";
 
 async function confirmAction(page: Page, button: string) {
   await page.getByRole("button", { name: button, exact: true }).click();
@@ -26,11 +27,11 @@ test("creates, reviews and completes a persisted order and refreshes another ses
     const customerPage = await customer.newPage();
     const otherCustomerPage = await otherCustomer.newPage();
     await Promise.all([
-      openDevelopmentIdentity(adminPage, "Admin"),
-      openDevelopmentIdentity(page, "Seller A"),
-      openDevelopmentIdentity(otherSellerPage, "Seller B"),
-      openDevelopmentIdentity(customerPage, "Customer A"),
-      openDevelopmentIdentity(otherCustomerPage, "Customer B"),
+      signInWithFixture(adminPage, "Admin"),
+      signInWithFixture(page, "Seller A"),
+      signInWithFixture(otherSellerPage, "Seller B"),
+      signInWithFixture(customerPage, "Customer A"),
+      signInWithFixture(otherCustomerPage, "Customer B"),
     ]);
     await adminPage.goto(devUrl + "/staff/admin/orders");
     await expect(adminPage.getByRole("heading", { name: "Manage orders" })).toBeVisible();

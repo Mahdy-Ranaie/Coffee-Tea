@@ -44,6 +44,7 @@ export class JsonOrderStore {
   constructor(
     readonly runtimeRoot: string,
     private readonly seedRoot = join(process.cwd(), "data", "mock"),
+    private readonly currentCustomers?: () => Promise<OrderCatalog["customers"] | undefined>,
   ) {}
 
   /** Loads the synthetic category hierarchy independently of the product collection. */
@@ -51,10 +52,31 @@ export class JsonOrderStore {
     return readJson<CatalogCategory[]>(this.seedRoot, "product-categories");
   }
 
+  /** Reads the seed customer directory before the local shared account runtime initializes. */
+  readSeedCustomers() {
+    return readJson<OrderCatalog["customers"]>(this.seedRoot, "customers");
+  }
+
+  /** Reserves identifiers still referenced by the current persisted order generation. */
+  async readHistoricalDirectoryIds() {
+    const { state } = await this.readState();
+    const actorIds = [
+      ...state.orders.map(({ creatorId }) => creatorId),
+      ...state.history.map(({ actorId }) => actorId),
+      ...state.acceptances.map(({ actorId }) => actorId),
+      ...state.audit.map(({ actorId }) => actorId),
+    ];
+    return {
+      account: actorIds.reduce((max, id) => Math.max(max, id), 0),
+      customer: state.orders.reduce((max, order) => Math.max(max, order.customer.id), 0),
+    };
+  }
+
   /** Loads current seed references for customer selection, order pricing and stock eligibility. */
   async readCatalog(): Promise<OrderCatalog> {
     const [customers, products, variants, units, prices, batches, policy] = await Promise.all([
-      readJson<OrderCatalog["customers"]>(this.seedRoot, "customers"),
+      this.currentCustomers?.().then((rows) => rows ?? this.readSeedCustomers()) ??
+        this.readSeedCustomers(),
       readJson<OrderCatalog["products"]>(this.seedRoot, "products"),
       readJson<OrderCatalog["variants"]>(this.seedRoot, "product-variants"),
       readJson<OrderCatalog["units"]>(this.seedRoot, "units"),
@@ -97,14 +119,15 @@ export class JsonOrderStore {
    * @param version - Version the transaction read before it started.
    * @param state - Complete snapshot to publish.
    * @returns True after publication or false if another writer won that version.
+   * @throws Error if storage is unavailable or the destination is occupied by a non-directory.
    * @remarks Staging files are cleaned after failure or a conflicting publication.
    */
   async publish(version: number, state: OrderState) {
     const next = "r-" + String(version + 1).padStart(10, "0");
     if (!snapshotPattern.test(next)) throw new Error("Order snapshot version exhausted.");
     await mkdir(this.runtimeRoot, { recursive: true });
-    const staged = await mkdtemp(join(this.runtimeRoot, ".pending-"));
     const destination = join(this.runtimeRoot, next);
+    const staged = await mkdtemp(join(this.runtimeRoot, ".pending-"));
     let committed = false;
     try {
       // Wait for every write before publishing or cleaning up the staging directory.
@@ -120,6 +143,11 @@ export class JsonOrderStore {
       const failed = writes.find((result) => result.status === "rejected");
       if (failed?.status === "rejected") throw failed.reason;
 
+      const existing = await stat(destination).catch((error: unknown) => {
+        if (!missing(error)) throw error;
+      });
+      if (existing?.isDirectory()) return false;
+      if (existing) throw new Error("Order snapshot destination is not a directory.");
       try {
         // A committed directory is nonempty and immutable. Competing publishers cannot replace it.
         await rename(staged, destination);

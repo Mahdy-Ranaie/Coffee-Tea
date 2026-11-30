@@ -21,13 +21,15 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: "npm run dev -- --port 3101",
+      command:
+        "node scripts/generate-auth-fixtures.cjs --profile=playwright && npm run dev -- --port 3101",
       url: "http://127.0.0.1:3101",
       env: {
         NODE_ENV: "development",
         DEV_AUTH_ENABLED: "true",
         // TODO: Fake Data - Replace with real authentication and SQL Server.
         DEV_CREDENTIAL_AUTH_ENABLED: "true",
+        DEV_AUTH_FIXTURE_PROFILE: "playwright",
         DEV_AUTH_MAILBOX: "playwright",
         PRODUCT_FLOW_ORDER_DATA_DIR: ".cache/playwright-orders-" + process.pid,
         ORDER_REFRESH_INTERVAL_MS: "1000",

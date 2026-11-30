@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./qa-test";
 import { CatalogImageSize, CatalogViewType } from "../../src/lib/catalog-preferences";
-import { developmentURL, openDevelopmentIdentity } from "./development-identity";
+import { developmentURL, signInWithFixture } from "./development-identity";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 test("changes all public layouts and image sizes without refetching or losing the current page", async ({
@@ -117,7 +117,7 @@ test("keeps the seller identity and draft while presenting a server-safe catalog
   page,
 }) => {
   test.setTimeout(90_000);
-  await openDevelopmentIdentity(page, "Seller A");
+  await signInWithFixture(page, "Seller A");
   await page.goto(developmentURL + "/staff/orders/create");
   await page.getByRole("button", { name: "Select C-1001" }).click();
   const catalog = page.getByRole("region", { name: "Product catalog" });

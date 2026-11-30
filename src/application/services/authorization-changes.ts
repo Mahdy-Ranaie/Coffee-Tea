@@ -3,12 +3,16 @@ import type {
   IAuthorizationTransaction,
 } from "@/application/interfaces/authorization-repository";
 import type { AuthorizationAuditState } from "@/domain/entities/authorization";
-import { AccountType } from "@/domain/entities/account";
+import { AccountStatus, AccountType, defaultCustomerRoleCode } from "@/domain/entities/account";
 import type { AuthorizationMutationInput } from "@/application/validation/authorization";
 import { authorizationActions } from "./authorization-actions";
 import { AuthorizationDelegation } from "./authorization-delegation";
 import type { AuthorizationDirectory } from "./authorization-directory";
-import { AuthorizationError, type AuthorizationContext } from "./authorization-service";
+import {
+  AuthorizationError,
+  requireRemainingSuperAdmin,
+  type AuthorizationContext,
+} from "./authorization-service";
 
 /** Bounded audit projection returned by a successful sensitive change. */
 export type AuthorizationChange = {
@@ -67,6 +71,8 @@ export class AuthorizationChanges {
   ): AuthorizationChange {
     const role = byId(this.snapshot.roles, input.id);
     this.delegation.requireRole(role.id, true);
+    if (!("label" in input) && role.code === defaultCustomerRoleCode)
+      throw new AuthorizationError("CONFLICT");
     const after = "label" in input ? { ...role, ...input } : { ...role, isActive: false };
     if (after.isActive === false && role.isActive === false && !("label" in input))
       throw new AuthorizationError("CONFLICT");
@@ -118,7 +124,7 @@ export class AuthorizationChanges {
     this.delegation.requireRole(roleId, false, grant);
     if (
       grant &&
-      (!account.isActive ||
+      (account.status !== AccountStatus.ACTIVE ||
         !role.isActive ||
         account.accountTypeId !== role.accountTypeId ||
         !(await this.directory.classify(this.snapshot)).some(({ id }) => id === userId) ||
@@ -191,8 +197,7 @@ export class AuthorizationChanges {
     )
       throw new AuthorizationError("INVALID_INPUT");
     if (account.isSuperAdmin === value) throw new AuthorizationError("CONFLICT");
-    if (!value && !classified.some(({ id, isSuperAdmin }) => id !== userId && isSuperAdmin))
-      throw new AuthorizationError("CONFLICT");
+    if (!value) await requireRemainingSuperAdmin(this.directory, this.snapshot, userId);
     this.tx.saveSuperAdmin(userId, value);
     return {
       resourceId: userId,

@@ -13,7 +13,7 @@ import type {
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
 /** Process-local authentication state. Refresh history survives revocation until absolute expiry. */
-type AuthenticationState = {
+export type AuthenticationState = {
   passwords: Map<number, string>;
   challenges: Map<string, OtpChallenge>;
   recovery: Map<string, RecoveryGrant>;
@@ -24,7 +24,7 @@ type AuthenticationState = {
 };
 
 /** Binds the transaction port to a private snapshot for one operation. */
-function transactionFor(
+export function authenticationTransaction(
   state: AuthenticationState,
   auditLimit: number,
 ): IAuthenticationTransaction {
@@ -53,6 +53,11 @@ function transactionFor(
       }
       for (const [key, grant] of state.recovery) {
         if (grant.accountId === id) state.recovery.delete(key);
+      }
+    },
+    clearMobileChallenges(mobile) {
+      for (const [key, challenge] of state.challenges) {
+        if (challenge.mobile === mobile) state.challenges.delete(key);
       }
     },
     counter: (key) => state.counters.get(key),
@@ -93,7 +98,7 @@ function transactionFor(
 }
 
 /** Drops material whose absolute lifetime or fixed rate window is over. */
-function prune(state: AuthenticationState, at: number) {
+export function pruneAuthenticationState(state: AuthenticationState, at: number) {
   for (const [key, session] of state.sessions) {
     if (session.expiresAt <= at) state.sessions.delete(key);
   }
@@ -110,8 +115,8 @@ function prune(state: AuthenticationState, at: number) {
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
 /** Serializes operations in one process and publishes the transaction only after success. */
-export class MemoryAuthenticationRepository implements IAuthenticationRepository {
-  private state: AuthenticationState = {
+export function createAuthenticationState(): AuthenticationState {
+  return {
     passwords: new Map(),
     challenges: new Map(),
     recovery: new Map(),
@@ -120,16 +125,28 @@ export class MemoryAuthenticationRepository implements IAuthenticationRepository
     hashes: new Map(),
     audit: [],
   };
+}
+
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+// TODO: Fake Data - Replace with real authentication and SQL Server.
+/** Standalone process-memory authentication adapter for isolated tests. */
+export class MemoryAuthenticationRepository implements IAuthenticationRepository {
+  private state = createAuthenticationState();
   private queued: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly auditLimit: number) {}
+
+  /** {@inheritDoc application/interfaces/session-repository!IAuthenticationRepository#readSession} */
+  async readSession(id: string) {
+    return structuredClone(this.state.sessions.get(id));
+  }
 
   /** {@inheritDoc application/interfaces/session-repository!IAuthenticationRepository#execute} */
   execute<T>(at: number, operation: (transaction: IAuthenticationTransaction) => Promise<T> | T) {
     const result = this.queued.then(async () => {
       const draft = structuredClone(this.state);
-      prune(draft, at);
-      const value = await operation(transactionFor(draft, this.auditLimit));
+      pruneAuthenticationState(draft, at);
+      const value = await operation(authenticationTransaction(draft, this.auditLimit));
       this.state = structuredClone(draft);
       return value;
     });

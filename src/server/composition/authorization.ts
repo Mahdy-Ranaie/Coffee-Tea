@@ -15,7 +15,13 @@ import {
   JsonAccountTypeRepository,
   readAccountDirectory,
 } from "@/infrastructure/persistence/repositories/json/account-repositories";
-import { developmentAuthenticationEnabled } from "@/server/config/authentication";
+import {
+  authenticationPolicy,
+  developmentAuthenticationEnabled,
+} from "@/server/config/authentication";
+import { JsonOrderStore } from "@/infrastructure/persistence/repositories/json/order-store";
+import { orderDataRoot } from "@/server/config/order-data";
+import { provisioningPolicy } from "@/server/config/provisioning";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Holds the shared synthetic grant store across Next.js route bundles in this process. */
@@ -27,16 +33,47 @@ const localState = globalThis as typeof globalThis & {
 /** Loads the trusted local seed, validates protected references and synchronizes executable mappings. */
 async function initializeAuthorization() {
   const root = join(process.cwd(), "data", "mock");
-  const { accounts, availableRoles } = await readAccountDirectory(root);
+  const orderStore = new JsonOrderStore(orderDataRoot(), root);
+  const [{ accounts, availableRoles }, customers, historicalIds] = await Promise.all([
+    readAccountDirectory(root),
+    orderStore.readSeedCustomers(),
+    orderStore.readHistoricalDirectoryIds(),
+  ]);
   const types = new JsonAccountTypeRepository(root);
   const directory = new AuthorizationDirectory(types);
-  const seed = createAuthorizationSeed(accounts, availableRoles, new Date().toISOString());
+  const at = Date.now();
+  const seed = createAuthorizationSeed(accounts, availableRoles, new Date(at).toISOString());
   const classified = await directory.classify(seed);
   if (!hasValidActionMappings(seed) || !classified.some(({ isSuperAdmin }) => isSuperAdmin))
     throw new Error("Invalid development authorization seed.");
-  const repository = new MemoryAuthorizationRepository(seed);
+  const repository = new MemoryAuthorizationRepository(
+    seed,
+    customers,
+    historicalIds,
+    authenticationPolicy.auditLimit,
+  );
+  const byCustomer = new Map(customers.map((customer) => [customer.id, customer]));
+  await repository.transact(at, async (tx) => {
+    for (const account of accounts) {
+      const customer =
+        account.customerId === undefined ? undefined : byCustomer.get(account.customerId);
+      if (account.customerId !== undefined && !customer)
+        throw new Error("Missing linked synthetic customer.");
+      if (account.activationIssuerId === undefined) continue;
+      if (customer && (customer.active || customer.mobile !== account.mobile))
+        throw new Error("Invalid synthetic pending customer reservation.");
+      tx.setInvitation(account.id, {
+        accountId: account.id,
+        issuedBy: account.activationIssuerId,
+        revision: 1,
+        expiresAt: at + provisioningPolicy.invitationMs,
+        reservedCustomer: customer !== undefined,
+      });
+    }
+  });
   const service = new AuthorizationService(repository, directory);
   return {
+    fixtureAccounts: accounts,
     directory,
     repository,
     service,

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AreaLayout } from "@/components/layouts/area-layout";
-import { DevelopmentSessionControls } from "@/components/layouts/development-session-controls";
 import { SessionSignOut } from "@/features/authentication/session-sign-out";
 import { getAuthenticationMessages } from "@/features/authentication/messages";
 import { getAuthorizationLabels } from "@/features/authorization/messages";
@@ -24,15 +23,8 @@ export default async function StaffLayout({ children }: { children: ReactNode })
 
   return (
     <AreaLayout area="staff">
-      {identity.source === "development" && (
-        <DevelopmentSessionControls
-          label={messages.developmentMode}
-          switchLabel={messages.switchUser}
-        />
-      )}
-      {identity.source === "session" && (
-        <SessionSignOut labels={getAuthenticationMessages(locale)} />
-      )}
+      <p className="mb-2 text-sm text-muted-foreground">{messages.developmentMode}</p>
+      <SessionSignOut labels={getAuthenticationMessages(locale)} />
       <nav
         aria-label={messages.staff}
         className="mb-7 flex flex-wrap gap-x-5 gap-y-2 border-b border-border/60 pb-3 text-sm font-semibold"

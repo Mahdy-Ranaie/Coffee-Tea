@@ -45,6 +45,15 @@ export const authorizationActions = Object.freeze({
   "action.list": ["actions.view", staff],
   "audit.list": ["authorization.audit.view", staff],
   "account.superAdminUpdate": ["accounts.superAdmin.manage", staff],
+  "account.list": ["accounts.view", staff],
+  "account.detail": ["accounts.view", staff],
+  "account.roleOptions": ["accounts.provisionStaff", staff],
+  "account.provisionStaff": ["accounts.provisionStaff", staff],
+  "account.provisionCustomer": ["accounts.provisionCustomer", staff],
+  "account.update": ["accounts.update", staff],
+  "account.deactivate": ["accounts.deactivate", staff],
+  "account.reactivate": ["accounts.reactivate", staff],
+  "account.renewInvitation": ["accounts.renewInvitation", staff],
 } as const);
 
 /** An executable action identifier selected by trusted server or application code. */

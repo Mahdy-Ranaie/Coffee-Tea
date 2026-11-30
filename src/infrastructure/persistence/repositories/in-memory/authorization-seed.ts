@@ -4,7 +4,16 @@ import {
   type RequiredPermission,
 } from "@/application/services/authorization-actions";
 import type { AuthorizationSnapshot } from "@/application/interfaces/authorization-repository";
-import type { Role, User } from "@/domain/entities/account";
+import {
+  AccountStatus,
+  type DirectoryAccount,
+  type Role,
+  type User,
+} from "@/domain/entities/account";
+
+/** Supports existing isolated User doubles and the canonical lifecycle-aware identity fixtures. */
+export type AuthorizationSeedAccount = User &
+  Partial<Pick<DirectoryAccount, "status" | "verifiedMobileAt">>;
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Compatibility grants for existing development roles. Delegated administration starts ungranted. */
@@ -50,7 +59,7 @@ const defaultGrants: ReadonlyMap<string, readonly RequiredPermission[]> = new Ma
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Hydrates existing identities, unique relationships, and the source-controlled action mapping. */
 export function createAuthorizationSeed(
-  accounts: readonly User[],
+  accounts: readonly AuthorizationSeedAccount[],
   existingRoles: readonly Role[],
   at: string,
 ): AuthorizationSnapshot {
@@ -88,7 +97,7 @@ export function createAuthorizationSeed(
   }));
   return {
     accounts: accounts.map(
-      ({ id, name, mobile, accountTypeId, customerId, isSuperAdmin, isActive }) => ({
+      ({
         id,
         name,
         mobile,
@@ -96,6 +105,18 @@ export function createAuthorizationSeed(
         customerId,
         isSuperAdmin,
         isActive,
+        status,
+        verifiedMobileAt,
+      }) => ({
+        id,
+        name,
+        mobile,
+        accountTypeId,
+        customerId,
+        isSuperAdmin,
+        status: status ?? (isActive ? AccountStatus.ACTIVE : AccountStatus.INACTIVE),
+        verifiedMobileAt,
+        origin: "fixture",
       }),
     ),
     roles,

@@ -7,7 +7,7 @@ import { getPreferences } from "@/server/composition/preferences";
 /** Renders localized customer and staff entry links with the shared theme tokens. */
 export default async function Home() {
   const { locale } = await getPreferences();
-  const { customer, staff, landing, chooseDevelopmentIdentity, switchUser } = getMessages(locale);
+  const { customer, staff, landing, signIn, switchUser } = getMessages(locale);
   // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
   // TODO: Fake Data - Replace with real authentication and SQL Server.
   const development = await hasDevelopmentAuthentication();
@@ -44,7 +44,7 @@ export default async function Home() {
           prefetch={false}
           className="mt-6 inline-block font-semibold text-primary underline underline-offset-4"
         >
-          {identity ? switchUser : chooseDevelopmentIdentity}
+          {identity ? switchUser : signIn}
         </Link>
       )}
     </section>

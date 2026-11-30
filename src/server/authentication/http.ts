@@ -7,11 +7,6 @@ import {
   otpRequestSchema,
   passwordLoginSchema,
 } from "@/application/validation/authentication";
-import {
-  developmentSessionCookie,
-  revokeDevelopmentAccountSessions,
-  revokeDevelopmentSession,
-} from "@/infrastructure/authentication/development";
 import { identityDashboard } from "@/server/authorization/identity";
 import { getCredentialAuthentication } from "@/server/composition/session-authentication";
 import { allowsDevelopmentAuthentication } from "@/server/config/authentication";
@@ -99,10 +94,8 @@ async function completeLogin(
     request.cookies.get(authenticationCookies.refresh)?.value,
     "session.revoke",
   );
-  revokeDevelopmentSession(request.cookies.get(developmentSessionCookie)?.value);
   const response = success({ destination: identityDashboard(session.user) });
   clearAuthenticationCookies(response, https, [
-    developmentSessionCookie,
     authenticationCookies.loginChallenge,
     authenticationCookies.recoveryChallenge,
     authenticationCookies.recovery,
@@ -157,7 +150,6 @@ async function performAuthentication(
       read(authenticationCookies.access),
       read(authenticationCookies.refresh),
     );
-    revokeDevelopmentSession(read(developmentSessionCookie));
     const response = success();
     clearAuthenticationCookies(response, https);
     return response;
@@ -221,7 +213,6 @@ async function performAuthentication(
       body,
     );
     if (!result.ok) return failure(result.code);
-    revokeDevelopmentAccountSessions(result.accountId);
     const response = success();
     // Leave unrelated signed-in accounts alone if a browser reaches recovery directly.
     clearAuthenticationCookies(response, https, [authenticationCookies.recovery]);

@@ -14,7 +14,7 @@ Keep protected account classifications behind the read-only `IAccountTypeReposit
 
 Document new and changed interfaces and their methods, service contracts, repositories, Unit of Work implementations, entities, enums, DTOs and important business logic with meaningful `/** ... */` comments. Cover input constraints, results, actual exceptions, authorization, side effects and transaction boundaries where applicable. Update documentation when behavior or the contract changes. Reuse complete interface documentation with `@inheritDoc`. Validate with ESLint and `npm run docs:code:check`. Keep generated `docs/api-reference/` out of Git.
 
-Local staff development resolves the synthetic identity through server composition when `NODE_ENV=development` and `DEV_AUTH_ENABLED=true`. The `npm run dev` launcher binds to loopback. Use the shared staff identity check at protected pages, data access, REST handlers and Server Actions. Apply normal workflow validation, inventory checks, confirmation and status transitions.
+Local development sign-in uses the regular password or OTP workflow with synthetic accounts when `NODE_ENV=development` and both `DEV_AUTH_ENABLED` and `DEV_CREDENTIAL_AUTH_ENABLED` are true. The `npm run dev` launcher binds to loopback. Keep the generated readable credential inventory under ignored `data/local/`. Use the shared staff identity check at protected pages, data access, REST handlers and Server Actions. Apply normal workflow validation, inventory checks, confirmation and status transitions.
 
 Use synthetic data and replaceable repositories during the database freeze. Keep SQL Server and Prisma as the future stack. Draft descriptive migrations in `docs/migrations/drafts/` and document their purpose, dependencies and proposed changes. Database creation, connections, schema changes, migrations, Prisma db push and seeds require explicit owner approval of the final design and execution.
 
@@ -27,6 +27,8 @@ Use owner-provided product images only. Never create artificial or AI-generated 
 Maintain source documentation, tracking tags and TODO: Fake Data markers throughout development. Use stable index identifiers and current repository-relative paths. Update affected `cleanCode` entries and record actual verification separately from implementation, persistence and documentation status. Synchronize accumulated changes during the mandatory pre-commit gate before requesting owner approval for any branch. Follow Prompt05 for the document review, DOCX regeneration and validation, quality checks, consolidated report and proposed Conventional Commit message. Keep real customer data and secrets out of the repository.
 
 Update affected business use-case records during development. Refresh [PROJECT-STATUS.md](docs/PROJECT-STATUS.md) during pre-commit preparation and when the owner requests current status. Follow Prompt05 section 14 for report evidence, generation and validation.
+
+Follow the approved [QA-001 requirements](docs/QA-001-COMPREHENSIVE-VERIFICATION.md) and Prompt05 for focused checks, milestone regression, coverage and centralized verification evidence.
 
 Prepare local branches and review changes before delivery. Get explicit owner approval before committing or pushing. Commit the implementation and synchronized documentation together. Creating remote branches, opening pull requests, merging and tagging releases also require explicit authorization. A pull request targets develop and has a separate owner approval gate before merge.
 

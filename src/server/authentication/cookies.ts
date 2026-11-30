@@ -3,7 +3,6 @@ import "server-only";
 import type { NextResponse } from "next/server";
 import type { IssuedSession } from "@/application/services/authentication-sessions";
 import type { OtpPurpose } from "@/application/interfaces/session-repository";
-import { developmentSessionCookie } from "@/infrastructure/authentication/development";
 
 /** Host-only cookies shared by sign-in, recovery, refresh, logout and request identity resolution. */
 export const authenticationCookies = {
@@ -12,13 +11,15 @@ export const authenticationCookies = {
   recovery: "pf-recovery",
   loginChallenge: "pf-otp-login",
   recoveryChallenge: "pf-otp-recovery",
+  registrationChallenge: "pf-otp-registration",
+  activationChallenge: "pf-otp-activation",
+  registrationGrant: "pf-registration",
+  activationGrant: "pf-activation",
 } as const;
 
 /** Returns the purpose-specific HttpOnly challenge cookie name. */
 export function challengeCookie(purpose: OtpPurpose) {
-  return purpose === "login"
-    ? authenticationCookies.loginChallenge
-    : authenticationCookies.recoveryChallenge;
+  return authenticationCookies[`${purpose}Challenge`];
 }
 
 /** Adds a host-only cookie with an absolute deadline and a Secure attribute on HTTPS or production. */
@@ -64,7 +65,7 @@ export function writeSessionCookies(
 export function clearAuthenticationCookies(
   response: NextResponse,
   https: boolean,
-  names: readonly string[] = [...Object.values(authenticationCookies), developmentSessionCookie],
+  names: readonly string[] = Object.values(authenticationCookies),
 ) {
   for (const name of names) writeAuthenticationCookie(response, name, "", 0, https);
 }

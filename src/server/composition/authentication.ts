@@ -3,12 +3,6 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import type { IAuthenticationService } from "@/application/interfaces/authentication-service";
 import type { IJwtTokenService } from "@/application/interfaces/jwt-token-service";
-import {
-  createDevelopmentAuthenticationService,
-  developmentSessionCookie,
-  listDevelopmentIdentities,
-} from "@/infrastructure/authentication/development";
-import { readCurrentAccounts } from "@/server/composition/accounts";
 import { loadJoseJwtTokenService } from "@/infrastructure/authentication/jwt/jose-jwt-token-service";
 import { readJwtConfiguration, type JwtEnvironment } from "@/server/config/jwt";
 import { authenticationCookies } from "@/server/authentication/cookies";
@@ -20,39 +14,26 @@ import { getCredentialAuthentication } from "./session-authentication";
 
 export { allowsDevelopmentAuthentication };
 
-/** Reports whether the current request can use the local selector. */
+/** Reports whether the current request can use the local credential provider. */
 export async function hasDevelopmentAuthentication() {
-  if (!developmentAuthenticationEnabled()) return false;
+  if (!developmentAuthenticationEnabled() || process.env.DEV_CREDENTIAL_AUTH_ENABLED !== "true")
+    return false;
   return allowsDevelopmentAuthentication((await headers()).get("host"));
-}
-
-/** Resolves the selectable local identities only for development requests to loopback. */
-export async function getDevelopmentIdentities() {
-  return (await hasDevelopmentAuthentication())
-    ? listDevelopmentIdentities(readCurrentAccounts)
-    : [];
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
-/** Selects the configured identity provider. A presented credential session must verify on its own. */
+/** Resolves an identity only from a verified credential session on an eligible local request. */
 export function createAuthenticationService(): IAuthenticationService {
   return {
     async getCurrentIdentity() {
       if (!developmentAuthenticationEnabled()) return null;
       const host = (await headers()).get("host");
       if (!allowsDevelopmentAuthentication(host)) return null;
-      const store = await cookies();
-      const access = store.get(authenticationCookies.access)?.value;
-      const refresh = store.get(authenticationCookies.refresh)?.value;
-      if (access || refresh) {
-        const runtime = await getCredentialAuthentication(host);
-        return runtime ? runtime.sessions.resolve(access) : null;
-      }
-      return createDevelopmentAuthenticationService(
-        readCurrentAccounts,
-        async () => store.get(developmentSessionCookie)?.value,
-      ).getCurrentIdentity();
+      const access = (await cookies()).get(authenticationCookies.access)?.value;
+      if (!access) return null;
+      const runtime = await getCredentialAuthentication(host);
+      return runtime ? runtime.sessions.resolve(access) : null;
     },
   };
 }

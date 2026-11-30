@@ -2,57 +2,176 @@
   {
     "id": 1,
     "name": "Development Admin",
-    "mobile": "09000000000",
+    "mobile": "+12025550100",
     "accountTypeId": 101,
     "roleIds": [201, 202],
     "isSuperAdmin": true,
-    "isActive": true
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
   },
   {
     "id": 2,
     "name": "Development Seller A",
-    "mobile": "09000000001",
+    "mobile": "+12025550101",
     "accountTypeId": 101,
     "roleIds": [202],
     "isSuperAdmin": false,
-    "isActive": true
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
   },
   {
     "id": 3,
     "name": "Development Seller B",
-    "mobile": "09000000002",
+    "mobile": "+12025550102",
     "accountTypeId": 101,
     "roleIds": [202],
     "isSuperAdmin": false,
-    "isActive": true
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
   },
   {
     "id": 4,
     "name": "Development Customer A",
-    "mobile": "09000000003",
+    "mobile": "+12025550103",
     "accountTypeId": 102,
     "customerId": 1,
     "roleIds": [203],
     "isSuperAdmin": false,
-    "isActive": true
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
   },
   {
     "id": 5,
     "name": "Development Customer B",
-    "mobile": "09000000004",
+    "mobile": "+12025550104",
     "accountTypeId": 102,
     "customerId": 2,
     "roleIds": [203],
     "isSuperAdmin": false,
-    "isActive": true
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
   },
   {
     "id": 6,
     "name": "Development Accountant",
-    "mobile": "09000000005",
+    "mobile": "+12025550105",
     "accountTypeId": 101,
     "roleIds": [204],
     "isSuperAdmin": false,
-    "isActive": true
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
+  },
+  {
+    "id": 1001,
+    "name": "Development Super Admin B",
+    "mobile": "+12025550106",
+    "accountTypeId": 101,
+    "roleIds": [201],
+    "isSuperAdmin": true,
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
+  },
+  {
+    "id": 1002,
+    "name": "Development Admin A",
+    "mobile": "+12025550107",
+    "accountTypeId": 101,
+    "roleIds": [201],
+    "isSuperAdmin": false,
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
+  },
+  {
+    "id": 1003,
+    "name": "Development Admin B",
+    "mobile": "+12025550108",
+    "accountTypeId": 101,
+    "roleIds": [201],
+    "isSuperAdmin": false,
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
+  },
+  {
+    "id": 1004,
+    "name": "Development Seller C",
+    "mobile": "+12025550109",
+    "accountTypeId": 101,
+    "roleIds": [202],
+    "isSuperAdmin": false,
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
+  },
+  {
+    "id": 1005,
+    "name": "Development Accountant B",
+    "mobile": "+12025550110",
+    "accountTypeId": 101,
+    "roleIds": [204],
+    "isSuperAdmin": false,
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
+  },
+  {
+    "id": 1006,
+    "name": "Development Customer C",
+    "mobile": "+12025550111",
+    "accountTypeId": 102,
+    "customerId": 1001,
+    "roleIds": [203],
+    "isSuperAdmin": false,
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
+  },
+  {
+    "id": 1007,
+    "name": "Development Inactive Staff",
+    "mobile": "+12025550112",
+    "accountTypeId": 101,
+    "roleIds": [204],
+    "isSuperAdmin": false,
+    "status": "INACTIVE",
+    "verifiedMobileAt": 1795996800000
+  },
+  {
+    "id": 1008,
+    "name": "Development Inactive Customer",
+    "mobile": "+12025550113",
+    "accountTypeId": 102,
+    "customerId": 1002,
+    "roleIds": [203],
+    "isSuperAdmin": false,
+    "status": "INACTIVE",
+    "verifiedMobileAt": 1795996800000
+  },
+  {
+    "id": 1009,
+    "name": "Development Pending Staff",
+    "mobile": "+12025550114",
+    "accountTypeId": 101,
+    "roleIds": [204],
+    "isSuperAdmin": false,
+    "status": "PENDING_ACTIVATION",
+    "activationIssuerId": 1
+  },
+  {
+    "id": 1010,
+    "name": "Development Pending Customer",
+    "mobile": "+12025550115",
+    "accountTypeId": 102,
+    "customerId": 1003,
+    "roleIds": [203],
+    "isSuperAdmin": false,
+    "status": "PENDING_ACTIVATION",
+    "activationIssuerId": 1
+  },
+  {
+    "id": 1011,
+    "name": "Development Multi-role Staff",
+    "mobile": "+12025550116",
+    "accountTypeId": 101,
+    "roleIds": [202, 204],
+    "isSuperAdmin": false,
+    "status": "ACTIVE",
+    "verifiedMobileAt": 1795996800000
   }
 ]

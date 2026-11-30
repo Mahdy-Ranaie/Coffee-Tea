@@ -3,8 +3,9 @@ import "server-only";
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { argon2id, hash, verify } from "argon2";
 import type { IAuthenticationSecrets } from "@/application/interfaces/authentication-security";
+import passwordPolicy from "./password-policy.json";
 
-const passwordOptions = { type: argon2id, memoryCost: 19 * 1024, timeCost: 2, parallelism: 1 };
+const passwordOptions = { ...passwordPolicy, type: argon2id };
 
 /** Builds a server-only cryptographic adapter using an independent 256-bit OTP verifier key. */
 export function createAuthenticationSecrets(otpKey: Uint8Array): IAuthenticationSecrets {

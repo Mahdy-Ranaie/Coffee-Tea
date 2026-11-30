@@ -2,6 +2,7 @@ import type { AuthenticatedIdentity } from "@/application/dto/authentication";
 import type { IAccountTypeRepository } from "@/application/interfaces/account-type-repository";
 import type { AuthorizationSnapshot } from "@/application/interfaces/authorization-repository";
 import { AccountClassificationService } from "./account-classification-service";
+import { AccountStatus, type AccountType } from "@/domain/entities/account";
 
 type ClassifiedAccount = AuthenticatedIdentity["user"];
 
@@ -35,15 +36,34 @@ export class AuthorizationDirectory {
   classify(snapshot: AuthorizationSnapshot): Promise<ClassifiedAccount[]> {
     const accounts = snapshot.accounts.flatMap((account) => {
       const roles = activeRoleIds(snapshot, account.id);
-      return roles ? [{ ...account, roleIds: [...roles] }] : [];
+      return roles
+        ? [
+            {
+              ...account,
+              isActive: account.status === AccountStatus.ACTIVE,
+              roleIds: [...roles],
+            },
+          ]
+        : [];
     });
     return this.classification.resolveUsers(accounts, snapshot.roles);
   }
 
   /** Verifies the complete reference set before resolving an active role classification ID. */
   async activeType(accountTypeId: number) {
+    const references = await this.references();
+    return references.find(({ id, isActive }) => id === accountTypeId && isActive)?.code;
+  }
+
+  /** Resolves a validated active classification reference by its protected code. */
+  async referenceId(code: AccountType) {
+    return (await this.references()).find((row) => row.code === code && row.isActive)?.id;
+  }
+
+  /** Reads the full protected set and validates uniqueness and stable classification codes. */
+  private async references() {
     const references = await this.types.list();
     await new AccountClassificationService({ list: async () => references }).resolveUsers([], []);
-    return references.find(({ id, isActive }) => id === accountTypeId && isActive)?.code;
+    return references;
   }
 }

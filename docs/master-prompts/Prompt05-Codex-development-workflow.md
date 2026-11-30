@@ -1,6 +1,6 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.4 | 2026-11-30 | Development workflow
+Product Flow | Specification v0.0.5 | 2026-11-30 | Development authentication and QA policy
 
 ## 1. Agent contract
 
@@ -22,7 +22,7 @@ Apply SOLID with focused responsibilities, compatible substitutes, narrow contra
 
 Trusted handlers select stable action codes and validate verified session identity, account status, current grants, resource ownership, allocations and sensitive fields. The protected source registry maps actions to database permissions. Super Admin bypasses RBAC only. Keep client-provided permissions, costs and totals outside trusted decisions. Protect RS256 signing keys and credentials. Never log secrets, OTPs, tokens or unnecessary personal data. Preserve integrity with transaction boundaries, concurrency and idempotency safeguards, constraints and audit.
 
-Resolve temporary browser identities through server-only composition. The selector and session endpoint require loopback development and DEV_AUTH_ENABLED=true. Revalidate current account, role and ownership at protected reads and writes.
+Resolve local browser identities through the regular credential and session services in server-only composition. Require loopback, development mode and both DEV_AUTH_ENABLED=true and DEV_CREDENTIAL_AUTH_ENABLED=true. Revalidate current account, role and ownership at protected reads and writes. Keep the generated plaintext JSON inventory private and exclude it from Git, client bundles, routes and deployments.
 
 ## 3. Forms and rendering standards
 
@@ -33,6 +33,10 @@ One reusable ConfirmDialog for all create/update/delete mutations and consequent
 Require meaningful TSDoc or JSDoc summaries using `/** ... */` for interfaces and their methods, entities, enums, DTOs, services, repositories, Unit of Work contracts and implementations, and important utility and business logic. Use parameter, return, exception, remarks, example, cross-reference and type-parameter tags where they clarify the actual contract. Document constraints, authorization, transaction scope, retries, rollback and other relevant effects. Update comments as behavior changes and use `@inheritDoc` for complete shared contracts. Pay particular attention to pricing and discounts, FIFO, ownership, role checks, transitions, JSON persistence, hierarchy rules and authentication. Run documentation linting and `npm run docs:code:check` as quality gates.
 
 Use Vitest for unit and integration tests and Playwright for browser tests. Test Zod limits, confirmation, cancellation, failure recovery, mutation without a full-page reload, responsive RTL/LTR, themes and keyboard interactions. Add tests for role changes, object ownership, login, FIFO and other business rules as those modules are introduced.
+
+Run focused verification during development and comprehensive regression at meaningful milestone boundaries. QA-001 defines approved scenarios and centralized tracking in `docs/TEST-INDEX.json`. Generate `docs/TEST-STATUS.md` from actual results. Cover applicable first-party executable source, including untested files. Global minimums are 85% lines, 80% branches, 85% functions and 85% statements. Require passing evidence for 100% of applicable security acceptance criteria and traceable verification for 100% of implemented technical entries. Include global, per-module and security-critical coverage in the report.
+
+Record implementation, persistence and verification independently. Invalidate affected verification evidence after relevant changes. Correct scoped defects, add regression assertions where needed and record actual retest results. Track production-dependent and manual owner verification separately. Block the milestone gate when mandatory local evidence is missing or its checks fail.
 
 Master prompt synchronization is a mandatory pre-commit quality gate for every branch. During active development, record approved requirement changes when applicable and keep source documentation, tracking and TODO: Fake Data markers current. Consolidate broader documentation synchronization and DOCX regeneration at the gate. Source-code changes alone do not require master prompt edits or version increments.
 
@@ -76,7 +80,7 @@ Keep standard JSON fixtures free of comments. Register the fixture file paths an
 
 During final database integration, search the full project for `TODO: Fake Data` and reconcile the results with the inventory. Replace temporary persistence providers with Prisma repositories and preserve service and dependency injection contracts. Verify business workflows against SQL Server before removing temporary runtime code and its markers. Retain isolated test fixtures where needed. Migration execution requires explicit owner approval.
 
-The local order implementation keeps seed JSON read-only and publishes new mutable JSON generations through `JsonUnitOfWork`. Each generation is staged fully before publication, and concurrent conflicts are retried against the latest snapshot. Keep writes behind the application interfaces and run validation and authorization on the server. Use explicitly selected Development Admin, Seller A and Seller B browser sessions to verify management and ownership boundaries.
+The local order implementation keeps seed JSON read-only and publishes new mutable JSON generations through `JsonUnitOfWork`. Each generation is staged fully before publication, and concurrent conflicts are retried against the latest snapshot. Keep writes behind the application interfaces and run validation and authorization on the server. Sign in with separate synthetic Admin and Seller credentials to verify management and ownership boundaries.
 
 For missing product images follow AGENTS.md and keep docs/MEDIA-FILES.md current. Test that placeholders and hidden images preserve catalog and order functionality.
 

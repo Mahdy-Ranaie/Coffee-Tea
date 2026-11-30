@@ -1,21 +1,19 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { cookies, headers } from "next/headers";
-import { Button } from "@/components/ui/button";
 import { getAuthenticationMessages } from "@/features/authentication/messages";
 import { SignInForm } from "@/features/authentication/sign-in-form";
+import { getProvisioningLabels } from "@/features/provisioning/messages";
 import { getMessages } from "@/lib/messages";
 import { getCurrentIdentity, identityDashboard } from "@/server/authorization/identity";
-import {
-  getDevelopmentIdentities,
-  hasDevelopmentAuthentication,
-} from "@/server/composition/authentication";
+import { hasDevelopmentAuthentication } from "@/server/composition/authentication";
 import { getPreferences } from "@/server/composition/preferences";
 import { authenticationCookies } from "@/server/authentication/cookies";
 import { getCredentialAuthentication } from "@/server/composition/session-authentication";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
-/** Renders permitted sign-in flows and the existing loopback identity selector. */
+/** Renders credential sign-in, registration and activation for eligible loopback requests. */
 export default async function Login({
   searchParams,
 }: {
@@ -30,7 +28,6 @@ export default async function Login({
   if (enabled) {
     const identity = await getCurrentIdentity();
     if (identity && params.switch !== "1") redirect(identityDashboard(identity.user));
-    const choices = await getDevelopmentIdentities();
     const credentialAuthentication = await getCredentialAuthentication(
       (await headers()).get("host"),
     );
@@ -38,36 +35,31 @@ export default async function Login({
       !identity &&
       params.switch !== "1" &&
       Boolean((await cookies()).get(authenticationCookies.refresh)?.value);
+    if (credentialAuthentication)
+      return (
+        <section>
+          {identity && (
+            <p className="mt-3 text-muted-foreground">
+              {labels.staffIdentity.replace("{name}", identity.user.name)}
+            </p>
+          )}
+          <SignInForm labels={getAuthenticationMessages(locale)} renew={renew} />
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <Link href="/auth/register" className="text-primary underline">
+              {getProvisioningLabels(locale).registration}
+            </Link>
+            <Link href="/auth/activate" className="text-primary underline">
+              {getProvisioningLabels(locale).activation}
+            </Link>
+          </div>
+        </section>
+      );
     return (
       <section>
-        <h1 className="text-3xl font-semibold sm:text-4xl">
-          {identity ? labels.switchUser : labels.chooseDevelopmentIdentity}
-        </h1>
-        {identity && (
-          <p className="mt-3 text-muted-foreground">
-            {labels.staffIdentity.replace("{name}", identity.user.name)}
-          </p>
-        )}
-        <form
-          action="/api/dev/session"
-          method="post"
-          className="mt-6 grid max-w-xl gap-3 sm:grid-cols-2"
-        >
-          {choices.map((user) => (
-            <Button
-              key={user.id}
-              type="submit"
-              variant="outline"
-              name="identity"
-              value={String(user.id)}
-            >
-              {user.name}
-            </Button>
-          ))}
-        </form>
-        {credentialAuthentication && (
-          <SignInForm labels={getAuthenticationMessages(locale)} renew={renew} />
-        )}
+        <h1 className="text-4xl font-semibold">{labels.signIn}</h1>
+        <p className="mt-3 text-muted-foreground" role="status">
+          {getAuthenticationMessages(locale).unavailable}
+        </p>
       </section>
     );
   }
