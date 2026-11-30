@@ -8,9 +8,44 @@ const path = require("node:path");
 const test = require("node:test");
 const { renderProjectStatus, validateEvidence } = require("./project-status.cjs");
 const { countUseCases, validateUseCases } = require("./use-case-inventory.cjs");
+const { validate } = require("./check-project-index.cjs");
 
 const index = require("../PROJECT-INDEX.json");
 const evidence = require("../docs/PROJECT-STATUS-EVIDENCE.json");
+
+test("rejects malformed technical evidence while retaining the checked-in source tag mapping", () => {
+  assert.deepEqual(validate(index).errors, []);
+  const invalid = structuredClone(index);
+  invalid.cleanCodeBaseline.standardVersion = "latest";
+  invalid.canonicalPromptVersions.prompt01 = "0.0.0";
+  const [first, second, third, fourth] = invalid.entries;
+  first.cleanCode.status = "VERIFIED";
+  first.cleanCode.openRefactors = ["INVALID", "REF-001", "REF-999"];
+  first.dependencies = [first.id, "absent"];
+  first.tests.push("../outside", "/absolute", "C:\\outside", ".", "docs//not-normalized");
+  first.requirements.prompt03 = [999];
+  second.cleanCode.status = "NEEDS_REFACTOR";
+  second.cleanCode.openRefactors = [];
+  third.module = "";
+  fourth.id = first.id;
+  const errors = validate(invalid).errors.join("\n");
+  for (const phrase of [
+    "Invalid clean-code baseline standard version",
+    "invalid canonical prompt path or version",
+    "VERIFIED requires completed verification",
+    "invalid or duplicate refactor ID",
+    "NEEDS_REFACTOR requires an outstanding refactor",
+    "invalid module or clean-code tracking",
+    "invalid or duplicate entry ID",
+    "invalid tests path",
+    "unknown prompt03 section",
+    "invalid dependency",
+    "invalid, duplicate or still-open resolved refactor",
+    "invalid, misplaced or duplicate @serviceId",
+    "missing source @refactor",
+  ])
+    assert.ok(errors.includes(phrase), phrase);
+});
 const catalog = {
   id: "UC-004",
   title: "Browse the catalog",

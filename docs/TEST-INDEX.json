@@ -1,0 +1,2611 @@
+{
+  "version": 1,
+  "specification": "docs/QA-001-COMPREHENSIVE-VERIFICATION.md",
+  "entries": [
+    {
+      "id": "QA-001",
+      "title": "Verify latest integrated Git baseline",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-001"],
+      "acceptanceCriteria": ["QA-001"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow"],
+      "category": "Baseline and inventory",
+      "criticality": "standard",
+      "tests": [],
+      "check": "baseline"
+    },
+    {
+      "id": "QA-002",
+      "title": "Verify canonical prompt versions",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-002"],
+      "acceptanceCriteria": ["QA-002"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow"],
+      "category": "Baseline and inventory",
+      "criticality": "standard",
+      "tests": [],
+      "check": "documents"
+    },
+    {
+      "id": "QA-003",
+      "title": "Inventory all implemented entities",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-003"],
+      "acceptanceCriteria": ["QA-003"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow"],
+      "category": "Baseline and inventory",
+      "criticality": "standard",
+      "tests": [],
+      "check": "inventory"
+    },
+    {
+      "id": "QA-004",
+      "title": "Inventory all application services",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-004"],
+      "acceptanceCriteria": ["QA-004"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow"],
+      "category": "Baseline and inventory",
+      "criticality": "standard",
+      "tests": [],
+      "check": "inventory"
+    },
+    {
+      "id": "QA-005",
+      "title": "Inventory all repository contracts and adapters",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-005"],
+      "acceptanceCriteria": ["QA-005"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow"],
+      "category": "Baseline and inventory",
+      "criticality": "standard",
+      "tests": [],
+      "check": "inventory"
+    },
+    {
+      "id": "QA-006",
+      "title": "Inventory all protected routes and actions",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-006"],
+      "acceptanceCriteria": ["QA-006"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow"],
+      "category": "Baseline and inventory",
+      "criticality": "standard",
+      "tests": [],
+      "check": "inventory"
+    },
+    {
+      "id": "QA-007",
+      "title": "Map implemented use cases to existing tests",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-007"],
+      "acceptanceCriteria": ["QA-007"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow"],
+      "category": "Baseline and inventory",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "scripts/project-status.test.cjs",
+          "executable": "resolves documented",
+          "level": "tooling"
+        }
+      ]
+    },
+    {
+      "id": "QA-008",
+      "title": "Identify missing coverage and verification evidence",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-008"],
+      "acceptanceCriteria": ["QA-008"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow"],
+      "category": "Baseline and inventory",
+      "criticality": "standard",
+      "tests": [],
+      "check": "coverageInventory"
+    },
+    {
+      "id": "QA-009",
+      "title": "Valid password authentication",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-009"],
+      "acceptanceCriteria": ["QA-009"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "authenticates every eligible",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-010",
+      "title": "Invalid and unknown account authentication",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-010"],
+      "acceptanceCriteria": ["QA-010"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "generic login failures",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-011",
+      "title": "Argon2id credential verification",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-011"],
+      "acceptanceCriteria": ["QA-011"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "salted argon2id",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "authenticates every eligible",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-012",
+      "title": "Mobile normalization",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-012"],
+      "acceptanceCriteria": ["QA-012"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "normalizes mobile numbers",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "global normalized uniqueness",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-013",
+      "title": "OTP request and verification",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-013"],
+      "acceptanceCriteria": ["QA-013"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/authentication.spec.ts",
+          "executable": "localizes otp",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "atomically consumes otp",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-014",
+      "title": "OTP expiration and resend restrictions",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-014"],
+      "acceptanceCriteria": ["QA-014"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "enforces otp purpose",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-015",
+      "title": "OTP attempt limits and single-use enforcement",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-015"],
+      "acceptanceCriteria": ["QA-015"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "enforces otp purpose",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "concurrent callers",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-016",
+      "title": "Password login throttling",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-016"],
+      "acceptanceCriteria": ["QA-016"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "throttles the fifth",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "requestsource budget",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-017",
+      "title": "Password recovery",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-017"],
+      "acceptanceCriteria": ["QA-017"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/authentication.spec.ts",
+          "executable": "recovers credentials",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-018",
+      "title": "Password-reset session revocation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-018"],
+      "acceptanceCriteria": ["QA-018"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "consumes a verified recovery",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/authentication.spec.ts",
+          "executable": "recovers credentials",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-019",
+      "title": "RS256 signature and claims validation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-019"],
+      "acceptanceCriteria": ["QA-019"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/unit/jwt-token-service.test.ts",
+          "executable": "signs with the active key",
+          "level": "unit"
+        },
+        {
+          "path": "tests/unit/jwt-token-service.test.ts",
+          "executable": "wrong key",
+          "level": "unit"
+        },
+        {
+          "path": "tests/unit/jwt-token-service.test.ts",
+          "executable": "alternate algorithm",
+          "level": "unit"
+        }
+      ]
+    },
+    {
+      "id": "QA-020",
+      "title": "Access-token expiration",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-020"],
+      "acceptanceCriteria": ["QA-020"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/unit/jwt-token-service.test.ts",
+          "executable": "signs with the active key",
+          "level": "unit"
+        },
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "enforces absolute expiry",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-021",
+      "title": "Refresh-token rotation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-021"],
+      "acceptanceCriteria": ["QA-021"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "rotates opaque tokens",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/authentication.spec.ts",
+          "executable": "recovers credentials",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-022",
+      "title": "Refresh replay protection",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-022"],
+      "acceptanceCriteria": ["QA-022"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "detects replay",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-023",
+      "title": "Concurrent refresh consistency",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-023"],
+      "acceptanceCriteria": ["QA-023"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "detects replay",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "verifies credential http boundaries",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-024",
+      "title": "Session expiration and revocation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-024"],
+      "acceptanceCriteria": ["QA-024"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "enforces absolute expiry",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-025",
+      "title": "Logout and cookie cleanup",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-025"],
+      "acceptanceCriteria": ["QA-025"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/authentication.spec.ts",
+          "executable": "recovers credentials",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-026",
+      "title": "CSRF and cookie security",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-026"],
+      "acceptanceCriteria": ["QA-026"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/authentication.spec.ts",
+          "executable": "rejects unsafe",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "hostonly secure",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "rejects malformed mislabeled and oversized",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-027",
+      "title": "Independent browser sessions",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-027"],
+      "acceptanceCriteria": ["QA-027"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "signs in independently",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/orders.spec.ts",
+          "executable": "creates reviews and completes",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-028",
+      "title": "Production denial of synthetic authentication",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-028"],
+      "acceptanceCriteria": ["QA-028"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": ["session-authentication", "staff-authentication"],
+      "category": "Authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/authentication.spec.ts",
+          "executable": "rejects unsafe",
+          "level": "browser"
+        },
+        {
+          "path": "tests/unit/local-authentication-gates.test.ts",
+          "executable": "denies the provider and protected identity",
+          "level": "unit"
+        }
+      ]
+    },
+    {
+      "id": "QA-029",
+      "title": "Dynamic role creation and deactivation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-029"],
+      "acceptanceCriteria": ["QA-029"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "combines live grants",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "manages and immediately",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-030",
+      "title": "Permission creation and deactivation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-030"],
+      "acceptanceCriteria": ["QA-030"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "deactivates only unreferenced permissions",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-031",
+      "title": "User-role assignment",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-031"],
+      "acceptanceCriteria": ["QA-031"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "serializes conflicting",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "manages and immediately",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-032",
+      "title": "Role-permission assignment",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-032"],
+      "acceptanceCriteria": ["QA-032"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "combines live grants",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "manages and immediately",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-033",
+      "title": "Multiple-role permission union",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-033"],
+      "acceptanceCriteria": ["QA-033"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "combines live grants",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-034",
+      "title": "Account classification compatibility",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-034"],
+      "acceptanceCriteria": ["QA-034"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/unit/account-classification.test.ts",
+          "executable": "resolves stable account",
+          "level": "contract"
+        },
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "required account scenarios",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-035",
+      "title": "Trusted action registry consistency",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-035"],
+      "acceptanceCriteria": ["QA-035"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/unit/authorization-registry.test.ts",
+          "executable": "rejects missing",
+          "level": "unit"
+        },
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "keeps the registry",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-036",
+      "title": "Unknown-action denial",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-036"],
+      "acceptanceCriteria": ["QA-036"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/unit/authorization-registry.test.ts",
+          "executable": "denies unknown",
+          "level": "unit"
+        }
+      ]
+    },
+    {
+      "id": "QA-037",
+      "title": "Inactive permission denial",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-037"],
+      "acceptanceCriteria": ["QA-037"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/unit/authorization-registry.test.ts",
+          "executable": "denies unknown",
+          "level": "unit"
+        }
+      ]
+    },
+    {
+      "id": "QA-038",
+      "title": "Immediate permission revocation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-038"],
+      "acceptanceCriteria": ["QA-038"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "manages and immediately",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "provisions activates",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-039",
+      "title": "Request-scoped cache invalidation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-039"],
+      "acceptanceCriteria": ["QA-039"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "manages and immediately",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "keeps the business write",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "combines live grants",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-040",
+      "title": "Delegated grant authority",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-040"],
+      "acceptanceCriteria": ["QA-040"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "restricts delegated",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "requires current delegated",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-041",
+      "title": "Direct and indirect privilege escalation prevention",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-041"],
+      "acceptanceCriteria": ["QA-041"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "restricts delegated",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-042",
+      "title": "Super Admin flag protection",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-042"],
+      "acceptanceCriteria": ["QA-042"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "protects the active staff",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "separates regular admin",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-043",
+      "title": "Last active Super Admin invariant",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-043"],
+      "acceptanceCriteria": ["QA-043"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "protects the active staff",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "protects the super admin invariant",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-044",
+      "title": "Resource ownership authorization",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-044"],
+      "acceptanceCriteria": ["QA-044"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/orders.spec.ts",
+          "executable": "creates reviews and completes",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "signs in independently",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-045",
+      "title": "Seller allocation restrictions",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-045"],
+      "acceptanceCriteria": ["QA-045"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "rechecks live allocation",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-046",
+      "title": "Sensitive-field authorization",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-046"],
+      "acceptanceCriteria": ["QA-046"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/product-catalog.test.ts",
+          "executable": "strips internal fields",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "atomically registers",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-047",
+      "title": "Direct API and Server Action authorization",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-047"],
+      "acceptanceCriteria": ["QA-047"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "keeps the registry",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/orders.spec.ts",
+          "executable": "denies unauthenticated",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "enforces authentication independently at every protected staff rest handler",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-048",
+      "title": "Authorization audit consistency",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-048"],
+      "acceptanceCriteria": ["QA-048"],
+      "businessUseCases": ["UC-007"],
+      "technicalEntries": ["dynamic-authorization"],
+      "category": "Authorization",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "serializes conflicting",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "restricts delegated",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "provisions activates",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-049",
+      "title": "Customer self-registration",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-049"],
+      "acceptanceCriteria": ["QA-049"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "registers a verified customer",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "atomically registers",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-050",
+      "title": "Public staff registration denial",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-050"],
+      "acceptanceCriteria": ["QA-050"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/unit/provisioning-contracts.test.ts",
+          "executable": "rejecting authority",
+          "level": "contract"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "level": "browser",
+          "executable": "registers a verified customer"
+        }
+      ]
+    },
+    {
+      "id": "QA-051",
+      "title": "Global normalized mobile uniqueness",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-051"],
+      "acceptanceCriteria": ["QA-051"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "global normalized uniqueness",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "required account scenarios",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-052",
+      "title": "Registration OTP and verification grants",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-052"],
+      "acceptanceCriteria": ["QA-052"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "binds proofs",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "registers a verified customer",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-053",
+      "title": "Activation OTP and verification grants",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-053"],
+      "acceptanceCriteria": ["QA-053"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "binds proofs",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "provisions activates",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "activates the pending customer",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-054",
+      "title": "Authorized staff provisioning",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-054"],
+      "acceptanceCriteria": ["QA-054"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "requires current delegated",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "provisions activates",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-055",
+      "title": "Authorized customer provisioning",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-055"],
+      "acceptanceCriteria": ["QA-055"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "requires current delegated",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "requires an explicit reviewed",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-056",
+      "title": "Compatible default and delegated roles",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-056"],
+      "acceptanceCriteria": ["QA-056"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "requires current delegated",
+          "level": "integration"
+        },
+        {
+          "path": "tests/unit/provisioning-contracts.test.ts",
+          "executable": "strictly separates",
+          "level": "contract"
+        }
+      ]
+    },
+    {
+      "id": "QA-057",
+      "title": "Pending account authentication denial",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-057"],
+      "acceptanceCriteria": ["QA-057"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "denies ordinary password",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "authenticates every eligible",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-058",
+      "title": "Invitation expiration and renewal",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-058"],
+      "acceptanceCriteria": ["QA-058"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "keeps recipients pending",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-059",
+      "title": "First-password configuration",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-059"],
+      "acceptanceCriteria": ["QA-059"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "provisions activates",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "atomically registers",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-060",
+      "title": "Customer record ownership association",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-060"],
+      "acceptanceCriteria": ["QA-060"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "requires an explicit reviewed",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "registers a verified customer",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-061",
+      "title": "Account deactivation and session revocation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-061"],
+      "acceptanceCriteria": ["QA-061"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "revokes every session",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "provisions activates",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-062",
+      "title": "Authorized reactivation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-062"],
+      "acceptanceCriteria": ["QA-062"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "provisions activates",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "revokes every session",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "authenticates every eligible",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-063",
+      "title": "Concurrent registration and transaction rollback",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-063"],
+      "acceptanceCriteria": ["QA-063"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "global normalized uniqueness",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "atomic rollback",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "activates the pending customer",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-064",
+      "title": "Preservation of existing account identities",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-064"],
+      "acceptanceCriteria": ["QA-064"],
+      "businessUseCases": ["UC-005"],
+      "technicalEntries": ["account-provisioning", "account-classification"],
+      "category": "Account provisioning",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "required account scenarios",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-065",
+      "title": "Administration route access",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-065"],
+      "acceptanceCriteria": ["QA-065"],
+      "businessUseCases": ["UC-005", "UC-007"],
+      "technicalEntries": ["dynamic-authorization", "account-provisioning", "server-data-grid"],
+      "category": "Administration",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "separates regular admin",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "keeps the registry",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-066",
+      "title": "Permission-aware navigation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-066"],
+      "acceptanceCriteria": ["QA-066"],
+      "businessUseCases": ["UC-005", "UC-007"],
+      "technicalEntries": ["dynamic-authorization", "account-provisioning", "server-data-grid"],
+      "category": "Administration",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "manages and immediately",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-067",
+      "title": "Role administration UI",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-067"],
+      "acceptanceCriteria": ["QA-067"],
+      "businessUseCases": ["UC-005", "UC-007"],
+      "technicalEntries": ["dynamic-authorization", "account-provisioning", "server-data-grid"],
+      "category": "Administration",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "manages and immediately",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-068",
+      "title": "Permission administration UI",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-068"],
+      "acceptanceCriteria": ["QA-068"],
+      "businessUseCases": ["UC-005", "UC-007"],
+      "technicalEntries": ["dynamic-authorization", "account-provisioning", "server-data-grid"],
+      "category": "Administration",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "deactivates only unreferenced permissions",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "level": "browser",
+          "executable": "creates and deactivates an unassigned permission"
+        }
+      ]
+    },
+    {
+      "id": "QA-069",
+      "title": "Account and role assignment UI",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-069"],
+      "acceptanceCriteria": ["QA-069"],
+      "businessUseCases": ["UC-005", "UC-007"],
+      "technicalEntries": ["dynamic-authorization", "account-provisioning", "server-data-grid"],
+      "category": "Administration",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "manages and immediately",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-070",
+      "title": "Action registry read-only UI",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-070"],
+      "acceptanceCriteria": ["QA-070"],
+      "businessUseCases": ["UC-005", "UC-007"],
+      "technicalEntries": ["dynamic-authorization", "account-provisioning", "server-data-grid"],
+      "category": "Administration",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "keeps the registry",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-071",
+      "title": "Account provisioning and activation UI",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-071"],
+      "acceptanceCriteria": ["QA-071"],
+      "businessUseCases": ["UC-005", "UC-007"],
+      "technicalEntries": ["dynamic-authorization", "account-provisioning", "server-data-grid"],
+      "category": "Administration",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "provisions activates",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "registers a verified customer",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-072",
+      "title": "Account lifecycle controls",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-072"],
+      "acceptanceCriteria": ["QA-072"],
+      "businessUseCases": ["UC-005", "UC-007"],
+      "technicalEntries": ["dynamic-authorization", "account-provisioning", "server-data-grid"],
+      "category": "Administration",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "provisions activates",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-073",
+      "title": "Authorized audit inspection",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-073"],
+      "acceptanceCriteria": ["QA-073"],
+      "businessUseCases": ["UC-005", "UC-007"],
+      "technicalEntries": ["dynamic-authorization", "account-provisioning", "server-data-grid"],
+      "category": "Administration",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "manages and immediately",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "provisions activates",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-074",
+      "title": "Server-side grid filtering and pagination",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-074"],
+      "acceptanceCriteria": ["QA-074"],
+      "businessUseCases": ["UC-005", "UC-007"],
+      "technicalEntries": ["dynamic-authorization", "account-provisioning", "server-data-grid"],
+      "category": "Administration",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "checks each grid",
+          "level": "integration"
+        },
+        {
+          "path": "tests/unit/provisioning-contracts.test.ts",
+          "executable": "bounded grid parameters",
+          "level": "contract"
+        },
+        {
+          "path": "tests/integration/demo-api.test.ts",
+          "executable": "applies multiple filters",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-075",
+      "title": "Form validation and confirmation dialogs",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-075"],
+      "acceptanceCriteria": ["QA-075"],
+      "businessUseCases": ["UC-005", "UC-007"],
+      "technicalEntries": ["dynamic-authorization", "account-provisioning", "server-data-grid"],
+      "category": "Administration",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/e2e/foundation.spec.ts",
+          "executable": "validates drafts",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "registers a verified customer",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "manages and immediately",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-076",
+      "title": "Loading, empty and error states",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-076"],
+      "acceptanceCriteria": ["QA-076"],
+      "businessUseCases": ["UC-005", "UC-007"],
+      "technicalEntries": ["dynamic-authorization", "account-provisioning", "server-data-grid"],
+      "category": "Administration",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/e2e/foundation.spec.ts",
+          "executable": "reports loading",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/demo-api.test.ts",
+          "executable": "beyondend and empty",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/administration-states.spec.ts",
+          "executable": "shows loading failure empty search and retry",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/client-transport.test.ts",
+          "executable": "encodes grid query and presents account and authorization transport failures",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-077",
+      "title": "All domain entity invariants",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-077"],
+      "acceptanceCriteria": ["QA-077"],
+      "businessUseCases": [],
+      "technicalEntries": ["repository-unit-of-work", "seller-orders", "order-documents"],
+      "category": "Business implementations",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/unit/account-classification.test.ts",
+          "executable": "resolves stable account",
+          "level": "contract"
+        },
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "finalizes fifo",
+          "level": "integration"
+        },
+        {
+          "path": "tests/unit/domain-value-contracts.test.ts",
+          "executable": "enforces monetary and quantity precision",
+          "level": "contract"
+        },
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "records a permitted cancellation and leaves allocation alone",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "protects the active staff flag",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "protects the super admin invariant",
+          "level": "integration"
+        },
+        {
+          "path": "tests/unit/demo-label.test.ts",
+          "executable": "accepts persian letters",
+          "level": "unit"
+        },
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "counts duplicate sku demand",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-078",
+      "title": "All enums, classifications and value constraints",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-078"],
+      "acceptanceCriteria": ["QA-078"],
+      "businessUseCases": [],
+      "technicalEntries": ["repository-unit-of-work", "seller-orders", "order-documents"],
+      "category": "Business implementations",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/unit/account-classification.test.ts",
+          "executable": "resolves stable account",
+          "level": "contract"
+        },
+        {
+          "path": "tests/unit/provisioning-contracts.test.ts",
+          "executable": "strictly separates",
+          "level": "contract"
+        },
+        {
+          "path": "tests/unit/domain-value-contracts.test.ts",
+          "executable": "accepts every persisted order stage",
+          "level": "contract"
+        },
+        {
+          "path": "tests/unit/domain-value-contracts.test.ts",
+          "executable": "validates lifecycle classification grant codes",
+          "level": "contract"
+        },
+        {
+          "path": "tests/unit/domain-value-contracts.test.ts",
+          "executable": "enforces catalog grid and preference allowlists",
+          "level": "contract"
+        }
+      ]
+    },
+    {
+      "id": "QA-079",
+      "title": "Repository interface contract compliance",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-079"],
+      "acceptanceCriteria": ["QA-079"],
+      "businessUseCases": [],
+      "technicalEntries": ["repository-unit-of-work", "seller-orders", "order-documents"],
+      "category": "Business implementations",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/unit/in-memory-repository.test.ts",
+          "executable": "applies the query policy",
+          "level": "unit"
+        },
+        {
+          "path": "tests/unit/in-memory-unit-of-work.test.ts",
+          "executable": "gives two repositories",
+          "level": "unit"
+        },
+        {
+          "path": "tests/integration/repository-contracts.test.ts",
+          "executable": "returns a conflict after bounded publication",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/repository-contracts.test.ts",
+          "executable": "cleans up a staged snapshot",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/repository-contracts.test.ts",
+          "executable": "returns null for unavailable customer profiles",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/repository-contracts.test.ts",
+          "executable": "retries from the winning snapshot",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/repository-contracts.test.ts",
+          "executable": "preserves the original error",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/order-http-contracts.test.ts",
+          "executable": "preserves status codes safe validation fields",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/order-http-contracts.test.ts",
+          "executable": "validates order route keys",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-080",
+      "title": "Unit of Work commit and rollback",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-080"],
+      "acceptanceCriteria": ["QA-080"],
+      "businessUseCases": [],
+      "technicalEntries": ["repository-unit-of-work", "seller-orders", "order-documents"],
+      "category": "Business implementations",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/unit/in-memory-unit-of-work.test.ts",
+          "executable": "rolls back",
+          "level": "unit"
+        },
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "rechecks live allocation",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "atomic rollback",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-081",
+      "title": "Public and multi-view product catalog",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-081"],
+      "acceptanceCriteria": ["QA-081"],
+      "businessUseCases": ["UC-003", "UC-004"],
+      "technicalEntries": ["uc-004-product-catalog"],
+      "category": "Business implementations",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/e2e/product-catalog.spec.ts",
+          "executable": "changes all public layouts",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/product-catalog.test.ts",
+          "executable": "bounded stably sorted",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-082",
+      "title": "Product media placeholder behavior",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-082"],
+      "acceptanceCriteria": ["QA-082"],
+      "businessUseCases": ["UC-004"],
+      "technicalEntries": ["uc-004-product-catalog"],
+      "category": "Business implementations",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/e2e/product-catalog.spec.ts",
+          "executable": "falls back to the placeholder",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-083",
+      "title": "Customer portal and profile ownership",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-083"],
+      "acceptanceCriteria": ["QA-083"],
+      "businessUseCases": ["UC-015", "UC-025"],
+      "technicalEntries": ["public-customer-experience"],
+      "category": "Business implementations",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "signs in independently",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "registers a verified customer",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-084",
+      "title": "Seller order draft and pricing workflows",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-084"],
+      "acceptanceCriteria": ["QA-084"],
+      "businessUseCases": ["UC-018"],
+      "technicalEntries": ["seller-orders"],
+      "category": "Business implementations",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/e2e/orders.spec.ts",
+          "executable": "creates reviews and completes",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "persists drafts",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-085",
+      "title": "Discount, tax and charge calculations",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-085"],
+      "acceptanceCriteria": ["QA-085"],
+      "businessUseCases": ["UC-018"],
+      "technicalEntries": ["seller-orders"],
+      "category": "Business implementations",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "calculates the fixed customer price",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-086",
+      "title": "Order acceptance and status transitions",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-086"],
+      "acceptanceCriteria": ["QA-086"],
+      "businessUseCases": ["UC-019", "UC-020"],
+      "technicalEntries": ["seller-orders"],
+      "category": "Business implementations",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "requires current acceptance",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/orders.spec.ts",
+          "executable": "creates reviews and completes",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-087",
+      "title": "FIFO stock deduction and allocation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-087"],
+      "acceptanceCriteria": ["QA-087"],
+      "businessUseCases": ["UC-020"],
+      "technicalEntries": ["seller-orders"],
+      "category": "Business implementations",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "finalizes fifo",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-088",
+      "title": "Insufficient-stock rejection",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-088"],
+      "acceptanceCriteria": ["QA-088"],
+      "businessUseCases": ["UC-020"],
+      "technicalEntries": ["seller-orders"],
+      "category": "Business implementations",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "rechecks live allocation",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-089",
+      "title": "Invoice snapshot integrity",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-089"],
+      "acceptanceCriteria": ["QA-089"],
+      "businessUseCases": ["UC-021"],
+      "technicalEntries": ["order-documents"],
+      "category": "Business implementations",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "finalizes fifo",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-090",
+      "title": "Invoice download authorization",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-090"],
+      "acceptanceCriteria": ["QA-090"],
+      "businessUseCases": ["UC-021", "UC-026"],
+      "technicalEntries": ["order-documents"],
+      "category": "Business implementations",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/orders.spec.ts",
+          "executable": "creates reviews and completes",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-091",
+      "title": "Dashboard queries and credit warnings",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-091"],
+      "acceptanceCriteria": ["QA-091"],
+      "businessUseCases": ["UC-031"],
+      "technicalEntries": ["seller-orders"],
+      "category": "Business implementations",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/e2e/orders.spec.ts",
+          "executable": "creates reviews and completes",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "persists drafts and applies seller ownership",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "searches and pages the registered customer",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-092",
+      "title": "Synthetic data and browser-state isolation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-092"],
+      "acceptanceCriteria": ["QA-092"],
+      "businessUseCases": [],
+      "technicalEntries": ["repository-unit-of-work", "seller-orders", "order-documents"],
+      "category": "Business implementations",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/demo-api.test.ts",
+          "executable": "without changing other requests",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "signs in independently",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "resets only the selected profile",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "QA-093",
+      "title": "Persian, Arabic and English localization",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-093"],
+      "acceptanceCriteria": ["QA-093"],
+      "businessUseCases": ["UC-002"],
+      "technicalEntries": ["interface-preferences"],
+      "category": "Cross-cutting quality",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/e2e/authentication.spec.ts",
+          "executable": "localizes otp",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "registers a verified customer",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-094",
+      "title": "RTL/LTR, themes and responsive layouts",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-094"],
+      "acceptanceCriteria": ["QA-094"],
+      "businessUseCases": ["UC-002"],
+      "technicalEntries": ["interface-preferences"],
+      "category": "Cross-cutting quality",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/e2e/foundation.spec.ts",
+          "executable": "mobile rtl grid",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/theme-preferences.spec.ts",
+          "executable": "persists separate display",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-095",
+      "title": "Keyboard accessibility and form feedback",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-095"],
+      "acceptanceCriteria": ["QA-095"],
+      "businessUseCases": ["UC-001"],
+      "technicalEntries": ["shared-presentation"],
+      "category": "Cross-cutting quality",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "tests/e2e/foundation.spec.ts",
+          "executable": "traps keyboard focus",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "signs in independently",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "QA-096",
+      "title": "Static architecture and dependency checks",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-096"],
+      "acceptanceCriteria": ["QA-096"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow", "shared-presentation"],
+      "category": "Cross-cutting quality",
+      "criticality": "standard",
+      "tests": [],
+      "check": "architecture"
+    },
+    {
+      "id": "QA-097",
+      "title": "Full unit and integration regression suite",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-097"],
+      "acceptanceCriteria": ["QA-097"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow", "shared-presentation"],
+      "category": "Cross-cutting quality",
+      "criticality": "standard",
+      "tests": [],
+      "check": "vitest"
+    },
+    {
+      "id": "QA-098",
+      "title": "Full Playwright regression suite",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-098"],
+      "acceptanceCriteria": ["QA-098"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow", "shared-presentation"],
+      "category": "Cross-cutting quality",
+      "criticality": "standard",
+      "tests": [],
+      "check": "playwright"
+    },
+    {
+      "id": "QA-099",
+      "title": "Production build and production-denial checks",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-099"],
+      "acceptanceCriteria": ["QA-099"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow", "shared-presentation"],
+      "category": "Cross-cutting quality",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/foundation.spec.ts",
+          "executable": "closes staff access",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/authentication.spec.ts",
+          "executable": "rejects unsafe",
+          "level": "browser"
+        }
+      ],
+      "check": "build"
+    },
+    {
+      "id": "QA-100",
+      "title": "Coverage report and consolidated verification report",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-100"],
+      "acceptanceCriteria": ["QA-100"],
+      "businessUseCases": [],
+      "technicalEntries": ["development-workflow", "shared-presentation"],
+      "category": "Cross-cutting quality",
+      "criticality": "standard",
+      "tests": [
+        {
+          "path": "scripts/test-report.test.cjs",
+          "executable": "applies every coverage threshold and fails on a single shortfall",
+          "level": "tooling"
+        }
+      ],
+      "check": "coverage"
+    },
+    {
+      "id": "FIXAUTH-01",
+      "title": "Validate synthetic account JSON schema",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-01"],
+      "acceptanceCriteria": ["FIXAUTH-01"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "validates the required",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-02",
+      "title": "Verify globally unique normalized mobiles",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-02"],
+      "acceptanceCriteria": ["FIXAUTH-02"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "validates the required",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/account-provisioning.test.ts",
+          "executable": "global normalized uniqueness",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-03",
+      "title": "Verify preservation of existing account IDs",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-03"],
+      "acceptanceCriteria": ["FIXAUTH-03"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "validates the required",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-04",
+      "title": "Verify compatible account classifications and roles",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-04"],
+      "acceptanceCriteria": ["FIXAUTH-04"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "validates the required",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-05",
+      "title": "Verify complete configured credential initialization",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-05"],
+      "acceptanceCriteria": ["FIXAUTH-05"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "authenticates every eligible",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-06",
+      "title": "Verify valid password authentication for every eligible configured synthetic account",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-06"],
+      "acceptanceCriteria": ["FIXAUTH-06"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "authenticates every eligible",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-07",
+      "title": "Verify incorrect password rejection",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-07"],
+      "acceptanceCriteria": ["FIXAUTH-07"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "authenticates every eligible",
+          "level": "integration"
+        },
+        {
+          "path": "tests/integration/authentication-lifecycle.test.ts",
+          "executable": "generic login failures",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-08",
+      "title": "Verify pending account login denial",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-08"],
+      "acceptanceCriteria": ["FIXAUTH-08"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "denies ordinary password",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "authenticates every eligible",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-09",
+      "title": "Verify inactive account login denial",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-09"],
+      "acceptanceCriteria": ["FIXAUTH-09"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "denies ordinary password",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "authenticates every eligible",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-10",
+      "title": "Verify multiple independent seller sessions",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-10"],
+      "acceptanceCriteria": ["FIXAUTH-10"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/orders.spec.ts",
+          "executable": "creates reviews and completes",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-11",
+      "title": "Verify multiple independent customer sessions",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-11"],
+      "acceptanceCriteria": ["FIXAUTH-11"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/orders.spec.ts",
+          "executable": "creates reviews and completes",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "signs in independently",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-12",
+      "title": "Verify current dynamic permissions after credential authentication",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-12"],
+      "acceptanceCriteria": ["FIXAUTH-12"],
+      "businessUseCases": ["UC-006", "UC-007"],
+      "technicalEntries": ["session-authentication", "dynamic-authorization"],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "manages and immediately",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "provisions activates",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-13",
+      "title": "Verify customer ownership isolation",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-13"],
+      "acceptanceCriteria": ["FIXAUTH-13"],
+      "businessUseCases": ["UC-006", "UC-007"],
+      "technicalEntries": ["session-authentication", "dynamic-authorization"],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "signs in independently",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/orders.spec.ts",
+          "executable": "creates reviews and completes",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-14",
+      "title": "Verify seller resource and allocation restrictions",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-14"],
+      "acceptanceCriteria": ["FIXAUTH-14"],
+      "businessUseCases": ["UC-006", "UC-007"],
+      "technicalEntries": ["session-authentication", "dynamic-authorization"],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/orders.spec.ts",
+          "executable": "creates reviews and completes",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "rechecks live allocation",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-15",
+      "title": "Verify administrative and Super Admin restrictions",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-15"],
+      "acceptanceCriteria": ["FIXAUTH-15"],
+      "businessUseCases": ["UC-006", "UC-007"],
+      "technicalEntries": ["session-authentication", "dynamic-authorization"],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "separates regular admin",
+          "level": "browser"
+        },
+        {
+          "path": "tests/integration/dynamic-authorization.test.ts",
+          "executable": "protects the active staff",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-16",
+      "title": "Verify immediate permission revocation during an existing session",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-16"],
+      "acceptanceCriteria": ["FIXAUTH-16"],
+      "businessUseCases": ["UC-006", "UC-007"],
+      "technicalEntries": ["session-authentication", "dynamic-authorization"],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/dynamic-authorization.spec.ts",
+          "executable": "manages and immediately",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/account-provisioning.spec.ts",
+          "executable": "provisions activates",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-17",
+      "title": "Verify manual login UI without direct identity-selection shortcuts",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-17"],
+      "acceptanceCriteria": ["FIXAUTH-17"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "signs in independently",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-18",
+      "title": "Verify removal or denial of browser-accessible credential bypass endpoints",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-18"],
+      "acceptanceCriteria": ["FIXAUTH-18"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/staff-development.spec.ts",
+          "executable": "rejects the removed selector",
+          "level": "browser"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-19",
+      "title": "Verify local credential initialization and reset behavior",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-19"],
+      "acceptanceCriteria": ["FIXAUTH-19"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/integration/synthetic-authentication.test.ts",
+          "executable": "resets only the selected profile",
+          "level": "integration"
+        }
+      ]
+    },
+    {
+      "id": "FIXAUTH-20",
+      "title": "Verify production denial of synthetic credentials, fixtures and development authentication",
+      "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "FIXAUTH-20"],
+      "acceptanceCriteria": ["FIXAUTH-20"],
+      "businessUseCases": ["UC-006"],
+      "technicalEntries": [
+        "account-classification",
+        "staff-authentication",
+        "session-authentication"
+      ],
+      "category": "Synthetic credential authentication",
+      "criticality": "security",
+      "tests": [
+        {
+          "path": "tests/e2e/authentication.spec.ts",
+          "executable": "rejects unsafe",
+          "level": "browser"
+        },
+        {
+          "path": "tests/e2e/foundation.spec.ts",
+          "executable": "closes staff access",
+          "level": "browser"
+        },
+        {
+          "path": "tests/unit/local-authentication-gates.test.ts",
+          "executable": "denies the provider and protected identity",
+          "level": "unit"
+        }
+      ],
+      "check": "build"
+    }
+  ],
+  "findings": [
+    {
+      "finding": "Withdrawing a pending synthetic invitation could leave the account eligible for reactivation without a first password.",
+      "correction": "Reactivation requires a verified mobile and an existing password hash for every account.",
+      "evidence": "QA-062"
+    },
+    {
+      "finding": "The expanded directory moved new accounts beyond the first grid page and exposed a browser test timing assumption.",
+      "correction": "Wait for the hydrated account grid, then locate the provisioned account using server-paged search.",
+      "evidence": "QA-071"
+    },
+    {
+      "finding": "The initial standalone trace included ignored local order runtime files.",
+      "correction": "Exclude private local and runtime data and identity fixtures from production traces. Inspect the built standalone files and client assets with the local inventory present.",
+      "evidence": "FIXAUTH-20"
+    },
+    {
+      "finding": "Publishing a JSON order snapshot could replace an unexpected regular file on Windows.",
+      "correction": "Reject a non-directory destination and clean the staged snapshot while preserving the original file.",
+      "evidence": "QA-079"
+    },
+    {
+      "finding": "Authorization form submission could occur before hydration and miss the confirmation dialog.",
+      "correction": "Require hydration before allowing definition and assignment submissions.",
+      "evidence": "QA-068"
+    }
+  ]
+}

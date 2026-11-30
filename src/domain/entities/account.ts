@@ -4,6 +4,16 @@ export enum AccountType {
   CUSTOMER = "CUSTOMER",
 }
 
+/** Persisted account lifecycle state. Authentication projects isActive from ACTIVE. */
+export enum AccountStatus {
+  PENDING_ACTIVATION = "PENDING_ACTIVATION",
+  ACTIVE = "ACTIVE",
+  INACTIVE = "INACTIVE",
+}
+
+/** Protected default role for verified customer accounts. */
+export const defaultCustomerRoleCode = "Customer";
+
 /** A protected system reference. Its ID is used in foreign keys and its code in policy. */
 export interface AccountTypeReference {
   readonly id: number;
@@ -24,6 +34,14 @@ export interface User {
   readonly isSuperAdmin: boolean;
   readonly isActive: boolean;
 }
+
+/** Current account directory record. Roles and activity are projected for the legacy User contract. */
+export type DirectoryAccount = Omit<User, "roleIds" | "isActive"> & {
+  readonly status: AccountStatus;
+  readonly origin: "fixture" | "provisioned";
+  /** Verification recorded on the first successful registration or activation. */
+  readonly verifiedMobileAt?: number;
+};
 
 /** Assignable role bound to a single account classification by its reference ID. */
 export interface Role {

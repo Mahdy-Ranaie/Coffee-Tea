@@ -8,6 +8,10 @@ All 46 approved local tasks are complete. The current inventory has 5 of 33 busi
 
 Implementation started from `develop` at `ff79745`. The authentication implementation from `4da4144` passed its pull request checks and merged in PR #6. [Authentication prerequisite](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/6)
 
+UC-007 passed CI and merged in [PR #7](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/7). UC-005 registers independent account administration actions and shares transaction-level flag and delegated role protections. [Account provisioning](UC-005-account-provisioning.md)
+
+FIXAUTH exercises these permissions after ordinary credential sign-in. QA-001 adds integrated provisioning, permission revocation in active sessions and independent Admin and Super Admin checks. [Current QA-001 evidence](../TEST-STATUS.md)
+
 ## B. Approved task execution
 
 | Task    | Status    | Evidence or remaining work                                                                                                                           |

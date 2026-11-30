@@ -9,7 +9,7 @@ import type {
   AuthorizationSnapshot,
   IAuthorizationReader,
 } from "@/application/interfaces/authorization-repository";
-import type { AccountType } from "@/domain/entities/account";
+import { AccountStatus, type AccountType } from "@/domain/entities/account";
 import type { GridPage } from "@/types/data-grid";
 import {
   authorizationActions,
@@ -84,11 +84,11 @@ function project(
     case "permissions":
       return permissions.map((permission) => ({ ...permission }));
     case "accounts":
-      return accounts.map(({ id, name, isActive, accountTypeId, isSuperAdmin }) => ({
+      return accounts.map(({ id, name, status, accountTypeId, isSuperAdmin }) => ({
         id,
         code: String(id),
         label: name,
-        isActive,
+        isActive: status === AccountStatus.ACTIVE,
         classification: types.get(accountTypeId),
         isSuperAdmin,
       }));
@@ -107,7 +107,8 @@ function project(
             code: role.code,
             label: account.name,
             classification: types.get(account.accountTypeId),
-            isActive: revokedAt === null && role.isActive && account.isActive,
+            isActive:
+              revokedAt === null && role.isActive && account.status === AccountStatus.ACTIVE,
           },
         ];
       });

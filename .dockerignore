@@ -5,6 +5,7 @@
 node_modules
 .env*
 data/runtime
+data/local
 coverage
 playwright-report
 test-results

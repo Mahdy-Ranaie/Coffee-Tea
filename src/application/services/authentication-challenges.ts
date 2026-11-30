@@ -8,6 +8,7 @@ import type {
 import type {
   IAuthenticationRepository,
   IAuthenticationTransaction,
+  AuthenticationOtpPurpose,
   OtpChallenge,
   OtpPurpose,
 } from "@/application/interfaces/session-repository";
@@ -17,7 +18,15 @@ import { authenticationRateKey, chargeAuthenticationRate } from "./authenticatio
 const limited = { ok: false, code: "RATE_LIMITED" } as const;
 const invalid = { ok: false, code: "INVALID_CREDENTIALS" } as const;
 
-/** Issues bound challenges and consumes verified login or recovery codes once. */
+/** An eligible workflow subject bound into the challenge and its verifier. */
+export type ChallengeBinding = { accountId?: number; invitationRevision?: number };
+
+/** Internal issue result passed to the trusted delivery adapter after successful publication. */
+export type IssuedChallenge =
+  | { ok: false; code: "RATE_LIMITED" }
+  | { ok: true; challenge: OtpChallenge; code: string; deliver: boolean };
+
+/** Issues and verifies bound authentication and provisioning challenges with shared limits. */
 export class AuthenticationChallenges {
   constructor(
     private readonly repository: IAuthenticationRepository,
@@ -29,57 +38,76 @@ export class AuthenticationChallenges {
   ) {}
 
   /** Issues an opaque challenge for every valid mobile, with delivery limited to eligible accounts. */
-  async request(input: string, purpose: OtpPurpose, source: string) {
+  async request(input: string, purpose: AuthenticationOtpPurpose, source: string) {
     const parsed = authenticationMobileSchema.safeParse(input);
     if (!parsed.success) return invalid;
     const mobile = parsed.data;
-    const issued = await this.repository.execute(this.clock(), async (tx) => {
-      const at = this.clock();
-      const sourceKey = authenticationRateKey(this.secrets, "otp-issue-source", source);
-      const mobileKey = authenticationRateKey(this.secrets, "otp-issue-mobile", mobile);
-      const previous = await tx.challenge(mobile, purpose);
-      if (
-        !(await chargeAuthenticationRate(
-          tx,
-          sourceKey,
-          at,
-          this.policy.throttleMs,
-          this.policy.sourceOtpRequests,
-        )) ||
-        (previous && previous.issuedAt + this.policy.resendMs > at) ||
-        !(await chargeAuthenticationRate(
-          tx,
-          mobileKey,
-          at,
-          this.policy.throttleMs,
-          this.policy.mobileOtpRequests,
-        ))
-      ) {
-        await tx.audit({ kind: "otp.issue", result: "limited", at });
-        return limited;
-      }
-      const account = await this.accounts.byMobile(mobile);
-      const code = this.secrets.otp(this.policy.otpDigits);
-      const id = this.secrets.opaqueToken();
-      const expiresAt = at + this.policy.otpMs;
-      const challenge = {
-        id,
-        mobile,
-        purpose,
-        accountId: account?.id,
-        issuedAt: at,
-        expiresAt,
-        attempts: 0,
-        consumed: false,
-        digest: this.secrets.otpDigest([purpose, id, mobile, code]),
-      };
-      await tx.saveChallenge(challenge);
-      await tx.audit({ kind: "otp.issue", result: "success", accountId: account?.id, at });
-      return { ok: true, challenge, code } as const;
-    });
+    const issued = await this.repository.execute(this.clock(), (tx) =>
+      this.issue(tx, mobile, purpose, source, async () => {
+        const account = await this.accounts.byMobile(mobile);
+        return account ? { accountId: account.id } : undefined;
+      }),
+    );
+    return this.deliver(issued);
+  }
+
+  /** Issues a challenge inside the caller's transaction, including a generic undeliverable challenge. */
+  async issue(
+    tx: IAuthenticationTransaction,
+    mobile: string,
+    purpose: OtpPurpose,
+    source: string,
+    eligible: () => Promise<ChallengeBinding | undefined>,
+  ): Promise<IssuedChallenge> {
+    const at = this.clock();
+    const sourceKey = authenticationRateKey(this.secrets, "otp-issue-source", source);
+    const mobileKey = authenticationRateKey(this.secrets, "otp-issue-mobile", mobile);
+    const previous = await tx.challenge(mobile, purpose);
+    if (
+      !(await chargeAuthenticationRate(
+        tx,
+        sourceKey,
+        at,
+        this.policy.throttleMs,
+        this.policy.sourceOtpRequests,
+      )) ||
+      (previous && previous.issuedAt + this.policy.resendMs > at) ||
+      !(await chargeAuthenticationRate(
+        tx,
+        mobileKey,
+        at,
+        this.policy.throttleMs,
+        this.policy.mobileOtpRequests,
+      ))
+    ) {
+      await tx.audit({ kind: "otp.issue", result: "limited", at });
+      return limited;
+    }
+    const binding = await eligible();
+    const code = this.secrets.otp(this.policy.otpDigits);
+    const challenge = {
+      id: this.secrets.opaqueToken(),
+      mobile,
+      purpose,
+      accountId: binding?.accountId,
+      invitationRevision: binding?.invitationRevision,
+      issuedAt: at,
+      expiresAt: at + this.policy.otpMs,
+      attempts: 0,
+      consumed: false,
+      digest: "",
+    };
+    challenge.digest = this.digest(challenge, code);
+    await tx.saveChallenge(challenge);
+    await tx.audit({ kind: "otp.issue", result: "success", accountId: binding?.accountId, at });
+    return { ok: true, challenge, code, deliver: binding !== undefined };
+  }
+
+  /** Delivers only after challenge publication and returns the public-safe challenge metadata. */
+  async deliver(issued: IssuedChallenge) {
     if (!issued.ok) return issued;
-    const { id, expiresAt, accountId } = issued.challenge;
-    if (accountId !== undefined) {
+    const { id, mobile, purpose, expiresAt, accountId } = issued.challenge;
+    if (issued.deliver) {
       try {
         await this.delivery.send({ id, mobile, purpose, code: issued.code, expiresAt });
       } catch {
@@ -101,11 +129,32 @@ export class AuthenticationChallenges {
   async verify(
     tx: IAuthenticationTransaction,
     input: OtpLoginInput,
-    purpose: OtpPurpose,
+    purpose: AuthenticationOtpPurpose,
     context: AuthenticationContext,
   ) {
+    const result = await this.verifyBound(tx, input, purpose, context, async () => {
+      const account = await this.accounts.byMobile(input.mobile);
+      return account ? { accountId: account.id, account } : undefined;
+    });
+    return result.ok
+      ? ({
+          ok: true,
+          account: result.binding.account,
+          expiresAt: result.expiresAt,
+        } as const)
+      : result;
+  }
+
+  /** Consumes one current challenge only if its browser, purpose and subject still match. */
+  async verifyBound<Binding extends ChallengeBinding>(
+    tx: IAuthenticationTransaction,
+    input: OtpLoginInput,
+    purpose: OtpPurpose,
+    context: AuthenticationContext,
+    eligible: () => Promise<Binding | undefined>,
+  ) {
     const at = this.clock();
-    const kind = purpose === "login" ? "otp.verify" : "recovery.verify";
+    const kind = purpose === "login" ? "otp.verify" : (`${purpose}.verify` as const);
     const sourceKey = authenticationRateKey(this.secrets, "otp-verify-source", context.source);
     if (
       !(await chargeAuthenticationRate(
@@ -127,13 +176,15 @@ export class AuthenticationChallenges {
     }
 
     const attempts = challenge.attempts + 1;
-    const digest = this.secrets.otpDigest([purpose, challenge.id, input.mobile, input.otp]);
-    const correct = this.secrets.matchesDigest(digest, challenge.digest);
-    const account = correct ? await this.accounts.byMobile(input.mobile) : undefined;
+    const correct = this.secrets.matchesDigest(this.digest(challenge, input.otp), challenge.digest);
+    const binding = correct ? await eligible() : undefined;
     const verified =
-      account && account.id === challenge.accountId && challenge.expiresAt > this.clock();
+      binding &&
+      binding.accountId === challenge.accountId &&
+      binding.invitationRevision === challenge.invitationRevision &&
+      challenge.expiresAt > this.clock();
     await tx.saveChallenge({ ...challenge, attempts, consumed: Boolean(verified) });
-    if (!verified || !account) {
+    if (!verified || !binding) {
       await tx.audit({
         kind,
         result: "failed",
@@ -143,8 +194,20 @@ export class AuthenticationChallenges {
       });
       return invalid;
     }
-    await tx.audit({ kind, result: "success", accountId: account.id, at });
-    return { ok: true, account, expiresAt: challenge.expiresAt } as const;
+    await tx.audit({ kind, result: "success", accountId: binding.accountId, at });
+    return { ok: true, binding, expiresAt: challenge.expiresAt } as const;
+  }
+
+  /** Includes the invitation revision and account, where present, in the keyed verifier. */
+  private digest(challenge: OtpChallenge, code: string) {
+    return this.secrets.otpDigest([
+      challenge.purpose,
+      challenge.id,
+      challenge.mobile,
+      code,
+      String(challenge.accountId ?? ""),
+      String(challenge.invitationRevision ?? ""),
+    ]);
   }
 
   /** Distinguishes expired, superseded and exhausted challenges for protected audit only. */

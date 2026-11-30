@@ -6,6 +6,8 @@ const english = {
   recoveryMode: "Recover access",
   mobile: "Mobile number",
   password: "Password",
+  showPassword: "Show password",
+  hidePassword: "Hide password",
   code: "Six-digit code",
   newPassword: "New password",
   passwordHint: "Use at least 12 characters.",
@@ -38,6 +40,8 @@ export type AuthenticationMessages = Record<keyof typeof english, string>;
 const translations: Record<Locale, AuthenticationMessages> = {
   en: english,
   fa: {
+    showPassword: "نمایش گذرواژه",
+    hidePassword: "پنهان کردن گذرواژه",
     passwordMode: "گذرواژه",
     otpMode: "رمز یک‌بارمصرف",
     recoveryMode: "بازیابی دسترسی",
@@ -69,6 +73,8 @@ const translations: Record<Locale, AuthenticationMessages> = {
     renewing: "در حال بررسی نشست…",
   },
   ar: {
+    showPassword: "إظهار كلمة المرور",
+    hidePassword: "إخفاء كلمة المرور",
     passwordMode: "كلمة المرور",
     otpMode: "رمز لمرة واحدة",
     recoveryMode: "استعادة الوصول",

@@ -7,6 +7,7 @@ export const authorizationSections = {
   assignments: "assignment.list",
   actions: "action.list",
   audit: "audit.list",
+  accounts: "account.list",
 } as const satisfies Record<string, AuthorizationAction>;
 
 /** Implemented authorization administration subpage. */

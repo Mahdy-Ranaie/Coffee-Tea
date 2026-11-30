@@ -32,7 +32,11 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     ".next/playwright/types/**/*.ts",
-    ".next/playwright/dev/types/**/*.ts"
+    ".next/playwright/dev/types/**/*.ts",
+    ".next/qa-production/types/**/*.ts",
+    ".next/qa-production/dev/types/**/*.ts",
+    ".next/qa-development/types/**/*.ts",
+    ".next/qa-development/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

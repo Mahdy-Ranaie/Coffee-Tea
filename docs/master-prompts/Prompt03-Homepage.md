@@ -1,6 +1,6 @@
 # Prompt03 — Homepage and application layouts
 
-Product Flow | Specification v0.0.1 | 2026-11-28 | Proposed baseline for owner review
+Product Flow | Specification v0.0.2 | 2026-11-30 | Credential-based development authentication
 
 ## 1. Initial experience
 
@@ -26,7 +26,7 @@ Use reusable confirmation and form standards in Prompt02 and Prompt05. On mutati
 
 ## 6. Foundation route status
 
-The public catalog is browsable with public selling prices. In enabled loopback development the sign-in route offers explicit identity selection and switching. Customer sessions open their own dashboard with a read-only profile and recent visible order and invoice summaries. Staff sessions open the staff dashboard with role-gated actions. Production denies temporary sessions while live sign-in remains pending.
+The public catalog is browsable with public selling prices. In enabled loopback development the sign-in route accepts manually entered mobile numbers and passwords or verified one-time codes. It also links to recovery, registration and activation. The sign-in form starts with empty credentials and exposes no identity or role selector. Customer sessions open their own dashboard with a read-only profile and recent visible order and invoice summaries. Staff sessions open the staff dashboard with role-gated actions. Switching accounts requires a credential sign-in. Production denies synthetic sessions while live sign-in remains pending.
 
 Seller orders use `/staff/orders`, `/staff/orders/create`, `/staff/orders/[id]` and `/staff/orders/[id]/edit`. The dashboard links its own status counts to the corresponding list filter. Administrators use `/staff/admin/orders` to find drafts and manage transitions within their permissions. Final invoice snapshots are downloadable as JSON in the local workflow. PDF and secure review links are deferred.
 

@@ -16,7 +16,7 @@ The order service checks individual transition grants, draft ownership, seller s
 
 ## Administration and audit
 
-The protected Super Admin flag belongs to active staff accounts. A current Super Admin bypasses ordinary grants after the account, action and mapping checks. Specialized resource and workflow rules still apply. The flag operation requires the current flag, targets active staff and serializes the last-active-Super-Admin check with the write. Future account provisioning, deactivation and reclassification must use the same invariant and account transaction.
+The protected Super Admin flag belongs to active staff accounts. A current Super Admin bypasses ordinary grants after the account, action and mapping checks. Specialized resource and workflow rules still apply. The flag operation requires the current flag, targets active staff and serializes the last-active-Super-Admin check with the write. UC-005 shares the invariant and serialization boundary. Remove the flag through the protected UC-007 operation before deactivating a flagged account. [Account provisioning](ACCOUNT-PROVISIONING.md)
 
 Delegated administrators operate within their effective grant scope. The service rejects changes to their own account or attached roles and grants they lack. Only Super Admin can delegate grant administration or change the grants of another grant administrator. This closes indirect paths through a second delegator. Role-level operations account for every holder. Stable codes, account classifications and protected action mappings are immutable from settings. Deactivation and revocation retain historical references.
 

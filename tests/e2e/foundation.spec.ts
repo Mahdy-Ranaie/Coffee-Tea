@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./qa-test";
+import { type Page } from "@playwright/test";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 async function openEnglishDemo(page: Page) {

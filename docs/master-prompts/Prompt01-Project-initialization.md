@@ -1,6 +1,6 @@
 # Prompt01 — Project initialization
 
-Product Flow | Specification v0.0.3 | 2026-11-30 | Dynamic authorization policy amendment
+Product Flow | Specification v0.0.5 | 2026-11-30 | Credential-based development authentication
 
 ## 1. Purpose and scope
 
@@ -22,13 +22,19 @@ UC-007 evaluates current authorization for every protected operation. Scope any 
 
 During the database freeze, use transactional process memory for development RBAC, preserve the existing fixture account IDs, and retain authorization audit for the process lifetime. Existing Admin-only accounts require explicit delegation for seller-order creation. Seller allocation and stock rules apply to each authorized creator. Production authorization requires approved persistence and verification.
 
+UC-005 allows customer self-registration after verified mobile ownership and first-password configuration. Assign the protected Customer role and activate the verified registration in the same transaction. Staff and staff-assisted customer provisioning require separate current grants. Staff provisioning selects compatible authorized roles explicitly. Provisioned accounts stay pending until the intended recipient verifies the mobile and sets a first password. Require normal sign-in after registration or activation. Enforce normalized mobile uniqueness across active, pending and inactive accounts of both classifications.
+
+Keep registration and activation OTPs separate from sign-in and recovery. Use the existing attempt, resend and expiry policies. Registration and activation grants last 10 minutes and are single-use. Provisioning invitations last 24 hours, independently of session lifetime. OTP resend preserves the invitation deadline and authorized renewal replaces an expired invitation. Account removal uses deactivation with full session and workflow-proof revocation and preserved history. Keep mobile and classification changes outside ordinary account administration. Preserve the existing Super Admin authority and invariant. Use shared transactional development memory across the account, credential, grant, customer-link and audit writes.
+
+Create the minimum valid customer record when the mobile is unclaimed. Existing customer history requires an authorized reviewed association and mobile verification. Keep broader customer profile workflows in UC-015.
+
 Use asymmetric RS256 access tokens. Keep the RSA private signing key in server-side secrets and select trusted local public verification keys by protected-header `kid`. During rotation retain prior public keys through their token validity window. Verify signature, algorithm, issuer, audience, expiry and required typed claims, including subject, session and token identifiers. Keep confidential data and permission grants out of token claims. For each protected operation, resolve the verified session, current account and applicable authorization independently.
 
 Refresh tokens are high-entropy opaque values. Persist only hashes alongside server-side session metadata after database integration is approved. Rotate on refresh and enforce expiry, replay detection, revocation and termination. Milestone 01 provides isolated token primitives and login contracts. Milestone 03 implements both login workflows, session persistence and RBAC.
 
 UC-006 uses 15-minute access tokens and an absolute 24-hour refresh-session limit. Rotation preserves the original deadline. Allow independent concurrent sessions. Revoke the affected session on refresh replay and all account sessions after password reset. Password recovery grants are single-use and require a subsequent sign-in after reset. New passwords require at least 12 characters. Five failed password attempts trigger a fixed 15-minute initial throttle, with additional request-source controls. OTPs are six digits, expire after five minutes, allow resend after 60 seconds and permit at most five verification attempts per challenge. Use a keyed verifier bound to the intended mobile, purpose and opaque challenge identifier. Record redacted security events.
 
-Loopback development may use explicitly selected synthetic customer and staff identities in independent browser sessions when development mode and DEV_AUTH_ENABLED=true are active. The credential workflow also requires explicit DEV_CREDENTIAL_AUTH_ENABLED=true. Resolve current account classification, roles and ownership server-side. Changing application areas preserves the identity. Credential sign-in, recovery and sessions use replaceable synthetic adapters during the database freeze. Production authentication requires approved persistent adapters and a production SMS provider.
+Loopback development requires normal password or OTP authentication for synthetic customer and staff accounts. Enable both DEV_AUTH_ENABLED=true and DEV_CREDENTIAL_AUTH_ENABLED=true in development. Keep validated fixture identities and Argon2id hashes on the server and generate a separate private owner-readable JSON inventory outside Git and deployment artifacts. Keep account IDs and business relationships stable. Pending accounts have no initial credentials and inactive accounts cannot authenticate. Resolve current classification, roles and ownership server-side. Independent browser contexts have independent sessions. Changing application areas preserves identity. Credential sign-in, recovery and sessions use replaceable synthetic adapters during the database freeze. Production authentication requires approved persistent adapters and a production SMS provider.
 
 ## 4. Products, pricing and inventory
 

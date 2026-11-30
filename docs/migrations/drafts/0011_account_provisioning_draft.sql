@@ -1,0 +1,29 @@
+-- Product Flow UC-005 account provisioning design draft
+-- Purpose: persist verified signup, invitation and activation, account lifecycle and audited ownership.
+-- Dependencies: 0008 protected account types, 0009 sessions and credentials, 0010 dynamic RBAC.
+-- Requires separate owner approval of the final schema design and migration execution.
+--
+-- Preserve account, customer, role, association and order IDs. Backfill a single lifecycle state
+-- (pending activation, active, inactive) and verified-mobile metadata. Use a globally unique
+-- normalized E.164 mobile across account classifications and lifecycle states. Review legacy
+-- normalized duplicates before enforcing their unique constraint. Preserve history on deactivation.
+-- Require compatible active roles and a stable referenced customer ID for eligible customer
+-- accounts. Enforce one authorized account owner per linked customer record.
+--
+-- Add invitation revisions with authorizing actor, UTC issue and expiry timestamps and current
+-- state. Use challenge purpose, browser binding, normalized mobile, recipient ID and invitation
+-- revision to separate registration, activation, sign-in and recovery. Store only keyed OTP
+-- verifiers and hashes of high-entropy single-use grants. Invite renewal preserves audit and
+-- invalidates proofs for the superseded revision. Plan TTL indexes and cleanup.
+--
+-- Insert the account, customer record/link, credential hash, role relationships, grant
+-- consumption and success audit in one Prisma transaction. Lock the normalized mobile and
+-- association keys or enforce unique keys and retry conflicts. Recheck current eligibility,
+-- invite issuer authority, role links and proof binding before publication.
+--
+-- Serialize deactivation and flag changes under the UC-007 protected invariant. Revoke
+-- all credential sessions and outstanding recovery/onboarding proofs in the same transaction.
+-- Audit the verified actor or public workflow, fixed action, target and safe status metadata.
+-- Keep SMS delivery outside the write transaction and verify the approved provider and retry policy.
+--
+-- This draft is descriptive and contains no executable SQL.

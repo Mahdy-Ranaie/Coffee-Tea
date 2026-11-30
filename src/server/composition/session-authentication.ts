@@ -12,7 +12,12 @@ import { normalizeAuthenticationMobile } from "@/application/validation/authenti
 import { createAuthenticationSecrets } from "@/infrastructure/authentication/authentication-secrets";
 import { loadJoseJwtTokenService } from "@/infrastructure/authentication/jwt/jose-jwt-token-service";
 import { createLocalOtpMailbox } from "@/infrastructure/authentication/local-otp-mailbox";
-import { MemoryAuthenticationRepository } from "@/infrastructure/authentication/memory-authentication-repository";
+import { loadSyntheticCredentialHashes } from "@/infrastructure/authentication/synthetic-credentials";
+import { AccountProvisioning } from "@/application/services/account-provisioning";
+import { ProvisioningVerification } from "@/application/services/provisioning-verification";
+import { ProvisioningAdministration } from "@/application/services/provisioning-administration";
+import { ProvisioningQueries } from "@/application/services/provisioning-queries";
+import { provisioningGrid } from "@/infrastructure/persistence/repositories/in-memory/provisioning-grid";
 import {
   allowsDevelopmentAuthentication,
   authenticationPolicy,
@@ -20,6 +25,8 @@ import {
 } from "@/server/config/authentication";
 import { readJwtConfiguration } from "@/server/config/jwt";
 import { readCurrentAccounts } from "./accounts";
+import { getAuthorizationRuntime } from "./authorization";
+import { provisioningPolicy } from "@/server/config/provisioning";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
@@ -75,12 +82,30 @@ async function assembleLocalAuthentication() {
   };
   const policy = authenticationPolicy;
   const mailbox = localMailboxName.parse(process.env.DEV_AUTH_MAILBOX);
-  const repository = new MemoryAuthenticationRepository(policy.auditLimit);
+  const runtime = await getAuthorizationRuntime();
+  if (!runtime) throw new Error("Current account directory is unavailable.");
+  const {
+    repository: directoryStore,
+    directory,
+    service: authorization,
+    fixtureAccounts,
+  } = runtime;
+  const repository = directoryStore.authentication;
   const secrets = createAuthenticationSecrets(randomBytes(32));
-  const [jwt, dummyHash] = await Promise.all([
+  const [jwt, dummyHash, hashes] = await Promise.all([
     localTokenService(),
     secrets.hashPassword(secrets.opaqueToken()),
+    loadSyntheticCredentialHashes(
+      join(process.cwd(), "data", "local"),
+      process.env.DEV_AUTH_FIXTURE_PROFILE,
+      fixtureAccounts,
+    ),
   ]);
+  await repository.execute(Date.now(), async (tx) => {
+    for (const [id, hash] of hashes) {
+      if (!(await tx.passwordHash(id))) await tx.setPasswordHash(id, hash);
+    }
+  });
   const delivery = createLocalOtpMailbox(
     join(process.cwd(), "data", "runtime", "auth-otp", mailbox),
   );
@@ -103,17 +128,54 @@ async function assembleLocalAuthentication() {
     dummyHash,
     Date.now,
   );
-  return { sessions, challenges, credentials };
+  return {
+    sessions,
+    challenges,
+    credentials,
+    verification: new ProvisioningVerification(
+      directoryStore,
+      challenges,
+      secrets,
+      directory,
+      authorization,
+      provisioningPolicy,
+      Date.now,
+    ),
+    provisioning: new AccountProvisioning(
+      directoryStore,
+      directory,
+      authorization,
+      secrets,
+      Date.now,
+    ),
+    provisioningAdmin: new ProvisioningAdministration(
+      directoryStore,
+      authorization,
+      directory,
+      provisioningPolicy,
+      Date.now,
+    ),
+    provisioningQueries: new ProvisioningQueries(
+      directoryStore,
+      authorization,
+      runtime.types,
+      provisioningGrid,
+      Date.now,
+    ),
+  };
 }
 
 /** Resolves the credential runtime only when both local authentication flags permit the request. */
 export async function getCredentialAuthentication(host: string | null) {
   if (!allowsDevelopmentAuthentication(host) || process.env.DEV_CREDENTIAL_AUTH_ENABLED !== "true")
     return null;
+  const initialization = (processState.productFlowCredentialAuthentication ??=
+    assembleLocalAuthentication());
   try {
-    return await (processState.productFlowCredentialAuthentication ??=
-      assembleLocalAuthentication());
+    return await initialization;
   } catch {
+    if (processState.productFlowCredentialAuthentication === initialization)
+      processState.productFlowCredentialAuthentication = undefined;
     return null;
   }
 }

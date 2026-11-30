@@ -1,0 +1,47 @@
+import { notFound } from "next/navigation";
+import { isAuthorizationError } from "@/application/services/authorization-service";
+import {
+  accountIdSchema,
+  provisioningAdminSchemas,
+  type ProvisioningAdminAction,
+} from "@/application/validation/provisioning";
+import { AccountType } from "@/domain/entities/account";
+import { AccountDetailForm } from "@/features/provisioning/admin-forms";
+import { requireStaffPageIdentity } from "@/server/authorization/staff";
+import { getPreferences } from "@/server/composition/preferences";
+import { getShopTimeZone } from "@/server/config/shop";
+import { requireProvisioningRuntime } from "@/server/provisioning/pages";
+
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Loads the current limited account projection only after independent detail authorization. */
+export default async function AccountDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const id = accountIdSchema.safeParse((await params).id);
+  if (!id.success) notFound();
+  const [identity, { locale }, { provisioningQueries }] = await Promise.all([
+    requireStaffPageIdentity("account.detail"),
+    getPreferences(),
+    requireProvisioningRuntime(),
+  ]);
+  const account = await provisioningQueries.detail(identity, id.data).catch((error: unknown) => {
+    if (isAuthorizationError(error) && (error.code === "NOT_FOUND" || error.code === "FORBIDDEN"))
+      notFound();
+    throw error;
+  });
+  const actions = (Object.keys(provisioningAdminSchemas) as ProvisioningAdminAction[]).filter(
+    (action) => identity.actions.has(action),
+  );
+  const invitationAction =
+    account.classification === AccountType.STAFF
+      ? "account.provisionStaff"
+      : "account.provisionCustomer";
+  const renewable = Boolean(account.invitationExpired && identity.actions.has(invitationAction));
+  return (
+    <AccountDetailForm
+      account={account}
+      locale={locale}
+      timeZone={getShopTimeZone()}
+      actions={actions}
+      renewable={renewable}
+    />
+  );
+}

@@ -102,7 +102,7 @@
     {
       "id": "UC-005",
       "title": "Register customer accounts and provision staff accounts",
-      "description": "Support customer registration and authorized staff account creation.",
+      "description": "Verify customer signup and invited account activation. Provision compatible staff and customer accounts and administer limited lifecycle and identity metadata.",
       "module": "Identity and access",
       "milestone": "03",
       "actors": ["Customer", "Authorized administrator"],
@@ -111,17 +111,28 @@
         "prompt03": [2]
       },
       "status": {
-        "implementation": "PLANNED",
-        "persistence": "DEFERRED",
-        "verification": "NO_EVIDENCE"
+        "implementation": "PARTIAL",
+        "persistence": "SYNTHETIC_JSON_AND_MEMORY",
+        "verification": "LOCAL_CHECKS_RECORDED"
       },
       "priority": "P1",
       "dependencies": ["UC-006", "UC-007"],
-      "implementations": [],
-      "remainingWork": [
-        "Implement registration and provisioning with account classification, role assignment and audit."
+      "implementations": [
+        "account-provisioning",
+        "session-authentication",
+        "dynamic-authorization",
+        "account-classification"
       ],
-      "blockers": []
+      "remainingWork": [
+        "Approve and implement durable SQL Server onboarding, mobile uniqueness, customer link, credential and audit transactions.",
+        "Integrate approved production SMS and verify onboarding, account lifecycle, authorization and concurrency in the deployment environment."
+      ],
+      "blockers": [
+        "Production completion requires owner-approved SQL Server design and execution and verified production authentication and SMS dependencies."
+      ],
+      "documents": ["docs/use-cases/UC-005-account-provisioning.md", "docs/TEST-STATUS.md"],
+      "persistenceDetails": "Original identities and customers load from JSON. Onboarding, credential and session state, customer links, assignments and audit share transactional process memory.",
+      "verificationEvidence": "All 48 approved development tasks completed. Passed 143 unit and integration tests and 23 browser tests, including verified signup, activation, session revocation and production denial. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md."
     },
     {
       "id": "UC-006",
@@ -153,9 +164,9 @@
       "blockers": [
         "Owner approval of the SMS provider and the database design and execution are required for live completion."
       ],
-      "verificationEvidence": "Verified the local credential, OTP, recovery and session lifecycle with 12 scoped integration tests, the existing JWT/classification tests and three new browser tests. Production persistence and SMS are outstanding.",
-      "persistenceDetails": "Existing identity and account type rows load from JSON. Current grant and flag state shares the UC-007 process store. Password hashes, challenges, recovery grants, sessions and authentication audit use a separate memory adapter.",
-      "documents": ["docs/use-cases/UC-006-authentication.md"]
+      "verificationEvidence": "Verified the local credential, OTP, recovery and session lifecycle with 12 scoped integration tests, the existing JWT/classification tests and three new browser tests. Production persistence and SMS are outstanding. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
+      "persistenceDetails": "Original accounts load from JSON. UC-005 shares the process-memory account, credential, challenge, session and authorization transaction.",
+      "documents": ["docs/use-cases/UC-006-authentication.md", "docs/TEST-STATUS.md"]
     },
     {
       "id": "UC-007",
@@ -191,9 +202,9 @@
       "blockers": [
         "Production implementation requires explicit owner approval of the database design and execution and the live UC-006 identity dependencies."
       ],
-      "verificationEvidence": "All 46 approved local tasks were verified. 11 new unit and integration tests and two new browser tests cover current grants, delegation, flag protection, audited assignments, settings and revocation. SQL Server and production integrations remain pending.",
-      "persistenceDetails": "JSON seeds retain existing account and role IDs. Definitions, relationships, current grants, mappings and audit use transactional process memory.",
-      "documents": ["docs/use-cases/UC-007-dynamic-rbac.md"]
+      "verificationEvidence": "All 46 approved local tasks were verified. 11 new unit and integration tests and two new browser tests cover current grants, delegation, flag protection, audited assignments, settings and revocation. SQL Server and production integrations remain pending. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
+      "persistenceDetails": "JSON seeds retain account and role IDs. Current grants, mappings and audit share the account provisioning and authentication process-memory publication boundary.",
+      "documents": ["docs/use-cases/UC-007-dynamic-rbac.md", "docs/TEST-STATUS.md"]
     },
     {
       "id": "UC-008",
@@ -391,7 +402,8 @@
       "dependencies": ["UC-007"],
       "implementations": ["public-customer-experience", "seller-orders"],
       "remainingWork": [
-        "Implement authorized profile changes, duplicate merge with history and soft deletion. Existing workflows consume customer fixtures."
+        "Implement authorized profile changes, duplicate merge with history and soft deletion. Existing workflows consume customer fixtures.",
+        "Build full profile administration over the minimum customer record created or associated by UC-005."
       ],
       "blockers": []
     },
@@ -463,12 +475,18 @@
       },
       "priority": "P1",
       "dependencies": ["UC-007", "UC-004", "UC-008", "UC-009", "UC-013", "UC-015"],
-      "implementations": ["seller-orders", "uc-004-product-catalog", "dynamic-authorization"],
+      "implementations": [
+        "seller-orders",
+        "uc-004-product-catalog",
+        "dynamic-authorization",
+        "account-provisioning"
+      ],
       "remainingWork": [
         "Cover the approved authorized administrator creation path and replace the fixture adapters. Post-confirmation amendments are tracked in UC-023."
       ],
       "blockers": [],
-      "verificationEvidence": "Order integration and browser tests cover seller creation, revisions, pricing and warnings. Administrator creation remains outside that evidence."
+      "verificationEvidence": "Order integration and browser tests cover seller creation, revisions, pricing and warnings. Administrator creation remains outside that evidence. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
+      "documents": ["docs/TEST-STATUS.md"]
     },
     {
       "id": "UC-019",
@@ -518,7 +536,8 @@
         "Integrate action-level dynamic grants and atomic loyalty posting with FIFO, audit and the invoice. Production stock and transaction verification still applies."
       ],
       "blockers": [],
-      "verificationEvidence": "Order integration and browser coverage for status transitions, FIFO, costs, invoice snapshots and simultaneous sessions. Production and loyalty integration remain unverified."
+      "verificationEvidence": "Order integration and browser coverage for status transitions, FIFO, costs, invoice snapshots and simultaneous sessions. Production and loyalty integration remain unverified. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
+      "documents": ["docs/TEST-STATUS.md"]
     },
     {
       "id": "UC-021",
@@ -642,11 +661,13 @@
       "implementations": [
         "public-customer-experience",
         "staff-authentication",
-        "dynamic-authorization"
+        "dynamic-authorization",
+        "account-provisioning"
       ],
       "remainingWork": ["Connect the approved live identity and persistent profile providers."],
       "blockers": [],
-      "verificationEvidence": "Browser coverage checks the customer's own profile and independent development identities."
+      "verificationEvidence": "Browser coverage checks the customer's own profile and independent development identities. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
+      "documents": ["docs/TEST-STATUS.md"]
     },
     {
       "id": "UC-026",
@@ -666,12 +687,18 @@
       },
       "priority": "P2",
       "dependencies": ["UC-006", "UC-021", "UC-025", "UC-007"],
-      "implementations": ["public-customer-experience", "order-documents", "dynamic-authorization"],
+      "implementations": [
+        "public-customer-experience",
+        "order-documents",
+        "dynamic-authorization",
+        "account-provisioning"
+      ],
       "remainingWork": [
         "Implement the dedicated order list and detail pages, historical navigation and customer document downloads."
       ],
       "blockers": [],
-      "verificationEvidence": "The local dashboard shows a limited summary of visible orders and invoice numbers. Browser tests cover current customer isolation."
+      "verificationEvidence": "The local dashboard shows a limited summary of visible orders and invoice numbers. Browser tests cover current customer isolation. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
+      "documents": ["docs/TEST-STATUS.md"]
     },
     {
       "id": "UC-027",

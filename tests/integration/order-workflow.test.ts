@@ -1,4 +1,5 @@
 import { AccountType } from "@/domain/entities/account";
+import { orderStatuses } from "@/domain/entities/order";
 import { beforeEach, afterEach, describe, expect, it } from "vitest";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
@@ -10,6 +11,7 @@ import type {
 } from "@/application/dto/orders";
 import { OrderPricingService } from "@/application/services/order-pricing-service";
 import { OrderService } from "@/application/services/order-service";
+import { availableStock, orderShortages, deductFifo } from "@/application/services/order-stock";
 import {
   JsonOrderCatalogRepository,
   JsonOrderReadRepository,
@@ -137,8 +139,17 @@ describe("seller customer order workflow", () => {
       expect(page.items[0]).not.toHaveProperty("mobile");
     }
     const second = await service.customers(seller, { ...baseQuery, page: 2, sortBy: "code" });
-    expect(second).toMatchObject({ total: 14, totalPages: 2 });
-    expect(second.items).toHaveLength(4);
+    expect(second).toMatchObject({ total: 16, totalPages: 2 });
+    expect(second.items).toHaveLength(6);
+    const businesses = await service.customers(seller, {
+      ...baseQuery,
+      sortBy: "group",
+      filters: { type: "business", group: "Wholesale" },
+    });
+    expect(businesses.items).toEqual(expect.arrayContaining([expect.objectContaining({ id: 1 })]));
+    expect(
+      businesses.items.every(({ type, group }) => type === "business" && group === "Wholesale"),
+    ).toBe(true);
     const products = await service.products(seller, 1, {
       ...baseQuery,
       search: "62000000100",
@@ -154,6 +165,68 @@ describe("seller customer order workflow", () => {
     const productPage = await service.products(seller, 1, { ...baseQuery, sortBy: "sku", page: 2 });
     expect(productPage.total).toBe(12);
     expect(productPage.items).toHaveLength(2);
+  });
+
+  it("counts duplicate SKU demand against only received, unexpired allocations for the current seller", async () => {
+    const catalog = await store.readCatalog();
+    const at = now();
+    catalog.batches = [
+      {
+        id: 1,
+        variantId: 101,
+        receivedAt: "2026-11-25T10:00:00Z",
+        expiresAt: at,
+        costPerBaseUnit: "100",
+      },
+      {
+        id: 2,
+        variantId: 101,
+        receivedAt: "2026-11-29T10:00:00Z",
+        expiresAt: null,
+        costPerBaseUnit: "100",
+      },
+      { id: 3, variantId: 101, receivedAt: at, expiresAt: null, costPerBaseUnit: "100" },
+      { id: 4, variantId: 101, receivedAt: at, expiresAt: null, costPerBaseUnit: "120" },
+    ];
+    const state = (await store.readState()).state;
+    state.allocations = [
+      { id: 14, batchId: 4, sellerId: seller.id, remainingMilli: "1200" },
+      { id: 13, batchId: 3, sellerId: seller.id, remainingMilli: "500" },
+      { id: 12, batchId: 3, sellerId: seller.id, remainingMilli: "300" },
+      { id: 11, batchId: 1, sellerId: seller.id, remainingMilli: "9000" },
+      { id: 10, batchId: 2, sellerId: seller.id, remainingMilli: "9000" },
+      { id: 9, batchId: 4, sellerId: otherSeller.id, remainingMilli: "9000" },
+      { id: 8, batchId: 4, sellerId: seller.id, remainingMilli: "0" },
+    ];
+    const quote = new OrderPricingService().quote(
+      catalog,
+      state.allocations,
+      seller.id,
+      { ...draft("0.001"), orderDiscount: zero },
+      at,
+    );
+    expect(availableStock(catalog, state.allocations, seller.id, 101, at)).toBe(2000n);
+    const [line] = quote.lines;
+    expect(
+      orderShortages(
+        catalog,
+        state.allocations,
+        seller.id,
+        [line, { ...line, baseQuantityMilli: "1001" }],
+        at,
+      ),
+    ).toMatchObject([{ requiredMilli: "2001", availableMilli: "2000" }]);
+    deductFifo(catalog, state, seller.id, "isolated-order", [line, line], at);
+    expect(
+      state.movements.map(({ allocationId, quantityMilli }) => [allocationId, quantityMilli]),
+    ).toEqual([
+      [12, "300"],
+      [13, "500"],
+      [14, "200"],
+      [14, "1000"],
+    ]);
+    expect(availableStock(catalog, state.allocations, seller.id, 101, at)).toBe(0n);
+    expect(availableStock(catalog, state.allocations, otherSeller.id, 101, at)).toBe(9000n);
   });
 
   it("calculates the fixed customer price and Rial totals with decimal-safe rounding", async () => {
@@ -233,16 +306,28 @@ describe("seller customer order workflow", () => {
       },
     });
     expect(adminPage.items).toHaveLength(1);
-    expect(await restarted.dashboard(seller)).toMatchObject({ total: 1, statuses: { DRAFT: 1 } });
+    const dashboard = await restarted.dashboard(seller);
+    expect(dashboard).toMatchObject({ total: 1, statuses: { DRAFT: 1 } });
+    expect(Object.keys(dashboard.statuses)).toEqual(orderStatuses);
+    expect(dashboard.recent.map(({ id }) => id)).toEqual([order.id]);
+    const isolatedDashboard = await restarted.dashboard(otherSeller);
+    expect(isolatedDashboard).toMatchObject({ total: 0, recent: [] });
+    expect(Object.values(isolatedDashboard.statuses)).toEqual(orderStatuses.map(() => 0));
+    expect(() => restarted.dashboard(administrator)).toThrowError("FORBIDDEN");
   });
 
   it(
     "requires current acceptance, records transitions and finalizes FIFO and invoice atomically",
     async () => {
       const order = await service.create(seller, draft());
+      const initial = await store.readState();
+      await expect(command(administrator, order.id, "confirm")).rejects.toMatchObject({
+        code: "CONFLICT",
+      });
       await expect(command(seller, order.id, "submit")).rejects.toMatchObject({
         code: "ACCEPTANCE_REQUIRED",
       });
+      expect(await store.readState()).toEqual(initial);
       await command(seller, order.id, "accept");
       await service.edit(seller, order.id, { revision: 1, draft: draft("1.5") });
       const edited = await service.detail(seller, order.id);
@@ -261,6 +346,9 @@ describe("seller customer order workflow", () => {
         code: "FORBIDDEN",
       });
       await command(administrator, order.id, "confirm", 2);
+      await expect(
+        service.edit(seller, order.id, { revision: 2, draft: draft("1.9") }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
       const confirmed = (await store.readState()).state;
       expect(confirmed.invoices).toMatchObject([{ kind: "confirmed", orderId: order.id }]);
       expect(confirmed.movements).toHaveLength(0);
@@ -311,6 +399,7 @@ describe("seller customer order workflow", () => {
       await expect(command(administrator, order.id, "cancel", 2)).rejects.toMatchObject({
         code: "CONFLICT",
       });
+      expect((await store.readState()).state).toEqual(state);
     },
     filesystemTimeout,
   );
@@ -350,5 +439,9 @@ describe("seller customer order workflow", () => {
       actorId: seller.id,
     });
     expect((await store.readState()).state.movements).toHaveLength(0);
+    const cancelled = await store.readState();
+    await expect(command(seller, order.id, "accept")).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(command(seller, order.id, "cancel")).rejects.toMatchObject({ code: "CONFLICT" });
+    expect(await store.readState()).toEqual(cancelled);
   });
 });

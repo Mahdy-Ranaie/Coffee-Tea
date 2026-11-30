@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { authenticationInputLimits } from "@/application/validation/authentication";
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { useFormReady } from "@/lib/use-form-ready";
 import {
   authenticationFeedback,
   openAuthenticationDestination,
@@ -18,9 +19,11 @@ type Step = "request" | "verify" | "reset";
 // TODO: Fake Data - Replace with real authentication and SQL Server.
 /** Presents localized password, OTP and recovery actions with server-managed credentials and challenge state. */
 export function SignInForm({ labels, renew }: { labels: AuthenticationMessages; renew: boolean }) {
+  const ready = useFormReady();
   const [mode, setMode] = useState<Mode>("password");
   const [step, setStep] = useState<Step>("request");
   const [mobile, setMobile] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(false);
@@ -52,6 +55,7 @@ export function SignInForm({ labels, renew }: { labels: AuthenticationMessages; 
   function chooseMode(next: Mode) {
     setMode(next);
     setStep("request");
+    setPasswordVisible(false);
     setFeedback("");
     setNotice("");
     setResendDeadline(0);
@@ -130,9 +134,9 @@ export function SignInForm({ labels, renew }: { labels: AuthenticationMessages; 
       className="mt-8 max-w-lg rounded-xl border border-border bg-card p-4 sm:p-6"
       aria-labelledby="credential-heading"
     >
-      <h2 id="credential-heading" className="text-2xl font-semibold">
+      <h1 id="credential-heading" className="text-2xl font-semibold">
         {labels.signIn}
-      </h2>
+      </h1>
       <div className="mt-4 flex flex-wrap gap-2">
         {controls.map(([value, label]) => (
           <Button
@@ -140,7 +144,7 @@ export function SignInForm({ labels, renew }: { labels: AuthenticationMessages; 
             type="button"
             variant="outline"
             aria-pressed={mode === value}
-            disabled={busy}
+            disabled={!ready || busy}
             onClick={() => chooseMode(value)}
           >
             {label}
@@ -172,25 +176,39 @@ export function SignInForm({ labels, renew }: { labels: AuthenticationMessages; 
           </label>
         )}
         {(password || resetting) && (
-          <label className="grid gap-1 font-medium">
-            {resetting ? labels.newPassword : labels.password}
-            <input
-              name="password"
-              type="password"
-              dir="ltr"
-              className="control"
-              required
-              maxLength={authenticationInputLimits.passwordMax}
-              minLength={resetting ? authenticationInputLimits.passwordMin : undefined}
-              autoComplete={resetting ? "new-password" : "current-password"}
-              aria-describedby={resetting ? "password-requirements" : undefined}
-            />
+          <div className="grid gap-1 font-medium">
+            <label htmlFor="login-password">
+              {resetting ? labels.newPassword : labels.password}
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <input
+                id="login-password"
+                name="password"
+                type={passwordVisible ? "text" : "password"}
+                dir="ltr"
+                className="control"
+                required
+                maxLength={authenticationInputLimits.passwordMax}
+                minLength={resetting ? authenticationInputLimits.passwordMin : undefined}
+                autoComplete={resetting ? "new-password" : "current-password"}
+                aria-describedby={resetting ? "password-requirements" : undefined}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                aria-controls="login-password"
+                disabled={!ready}
+                onClick={() => setPasswordVisible((visible) => !visible)}
+              >
+                {passwordVisible ? labels.hidePassword : labels.showPassword}
+              </Button>
+            </div>
             {resetting && (
               <span id="password-requirements" className="text-sm text-muted-foreground">
                 {labels.passwordHint}
               </span>
             )}
-          </label>
+          </div>
         )}
         {verifying && (
           <label className="grid gap-1 font-medium">
@@ -208,7 +226,7 @@ export function SignInForm({ labels, renew }: { labels: AuthenticationMessages; 
           </label>
         )}
         <div className="flex flex-wrap items-center gap-2">
-          <Button ref={submitButton} type="submit" disabled={busy}>
+          <Button ref={submitButton} type="submit" disabled={!ready || busy}>
             {busy ? labels.pending : buttonLabel}
           </Button>
           {verifying && (

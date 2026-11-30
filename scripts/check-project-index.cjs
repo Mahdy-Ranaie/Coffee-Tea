@@ -282,7 +282,11 @@ async function run(reportMode) {
   );
 }
 
-run(process.argv[2]).catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+module.exports = { validate };
+
+if (require.main === module) {
+  run(process.argv[2]).catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

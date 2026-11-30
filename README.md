@@ -24,21 +24,27 @@ Choose Modern Blue, Classic Coffee or Classic Tea in the header. Content color a
 | `/customer/dashboard` | Read-only profile, recent visible orders and invoice summaries       |
 | `/staff/dashboard`    | Staff dashboard with gated local development access                  |
 
-### Local development identities
+### Local development sign-in
 
-Set `DEV_AUTH_ENABLED=true` in the ignored `.env.local` file and restart with `npm run dev`. Open `/auth/login` or either dashboard and choose Development Admin, Seller A, Seller B, Customer A, Customer B, or Accountant. Each browser context gets its own local session. Use **Switch user** to replace that session. A server restart clears active sessions. The selector and session endpoint are disabled outside enabled loopback development. [Authentication guide](docs/architecture/AUTHENTICATION-AND-JWT.md)
+Set `DEV_AUTH_ENABLED=true` and `DEV_CREDENTIAL_AUTH_ENABLED=true` in the ignored `.env.local`. Run `npm run auth:fixtures` and `npm run dev`. Type a mobile and password from `data/local/manual-login-accounts.json` at `/auth/login`. Use separate browser profiles to test independent sessions. [Manual authentication guide](docs/MANUAL-AUTHENTICATION-TESTING.md)
 
 The customer dashboard shows the signed-in customer's own profile and recent orders that reached confirmation, with final invoice numbers when available. The accountant can open the staff dashboard. Current grants govern order selling and management.
 
 ### Local credential sign-in and recovery
 
-Set both `DEV_AUTH_ENABLED=true` and `DEV_CREDENTIAL_AUTH_ENABLED=true` in the ignored `.env.local` and restart with `npm run dev`. Use the synthetic mobile numbers in `data/mock/users.json` with the one-time-code or recovery form. Read the latest message for that purpose in `data/runtime/auth-otp/local/`. Set `DEV_AUTH_MAILBOX` to choose another local mailbox name. Keep that directory private and use synthetic credentials.
+Use the synthetic mobile numbers from the generated inventory with the one-time-code or recovery form. Read the latest message for that purpose in `data/runtime/auth-otp/local/`. Set `DEV_AUTH_MAILBOX` to choose another local mailbox name. Keep both local directories private.
 
-Use recovery to initialize a password, then sign in using the password or an OTP. A restart clears local password hashes and sessions. The form and mailbox are available only in explicitly enabled loopback development. [Authentication architecture](docs/architecture/AUTHENTICATION-AND-JWT.md)
+Recovery replaces the stored password during that process and revokes all sessions for the account. Restart reloads initial fixture credentials and clears local sessions. [Authentication architecture](docs/architecture/AUTHENTICATION-AND-JWT.md)
 
 ### Local access settings
 
 Sign in as Development Admin and open **Access settings**. Use Roles and Permissions for definitions, Assignments for compatible account and role grants, Action registry for read-only mappings, and Authorization audit to review changes. Authorized sections and controls appear according to current grants. Review the IDs in the settings grids before assigning a role or permission. Changes apply to active sessions on their next protected operation. Settings changes and audit records reset on a server restart. [Authorization architecture](docs/architecture/AUTHORIZATION.md)
+
+### Local registration and account provisioning
+
+With both development authentication flags enabled, open **Create customer account** or **Activate account** from sign-in. Use a synthetic mobile and the code from the private local mailbox. After setting a password, sign in normally.
+
+Use **Access settings → Accounts** with the appropriate grants to create pending accounts, choose staff roles, review invitation deadlines and manage lifecycle. An invited recipient opens **Activate account** and verifies the provisioned mobile. Use the existing customer record ID only after authorized review. The server requires one matching, active, unlinked customer record and verifies the mobile before giving access to its history. [Provisioning guide](docs/architecture/ACCOUNT-PROVISIONING.md)
 
 ### Seller and administrator orders
 
@@ -88,7 +94,7 @@ See the [project status report](docs/PROJECT-STATUS.md) for the inspected baseli
 
 ## Status and specifications
 
-The public catalog browses published fixtures and uses a placeholder where product images are missing. Milestone 03 provides local credential sign-in, sessions and dynamic RBAC. Production requires approved persistence, SMS delivery and deployment verification.
+The public catalog browses published fixtures and uses a placeholder where product images are missing. Milestone 03 provides local credential sign-in, sessions, dynamic RBAC and verified account onboarding. Production requires approved persistence, SMS delivery and deployment verification.
 
 SQL Server and Prisma are the approved future data stack. The database freeze applies until the owner explicitly approves the final design and execution. The [comment-only checkpoint](docs/migrations/drafts/0001_foundation_no_schema_changes.sql) records the foundation schema status.
 

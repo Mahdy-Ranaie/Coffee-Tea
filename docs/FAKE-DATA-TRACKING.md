@@ -32,11 +32,13 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 
 ## Current inventory
 
+The QA-001 regression cases use synthetic inputs in `tests/unit/domain-value-contracts.test.ts`, `tests/integration/client-transport.test.ts`, `tests/integration/order-http-contracts.test.ts`, `tests/integration/repository-contracts.test.ts`, and `tests/e2e/administration-states.spec.ts`. Repository tests isolate staged snapshots under ignored `.cache/qa-repository-*/`. Administration browser tests use the Playwright credential profile and a simulated unavailable response before retrying against the real loopback handler. Status `FAKE`.
+
 ### UC-006 local credential and session lifecycle
 
-- **Source paths**. `src/server/composition/session-authentication.ts`, `src/server/composition/authentication.ts`, `src/server/authentication/`, `src/infrastructure/authentication/development.ts`, `src/infrastructure/authentication/memory-authentication-repository.ts`, `src/infrastructure/authentication/local-otp-mailbox.ts`, `src/app/api/v1/auth/[action]/route.ts` and `src/features/authentication/sign-in-form.tsx`.
-- **Fixtures and storage**. `data/mock/users.json`, `data/mock/roles.json` and `data/mock/account-types.json` supply eligible synthetic accounts. Password hashes, OTP HMACs, rate state, recovery grants, refresh hashes, sessions and redacted audit are process-local. The ignored `data/runtime/auth-otp/` directory contains local delivery messages.
-- **Verification fixtures**. `tests/integration/authentication-lifecycle.test.ts` injects synthetic accounts, an isolated store and test keys. `tests/e2e/authentication.spec.ts` reads only its synthetic OTP messages under `data/runtime/auth-otp/playwright/`.
+- **Source paths**. `src/server/composition/session-authentication.ts`, `src/server/composition/authentication.ts`, `src/server/authentication/`, `scripts/generate-auth-fixtures.cjs`, `src/infrastructure/authentication/synthetic-credentials.ts`, `src/infrastructure/authentication/memory-authentication-repository.ts`, `src/infrastructure/authentication/local-otp-mailbox.ts`, `src/app/api/v1/auth/[action]/route.ts` and `src/features/authentication/sign-in-form.tsx`.
+- **Fixtures and storage**. `data/mock/users.json`, `data/mock/roles.json`, `data/mock/account-types.json` and `data/mock/customers.json` supply synthetic identities and links. `data/local/synthetic-password-hashes.json` initializes the memory credential store. `data/local/manual-login-accounts.json` is for manual testing only. Playwright uses corresponding generated files under `data/local/playwright/`. Git and deployments exclude these files. OTP HMACs, rate state, recovery grants, refresh hashes, sessions and redacted audit are process-local. The ignored `data/runtime/auth-otp/` directory contains local delivery messages.
+- **Verification fixtures**. `tests/integration/authentication-lifecycle.test.ts` injects synthetic accounts, an isolated store and test keys. `tests/integration/synthetic-authentication.test.ts` initializes the full fixture set in a disposable root. `tests/e2e/development-identity.ts` reads Playwright credentials and `tests/e2e/development-otp.ts` reads the Playwright OTP mailbox.
 - **Replacement**. Implement the `IAuthenticationAccounts` and `IAuthenticationRepository` ports with approved Prisma adapters and `IOtpDelivery` with the approved SMS provider. See `0009_authentication_session_lifecycle_draft.sql`. Status `FAKE`.
 
 ### UC-007 local authorization and settings
@@ -45,6 +47,13 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 - **Runtime**. `src/server/composition/authorization.ts`, `src/server/composition/accounts.ts`, `src/infrastructure/persistence/repositories/in-memory/authorization-repository.ts` and `authorization-grid.ts` bind process-memory writes, audit and server-paged reads. The staff settings page, `src/features/authorization/` and the versioned authorization route consume this local provider.
 - **Test fixtures**. `tests/unit/authorization-registry.test.ts`, `tests/integration/dynamic-authorization.test.ts` and `tests/e2e/dynamic-authorization.spec.ts` exercise isolated synthetic authorization. The updated order, catalog and classification tests retain their synthetic actors and data.
 - **Replacement**. Implement `IAuthorizationReader`, transaction repositories and `IAuthorizationUnitOfWork` with approved Prisma adapters. Preserve role and assignment histories and share the protected account directory with authentication. See [dynamic RBAC draft](migrations/drafts/0010_dynamic_rbac_draft.sql). Status `FAKE`.
+
+### UC-005 verified registration and provisioning
+
+- **Seeds and reads**. `data/mock/users.json`, `data/mock/roles.json`, `data/mock/account-types.json` and `data/mock/customers.json` supply original fixtures. `src/infrastructure/persistence/repositories/json/order-store.ts` preserves customer and actor IDs referenced by persisted development orders.
+- **Runtime**. The in-memory `authorization-repository.ts` supplies account, customer association, role, invitation, credential, session and audit transaction views. `memory-authentication-repository.ts` binds the existing credential operations. The `provisioning-grid.ts` adapter uses authorized projections. The server account, authorization, session and order composition modules bind the shared state.
+- **Presentation and tests**. The auth onboarding and staff accounts pages, `src/features/provisioning/`, `src/server/provisioning/` and the versioned endpoints exercise the local runtime. `tests/unit/provisioning-contracts.test.ts`, `tests/integration/account-provisioning.test.ts`, `tests/e2e/account-provisioning.spec.ts` and `tests/e2e/development-otp.ts` use synthetic identifiers and private isolated mailbox delivery.
+- **Replacement**. Implement `IProvisioningRepository`, `IProvisioningReader` and the shared account, authentication and authorization transaction ports with approved Prisma adapters. Preserve verified associations and historical references. See [account provisioning draft](migrations/drafts/0011_account_provisioning_draft.sql). Status `FAKE`.
 
 ### UC-004 Multi-View Product Catalog
 
@@ -62,17 +71,17 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 
 ### Account classification fixtures
 
-| Field                          | Entry                                                                                                                                                                                                                                                                                                                                                                                    |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Module                         | Authentication and account classification                                                                                                                                                                                                                                                                                                                                                |
-| Source files                   | `src/infrastructure/persistence/repositories/json/account-repositories.ts`, `src/infrastructure/persistence/repositories/json/order-repositories.ts`, `src/infrastructure/authentication/development.ts`, `src/server/composition/accounts.ts`, `src/server/composition/authentication.ts`, `tests/unit/account-classification.test.ts`, `tests/unit/development-authentication.test.ts` |
-| JSON data files                | `data/mock/account-types.json`, `data/mock/roles.json`, `data/mock/users.json`                                                                                                                                                                                                                                                                                                           |
-| Purpose                        | Resolve local profiles and seller choices using protected classifications and role assignments.                                                                                                                                                                                                                                                                                          |
-| Current implementation         | Validated JSON fixtures and a typed read-only reference repository. Policy validates the enum, excludes incompatible rows and uses stable classification codes.                                                                                                                                                                                                                          |
-| Planned SQL Server replacement | Prisma readers backed by protected `account_types`, `users`, `roles` and `user_roles`, connected to the approved session and authorization flow.                                                                                                                                                                                                                                         |
-| Repository interface           | `IAccountTypeRepository` and the development provider's injected classified-account reader.                                                                                                                                                                                                                                                                                              |
-| Migration draft                | `0008_account_types_reference_draft.sql`                                                                                                                                                                                                                                                                                                                                                 |
-| Replacement status             | `FAKE`                                                                                                                                                                                                                                                                                                                                                                                   |
+| Field                          | Entry                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Module                         | Authentication and account classification                                                                                                                                                                                                                                                                                                                                                          |
+| Source files                   | `src/infrastructure/persistence/repositories/json/account-repositories.ts`, `src/infrastructure/persistence/repositories/json/order-repositories.ts`, `src/infrastructure/authentication/synthetic-credentials.ts`, `src/server/composition/accounts.ts`, `src/server/composition/authentication.ts`, `tests/unit/account-classification.test.ts`, `tests/unit/local-authentication-gates.test.ts` |
+| JSON data files                | `data/mock/account-types.json`, `data/mock/roles.json`, `data/mock/users.json`                                                                                                                                                                                                                                                                                                                     |
+| Purpose                        | Resolve local profiles and seller choices using protected classifications and role assignments.                                                                                                                                                                                                                                                                                                    |
+| Current implementation         | Validated JSON fixtures and a typed read-only reference repository. Policy validates the enum, excludes incompatible rows and uses stable classification codes.                                                                                                                                                                                                                                    |
+| Planned SQL Server replacement | Prisma readers backed by protected `account_types`, `users`, `roles` and `user_roles`, connected to the approved session and authorization flow.                                                                                                                                                                                                                                                   |
+| Repository interface           | `IAccountTypeRepository` and the development provider's injected classified-account reader.                                                                                                                                                                                                                                                                                                        |
+| Migration draft                | `0008_account_types_reference_draft.sql`                                                                                                                                                                                                                                                                                                                                                           |
+| Replacement status             | `FAKE`                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ### Demo catalog fixtures
 
@@ -199,24 +208,24 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 
 **Source files**
 
-- `src/infrastructure/authentication/development.ts`
+- `src/infrastructure/authentication/synthetic-credentials.ts`
 - `src/server/composition/authentication.ts`
 - `src/server/authorization/staff.ts`
 - `src/server/authorization/identity.ts`
 - `src/server/authorization/customer.ts`
-- `src/app/api/dev/session/route.ts`
+- `src/app/api/v1/auth/[action]/route.ts`
 
 | Field                          | Details                                                                                                                                                                                                                                                   |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | JSON data file                 | `data/mock/users.json`, `data/mock/roles.json`, `data/mock/account-types.json`                                                                                                                                                                            |
 | Purpose                        | Allow isolated local customer and staff development before live sign-in is available.                                                                                                                                                                     |
-| Current implementation         | Six classified accounts are selected explicitly. The loopback-only provider uses an expiring in-memory token registry and one opaque HttpOnly cookie per browser.                                                                                         |
+| Current implementation         | The 17 classified accounts use their own verified password or OTP, RS256 access tokens and independently rotating session bindings.                                                                                                                       |
 | Planned SQL Server replacement | Use verified sessions, active accounts and current role and permission grants from Prisma-backed repositories in SQL Server. Preserve `IAuthenticationService` and server composition. Retire the temporary provider after the live workflow is verified. |
 | Repository interface           | `IAuthenticationService` is the current port. User, session and RBAC repository contracts are planned.                                                                                                                                                    |
 | Migration draft                | `0008_account_types_reference_draft.sql`. Live session schema design is pending.                                                                                                                                                                          |
 | Replacement status             | `FAKE`                                                                                                                                                                                                                                                    |
 
-### Development identity selection and area controls
+### Local sign-in and area controls
 
 **Source files**
 
@@ -225,17 +234,17 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 - `src/app/(staff)/staff/dashboard/page.tsx`
 - `src/app/(public)/page.tsx`
 - `src/app/(customer)/layout.tsx`
-- `src/components/layouts/development-session-controls.tsx`
+- `src/features/authentication/session-sign-out.tsx`
 
-| Field                          | Details                                                                                                                                                                                               |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| JSON data file                 | None                                                                                                                                                                                                  |
-| Purpose                        | Select, identify and replace local browser sessions.                                                                                                                                                  |
-| Current implementation         | The selector displays eligible accounts. An authenticated request to the sign-in page goes to its own dashboard unless the user explicitly opens the switcher. Both area layouts expose the switcher. |
-| Planned SQL Server replacement | Use verified Prisma-backed accounts and permissions for staff display and authenticated navigation, and retire the development-only indicator with the provider.                                      |
-| Repository interface           | `IAuthenticationService` via the staff guard. Staff account and authorization repositories are planned.                                                                                               |
-| Migration draft                | `0001_foundation_no_schema_changes.sql`                                                                                                                                                               |
-| Replacement status             | `FAKE`                                                                                                                                                                                                |
+| Field                          | Details                                                                                                                                                          |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JSON data file                 | None                                                                                                                                                             |
+| Purpose                        | Verify credentials and end or replace local browser sessions.                                                                                                    |
+| Current implementation         | The sign-in form verifies a password or one-time code. The current session determines the dashboard. Both areas expose sign-out.                                 |
+| Planned SQL Server replacement | Use verified Prisma-backed accounts and permissions for staff display and authenticated navigation, and retire the development-only indicator with the provider. |
+| Repository interface           | `IAuthenticationService` via the staff guard. Staff account and authorization repositories are planned.                                                          |
+| Migration draft                | `0001_foundation_no_schema_changes.sql`                                                                                                                          |
+| Replacement status             | `FAKE`                                                                                                                                                           |
 
 ### Customer dashboard
 
@@ -290,7 +299,7 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 
 **Source files**
 
-- `tests/unit/development-authentication.test.ts`
+- `tests/unit/local-authentication-gates.test.ts`
 - `tests/unit/authentication-contracts.test.ts`
 - `tests/unit/jwt-token-service.test.ts`
 - `tests/e2e/staff-development.spec.ts`

@@ -109,28 +109,14 @@ export class AuthenticationSessions {
   async resolve(access?: string): Promise<AuthenticatedIdentity | null> {
     const claims = await this.verify(access);
     if (!claims) return null;
-    return this.repository.execute(this.clock(), async (tx) => {
-      const session = await tx.session(claims.sid);
-      if (
-        !session ||
-        session.revoked ||
-        String(session.accountId) !== claims.sub ||
-        session.expiresAt <= this.clock() ||
-        claims.exp * 1000 <= this.clock()
-      )
-        return null;
-      const user = await this.accounts.byId(session.accountId);
-      if (session.expiresAt <= this.clock() || claims.exp * 1000 <= this.clock()) return null;
-      if (user) return { source: "session", user };
-      await tx.revokeSession(session.id);
-      await tx.audit({
-        kind: "session.revoke",
-        result: "success",
-        accountId: session.accountId,
-        at: this.clock(),
-      });
+    const session = await this.repository.readSession(claims.sid);
+    if (!session || session.revoked || String(session.accountId) !== claims.sub) return null;
+    const user = await this.accounts.byId(session.accountId);
+    const current = await this.repository.readSession(claims.sid);
+    const at = this.clock();
+    if (!user || !current || current.revoked || current.expiresAt <= at || claims.exp * 1000 <= at)
       return null;
-    });
+    return { source: "session", user };
   }
 
   /**

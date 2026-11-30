@@ -9,7 +9,7 @@ export type AuthenticationContext = Readonly<{ source: string; challengeId?: str
 
 /** Request identity projected from a verified provider with current account and role codes. */
 export type AuthenticatedIdentity = Readonly<{
-  source: "development" | "session";
+  source: "session";
   user: Readonly<{
     id: number;
     name: string;

@@ -150,13 +150,18 @@ export class AuthorizationService {
    * @throws AuthorizationError for invalid accounts, grants or registry consistency.
    */
   async resolve(identity: AuthenticatedIdentity, snapshot: AuthorizationSnapshot) {
-    if (!hasValidActionMappings(snapshot)) throw new AuthorizationError("UNAVAILABLE");
-    const user = (await this.directory.classify(snapshot)).find(
-      ({ id }) => id === identity.user.id,
-    );
-    const grants = effectiveGrants(snapshot, identity.user.id);
-    if (!user || user.accountType !== identity.user.accountType || !grants)
+    const context = await this.resolveAccount(snapshot, identity.user.id);
+    if (context.user.accountType !== identity.user.accountType)
       throw new AuthorizationError("FORBIDDEN");
+    return context;
+  }
+
+  /** Revalidates the recorded issuer of a trusted invitation; request actors use resolve with verified identity. */
+  async resolveAccount(snapshot: AuthorizationSnapshot, accountId: number) {
+    if (!hasValidActionMappings(snapshot)) throw new AuthorizationError("UNAVAILABLE");
+    const user = (await this.directory.classify(snapshot)).find(({ id }) => id === accountId);
+    const grants = effectiveGrants(snapshot, accountId);
+    if (!user || !grants) throw new AuthorizationError("FORBIDDEN");
     return {
       user,
       grants,
@@ -188,4 +193,15 @@ export function requireAuthorizationAction(
   action: AuthorizationAction,
 ) {
   if (!context.actions.has(action)) throw new AuthorizationError("FORBIDDEN");
+}
+
+/** Rejects a change that would exclude the final eligible Super Admin from the active directory. */
+export async function requireRemainingSuperAdmin(
+  directory: AuthorizationDirectory,
+  snapshot: AuthorizationSnapshot,
+  excludedId: number,
+) {
+  const accounts = await directory.classify(snapshot);
+  if (!accounts.some(({ id, isSuperAdmin }) => id !== excludedId && isSuperAdmin))
+    throw new AuthorizationError("CONFLICT");
 }

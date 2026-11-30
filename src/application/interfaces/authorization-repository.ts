@@ -1,4 +1,4 @@
-import type { User } from "@/domain/entities/account";
+import type { DirectoryAccount } from "@/domain/entities/account";
 import type {
   ActionMapping,
   AuthorizationAudit,
@@ -11,7 +11,7 @@ import type { IUnitOfWork } from "./unit-of-work";
 
 /** Consistent authorization directory, grant graph, action bindings and audit read snapshot. */
 export type AuthorizationSnapshot = Readonly<{
-  accounts: readonly Omit<User, "roleIds">[];
+  accounts: readonly DirectoryAccount[];
   roles: readonly ManagedRole[];
   permissions: readonly Permission[];
   userRoles: readonly UserRole[];

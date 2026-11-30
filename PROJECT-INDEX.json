@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "canonicalPromptVersions": {
-    "prompt01": "0.0.3",
+    "prompt01": "0.0.5",
     "prompt02": "0.0.1",
-    "prompt03": "0.0.1",
+    "prompt03": "0.0.2",
     "prompt04": "0.0.1",
-    "prompt05": "0.0.4"
+    "prompt05": "0.0.5"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -59,7 +59,10 @@
         "standardVersion": "0.0.2",
         "openRefactors": [],
         "evidence": [
-          "2026-11-30. Reviewed active compatible assignments over current fixture IDs and the shared account directory. See docs/use-cases/UC-007-dynamic-rbac.md."
+          "2026-11-30. Reviewed active compatible assignments over current fixture IDs and the shared account directory. See docs/use-cases/UC-007-dynamic-rbac.md.",
+          "2026-11-30. Verified stable fixture IDs and protected type references with one account lifecycle status. See docs/use-cases/UC-005-account-provisioning.md.",
+          "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
+          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references."
         ]
       },
       "requirements": {
@@ -77,7 +80,10 @@
         "docs/architecture/AUTHENTICATION-AND-JWT.md",
         "docs/migrations/drafts/0008_account_types_reference_draft.sql"
       ],
-      "tests": ["tests/unit/account-classification.test.ts"]
+      "tests": [
+        "tests/unit/account-classification.test.ts",
+        "tests/integration/synthetic-authentication.test.ts"
+      ]
     },
     {
       "id": "staff-authentication",
@@ -95,7 +101,10 @@
         "evidence": [
           "2026-11-30. Scoped development authentication, authorization and remaining production boundaries reviewed in docs/use-cases/UC-006-authentication.md.",
           "Passed npm test (119), npm run test:e2e -- --workers=1 --timeout=120000 (19), build, type checking, formatting, lint, dependency-direction and documentation validation.",
-          "2026-11-30. Verified current grants for staff/customer pages, setting visibility, direct requests and existing development selection. See docs/use-cases/UC-007-dynamic-rbac.md."
+          "2026-11-30. Verified current grants for staff/customer pages, setting visibility, direct requests and existing development selection. See docs/use-cases/UC-007-dynamic-rbac.md.",
+          "2026-11-30. Verified fixture-only selector access, identity revocation and the normal credential path for new accounts. See docs/use-cases/UC-005-account-provisioning.md.",
+          "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
+          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references."
         ]
       },
       "requirements": {
@@ -108,22 +117,25 @@
       "sourcePaths": [
         "src/server/composition/authentication.ts",
         "src/server/authorization/staff.ts",
-        "src/app/api/dev/session/route.ts",
         "src/app/(auth)/auth/login/page.tsx",
         "src/app/(auth)/layout.tsx",
         "src/app/(staff)/layout.tsx",
-        "src/components/layouts/development-session-controls.tsx",
-        "src/infrastructure/authentication/development.ts",
         "src/server/authorization/identity.ts",
         "src/app/(customer)/layout.tsx",
-        "src/server/authorization/customer.ts"
+        "src/server/authorization/customer.ts",
+        "src/lib/use-form-ready.ts",
+        "src/features/authentication/sign-in-form.tsx"
       ],
-      "documents": ["docs/architecture/AUTHENTICATION-AND-JWT.md"],
+      "documents": [
+        "docs/architecture/AUTHENTICATION-AND-JWT.md",
+        "docs/MANUAL-AUTHENTICATION-TESTING.md"
+      ],
       "tests": [
-        "tests/unit/development-authentication.test.ts",
+        "tests/unit/local-authentication-gates.test.ts",
         "tests/e2e/staff-development.spec.ts",
         "tests/e2e/development-identity.ts",
-        "tests/e2e/authentication.spec.ts"
+        "tests/e2e/authentication.spec.ts",
+        "tests/integration/synthetic-authentication.test.ts"
       ]
     },
     {
@@ -142,7 +154,10 @@
         "evidence": [
           "2026-11-30. Scoped development authentication, authorization and remaining production boundaries reviewed in docs/use-cases/UC-006-authentication.md.",
           "Passed npm test (119), npm run test:e2e -- --workers=1 --timeout=120000 (19), build, type checking, formatting, lint, dependency-direction and documentation validation.",
-          "2026-11-30. Verified UC-006 credentials, OTP, refresh and logout over the shared classified directory without policy changes. See docs/use-cases/UC-007-dynamic-rbac.md."
+          "2026-11-30. Verified UC-006 credentials, OTP, refresh and logout over the shared classified directory without policy changes. See docs/use-cases/UC-007-dynamic-rbac.md.",
+          "2026-11-30. Verified purpose-bound onboarding, stable login/recovery settings and committed session revocation. See docs/use-cases/UC-005-account-provisioning.md.",
+          "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
+          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references."
         ]
       },
       "requirements": {
@@ -174,19 +189,27 @@
         "src/server/authentication",
         "src/server/composition/session-authentication.ts",
         "src/server/config/authentication.ts",
-        "src/app/api/v1/auth/[action]/route.ts"
+        "src/app/api/v1/auth/[action]/route.ts",
+        "scripts/generate-auth-fixtures.cjs",
+        "scripts/check-auth-build.cjs",
+        "src/infrastructure/authentication/synthetic-credentials.ts",
+        "src/infrastructure/authentication/password-policy.json"
       ],
       "documents": [
         "docs/architecture/AUTHENTICATION-AND-JWT.md",
         "docs/migrations/drafts/0009_authentication_session_lifecycle_draft.sql",
         "docs/use-cases/UC-006-authentication.md",
-        "docs/FAKE-DATA-TRACKING.md"
+        "docs/FAKE-DATA-TRACKING.md",
+        "docs/MANUAL-AUTHENTICATION-TESTING.md"
       ],
       "tests": [
         "tests/unit/authentication-contracts.test.ts",
         "tests/unit/jwt-token-service.test.ts",
         "tests/integration/authentication-lifecycle.test.ts",
-        "tests/e2e/authentication.spec.ts"
+        "tests/e2e/authentication.spec.ts",
+        "tests/e2e/development-otp.ts",
+        "tests/integration/account-provisioning.test.ts",
+        "tests/integration/synthetic-authentication.test.ts"
       ]
     },
     {
@@ -203,7 +226,11 @@
         "standardVersion": "0.0.2",
         "openRefactors": [],
         "evidence": [
-          "2026-11-30. Verified current action evaluation, immediate grant revocation, protected delegation, concurrent Super Admin protection, audit, grid queries and production denial. See docs/use-cases/UC-007-dynamic-rbac.md."
+          "2026-11-30. Verified current action evaluation, immediate grant revocation, protected delegation, concurrent Super Admin protection, audit, grid queries and production denial. See docs/use-cases/UC-007-dynamic-rbac.md.",
+          "2026-11-30. Verified current provisioning grants, compatible role limits, protected defaults and Super Admin invariant. See docs/use-cases/UC-005-account-provisioning.md.",
+          "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
+          "2026-11-30. Verified failure, empty and retry states and gated authorization mutation forms on hydration. See docs/TEST-STATUS.md.",
+          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references."
         ]
       },
       "requirements": {
@@ -250,7 +277,85 @@
       "tests": [
         "tests/unit/authorization-registry.test.ts",
         "tests/integration/dynamic-authorization.test.ts",
-        "tests/e2e/dynamic-authorization.spec.ts"
+        "tests/e2e/dynamic-authorization.spec.ts",
+        "tests/e2e/administration-states.spec.ts",
+        "tests/integration/client-transport.test.ts"
+      ]
+    },
+    {
+      "id": "account-provisioning",
+      "title": "Verified registration, account activation and lifecycle",
+      "module": "account-provisioning",
+      "status": {
+        "implementation": "partial",
+        "persistence": "synthetic-in-memory-and-json",
+        "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "VERIFIED",
+        "standardVersion": "0.0.2",
+        "openRefactors": [],
+        "evidence": [
+          "2026-11-30. Verified registration, activation, concurrent uniqueness, expiry, scoped association, lifecycle, audit and production denial. See docs/use-cases/UC-005-account-provisioning.md.",
+          "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
+          "2026-11-30. Verified the account grid failure, empty and retry states and credential and classification input boundaries. See docs/TEST-STATUS.md.",
+          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references."
+        ]
+      },
+      "requirements": {
+        "prompt01": [3, 6, 9],
+        "prompt03": [2, 4],
+        "prompt05": [2, 4, 7, 8]
+      },
+      "dependencies": [
+        "account-classification",
+        "session-authentication",
+        "dynamic-authorization",
+        "server-data-grid",
+        "shared-presentation",
+        "repository-unit-of-work"
+      ],
+      "contracts": [
+        "src/application/interfaces/account-provisioning-repository.ts",
+        "src/domain/entities/account.ts",
+        "src/application/dto/provisioning.ts"
+      ],
+      "sourcePaths": [
+        "src/application/services/account-provisioning.ts",
+        "src/application/services/provisioning-administration.ts",
+        "src/application/services/provisioning-customers.ts",
+        "src/application/services/provisioning-policy.ts",
+        "src/application/services/provisioning-queries.ts",
+        "src/application/services/provisioning-verification.ts",
+        "src/application/validation/provisioning.ts",
+        "src/features/provisioning",
+        "src/server/provisioning",
+        "src/server/config/provisioning.ts",
+        "src/server/config/order-data.ts",
+        "src/app/(auth)/auth/register/page.tsx",
+        "src/app/(auth)/auth/activate/page.tsx",
+        "src/app/(staff)/staff/settings/accounts",
+        "src/app/api/v1/provisioning",
+        "src/app/api/v1/staff/accounts",
+        "src/infrastructure/persistence/repositories/in-memory/provisioning-grid.ts",
+        "src/infrastructure/persistence/repositories/in-memory/authorization-repository.ts"
+      ],
+      "documents": [
+        "docs/use-cases/UC-005-account-provisioning.md",
+        "docs/architecture/ACCOUNT-PROVISIONING.md",
+        "docs/migrations/drafts/0011_account_provisioning_draft.sql",
+        "docs/FAKE-DATA-TRACKING.md",
+        "docs/MANUAL-AUTHENTICATION-TESTING.md"
+      ],
+      "tests": [
+        "tests/unit/provisioning-contracts.test.ts",
+        "tests/integration/account-provisioning.test.ts",
+        "tests/e2e/account-provisioning.spec.ts",
+        "tests/e2e/development-otp.ts",
+        "tests/integration/synthetic-authentication.test.ts",
+        "tests/e2e/administration-states.spec.ts",
+        "tests/unit/domain-value-contracts.test.ts",
+        "tests/integration/client-transport.test.ts"
       ]
     },
     {
@@ -267,7 +372,10 @@
         "standardVersion": "0.0.2",
         "openRefactors": [],
         "evidence": [
-          "2026-11-30. Verified individual operation grants, seller boundaries, acceptance, confirmation, allocation and FIFO completion. See docs/use-cases/UC-007-dynamic-rbac.md."
+          "2026-11-30. Verified individual operation grants, seller boundaries, acceptance, confirmation, allocation and FIFO completion. See docs/use-cases/UC-007-dynamic-rbac.md.",
+          "2026-11-30. Verified order, inventory and pricing regressions with the shared customer projection and preserved references. See docs/use-cases/UC-005-account-provisioning.md.",
+          "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
+          "2026-11-30. Reverified workflow transition, quantity, allocation eligibility and price boundaries. See docs/TEST-STATUS.md."
         ]
       },
       "requirements": {
@@ -310,7 +418,14 @@
         "src/server/orders"
       ],
       "documents": ["README.md", "docs/migrations/drafts/0007_seller_order_workflow_draft.sql"],
-      "tests": ["tests/integration/order-workflow.test.ts", "tests/e2e/orders.spec.ts"]
+      "tests": [
+        "tests/integration/order-workflow.test.ts",
+        "tests/e2e/orders.spec.ts",
+        "tests/unit/domain-value-contracts.test.ts",
+        "tests/integration/repository-contracts.test.ts",
+        "tests/integration/order-http-contracts.test.ts",
+        "tests/integration/client-transport.test.ts"
+      ]
     },
     {
       "id": "order-documents",
@@ -326,7 +441,8 @@
         "standardVersion": "0.0.2",
         "openRefactors": [],
         "evidence": [
-          "2026-11-30. Verified scoped final invoice JSON and preserved the existing document workflow boundaries. See docs/use-cases/UC-007-dynamic-rbac.md."
+          "2026-11-30. Verified scoped final invoice JSON and preserved the existing document workflow boundaries. See docs/use-cases/UC-007-dynamic-rbac.md.",
+          "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md."
         ]
       },
       "requirements": {
@@ -353,7 +469,9 @@
         "standardVersion": "0.0.2",
         "openRefactors": [],
         "evidence": [
-          "2026-11-30. Verified serialized RBAC writes, detached reads, atomic audit and continued JSON order transaction behavior. See docs/use-cases/UC-007-dynamic-rbac.md."
+          "2026-11-30. Verified serialized RBAC writes, detached reads, atomic audit and continued JSON order transaction behavior. See docs/use-cases/UC-007-dynamic-rbac.md.",
+          "2026-11-30. Verified the shared account and credential publication boundary and rollback. See docs/use-cases/UC-005-account-provisioning.md.",
+          "2026-11-30. Verified JSON callback rollback, concurrent conflict retry, exhausted retries and cleanup after invalid destinations. See docs/TEST-STATUS.md."
         ]
       },
       "requirements": {
@@ -379,7 +497,8 @@
       "tests": [
         "tests/unit/in-memory-repository.test.ts",
         "tests/unit/in-memory-unit-of-work.test.ts",
-        "tests/integration/order-workflow.test.ts"
+        "tests/integration/order-workflow.test.ts",
+        "tests/integration/repository-contracts.test.ts"
       ]
     },
     {
@@ -408,7 +527,12 @@
         "src/lib/data-grid-url.ts",
         "src/types/api.ts"
       ],
-      "tests": ["tests/unit/in-memory-repository.test.ts", "tests/e2e/foundation.spec.ts"]
+      "tests": [
+        "tests/unit/in-memory-repository.test.ts",
+        "tests/e2e/foundation.spec.ts",
+        "tests/e2e/administration-states.spec.ts",
+        "tests/unit/domain-value-contracts.test.ts"
+      ]
     },
     {
       "id": "demo-catalog",
@@ -498,7 +622,10 @@
         "standardVersion": "0.0.2",
         "openRefactors": [],
         "evidence": [
-          "2026-11-30. Verified public browse and protected customer dashboard with own-account projection. See docs/use-cases/UC-007-dynamic-rbac.md."
+          "2026-11-30. Verified public browse and protected customer dashboard with own-account projection. See docs/use-cases/UC-007-dynamic-rbac.md.",
+          "2026-11-30. Verified owned customer registration profile and negative ownership cases across read paths. See docs/use-cases/UC-005-account-provisioning.md.",
+          "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
+          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references."
         ]
       },
       "requirements": {
@@ -520,7 +647,11 @@
         "src/server/authorization/customer.ts"
       ],
       "documents": ["README.md"],
-      "tests": ["tests/e2e/foundation.spec.ts", "tests/e2e/staff-development.spec.ts"],
+      "tests": [
+        "tests/e2e/foundation.spec.ts",
+        "tests/e2e/staff-development.spec.ts",
+        "tests/integration/repository-contracts.test.ts"
+      ],
       "contracts": ["src/application/interfaces/customer-dashboard-repository.ts"]
     },
     {
@@ -537,7 +668,9 @@
         "standardVersion": "0.0.2",
         "openRefactors": [],
         "evidence": [
-          "2026-11-30. Verified dynamic seller catalog decisions, customer-safe presentation, bounded grid behavior and public field projections. See docs/use-cases/UC-007-dynamic-rbac.md."
+          "2026-11-30. Verified dynamic seller catalog decisions, customer-safe presentation, bounded grid behavior and public field projections. See docs/use-cases/UC-007-dynamic-rbac.md.",
+          "2026-11-30. Verified public and staff catalog regressions through the customer and order composition update. See docs/use-cases/UC-005-account-provisioning.md.",
+          "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md."
         ]
       },
       "requirements": {
@@ -571,7 +704,11 @@
         "src/lib/catalog-preferences.ts"
       ],
       "documents": ["docs/use-cases/UC-004-product-catalog.md", "docs/MEDIA-FILES.md"],
-      "tests": ["tests/e2e/product-catalog.spec.ts", "tests/integration/product-catalog.test.ts"]
+      "tests": [
+        "tests/e2e/product-catalog.spec.ts",
+        "tests/integration/product-catalog.test.ts",
+        "tests/unit/domain-value-contracts.test.ts"
+      ]
     },
     {
       "id": "shared-presentation",
@@ -620,7 +757,10 @@
         "evidence": [
           "2026-11-30 inventory and report tooling. Passed an isolated lockfile install, ESLint, Prettier, four Node.js tooling tests, index and TypeDoc validation, report freshness and DOCX checks.",
           "Confirmed the 12 unrelated entries, the existing clean-code baseline, technical IDs and business UC-004 against the inspected develop base. Application regression evidence is linked separately in docs/PROJECT-STATUS-EVIDENCE.json.",
-          "2026-11-30. Verified the synthetic JSON and memory persistence classification, index associations, refreshed report and Word synchronization. See docs/use-cases/UC-007-dynamic-rbac.md."
+          "2026-11-30. Verified the synthetic JSON and memory persistence classification, index associations, refreshed report and Word synchronization. See docs/use-cases/UC-007-dynamic-rbac.md.",
+          "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
+          "2026-11-30. Added combined coverage from Vitest, Playwright, Next.js servers and report tooling with the approved global thresholds. See docs/TEST-STATUS.md.",
+          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references."
         ]
       },
       "requirements": {
@@ -647,15 +787,29 @@
         ".gitignore",
         ".gitattributes",
         ".node-version",
-        ".env.example"
+        ".env.example",
+        "scripts/test-report.cjs",
+        "scripts/test-quality.cjs",
+        "scripts/qa-coverage-provider.mjs",
+        "scripts/qa-instrument-source.cjs",
+        "scripts/qa-capture.cjs",
+        "scripts/run-qa-coverage.cjs",
+        "tests/e2e/qa-test.ts"
       ],
       "documents": [
         "AGENTS.md",
         "README.md",
         "docs/USE-CASE-INDEX.json",
-        "docs/PROJECT-STATUS-EVIDENCE.json"
+        "docs/PROJECT-STATUS-EVIDENCE.json",
+        "docs/QA-001-COMPREHENSIVE-VERIFICATION.md",
+        "docs/TEST-INDEX.json",
+        "docs/TEST-STATUS.md"
       ],
-      "tests": ["scripts/project-status.test.cjs"]
+      "tests": [
+        "scripts/project-status.test.cjs",
+        "scripts/test-report.test.cjs",
+        "tests/unit/qa-build-config.test.ts"
+      ]
     }
   ]
 }
