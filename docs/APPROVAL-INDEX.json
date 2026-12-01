@@ -110,6 +110,12 @@
         "ADR-20": "Owned accepted PENDING and later public states; private DRAFT; preserve visibility on cancellation.",
         "ADR-21": "Contextual authorized navigation; NAV-001 administration deferred."
       }
+    },
+    {
+      "id": "ADR-22",
+      "approvedOn": "2026-12-01",
+      "specification": "docs/database/DB-HIER-001-DESIGN.md",
+      "scope": "Approves DB-HIER-001 requirements HIER-01 through HIER-12, including the virtual root and shared transaction-owned structural lock. Physical schema, migration execution and GitHub delivery require separate approval."
     }
   ]
 }

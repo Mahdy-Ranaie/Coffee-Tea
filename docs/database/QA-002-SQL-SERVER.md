@@ -93,3 +93,7 @@ Reuse QA-097–100, FIXAUTH-17–20.
 - QA2-60 — technical and security traceability.
 
 Inventory-specific probes belong within these scenarios: category parent cycles, variant/unit price keys, exact base-unit conversions, active assignment filtered keys, expired proof cleanup without losing needed replay evidence, and separate case-folded role-name and stable-code semantics.
+
+Keep the 60 scenario IDs. Add [DB-HIER-001 probes](DB-HIER-001-DESIGN.md) to QA2-04–09 for backfill, constraints and recovery; QA2-41–50 for category scope and preservation of product associations; and QA2-51–60 for atomic subtree movement, competing writers, driver projections and repository parity.
+
+Under ADR-22, for HIER-05–07, race a nested creation against movement of its parent and a second creation under the destination. Check that committed rows have unique paths and matching parent IDs, and that rejected or timed-out mutations leave the whole tree unchanged. Exercise self, descendant and missing-parent rejection. For HIER-08–10, verify strict and inclusive navigation, breadcrumb order, subtree counts and preservation of the five fixture categories, two roots at baseline and five product links.

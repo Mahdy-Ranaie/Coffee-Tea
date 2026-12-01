@@ -5,10 +5,10 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `2ce317a0bcdabc64a5265f56144f82edb8686241`. This report includes the current working-tree inventory and documentation.
-- Report generation date 2026-11-30.
+- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `42186f9770014c69fd66ad59d40cdff9a6495bda`. This report includes the current working-tree inventory and documentation.
+- Report generation date 2026-12-01.
 - Technical index schema 2. Business inventory schema 1.
-- Canonical prompt versions `prompt01` v0.0.5, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.7.
+- Canonical prompt versions `prompt01` v0.0.6, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.7.
 
 ## Business implementation
 
@@ -122,11 +122,12 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Recorded quality checks
 
-- **Dependency install**. Isolated npm ci installed 481 packages from the updated lockfile.
-- **Verification**. Passed 167 Vitest cases, 29 Playwright cases and nine tooling tests. The standalone build and credential isolation check passed. All 120 QA tasks have passing evidence. Coverage reached 92.13% lines, 82.75% branches, 93.96% functions and 89.60% statements.
+- **Hierarchy draft**. Prisma CLI 7.8.0 validated the SQL Server schema offline. The fixture graph preserves five categories, two roots and five product links. QA-002 retains 60 proposed scenarios.
+- **Runtime baseline**. Reused GATE-001 evidence for unchanged application source and dependencies. It covers 168 Vitest tests, 28 browser passes plus two passing focused retries, the production build and isolated installation of 481 packages.
 
 ## GitHub findings
 
+- Merged at 291346b. The local feature branch is one merge commit behind develop with identical committed content. [Pull request #9](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/9)
 - UC-007 merged into develop at 2ce317a, integrating verified dynamic authorization. [Pull request #7](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/7)
 - PR #7 passed all checks, including browser tests. UC-005 records its own scoped local evidence. [UC-007 Foundation quality checks](https://github.com/Mahdy-Ranaie/Coffee-Tea/actions/runs/46387371043)
 - UC-006 merged into develop at ff79745. GitHub comparison confirms the verified commit is part of this baseline. [Pull request #6](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/6)
@@ -136,11 +137,11 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Changes since the previous report
 
-Previous report Credential-based fixture verification with 115 of 120 QA-001 tasks passed and the Vitest-only coverage gate open.
+Previous report PR #9 DB-001 offline design and acceptance defect corrections.
 
-- Closed QA-076 through QA-079 with administration grid recovery, domain boundary and repository failure tests.
-- Corrected authorization form readiness and protected the order snapshot destination from replacement when a regular file occupies it.
-- Closed QA-100 using combined browser, server, Vitest and tooling coverage across first-party source.
+- Recorded ADR-22 and reconciled HIER-01 through HIER-12.
+- Drafted native hierarchyid with stable integer category keys, preserved product links and shared transaction-owned coordination.
+- Synchronized Prompt01 v0.0.6 and hierarchy verification probes in QA-002.
 
 ## Recommended implementation sequence
 

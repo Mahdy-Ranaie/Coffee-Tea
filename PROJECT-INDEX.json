@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "canonicalPromptVersions": {
-    "prompt01": "0.0.5",
+    "prompt01": "0.0.6",
     "prompt02": "0.0.1",
     "prompt03": "0.0.4",
     "prompt04": "0.0.1",

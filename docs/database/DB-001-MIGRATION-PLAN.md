@@ -12,3 +12,5 @@ All stages are design drafts. Approve physical schema and execution separately.
 8. Rehearse restoring a pre-migration backup in the isolated environment and compare checksums and key totals. On failure roll back the transaction when possible; otherwise stop writes, restore the checkpoint, and resolve the manifest before retry. Retain the current JSON/memory providers until QA-002 acceptance.
 
 The [clean fixture manifest](FIXTURE-IMPORT-MANIFEST.json) records 232 records across 20 files. The 13 existing numbered business generations were copied to ignored `.cache/db-001-runtime-archive` and checksum-verified against the originals. Neither copy is part of the initial import.
+
+Apply the [DB-HIER-001 category design](DB-HIER-001-DESIGN.md) during the catalog stage, before product references are loaded. Preflight codes, parents and cycles, assign stable IDs from a reviewed code-to-ID map, and allocate paths parent first. Verify both the parent FK and native path before enforcing final constraints. Preserve product category codes and leave the source fixture manifest unchanged.

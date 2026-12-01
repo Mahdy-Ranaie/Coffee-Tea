@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Record ADR-22 and draft a native SQL Server category hierarchy with stable IDs, preserved product associations, coordinated structural writes and QA-002 verification.
+
 - Keep customer registration and activation at independent public routes. Show account management in signed-in staff navigation when authorized, and identify three primary manual synthetic accounts in the testing guide.
 - Apply OPT-001 focused testing with optional coverage measurement. Keep comprehensive regression at milestone and delivery gates, and retain security verification and implementation traceability.
 
