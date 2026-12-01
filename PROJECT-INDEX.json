@@ -5,7 +5,7 @@
     "prompt02": "0.0.1",
     "prompt03": "0.0.4",
     "prompt04": "0.0.1",
-    "prompt05": "0.0.9"
+    "prompt05": "0.0.10"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -2274,6 +2274,15 @@
             "layers": ["tests", "ownerAcceptance"],
             "dependsOn": ["DB-002"],
             "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "DB-SQL-001",
+            "milestone": "DB-002",
+            "impact": "Generated first SQL Server migration and clean fixture bootstrap. Verify on the isolated approved instance before adapter integration.",
+            "layers": ["database", "tests"],
+            "dependsOn": ["DB-SCHEMA-001", "Separate database execution approval"],
+            "implementation": "PARTIAL",
             "verification": "PENDING"
           }
         ]

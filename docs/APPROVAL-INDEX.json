@@ -152,6 +152,24 @@
       "approvedOn": "2026-12-01",
       "specification": "docs/database/DB-001-FINAL-PHYSICAL-SPEC.md",
       "scope": "DBF-001 through DBF-007 offline physical design corrections. Separate physical schema and execution approvals remain required."
+    },
+    {
+      "id": "DB-SCHEMA-001",
+      "approvedOn": "2026-12-01",
+      "specification": "docs/database/DB-001-FINAL-PHYSICAL-SPEC.md",
+      "scope": "Final physical design approved against baseline 0df5cadd9906357d67a939c52527e139f7e0e654. Database execution remains frozen."
+    },
+    {
+      "id": "DB-SQL-001",
+      "approvedOn": "2026-12-01",
+      "specification": "docs/database/ssms/README.md",
+      "scope": "SQL-01 through SQL-12 generation and offline verification only. Execution and GitHub delivery require separate approval."
+    },
+    {
+      "id": "OPT-002",
+      "approvedOn": "2026-12-02",
+      "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md",
+      "scope": "Adaptive Thinking Selection using OPT-001 complexity and verified evidence."
     }
   ]
 }

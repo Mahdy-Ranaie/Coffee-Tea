@@ -47,6 +47,50 @@
         }
       ],
       "telemetry": null
+    },
+    {
+      "id": "DB-SQL-001-offline",
+      "previous": "OPT-001-focused",
+      "complexity": "L4",
+      "approvals": ["DB-SCHEMA-001", "DB-SQL-001"],
+      "technical": ["repository-unit-of-work", "development-workflow"],
+      "checks": ["QA-100"],
+      "changes": ["Generated the initial migration and SSMS bootstrap and verification scripts."],
+      "evidence": [
+        "Offline checker verified 41 tables, 41 integer identity PKs, 72 integer FKs and the clean fixture checksums."
+      ],
+      "repetition": ["Reused accepted DBF-001 through DBF-007 design review."],
+      "blockers": [
+        "Database execution approval and isolated SQL Server verification remain pending."
+      ],
+      "next": [
+        {
+          "action": "For the next authorized Prompt05 documentation update, record OPT-002 Adaptive Thinking Selection."
+        }
+      ],
+      "telemetry": null
+    },
+    {
+      "id": "DB-SQL-001-pre-commit",
+      "previous": "DB-SQL-001-offline",
+      "complexity": "L2",
+      "approvals": ["DB-SQL-001", "OPT-002"],
+      "technical": ["development-workflow"],
+      "checks": ["QA-100"],
+      "changes": [
+        "Synchronized Prompt05 Adaptive Thinking Selection and reconciled physical seed counts and Prisma history instructions."
+      ],
+      "evidence": [
+        "Generated migration parity and 232 source plus 181 derived seed rows verified offline."
+      ],
+      "repetition": ["Reused accepted DB-SQL-001 design and runtime baseline evidence."],
+      "blockers": ["SQL Server execution and GitHub delivery approvals remain separate."],
+      "next": [
+        {
+          "action": "Review the offline delivery set before separately authorizing staging and commit."
+        }
+      ],
+      "telemetry": null
     }
   ]
 }

@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Prepare the authoritative DB-SQL-001 migration, guarded SSMS bootstrap and verification scripts, and OPT-002 adaptive thinking policy.
+
 - Consolidate DBF-001 through DBF-007 in the final physical specification and descriptive migration blueprint.
 
 - Draft integer relational keys, protected menu and permission types, and exclusive price scopes. Track deferred application work under SYNC-001.
