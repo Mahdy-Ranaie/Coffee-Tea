@@ -222,7 +222,8 @@
     "foreignKeyCount": 72,
     "fixtureMappings": "docs/database/FIXTURE-RELATIONAL-MAPPINGS.json",
     "offlineCheck": "scripts/check-db-relational-keys.cjs",
-    "pricingScope": "DB-PRICE-001"
+    "pricingScope": "DB-PRICE-001",
+    "initialMigration": "docs/database/migrations/20261201000100_db001_initial/migration.sql"
   },
   "classificationSeed": "docs/database/TYPE-CLASSIFICATION-SEED.json"
 }

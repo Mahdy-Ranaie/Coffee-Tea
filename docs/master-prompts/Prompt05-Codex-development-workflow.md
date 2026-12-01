@@ -1,6 +1,6 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.9 | 2026-12-01 | Database-to-UI impact and acceptance tracking
+Product Flow | Specification v0.0.10 | 2026-12-02 | Adaptive thinking selection
 
 ## 1. Agent contract
 
@@ -29,6 +29,8 @@ Resolve local browser identities through the regular credential and session serv
 One reusable ConfirmDialog for all create/update/delete mutations and consequential state changes, including soft delete; confirm with accessible modal before POST/PATCH/DELETE/Server Action, cancel without side effects, disable duplicate submission, keep form values on failure. Use appropriate reusable modal components. Validate required fields, type, format, min/max length, numeric ranges, precision and business constraints in Zod on server and client where appropriate. Explicit DB field lengths and schema-compatible limits; server enforces authorization, uniqueness and constraints independently. Return consistent typed success/error responses and localized field errors. Do not reload the entire page after mutation; targeted query invalidation/cache updates and selective route revalidation. Isolate component state, avoid unnecessary parent/child renders, use stable keys and props, memoize only when profiling supports it. Use route chunking and dynamic import for expensive optional components; use image variants, server pagination and bounded requests.
 
 ## 4. Verification and delivery
+
+OPT-002 Adaptive Thinking Selection uses the existing OPT-001 complexity levels. Select the least reasoning effort sufficient for the task's uncertainty, impact and verification needs when the runtime exposes that setting. For L1 and routine L2 work, use focused reasoning and direct checks. For L3 work, compare material alternatives and test the affected workflow. For L4 and L5 work, use deeper reasoning for cross-layer changes, security, irreversible decisions and release gates. Reassess the level when risks or evidence change. Reuse verified evidence and record material changes in effort and their reasons in the existing development report. Follow explicit owner or runtime settings where applicable, and report unavailable telemetry as unavailable.
 
 SYNC-001 applies to ADR-01 through ADR-24 and every future approved database design change. Record cross-layer impact in the existing `PROJECT-INDEX.json` database synchronization section using stable approval or requirement IDs and existing technical entries. Assess database entities, domain models, repositories, application services, DTOs, APIs, validation, forms, grids, selectors, navigation, permissions, localization and tests. Mark inapplicable layers explicitly. Use existing contracts and test evidence by reference.
 

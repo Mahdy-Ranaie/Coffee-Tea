@@ -2,12 +2,12 @@
   "repository": "Mahdy-Ranaie/Coffee-Tea",
   "branch": "feature/uc-005-account-provisioning",
   "sourceBranch": "develop",
-  "commit": "7248eed155dd082908a611e08d2487d3ebebb3bd",
-  "generatedOn": "2026-12-01",
-  "previousReport": "PR #11 relational keys, permission types, pricing scope and cross-layer tracking",
+  "commit": "0df5cadd9906357d67a939c52527e139f7e0e654",
+  "generatedOn": "2026-12-02",
+  "previousReport": "PR #12 DBF-001 through DBF-007",
   "changes": [
-    "Consolidated DBF-001 through DBF-007 in the final physical specification and descriptive draft 0017.",
-    "Reconciled protected type seeds, assignment history, collation, authentication integrity, cross-table enforcement and migration recovery."
+    "Prepared the authoritative DB-SQL-001 migration and SSMS verification runbook.",
+    "Reconciled 413 physical seed rows and synchronized Prompt05 v0.0.10 for OPT-002."
   ],
   "milestones": [
     {
@@ -147,16 +147,12 @@
   ],
   "qualityChecks": [
     {
-      "scope": "Offline design",
-      "result": "Prisma 7.8.0 validation passed. Verified 41 integer identity primary keys, 72 integer foreign keys, six focused tests and 60 retained QA-002 scenarios."
-    },
-    {
-      "scope": "Fixture verification",
-      "result": "Verified all 20 raw fixture checksums and 232 source records. Reviewed draft 0007 against the final enforcement rules."
+      "scope": "Offline SQL",
+      "result": "Deterministic generation verified 41 tables, 41 INT IDENTITY primary keys, 72 integer foreign keys and 413 physical seed rows from 232 source records and 181 derived rows."
     },
     {
       "scope": "Runtime baseline",
-      "result": "Reused accepted runtime evidence for unchanged application code and dependencies."
+      "result": "Reused accepted runtime and dependency evidence for unchanged application source and lockfile. SQL Server execution remains unverified."
     }
   ],
   "limitations": [
@@ -166,6 +162,7 @@
     "UC-005 is scoped to minimum account and customer ownership requirements. Full customer administration remains UC-015. Production database execution and live provider verification require separate approval.",
     "Synthetic workflows use development identities, JSON, in-memory adapters or browser preferences. Production readiness requires approved persistence, live authentication, current authorization and relevant production verification.",
     "Confirm pricing, tax and rounding for real use, returns and charge treatment, loyalty rules, reliability thresholds, SMS, storage and job providers, and deployment choices under Prompt01 section 8.",
-    "Catalog placeholders cover missing images. Existing local media files were outside the reviewed tracked baseline. Confirm owner provenance and register assets under the media policy before use."
+    "Catalog placeholders cover missing images. Existing local media files were outside the reviewed tracked baseline. Confirm owner provenance and register assets under the media policy before use.",
+    "Prompt05 v0.0.10 DOCX visual verification: PENDING. The supported renderer was unavailable. The owner accepted this limitation for the DB-SQL-001 delivery; visual verification remains pending."
   ]
 }

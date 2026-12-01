@@ -5,10 +5,10 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `7248eed155dd082908a611e08d2487d3ebebb3bd`. This report includes the current working-tree inventory and documentation.
-- Report generation date 2026-12-01.
+- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `0df5cadd9906357d67a939c52527e139f7e0e654`. This report includes the current working-tree inventory and documentation.
+- Report generation date 2026-12-02.
 - Technical index schema 2. Business inventory schema 1.
-- Canonical prompt versions `prompt01` v0.0.8, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.9.
+- Canonical prompt versions `prompt01` v0.0.8, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.10.
 
 ## Business implementation
 
@@ -122,9 +122,8 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Recorded quality checks
 
-- **Offline design**. Prisma 7.8.0 validation passed. Verified 41 integer identity primary keys, 72 integer foreign keys, six focused tests and 60 retained QA-002 scenarios.
-- **Fixture verification**. Verified all 20 raw fixture checksums and 232 source records. Reviewed draft 0007 against the final enforcement rules.
-- **Runtime baseline**. Reused accepted runtime evidence for unchanged application code and dependencies.
+- **Offline SQL**. Deterministic generation verified 41 tables, 41 INT IDENTITY primary keys, 72 integer foreign keys and 413 physical seed rows from 232 source records and 181 derived rows.
+- **Runtime baseline**. Reused accepted runtime and dependency evidence for unchanged application source and lockfile. SQL Server execution remains unverified.
 
 ## GitHub findings
 
@@ -139,10 +138,10 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Changes since the previous report
 
-Previous report PR #11 relational keys, permission types, pricing scope and cross-layer tracking.
+Previous report PR #12 DBF-001 through DBF-007.
 
-- Consolidated DBF-001 through DBF-007 in the final physical specification and descriptive draft 0017.
-- Reconciled protected type seeds, assignment history, collation, authentication integrity, cross-table enforcement and migration recovery.
+- Prepared the authoritative DB-SQL-001 migration and SSMS verification runbook.
+- Reconciled 413 physical seed rows and synchronized Prompt05 v0.0.10 for OPT-002.
 
 ## Recommended implementation sequence
 
@@ -168,6 +167,7 @@ This order is a proposal. The master prompts govern approved requirements. Depen
 - Synthetic workflows use development identities, JSON, in-memory adapters or browser preferences. Production readiness requires approved persistence, live authentication, current authorization and relevant production verification.
 - Confirm pricing, tax and rounding for real use, returns and charge treatment, loyalty rules, reliability thresholds, SMS, storage and job providers, and deployment choices under Prompt01 section 8.
 - Catalog placeholders cover missing images. Existing local media files were outside the reviewed tracked baseline. Confirm owner provenance and register assets under the media policy before use.
+- Prompt05 v0.0.10 DOCX visual verification: PENDING. The supported renderer was unavailable. The owner accepted this limitation for the DB-SQL-001 delivery; visual verification remains pending.
 
 - `UC-017` Reliability thresholds require an owner decision under Prompt01 section 8.
 - `UC-024` Return treatment and the linked loyalty rules require owner approval.

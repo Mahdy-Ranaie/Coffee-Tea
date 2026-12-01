@@ -1,5 +1,7 @@
 # QA-002 proposed SQL Server verification
 
+DB-SQL-001 provides an offline-checked bootstrap and reconciliation scripts. For QA2-01–10, record the migration checksum, prove the target guards refuse an existing database or unexpected schema, verify the clean seed and identity continuity, then reconcile Prisma history against the same migration. Runtime evidence and recovery rehearsal remain pending.
+
 These are 60 proposed scenarios. For each, record starting state, operation, expected outcome, durable rows and audit evidence where applicable. Existing QA and FIXAUTH runs establish contract baselines. SQL Server evidence is pending separate authorization. Preserve 100% applicable security evidence and technical traceability. Coverage is optional.
 
 ## Database and migration

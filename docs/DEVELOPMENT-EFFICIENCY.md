@@ -41,3 +41,37 @@ Generated from the development report and approval indexes.
 - output tokens: Unavailable
 - cachedInput tokens: Unavailable
 - Actual cost: Unavailable
+
+## DB-SQL-001-offline
+
+- Complexity L4. Approvals DB-SCHEMA-001, DB-SQL-001.
+- Compared with OPT-001-focused.
+- Changes: Generated the initial migration and SSMS bootstrap and verification scripts.
+- Evidence: Offline checker verified 41 tables, 41 integer identity PKs, 72 integer FKs and the clean fixture checksums.
+- Previous evidence: Three efficiency tooling tests and four QA reporting tests passed. Documentation validation passed and all 120 approved QA task references resolved.
+- Traceability: repository-unit-of-work, development-workflow, QA-100
+- Repeated work: Reused accepted DBF-001 through DBF-007 design review.
+- Blockers: Database execution approval and isolated SQL Server verification remain pending.
+- Next action: For the next authorized Prompt05 documentation update, record OPT-002 Adaptive Thinking Selection.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
+
+## DB-SQL-001-pre-commit
+
+- Complexity L2. Approvals DB-SQL-001, OPT-002.
+- Compared with DB-SQL-001-offline.
+- Changes: Synchronized Prompt05 Adaptive Thinking Selection and reconciled physical seed counts and Prisma history instructions.
+- Evidence: Generated migration parity and 232 source plus 181 derived seed rows verified offline.
+- Previous evidence: Offline checker verified 41 tables, 41 integer identity PKs, 72 integer FKs and the clean fixture checksums.
+- Traceability: development-workflow, QA-100
+- Repeated work: Reused accepted DB-SQL-001 design and runtime baseline evidence.
+- Blockers: SQL Server execution and GitHub delivery approvals remain separate.
+- Next action: Review the offline delivery set before separately authorizing staging and commit.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
