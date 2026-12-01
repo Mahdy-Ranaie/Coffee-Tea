@@ -2,6 +2,8 @@
 
 All stages are design drafts. Approve physical schema and execution separately.
 
+DBF-007 governs final rollout. Freeze a reviewed manifest of model mappings, fixture and seed checksums and migration IDs in dependency order. Create reference and identity/catalog tables first, then auth, orders, stock, grants, audit and navigation dependents. For cycles create all tables before attaching deferred FKs. Apply same-row checks, ordinary indexes and filtered uniqueness before fixture insertion wherever possible; validate any deferred constraint before publishing. Record migration identity/checksum and applied result in Prisma migration history, and fixture manifest and reconciliation separately. Stop on schema or checksum drift. Restore the verified pre-change checkpoint if a failed migration cannot be rolled back, reconcile history against the restored schema, and retry only after review. See the [final physical specification](DB-001-FINAL-PHYSICAL-SPEC.md).
+
 DB-PRICE-001 [draft 0016](../migrations/drafts/0016_price_scope_draft.sql) imports 68 list prices and one fixed customer price. Resolve the list code or preserved customer ID independently, require exactly one scope, and reject duplicate prices within a scope. Keep fixed customer pricing ahead of list fallback.
 
 After trusted actions are mapped, apply ADR-24 [draft 0015](../migrations/drafts/0015_menu_and_permission_types_draft.sql). Seed the protected references, backfill from the reviewed classification map, reject unmapped entries, and then enforce required type FKs.

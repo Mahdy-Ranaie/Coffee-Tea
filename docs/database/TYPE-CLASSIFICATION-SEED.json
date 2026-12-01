@@ -450,5 +450,81 @@
       "type": "ACTION",
       "action": "account.renewInvitation"
     }
-  ]
+  ],
+  "referenceRows": {
+    "menuTypes": [
+      {
+        "id": 1,
+        "code": "GROUP",
+        "name": "Group",
+        "description": null,
+        "isActive": true
+      },
+      {
+        "id": 2,
+        "code": "MENU",
+        "name": "Menu",
+        "description": null,
+        "isActive": true
+      },
+      {
+        "id": 3,
+        "code": "ACTION",
+        "name": "Action",
+        "description": null,
+        "isActive": true
+      }
+    ],
+    "permissionTypes": [
+      {
+        "id": 1,
+        "code": "READ",
+        "name": "Read",
+        "description": null,
+        "isActive": true
+      },
+      {
+        "id": 2,
+        "code": "CREATE",
+        "name": "Create",
+        "description": null,
+        "isActive": true
+      },
+      {
+        "id": 3,
+        "code": "UPDATE",
+        "name": "Update",
+        "description": null,
+        "isActive": true
+      },
+      {
+        "id": 4,
+        "code": "DELETE",
+        "name": "Delete",
+        "description": null,
+        "isActive": true
+      },
+      {
+        "id": 5,
+        "code": "EXECUTE",
+        "name": "Execute",
+        "description": null,
+        "isActive": true
+      },
+      {
+        "id": 6,
+        "code": "EXPORT",
+        "name": "Export",
+        "description": null,
+        "isActive": true
+      },
+      {
+        "id": 7,
+        "code": "APPROVE",
+        "name": "Approve",
+        "description": null,
+        "isActive": true
+      }
+    ]
+  }
 }

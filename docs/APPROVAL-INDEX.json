@@ -146,6 +146,12 @@
       "approvedOn": "2026-12-01",
       "specification": "docs/database/DB-001-MIGRATION-PLAN.md",
       "scope": "Local git merge --ff-only origin/develop to 6cc07ae, preserving local work. No GitHub delivery authorization."
+    },
+    {
+      "id": "DB-REVIEW-FIX-001",
+      "approvedOn": "2026-12-01",
+      "specification": "docs/database/DB-001-FINAL-PHYSICAL-SPEC.md",
+      "scope": "DBF-001 through DBF-007 offline physical design corrections. Separate physical schema and execution approvals remain required."
     }
   ]
 }

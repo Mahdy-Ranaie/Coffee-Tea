@@ -1,0 +1,8 @@
+-- DB-REVIEW-FIX-001. Descriptive only. Depends on drafts 0007-0016.
+-- The final physical specification in docs/database governs constraints.
+-- Create protected references before dependents and defer circular FKs to the
+-- constraint phase. Apply filtered current-assignment and authentication keys.
+-- Use the documented default and column-level collations and run collision
+-- checks before enforcing uniqueness. Keep the approved identity and price maps.
+-- Verify clean fixtures, migration history, rollback and restore before cutover.
+-- Physical approval and database execution approval remain separate.

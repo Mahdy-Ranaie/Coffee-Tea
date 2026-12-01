@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Consolidate DBF-001 through DBF-007 in the final physical specification and descriptive migration blueprint.
+
 - Draft integer relational keys, protected menu and permission types, and exclusive price scopes. Track deferred application work under SYNC-001.
 
 - Record ADR-22 and draft a native SQL Server category hierarchy with stable IDs, preserved product associations, coordinated structural writes and QA-002 verification.
