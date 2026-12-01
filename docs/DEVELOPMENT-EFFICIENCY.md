@@ -75,3 +75,20 @@ Generated from the development report and approval indexes.
 - output tokens: Unavailable
 - cachedInput tokens: Unavailable
 - Actual cost: Unavailable
+
+## DB-EXEC-001-prepared
+
+- Complexity L4. Approvals DB-EXEC-001.
+- Compared with DB-SQL-001-pre-commit.
+- Changes: Froze SQL checksums and prepared an offline-checked execution configuration, read-only catalog and seed checks, and owner recovery checklist.
+- Evidence: Existing migration bytes matched. Offline Prisma validated the execution configuration and schema; focused checks reconcile 413 physical seed rows.
+- Previous evidence: Generated migration parity and 232 source plus 181 derived seed rows verified offline.
+- Traceability: repository-unit-of-work, development-workflow, QA-100
+- Repeated work: Reused PR #13 offline and application verification rather than rerunning comprehensive review.
+- Blockers: SQL Server execution, history registration and isolated recovery evidence remain pending separate approval.
+- Next action: Review the DB-EXEC-001 owner checklist and approve the isolated target, execution scope and recovery checkpoints.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable

@@ -2284,6 +2284,15 @@
             "dependsOn": ["DB-SCHEMA-001", "Separate database execution approval"],
             "implementation": "PARTIAL",
             "verification": "PENDING"
+          },
+          {
+            "id": "DB-EXEC-001",
+            "milestone": "DB-002",
+            "impact": "Offline execution checks, frozen byte checksums and operator runbook prepared. Database execution and history reconciliation remain pending.",
+            "layers": ["database", "tests"],
+            "dependsOn": ["DB-SQL-001", "Separate database execution approval"],
+            "implementation": "PARTIAL",
+            "verification": "PENDING"
           }
         ]
       },

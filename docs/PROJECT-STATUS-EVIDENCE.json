@@ -2,12 +2,11 @@
   "repository": "Mahdy-Ranaie/Coffee-Tea",
   "branch": "feature/uc-005-account-provisioning",
   "sourceBranch": "develop",
-  "commit": "0df5cadd9906357d67a939c52527e139f7e0e654",
+  "commit": "bac283f04437e6b4cffd9bf3019163a301da045b",
   "generatedOn": "2026-12-02",
-  "previousReport": "PR #12 DBF-001 through DBF-007",
+  "previousReport": "PR #13 DB-SQL-001 migration preparation and OPT-002",
   "changes": [
-    "Prepared the authoritative DB-SQL-001 migration and SSMS verification runbook.",
-    "Reconciled 413 physical seed rows and synchronized Prompt05 v0.0.10 for OPT-002."
+    "Prepared DB-EXEC-001 with frozen checksums, an execution configuration, read-only preflight and catalog checks, and owner-operated recovery checkpoints. Retained all 60 QA-002 scenario IDs."
   ],
   "milestones": [
     {
@@ -62,6 +61,11 @@
     }
   ],
   "githubFindings": [
+    {
+      "label": "Pull request #13",
+      "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/13",
+      "summary": "Merged baseline bac283f is the inspected local HEAD. The authoritative migration and existing SSMS scripts are unchanged."
+    },
     {
       "label": "Pull request #11",
       "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/11",
@@ -147,12 +151,12 @@
   ],
   "qualityChecks": [
     {
-      "scope": "Offline SQL",
-      "result": "Deterministic generation verified 41 tables, 41 INT IDENTITY primary keys, 72 integer foreign keys and 413 physical seed rows from 232 source records and 181 derived rows."
+      "scope": "DB-EXEC-001",
+      "result": "Seven exact SHA-256 values and generated artifact parity verified. Reused two passing focused tests and Prisma 7.8.0 offline configuration and schema validation. Reviewed expected metadata and reconciliation for 413 physical seed rows."
     },
     {
       "scope": "Runtime baseline",
-      "result": "Reused accepted runtime and dependency evidence for unchanged application source and lockfile. SQL Server execution remains unverified."
+      "result": "Reused accepted runtime and dependency evidence for unchanged application source and lockfile. SQL Server execution and Prisma migration history registration remain frozen."
     }
   ],
   "limitations": [

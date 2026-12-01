@@ -2,6 +2,8 @@
 
 The owner approved physical design and script generation. Execution is frozen until separately approved. The scripts have offline checks only. The first authorized run must be on an isolated SQL Server 2022 Developer instance.
 
+Use the [DB-EXEC-001 owner checklist](DB-EXEC-001-OWNER-CHECKLIST.md) for frozen checksums, target preflight, supplemental verification and approval checkpoints.
+
 ## SQL-01–12 execution order
 
 | Step | File or checkpoint                                                                                                           | Scope                                                                                                                                             |
