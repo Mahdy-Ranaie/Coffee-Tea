@@ -64,6 +64,12 @@ Reuse QA-065–076, QA-093–095.
 
 ## Business data and relationships
 
+DB-PRICE-001 extends QA2-04–07 and QA2-47. Verify import of the 68 list prices and the fixed C-1001 price, reject both or neither scope, reject duplicates in each scope and prove fixed-price precedence and list fallback for other customers.
+
+ADR-24 adds TYPE-01–10 probes to the existing database, RBAC and administration scenarios. Verify protected type seeds and required FKs, classify all source-backed permissions, reject invalid type/route combinations, hide empty groups and denied actions, and verify that menu assignment or a type change cannot grant direct execution or bypass delegation.
+
+ADR-23 extends QA2-04–07 and QA2-51–60. Verify that every physical FK is INT and targets an INT IDENTITY primary key, then check fixture code mapping, restrictive deletes, duplicate business keys, invoice/order revision agreement, invitation recipient/purpose agreement and unchanged code-based DTOs.
+
 Reuse QA-077–092, FIXAUTH-13–14.
 
 - QA2-41 — C-1001 eligible order.

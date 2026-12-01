@@ -1,6 +1,6 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.7 | 2026-12-01 | Incremental prompts and development efficiency
+Product Flow | Specification v0.0.9 | 2026-12-01 | Database-to-UI impact and acceptance tracking
 
 ## 1. Agent contract
 
@@ -29,6 +29,12 @@ Resolve local browser identities through the regular credential and session serv
 One reusable ConfirmDialog for all create/update/delete mutations and consequential state changes, including soft delete; confirm with accessible modal before POST/PATCH/DELETE/Server Action, cancel without side effects, disable duplicate submission, keep form values on failure. Use appropriate reusable modal components. Validate required fields, type, format, min/max length, numeric ranges, precision and business constraints in Zod on server and client where appropriate. Explicit DB field lengths and schema-compatible limits; server enforces authorization, uniqueness and constraints independently. Return consistent typed success/error responses and localized field errors. Do not reload the entire page after mutation; targeted query invalidation/cache updates and selective route revalidation. Isolate component state, avoid unnecessary parent/child renders, use stable keys and props, memoize only when profiling supports it. Use route chunking and dynamic import for expensive optional components; use image variants, server pagination and bounded requests.
 
 ## 4. Verification and delivery
+
+SYNC-001 applies to ADR-01 through ADR-24 and every future approved database design change. Record cross-layer impact in the existing `PROJECT-INDEX.json` database synchronization section using stable approval or requirement IDs and existing technical entries. Assess database entities, domain models, repositories, application services, DTOs, APIs, validation, forms, grids, selectors, navigation, permissions, localization and tests. Mark inapplicable layers explicitly. Use existing contracts and test evidence by reference.
+
+Track implementation and verification independently for each layer. Record deferred work with the decision reference and next action. Reopen evidence when a contract changes and distinguish existing synthetic verification from SQL Server verification. A database change is complete only when every applicable layer is implemented and verified, including application behavior and UI. Report layer progress and deferred work through OPT-001 using the project inventory as the source. Keep physical schema, database execution and GitHub delivery approvals separate.
+
+Track Server Actions, action controls and owner acceptance explicitly. For each deferred requirement, record a stable ID, affected layers, future milestone, implementation dependencies and independent implementation and verification statuses. Record owner acceptance only from explicit owner evidence. A proposed test or passing design review does not satisfy application acceptance.
 
 Use the [OPT-001 incremental workflow](../OPT-001-INCREMENTAL-TESTING.md) and [approval index](../APPROVAL-INDEX.json). Classify scope from L1 to L5. Reference persistent approvals, state only new changes and retrieve the minimum sufficient context. Link each execution to its prior record and report changed work, actual evidence, blockers and the next focused action. Record measured input, output and cached tokens and actual cost when available. Preserve security, traceability and separate delivery approvals.
 

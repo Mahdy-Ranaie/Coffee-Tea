@@ -1,7 +1,19 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { executions } = require("../docs/DEVELOPMENT-REPORT-INDEX.json");
-const { render, validate } = require("./development-efficiency.cjs");
+const { render, validate, synchronizationStatus } = require("./development-efficiency.cjs");
+const { databaseSynchronization } = require("../PROJECT-INDEX.json");
+
+test("tracks all approved database decisions and rejects unverified completion", () => {
+  const inventory = structuredClone(databaseSynchronization);
+  assert.equal(synchronizationStatus(inventory).length, 24);
+  inventory.records[0].layers.database.verification = "VERIFIED";
+  assert.throws(() => synchronizationStatus(inventory), /Invalid synchronization status/);
+  assert.throws(
+    () => synchronizationStatus({ ...databaseSynchronization, records: [] }),
+    /Missing database decision/,
+  );
+});
 
 test("validates the approved tasks and resolves both execution records", () => {
   assert.doesNotThrow(() => validate(executions));

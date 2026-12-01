@@ -1,0 +1,454 @@
+{
+  "version": 1,
+  "registry": "src/application/services/authorization-actions.ts",
+  "menuTypes": {
+    "GROUP": 1,
+    "MENU": 2,
+    "ACTION": 3
+  },
+  "permissionTypes": {
+    "READ": 1,
+    "CREATE": 2,
+    "UPDATE": 3,
+    "DELETE": 4,
+    "EXECUTE": 5,
+    "EXPORT": 6,
+    "APPROVE": 7
+  },
+  "permissions": [
+    {
+      "code": "accounts.deactivate",
+      "type": "DELETE",
+      "module": "Accounts",
+      "actions": ["account.deactivate"]
+    },
+    {
+      "code": "accounts.provisionCustomer",
+      "type": "CREATE",
+      "module": "Accounts",
+      "actions": ["account.provisionCustomer"]
+    },
+    {
+      "code": "accounts.provisionStaff",
+      "type": "CREATE",
+      "module": "Accounts",
+      "actions": ["account.roleOptions", "account.provisionStaff"]
+    },
+    {
+      "code": "accounts.reactivate",
+      "type": "UPDATE",
+      "module": "Accounts",
+      "actions": ["account.reactivate"]
+    },
+    {
+      "code": "accounts.renewInvitation",
+      "type": "EXECUTE",
+      "module": "Accounts",
+      "actions": ["account.renewInvitation"]
+    },
+    {
+      "code": "accounts.superAdmin.manage",
+      "type": "UPDATE",
+      "module": "Accounts",
+      "actions": ["account.superAdminUpdate"]
+    },
+    {
+      "code": "accounts.update",
+      "type": "UPDATE",
+      "module": "Accounts",
+      "actions": ["account.update"]
+    },
+    {
+      "code": "accounts.view",
+      "type": "READ",
+      "module": "Accounts",
+      "actions": ["account.list", "account.detail"]
+    },
+    {
+      "code": "actions.view",
+      "type": "READ",
+      "module": "RBAC",
+      "actions": ["action.list"]
+    },
+    {
+      "code": "assignments.view",
+      "type": "READ",
+      "module": "RBAC",
+      "actions": ["assignment.list", "assignment.accountList", "assignment.rolePermissionList"]
+    },
+    {
+      "code": "authorization.audit.view",
+      "type": "READ",
+      "module": "Audit",
+      "actions": ["audit.list"]
+    },
+    {
+      "code": "catalog.present",
+      "type": "READ",
+      "module": "Catalog",
+      "actions": ["catalog.present"]
+    },
+    {
+      "code": "catalog.select",
+      "type": "READ",
+      "module": "Catalog",
+      "actions": ["catalog.select"]
+    },
+    {
+      "code": "customer.profile.view",
+      "type": "READ",
+      "module": "Customer",
+      "actions": ["customer.dashboard"]
+    },
+    {
+      "code": "dashboard.view",
+      "type": "READ",
+      "module": "Staff",
+      "actions": ["staff.dashboard"]
+    },
+    {
+      "code": "orders.accept",
+      "type": "APPROVE",
+      "module": "Orders",
+      "actions": ["order.accept"]
+    },
+    {
+      "code": "orders.cancel",
+      "type": "EXECUTE",
+      "module": "Orders",
+      "actions": ["order.cancel"]
+    },
+    {
+      "code": "orders.complete",
+      "type": "APPROVE",
+      "module": "Orders",
+      "actions": ["order.complete"]
+    },
+    {
+      "code": "orders.confirm",
+      "type": "APPROVE",
+      "module": "Orders",
+      "actions": ["order.confirm"]
+    },
+    {
+      "code": "orders.create",
+      "type": "CREATE",
+      "module": "Orders",
+      "actions": ["order.editorOptions", "order.quote", "order.create"]
+    },
+    {
+      "code": "orders.edit",
+      "type": "UPDATE",
+      "module": "Orders",
+      "actions": ["order.edit"]
+    },
+    {
+      "code": "orders.invoice.view",
+      "type": "EXPORT",
+      "module": "Orders",
+      "actions": ["order.invoice"]
+    },
+    {
+      "code": "orders.process",
+      "type": "EXECUTE",
+      "module": "Orders",
+      "actions": ["order.process"]
+    },
+    {
+      "code": "orders.ready",
+      "type": "EXECUTE",
+      "module": "Orders",
+      "actions": ["order.ready"]
+    },
+    {
+      "code": "orders.submit",
+      "type": "EXECUTE",
+      "module": "Orders",
+      "actions": ["order.submit"]
+    },
+    {
+      "code": "orders.view",
+      "type": "READ",
+      "module": "Orders",
+      "actions": ["order.detail"]
+    },
+    {
+      "code": "orders.viewAny",
+      "type": "READ",
+      "module": "Orders",
+      "actions": ["order.manageList", "order.filterOptions"]
+    },
+    {
+      "code": "orders.viewOwn",
+      "type": "READ",
+      "module": "Orders",
+      "actions": ["order.list", "order.dashboard"]
+    },
+    {
+      "code": "permissions.assign",
+      "type": "EXECUTE",
+      "module": "RBAC",
+      "actions": ["assignment.rolePermissionGrant", "assignment.rolePermissionRevoke"]
+    },
+    {
+      "code": "permissions.create",
+      "type": "CREATE",
+      "module": "RBAC",
+      "actions": ["permission.create"]
+    },
+    {
+      "code": "permissions.deactivate",
+      "type": "DELETE",
+      "module": "RBAC",
+      "actions": ["permission.deactivate"]
+    },
+    {
+      "code": "permissions.update",
+      "type": "UPDATE",
+      "module": "RBAC",
+      "actions": ["permission.update"]
+    },
+    {
+      "code": "permissions.view",
+      "type": "READ",
+      "module": "RBAC",
+      "actions": ["permission.list"]
+    },
+    {
+      "code": "roles.assign",
+      "type": "EXECUTE",
+      "module": "RBAC",
+      "actions": ["assignment.userRoleGrant", "assignment.userRoleRevoke"]
+    },
+    {
+      "code": "roles.create",
+      "type": "CREATE",
+      "module": "RBAC",
+      "actions": ["role.create"]
+    },
+    {
+      "code": "roles.deactivate",
+      "type": "DELETE",
+      "module": "RBAC",
+      "actions": ["role.deactivate"]
+    },
+    {
+      "code": "roles.update",
+      "type": "UPDATE",
+      "module": "RBAC",
+      "actions": ["role.update"]
+    },
+    {
+      "code": "roles.view",
+      "type": "READ",
+      "module": "RBAC",
+      "actions": ["role.list"]
+    },
+    {
+      "code": "staff.access",
+      "type": "READ",
+      "module": "Staff",
+      "actions": ["staff.enter"]
+    }
+  ],
+  "navigation": [
+    {
+      "code": "settings",
+      "type": "GROUP",
+      "children": [
+        "settings-roles",
+        "settings-permissions",
+        "settings-assignments",
+        "settings-actions",
+        "settings-audit"
+      ]
+    },
+    {
+      "code": "staff-dashboard",
+      "type": "MENU",
+      "action": "staff.dashboard"
+    },
+    {
+      "code": "seller-orders",
+      "type": "MENU",
+      "action": "order.list"
+    },
+    {
+      "code": "manage-orders",
+      "type": "MENU",
+      "action": "order.manageList"
+    },
+    {
+      "code": "settings-roles",
+      "type": "MENU",
+      "action": "role.list"
+    },
+    {
+      "code": "settings-permissions",
+      "type": "MENU",
+      "action": "permission.list"
+    },
+    {
+      "code": "settings-assignments",
+      "type": "MENU",
+      "action": "assignment.list"
+    },
+    {
+      "code": "settings-actions",
+      "type": "MENU",
+      "action": "action.list"
+    },
+    {
+      "code": "settings-audit",
+      "type": "MENU",
+      "action": "audit.list"
+    },
+    {
+      "code": "manage-accounts",
+      "type": "MENU",
+      "action": "account.list"
+    },
+    {
+      "code": "customer-dashboard",
+      "type": "MENU",
+      "action": "customer.dashboard"
+    }
+  ],
+  "actionControlCandidates": [
+    {
+      "code": "order.create",
+      "type": "ACTION",
+      "action": "order.create"
+    },
+    {
+      "code": "order.edit",
+      "type": "ACTION",
+      "action": "order.edit"
+    },
+    {
+      "code": "order.accept",
+      "type": "ACTION",
+      "action": "order.accept"
+    },
+    {
+      "code": "order.submit",
+      "type": "ACTION",
+      "action": "order.submit"
+    },
+    {
+      "code": "order.confirm",
+      "type": "ACTION",
+      "action": "order.confirm"
+    },
+    {
+      "code": "order.process",
+      "type": "ACTION",
+      "action": "order.process"
+    },
+    {
+      "code": "order.ready",
+      "type": "ACTION",
+      "action": "order.ready"
+    },
+    {
+      "code": "order.complete",
+      "type": "ACTION",
+      "action": "order.complete"
+    },
+    {
+      "code": "order.cancel",
+      "type": "ACTION",
+      "action": "order.cancel"
+    },
+    {
+      "code": "order.invoice",
+      "type": "ACTION",
+      "action": "order.invoice"
+    },
+    {
+      "code": "role.create",
+      "type": "ACTION",
+      "action": "role.create"
+    },
+    {
+      "code": "role.update",
+      "type": "ACTION",
+      "action": "role.update"
+    },
+    {
+      "code": "role.deactivate",
+      "type": "ACTION",
+      "action": "role.deactivate"
+    },
+    {
+      "code": "permission.create",
+      "type": "ACTION",
+      "action": "permission.create"
+    },
+    {
+      "code": "permission.update",
+      "type": "ACTION",
+      "action": "permission.update"
+    },
+    {
+      "code": "permission.deactivate",
+      "type": "ACTION",
+      "action": "permission.deactivate"
+    },
+    {
+      "code": "assignment.userRoleGrant",
+      "type": "ACTION",
+      "action": "assignment.userRoleGrant"
+    },
+    {
+      "code": "assignment.userRoleRevoke",
+      "type": "ACTION",
+      "action": "assignment.userRoleRevoke"
+    },
+    {
+      "code": "assignment.rolePermissionGrant",
+      "type": "ACTION",
+      "action": "assignment.rolePermissionGrant"
+    },
+    {
+      "code": "assignment.rolePermissionRevoke",
+      "type": "ACTION",
+      "action": "assignment.rolePermissionRevoke"
+    },
+    {
+      "code": "account.superAdminUpdate",
+      "type": "ACTION",
+      "action": "account.superAdminUpdate"
+    },
+    {
+      "code": "account.provisionStaff",
+      "type": "ACTION",
+      "action": "account.provisionStaff"
+    },
+    {
+      "code": "account.provisionCustomer",
+      "type": "ACTION",
+      "action": "account.provisionCustomer"
+    },
+    {
+      "code": "account.update",
+      "type": "ACTION",
+      "action": "account.update"
+    },
+    {
+      "code": "account.deactivate",
+      "type": "ACTION",
+      "action": "account.deactivate"
+    },
+    {
+      "code": "account.reactivate",
+      "type": "ACTION",
+      "action": "account.reactivate"
+    },
+    {
+      "code": "account.renewInvitation",
+      "type": "ACTION",
+      "action": "account.renewInvitation"
+    }
+  ]
+}

@@ -12,6 +12,8 @@ The [approval index](APPROVAL-INDEX.json) records the sixteen owner-approved OPT
 
 ## Incremental prompts and reports
 
+Under SYNC-001, refer to the database synchronization records in `PROJECT-INDEX.json` for affected layers, independent implementation and verification outcomes, and deferred work. The development efficiency report summarizes those records directly.
+
 Reference approval and inventory IDs. State only new changes, constraints and acceptance checks. Retrieve the minimum sufficient requirements, contracts, implementation and verified evidence. Reopen evidence affected by a change.
 
 Record complexity, changes since the linked prior execution, actual evidence, remaining blockers, avoidable repeated work and the next actionable step in the [execution index](DEVELOPMENT-REPORT-INDEX.json). Record input, output and cached input tokens and actual cost only from a named measurement source. Use null for unavailable values. Costs require a currency. Compare costs only when currencies match.

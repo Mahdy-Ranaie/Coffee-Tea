@@ -1,6 +1,6 @@
 # Prompt01 — Project initialization
 
-Product Flow | Specification v0.0.6 | 2026-12-01 | Native SQL Server category hierarchy
+Product Flow | Specification v0.0.8 | 2026-12-01 | Menu and permission classification
 
 ## 1. Purpose and scope
 
@@ -71,6 +71,10 @@ Use `docs/migrations/drafts/` for descriptive, uniquely named drafts such as `00
 Application grids use the shared server-side request and result contracts in Prompt05. A production repository should enforce filters and pagination in SQL and return the requested page and filtered counts.
 
 Assembly follows the application and infrastructure boundaries in Prompt05. Use transaction-scoped repositories for multi-record workflows. After approval, implement the SQL Server Unit of Work with a shared Prisma interactive transaction client and workflow-specific isolation. Handle PDF generation, SMS and storage side effects after commit or through an outbox when appropriate.
+
+ADR-23 requires every entity to use a single INT IDENTITY primary key. Required, optional, junction and self-referencing foreign keys use INT and reference integer primary keys. Optional foreign keys are nullable. Keep business codes, external IDs and historical snapshots as separate attributes. Resolve existing code-based references and revision tuples at repository and import boundaries. Preserve the native category hierarchy path.
+
+ADR-24 requires protected menu and permission type references with required integer foreign keys. Use types for navigation and permission assignment presentation. Reuse trusted action and endpoint metadata and enforce current server authorization independently. Follow [TYPE-01–10](../database/ADR-24-TYPE-CLASSIFICATION.md).
 
 ADR-22 defines the category hierarchy for SQL Server. Preserve unique business codes and existing product links. Store stable integer category and parent keys alongside a unique native hierarchyid path with a virtual root. Use parameterized SQL in the Prisma repository for ancestor and descendant queries, breadcrumbs and subtree filters. Nested creation and subtree movement acquire the same transaction-owned lock before reading tree state. Enforce parent/path consistency and reject cycles. Follow [HIER-01–12](../database/DB-HIER-001-DESIGN.md) and QA-002. Physical schema approval and execution remain separate.
 

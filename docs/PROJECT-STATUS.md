@@ -5,10 +5,10 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `42186f9770014c69fd66ad59d40cdff9a6495bda`. This report includes the current working-tree inventory and documentation.
+- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `6cc07ae2d990cbadfe7804ad0e14c7cf4a4a45e0`. This report includes the current working-tree inventory and documentation.
 - Report generation date 2026-12-01.
 - Technical index schema 2. Business inventory schema 1.
-- Canonical prompt versions `prompt01` v0.0.6, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.7.
+- Canonical prompt versions `prompt01` v0.0.8, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.9.
 
 ## Business implementation
 
@@ -122,8 +122,9 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Recorded quality checks
 
-- **Hierarchy draft**. Prisma CLI 7.8.0 validated the SQL Server schema offline. The fixture graph preserves five categories, two roots and five product links. QA-002 retains 60 proposed scenarios.
-- **Runtime baseline**. Reused GATE-001 evidence for unchanged application source and dependencies. It covers 168 Vitest tests, 28 browser passes plus two passing focused retries, the production build and isolated installation of 481 packages.
+- **Offline design**. Prisma 7.8.0 validated 41 models. Deterministic validation found 41 integer identity PKs and 72 integer FKs. Six focused tooling tests passed.
+- **Fixture validation**. Verified 232 records across 20 files, including 68 list prices and one fixed customer price, with no unresolved relationships.
+- **Runtime baseline**. Reused GATE-001 evidence for unchanged application source and dependencies.
 
 ## GitHub findings
 
@@ -137,11 +138,10 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Changes since the previous report
 
-Previous report PR #9 DB-001 offline design and acceptance defect corrections.
+Previous report PR #10 ADR-22 category hierarchy.
 
-- Recorded ADR-22 and reconciled HIER-01 through HIER-12.
-- Drafted native hierarchyid with stable integer category keys, preserved product links and shared transaction-owned coordination.
-- Synchronized Prompt01 v0.0.6 and hierarchy verification probes in QA-002.
+- Recorded ADR-23 and ADR-24, added protected type references, and reconciled cross-layer requirements in SYNC-001.
+- Corrected price scope mapping for the fixed customer price and consolidated the offline design on the PR #10 merge baseline.
 
 ## Recommended implementation sequence
 

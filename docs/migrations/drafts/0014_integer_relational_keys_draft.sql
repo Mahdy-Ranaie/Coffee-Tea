@@ -1,0 +1,19 @@
+-- ADR-23 / DB-REL-001. Descriptive only. Depends on DB-001 and draft 0013.
+-- Use INT IDENTITY primary keys for every entity. Use only INT foreign keys
+-- targeting entity primary keys, with NO ACTION on update and delete.
+-- Create or backfill TrustedAction, Unit and PriceList IDs from the reviewed
+-- fixture relational mappings. Reuse Category IDs and keep business codes unique.
+-- Resolve product categories, customer price lists, price rows, units, action
+-- endpoints and optional menu actions by code. Refuse ambiguous or missing mappings.
+-- Backfill Invitation and OrderRevision IDs before dependent links, using their
+-- existing unique (user, revision) and (order, revision) business tuples.
+-- Preserve one credential per user, one acceptance per revision, unique line
+-- position per revision, scoped price uniqueness (draft 0016), one unit per variant,
+-- and one invoice per order/kind. Index replacement foreign keys.
+-- Enforce that an invoice's order matches its referenced revision's order and
+-- that optional invitation links match their recipient and purpose. These span
+-- rows and need a reviewed SQL constraint mechanism or controlled write boundary.
+-- Keep business codes and historical snapshot text separate from relational keys.
+-- Verify counts, ID ranges and all FK associations before switching readers.
+-- Preserve native hierarchyid paths and the constraints in draft 0013.
+-- Final physical approval and execution approval are separate.

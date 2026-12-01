@@ -1,5 +1,7 @@
 # Default role-menu assignments
 
+NAV-001 uses the [ADR-24 classifications](ADR-24-TYPE-CLASSIFICATION.md). GROUP rows organize visible destinations, MENU rows navigate, and ACTION rows represent permission-aware screen controls.
+
 | Identity              | Staff dashboard | Seller orders                       | Admin orders        | Accounts and RBAC   | Customer dashboard | My Profile |
 | --------------------- | --------------- | ----------------------------------- | ------------------- | ------------------- | ------------------ | ---------- |
 | Protected Super Admin | Yes             | Current seller eligibility          | Yes                 | Yes                 | —                  | Planned    |

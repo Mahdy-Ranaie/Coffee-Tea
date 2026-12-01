@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "category": {
+    "accessories": 1,
+    "beverages": 2,
+    "coffee": 3,
+    "herbal-tea": 4,
+    "tea": 5
+  },
+  "unit": {
+    "g": 1,
+    "kg": 2,
+    "pack": 3,
+    "piece": 4
+  },
+  "priceList": {
+    "retail": 1,
+    "wholesale": 2
+  },
+  "priceScope": {
+    "listRows": 68,
+    "customerRows": [
+      { "customerId": 1, "variantId": 101, "unitCode": "kg", "unitId": 2, "amount": "775000" }
+    ]
+  },
+  "trustedAction": {
+    "account.deactivate": 1,
+    "account.detail": 2,
+    "account.list": 3,
+    "account.provisionCustomer": 4,
+    "account.provisionStaff": 5,
+    "account.reactivate": 6,
+    "account.renewInvitation": 7,
+    "account.roleOptions": 8,
+    "account.superAdminUpdate": 9,
+    "account.update": 10,
+    "action.list": 11,
+    "assignment.accountList": 12,
+    "assignment.list": 13,
+    "assignment.rolePermissionGrant": 14,
+    "assignment.rolePermissionList": 15,
+    "assignment.rolePermissionRevoke": 16,
+    "assignment.userRoleGrant": 17,
+    "assignment.userRoleRevoke": 18,
+    "audit.list": 19,
+    "catalog.present": 20,
+    "catalog.select": 21,
+    "customer.dashboard": 22,
+    "order.accept": 23,
+    "order.cancel": 24,
+    "order.complete": 25,
+    "order.confirm": 26,
+    "order.create": 27,
+    "order.dashboard": 28,
+    "order.detail": 29,
+    "order.edit": 30,
+    "order.editorOptions": 31,
+    "order.filterOptions": 32,
+    "order.invoice": 33,
+    "order.list": 34,
+    "order.manageList": 35,
+    "order.process": 36,
+    "order.quote": 37,
+    "order.ready": 38,
+    "order.submit": 39,
+    "permission.create": 40,
+    "permission.deactivate": 41,
+    "permission.list": 42,
+    "permission.update": 43,
+    "role.create": 44,
+    "role.deactivate": 45,
+    "role.list": 46,
+    "role.update": 47,
+    "staff.dashboard": 48,
+    "staff.enter": 49
+  }
+}

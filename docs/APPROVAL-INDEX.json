@@ -116,6 +116,36 @@
       "approvedOn": "2026-12-01",
       "specification": "docs/database/DB-HIER-001-DESIGN.md",
       "scope": "Approves DB-HIER-001 requirements HIER-01 through HIER-12, including the virtual root and shared transaction-owned structural lock. Physical schema, migration execution and GitHub delivery require separate approval."
+    },
+    {
+      "id": "ADR-23",
+      "approvedOn": "2026-12-01",
+      "specification": "docs/database/DB-001-DESIGN.md",
+      "scope": "DB-REL-001 requires INT IDENTITY primary keys and exclusively INT foreign keys referencing primary keys. Physical schema, execution and GitHub delivery approvals remain separate."
+    },
+    {
+      "id": "ADR-24",
+      "approvedOn": "2026-12-01",
+      "specification": "docs/database/ADR-24-TYPE-CLASSIFICATION.md",
+      "scope": "TYPE-01 through TYPE-10 menu and permission classification, design only."
+    },
+    {
+      "id": "SYNC-001",
+      "approvedOn": "2026-12-01",
+      "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md",
+      "scope": "Track cross-layer implementation and verification independently for ADR-01 through ADR-24 and future database design decisions."
+    },
+    {
+      "id": "DB-PRICE-001",
+      "approvedOn": "2026-12-01",
+      "specification": "docs/migrations/drafts/0016_price_scope_draft.sql",
+      "scope": "Correct fixed customer price mapping and preserve exactly one price scope. Offline design only."
+    },
+    {
+      "id": "DB-PRICE-001-BASELINE",
+      "approvedOn": "2026-12-01",
+      "specification": "docs/database/DB-001-MIGRATION-PLAN.md",
+      "scope": "Local git merge --ff-only origin/develop to 6cc07ae, preserving local work. No GitHub delivery authorization."
     }
   ]
 }
