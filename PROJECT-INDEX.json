@@ -3,9 +3,9 @@
   "canonicalPromptVersions": {
     "prompt01": "0.0.5",
     "prompt02": "0.0.1",
-    "prompt03": "0.0.2",
+    "prompt03": "0.0.4",
     "prompt04": "0.0.1",
-    "prompt05": "0.0.5"
+    "prompt05": "0.0.7"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -625,7 +625,8 @@
           "2026-11-30. Verified public browse and protected customer dashboard with own-account projection. See docs/use-cases/UC-007-dynamic-rbac.md.",
           "2026-11-30. Verified owned customer registration profile and negative ownership cases across read paths. See docs/use-cases/UC-005-account-provisioning.md.",
           "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
-          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references."
+          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references.",
+          "2026-12-01. Focused integration evidence covers accepted pending orders, hidden drafts, cancellation and ownership. See DB-001 design."
         ]
       },
       "requirements": {
@@ -650,7 +651,9 @@
       "tests": [
         "tests/e2e/foundation.spec.ts",
         "tests/e2e/staff-development.spec.ts",
-        "tests/integration/repository-contracts.test.ts"
+        "tests/integration/repository-contracts.test.ts",
+        "tests/integration/order-workflow.test.ts",
+        "tests/e2e/db-001-navigation.spec.ts"
       ],
       "contracts": ["src/application/interfaces/customer-dashboard-repository.ts"]
     },

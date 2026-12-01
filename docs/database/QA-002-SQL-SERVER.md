@@ -1,0 +1,95 @@
+# QA-002 proposed SQL Server verification
+
+These are 60 proposed scenarios. For each, record starting state, operation, expected outcome, durable rows and audit evidence where applicable. Existing QA and FIXAUTH runs establish contract baselines. SQL Server evidence is pending separate authorization. Preserve 100% applicable security evidence and technical traceability. Coverage is optional.
+
+## Database and migration
+
+Reuse QA-001–008, QA-096.
+
+- QA2-01 — empty schema.
+- QA2-02 — migration repeat safety.
+- QA2-03 — drift detection.
+- QA2-04 — PK preservation.
+- QA2-05 — FK rejection.
+- QA2-06 — unique indexes.
+- QA2-07 — CHECK constraints.
+- QA2-08 — Unicode collation.
+- QA2-09 — backup restore.
+- QA2-10 — restrictive deletes.
+
+## Accounts and authentication
+
+Reuse QA-009–028, QA-049–064, FIXAUTH-01–11.
+
+- QA2-11 — 17 fixture accounts.
+- QA2-12 — password eligibility.
+- QA2-13 — global mobile collision.
+- QA2-14 — OTP concurrency.
+- QA2-15 — pending activation.
+- QA2-16 — invitation renewal.
+- QA2-17 — refresh rotation race.
+- QA2-18 — replay revocation.
+- QA2-19 — password reset.
+- QA2-20 — deactivation versus refresh.
+
+## Roles permissions and menus
+
+Reuse QA-029–048, FIXAUTH-12–16.
+
+- QA2-21 — multi-role union.
+- QA2-22 — area isolation.
+- QA2-23 — inactive role suppression.
+- QA2-24 — revoked menu link.
+- QA2-25 — revoked action link.
+- QA2-26 — parent pruning.
+- QA2-27 — cycle rejection.
+- QA2-28 — delegated grant ceiling.
+- QA2-29 — last Super Admin race.
+- QA2-30 — metadata cannot grant access.
+
+## Forms and administration
+
+Reuse QA-065–076, QA-093–095.
+
+- QA2-31 — name search.
+- QA2-32 — exact code search.
+- QA2-33 — exact ID search.
+- QA2-34 — stable pagination.
+- QA2-35 — role-name collision.
+- QA2-36 — assignment confirmation.
+- QA2-37 — stale selection rejection.
+- QA2-38 — safe audit display.
+- QA2-39 — localized navigation.
+- QA2-40 — self-profile field isolation.
+
+## Business data and relationships
+
+Reuse QA-077–092, FIXAUTH-13–14.
+
+- QA2-41 — C-1001 eligible order.
+- QA2-42 — accepted current-revision pending visible; draft and unaccepted pending hidden.
+- QA2-43 — cancelled from private draft hidden.
+- QA2-44 — cancelled after accepted submission or confirmation remains visible.
+- QA2-45 — cross-customer denial.
+- QA2-46 — revision acceptance binding.
+- QA2-47 — price rounding.
+- QA2-48 — FIFO ordering.
+- QA2-49 — stock rollback.
+- QA2-50 — immutable final invoice.
+
+## Integration and persistence
+
+Reuse QA-097–100, FIXAUTH-17–20.
+
+- QA2-51 — registration atomicity.
+- QA2-52 — activation rollback.
+- QA2-53 — fulfillment race.
+- QA2-54 — retry idempotency.
+- QA2-55 — restart durability.
+- QA2-56 — fresh session after import.
+- QA2-57 — isolated test schema.
+- QA2-58 — adapter parity.
+- QA2-59 — production fixture isolation.
+- QA2-60 — technical and security traceability.
+
+Inventory-specific probes belong within these scenarios: category parent cycles, variant/unit price keys, exact base-unit conversions, active assignment filtered keys, expired proof cleanup without losing needed replay evidence, and separate case-folded role-name and stable-code semantics.

@@ -23,14 +23,12 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run test:check
-      - run: npm test
-      - run: npm run docs:check
-      - run: npm run docs:code:check
-      - run: npm run build
+      - run: npm run auth:fixtures
+      - run: npm run test:quality
+      - run: node --test scripts/development-efficiency.test.cjs
+      - run: node scripts/development-efficiency.cjs --check
+      - run: npm test -- --reporter=default --reporter=json --outputFile=test-results/vitest-results.json
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - run: npm run test:coverage
+      - run: npm run test:e2e -- --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/playwright-results.json

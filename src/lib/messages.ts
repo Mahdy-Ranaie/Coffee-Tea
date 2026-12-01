@@ -27,7 +27,7 @@ const en = {
   switchUser: "Switch user",
   developmentMode: "Development mode",
   customerDashboard: "Customer dashboard",
-  recentCustomerOrders: "Recent orders",
+  recentCustomerOrders: "My Orders",
   noCustomerOrders: "You have no orders to display yet.",
   customerCode: "Customer code",
   customerMobile: "Mobile number",

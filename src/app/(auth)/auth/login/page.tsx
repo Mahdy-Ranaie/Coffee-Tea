@@ -1,9 +1,7 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { getAuthenticationMessages } from "@/features/authentication/messages";
 import { SignInForm } from "@/features/authentication/sign-in-form";
-import { getProvisioningLabels } from "@/features/provisioning/messages";
 import { getMessages } from "@/lib/messages";
 import { getCurrentIdentity, identityDashboard } from "@/server/authorization/identity";
 import { hasDevelopmentAuthentication } from "@/server/composition/authentication";
@@ -13,7 +11,7 @@ import { getCredentialAuthentication } from "@/server/composition/session-authen
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
-/** Renders credential sign-in, registration and activation for eligible loopback requests. */
+/** Renders credential sign-in and recovery for eligible loopback requests. */
 export default async function Login({
   searchParams,
 }: {
@@ -44,14 +42,6 @@ export default async function Login({
             </p>
           )}
           <SignInForm labels={getAuthenticationMessages(locale)} renew={renew} />
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-            <Link href="/auth/register" className="text-primary underline">
-              {getProvisioningLabels(locale).registration}
-            </Link>
-            <Link href="/auth/activate" className="text-primary underline">
-              {getProvisioningLabels(locale).activation}
-            </Link>
-          </div>
         </section>
       );
     return (

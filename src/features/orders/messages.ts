@@ -2,8 +2,8 @@ import type { Locale } from "@/lib/preferences";
 
 const labels = {
   dashboard: ["Staff dashboard", "داشبورد کارکنان", "لوحة تحكم الموظفين"],
-  myOrders: ["My Orders", "سفارش‌های من", "طلباتي"],
-  adminOrders: ["Manage orders", "مدیریت سفارش‌ها", "إدارة الطلبات"],
+  myOrders: ["My Sales", "سفارش‌های فروش من", "طلبات البيع الخاصة بي"],
+  adminOrders: ["Manage Orders", "مدیریت سفارش‌ها", "إدارة الطلبات"],
   create: ["Create Customer Order", "ایجاد سفارش مشتری", "إنشاء طلب عميل"],
   edit: ["Edit draft", "ویرایش پیش‌نویس", "تعديل المسودة"],
   recent: ["Recent orders", "سفارش‌های اخیر", "أحدث الطلبات"],

@@ -7,6 +7,7 @@ import { getAuthorizationLabels } from "@/features/authorization/messages";
 import { authorizedSettings } from "@/features/authorization/navigation";
 import { getOrderMessages } from "@/features/orders/messages";
 import { StaffQueryProvider } from "@/features/orders/staff-query-provider";
+import { getProvisioningLabels } from "@/features/provisioning/messages";
 import { getMessages } from "@/lib/messages";
 import { requireStaffPageIdentity } from "@/server/authorization/staff";
 import { getPreferences } from "@/server/composition/preferences";
@@ -19,7 +20,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
   const { locale } = await getPreferences();
   const labels = getOrderMessages(locale);
   const messages = getMessages(locale);
-  const [settings] = authorizedSettings(identity.actions);
+  const settings = authorizedSettings(identity.actions).find((section) => section !== "accounts");
 
   return (
     <AreaLayout area="staff">
@@ -47,6 +48,11 @@ export default async function StaffLayout({ children }: { children: ReactNode })
         {settings && (
           <Link className="hover:underline" href={"/staff/settings/" + settings}>
             {getAuthorizationLabels(locale).settings}
+          </Link>
+        )}
+        {identity.actions.has("account.list") && (
+          <Link className="hover:underline" href="/staff/settings/accounts">
+            {getProvisioningLabels(locale).manageAccounts}
           </Link>
         )}
       </nav>

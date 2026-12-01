@@ -8,7 +8,7 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 - Inspected branch `feature/uc-005-account-provisioning` from `develop` at `2ce317a0bcdabc64a5265f56144f82edb8686241`. This report includes the current working-tree inventory and documentation.
 - Report generation date 2026-11-30.
 - Technical index schema 2. Business inventory schema 1.
-- Canonical prompt versions `prompt01` v0.0.5, `prompt02` v0.0.1, `prompt03` v0.0.2, `prompt04` v0.0.1, `prompt05` v0.0.5.
+- Canonical prompt versions `prompt01` v0.0.5, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.7.
 
 ## Business implementation
 

@@ -19,7 +19,7 @@ const env = {
 };
 const tools = { ...env, PRODUCT_FLOW_QA_APP_COVERAGE: "0", PRODUCT_FLOW_QA_TOOL_COVERAGE: "1" };
 
-/** Runs an isolated test command and propagates setup, suite or threshold failures. */
+/** Runs an isolated test command and propagates setup and suite failures. */
 function run(args, options = env) {
   const result = spawnSync(process.execPath, args, { cwd: root, env: options, stdio: "inherit" });
   if (result.error) throw result.error;
@@ -45,7 +45,7 @@ if (build) {
     "--coverage",
     "--reporter=default",
     "--reporter=json",
-    "--outputFile=coverage/vitest-results.json",
+    "--outputFile=test-results/vitest-results.json",
   ]);
   process.exitCode = quality || browser || vitest;
 }

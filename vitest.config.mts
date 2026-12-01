@@ -42,7 +42,6 @@ export default defineConfig({
       exclude: ["**/*.d.ts", "scripts/**/*.test.cjs"],
       reporter: ["text-summary", "json-summary", "json", "html"],
       reportOnFailure: true,
-      thresholds: { lines: 85, branches: 80, functions: 85, statements: 85 },
     },
   },
 });

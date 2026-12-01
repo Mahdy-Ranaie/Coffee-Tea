@@ -1,0 +1,648 @@
+// DB-001 physical review draft. Requires separate owner approval.
+datasource db {
+  provider = "sqlserver"
+}
+
+model AccountType {
+  id Int @id @default(autoincrement())
+  code String @unique @db.NVarChar(20)
+  isSystem Boolean @map("is_system")
+  active Boolean @default(true)
+  user_accountTypeRef User[] @relation("User_accountTypeRef")
+  role_accountTypeRef Role[] @relation("Role_accountTypeRef")
+  trustedAction_accountTypeRef TrustedAction[] @relation("TrustedAction_accountTypeRef")
+  menu_accountTypeRef Menu[] @relation("Menu_accountTypeRef")
+  @@map("account_types")
+}
+
+model Customer {
+  id Int @id @default(autoincrement())
+  code String @unique @db.NVarChar(60)
+  name String @db.NVarChar(100)
+  businessName String? @db.NVarChar(160) @map("business_name")
+  mobile String? @db.NVarChar(16)
+  type String @db.NVarChar(60)
+  group String @db.NVarChar(60)
+  active Boolean @default(true)
+  priceList String @db.NVarChar(60) @map("price_list")
+  debt BigInt
+  creditLimit BigInt @map("credit_limit")
+  offerBps Int @map("offer_bps")
+  priceListRef PriceList @relation("Customer_priceListRef", fields: [priceList], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  user_customerRef User[] @relation("User_customerRef")
+  order_customerRef Order[] @relation("Order_customerRef")
+  orderRevision_customerRef OrderRevision[] @relation("OrderRevision_customerRef")
+  @@index([priceList])
+  @@map("customers")
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  accountTypeId Int @map("account_type_id")
+  customerId Int? @map("customer_id")
+  name String @db.NVarChar(100)
+  mobile String @unique @db.NVarChar(16)
+  status String @db.NVarChar(24)
+  verifiedMobileAt DateTime? @db.DateTime2 @map("verified_mobile_at")
+  isSuperAdmin Boolean @default(false) @map("is_super_admin")
+  version BigInt @default(0)
+  accountTypeRef AccountType @relation("User_accountTypeRef", fields: [accountTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customerRef Customer? @relation("User_customerRef", fields: [customerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userRole_userRef UserRole[] @relation("UserRole_userRef")
+  userRole_grantedByRef UserRole[] @relation("UserRole_grantedByRef")
+  userRole_revokedByRef UserRole[] @relation("UserRole_revokedByRef")
+  rolePermission_grantedByRef RolePermission[] @relation("RolePermission_grantedByRef")
+  rolePermission_revokedByRef RolePermission[] @relation("RolePermission_revokedByRef")
+  roleMenu_grantedByRef RoleMenu[] @relation("RoleMenu_grantedByRef")
+  roleMenu_revokedByRef RoleMenu[] @relation("RoleMenu_revokedByRef")
+  credential_userRef Credential? @relation("Credential_userRef")
+  session_userRef Session[] @relation("Session_userRef")
+  otpChallenge_userRef OtpChallenge[] @relation("OtpChallenge_userRef")
+  recoveryGrant_userRef RecoveryGrant[] @relation("RecoveryGrant_userRef")
+  authAudit_userRef AuthAudit[] @relation("AuthAudit_userRef")
+  invitation_userRef Invitation[] @relation("Invitation_userRef")
+  invitation_issuedByRef Invitation[] @relation("Invitation_issuedByRef")
+  provisioningGrant_userRef ProvisioningGrant[] @relation("ProvisioningGrant_userRef")
+  authorizationAudit_actorRef AuthorizationAudit[] @relation("AuthorizationAudit_actorRef")
+  authorizationAudit_targetRef AuthorizationAudit[] @relation("AuthorizationAudit_targetRef")
+  order_creatorRef Order[] @relation("Order_creatorRef")
+  acceptance_actorRef Acceptance[] @relation("Acceptance_actorRef")
+  statusEvent_actorRef StatusEvent[] @relation("StatusEvent_actorRef")
+  allocation_sellerRef Allocation[] @relation("Allocation_sellerRef")
+  movement_sellerRef Movement[] @relation("Movement_sellerRef")
+  orderAudit_actorRef OrderAudit[] @relation("OrderAudit_actorRef")
+  @@index([accountTypeId])
+  @@index([customerId])
+  @@map("users")
+}
+
+model Role {
+  id Int @id @default(autoincrement())
+  code String @unique @db.NVarChar(60)
+  label String @db.NVarChar(100)
+  normalizedName String @unique @db.NVarChar(300) @map("normalized_name")
+  description String @db.NVarChar(400)
+  accountTypeId Int @map("account_type_id")
+  active Boolean @default(true)
+  accountTypeRef AccountType @relation("Role_accountTypeRef", fields: [accountTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userRole_roleRef UserRole[] @relation("UserRole_roleRef")
+  rolePermission_roleRef RolePermission[] @relation("RolePermission_roleRef")
+  roleMenu_roleRef RoleMenu[] @relation("RoleMenu_roleRef")
+  @@index([accountTypeId])
+  @@map("roles")
+}
+
+model Permission {
+  id Int @id @default(autoincrement())
+  code String @unique @db.NVarChar(100)
+  label String @db.NVarChar(100)
+  description String @db.NVarChar(400)
+  active Boolean @default(true)
+  rolePermission_permissionRef RolePermission[] @relation("RolePermission_permissionRef")
+  trustedAction_permissionRef TrustedAction[] @relation("TrustedAction_permissionRef")
+  @@map("permissions")
+}
+
+model UserRole {
+  id Int @id @default(autoincrement())
+  userId Int @map("user_id")
+  roleId Int @map("role_id")
+  grantedBy Int? @map("granted_by")
+  revokedBy Int? @map("revoked_by")
+  grantedAt DateTime @db.DateTime2 @map("granted_at")
+  revokedAt DateTime? @db.DateTime2 @map("revoked_at")
+  userRef User @relation("UserRole_userRef", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  roleRef Role @relation("UserRole_roleRef", fields: [roleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  grantedByRef User? @relation("UserRole_grantedByRef", fields: [grantedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  revokedByRef User? @relation("UserRole_revokedByRef", fields: [revokedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([roleId, userId])
+  @@index([userId])
+  @@index([grantedBy])
+  @@index([revokedBy])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  id Int @id @default(autoincrement())
+  roleId Int @map("role_id")
+  permissionId Int @map("permission_id")
+  grantedBy Int? @map("granted_by")
+  revokedBy Int? @map("revoked_by")
+  grantedAt DateTime @db.DateTime2 @map("granted_at")
+  revokedAt DateTime? @db.DateTime2 @map("revoked_at")
+  roleRef Role @relation("RolePermission_roleRef", fields: [roleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  permissionRef Permission @relation("RolePermission_permissionRef", fields: [permissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  grantedByRef User? @relation("RolePermission_grantedByRef", fields: [grantedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  revokedByRef User? @relation("RolePermission_revokedByRef", fields: [revokedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([permissionId, roleId])
+  @@index([roleId])
+  @@index([grantedBy])
+  @@index([revokedBy])
+  @@map("role_permissions")
+}
+
+model TrustedAction {
+  code String @id @db.NVarChar(100)
+  permissionId Int @map("permission_id")
+  accountTypeId Int? @map("account_type_id")
+  active Boolean @default(true)
+  registryVersion String @db.NVarChar(64) @map("registry_version")
+  permissionRef Permission @relation("TrustedAction_permissionRef", fields: [permissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accountTypeRef AccountType? @relation("TrustedAction_accountTypeRef", fields: [accountTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  actionEndpoint_actionRef ActionEndpoint[] @relation("ActionEndpoint_actionRef")
+  menu_actionRef Menu[] @relation("Menu_actionRef")
+  @@index([permissionId])
+  @@index([accountTypeId])
+  @@map("trusted_actions")
+}
+
+model ActionEndpoint {
+  id Int @id @default(autoincrement())
+  actionCode String @db.NVarChar(100) @map("action_code")
+  kind String @db.NVarChar(20)
+  routeTemplate String @db.NVarChar(300) @map("route_template")
+  httpMethod String? @db.NVarChar(8) @map("http_method")
+  entryKey String @unique @db.NVarChar(150) @map("entry_key")
+  actionRef TrustedAction @relation("ActionEndpoint_actionRef", fields: [actionCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([actionCode])
+  @@map("action_endpoints")
+}
+
+model Menu {
+  id Int @id @default(autoincrement())
+  code String @unique @db.NVarChar(100)
+  parentId Int? @map("parent_id")
+  accountTypeId Int @map("account_type_id")
+  area String @db.NVarChar(20)
+  labelKey String @db.NVarChar(100) @map("label_key")
+  routeKey String? @db.NVarChar(100) @map("route_key")
+  actionCode String? @db.NVarChar(100) @map("action_code")
+  icon String? @db.NVarChar(60)
+  sortOrder Int @map("sort_order")
+  active Boolean @default(true)
+  parentRef Menu? @relation("Menu_parentRef", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accountTypeRef AccountType @relation("Menu_accountTypeRef", fields: [accountTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  actionRef TrustedAction? @relation("Menu_actionRef", fields: [actionCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  menu_parentRef Menu[] @relation("Menu_parentRef")
+  roleMenu_menuRef RoleMenu[] @relation("RoleMenu_menuRef")
+  @@index([area, parentId, sortOrder, id])
+  @@index([parentId])
+  @@index([accountTypeId])
+  @@index([actionCode])
+  @@map("menus")
+}
+
+model RoleMenu {
+  id Int @id @default(autoincrement())
+  roleId Int @map("role_id")
+  menuId Int @map("menu_id")
+  grantedBy Int? @map("granted_by")
+  revokedBy Int? @map("revoked_by")
+  grantedAt DateTime @db.DateTime2 @map("granted_at")
+  revokedAt DateTime? @db.DateTime2 @map("revoked_at")
+  roleRef Role @relation("RoleMenu_roleRef", fields: [roleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  menuRef Menu @relation("RoleMenu_menuRef", fields: [menuId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  grantedByRef User? @relation("RoleMenu_grantedByRef", fields: [grantedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  revokedByRef User? @relation("RoleMenu_revokedByRef", fields: [revokedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([menuId, roleId])
+  @@index([roleId])
+  @@index([grantedBy])
+  @@index([revokedBy])
+  @@map("role_menus")
+}
+
+model Credential {
+  userId Int @id @map("user_id")
+  hash String @db.NVarChar(512)
+  updatedAt DateTime @db.DateTime2 @map("updated_at")
+  version BigInt @default(0)
+  userRef User @relation("Credential_userRef", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("account_credentials")
+}
+
+model Session {
+  id Int @id @default(autoincrement())
+  externalId String @unique @db.NVarChar(64) @map("external_id")
+  userId Int @map("user_id")
+  issuedAt DateTime @db.DateTime2 @map("issued_at")
+  expiresAt DateTime @db.DateTime2 @map("expires_at")
+  revokedAt DateTime? @db.DateTime2 @map("revoked_at")
+  userRef User @relation("Session_userRef", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  refreshToken_sessionRef RefreshToken[] @relation("RefreshToken_sessionRef")
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+  @@map("auth_sessions")
+}
+
+model RefreshToken {
+  id Int @id @default(autoincrement())
+  hash Bytes @unique @db.Binary(32)
+  sessionId Int @map("session_id")
+  issuedAt DateTime @db.DateTime2 @map("issued_at")
+  consumedAt DateTime? @db.DateTime2 @map("consumed_at")
+  sessionRef Session @relation("RefreshToken_sessionRef", fields: [sessionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([sessionId])
+  @@map("refresh_token_hashes")
+}
+
+model OtpChallenge {
+  id Int @id @default(autoincrement())
+  externalId String @unique @db.NVarChar(64) @map("external_id")
+  userId Int? @map("user_id")
+  mobile String @db.NVarChar(16)
+  purpose String @db.NVarChar(16)
+  bindingHash Bytes? @db.Binary(32) @map("binding_hash")
+  invitationRevision Int? @map("invitation_revision")
+  keyId String @db.NVarChar(100) @map("key_id")
+  verifier Bytes @db.Binary(32)
+  issuedAt DateTime @db.DateTime2 @map("issued_at")
+  expiresAt DateTime @db.DateTime2 @map("expires_at")
+  attempts Int @default(0)
+  consumedAt DateTime? @db.DateTime2 @map("consumed_at")
+  supersededAt DateTime? @db.DateTime2 @map("superseded_at")
+  userRef User? @relation("OtpChallenge_userRef", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invitationRef Invitation? @relation("OtpChallenge_invitationRef", fields: [userId, invitationRevision], references: [userId, revision], onDelete: NoAction, onUpdate: NoAction)
+  provisioningGrant_challengeRef ProvisioningGrant[] @relation("ProvisioningGrant_challengeRef")
+  @@index([mobile, purpose, issuedAt])
+  @@index([expiresAt])
+  @@index([userId])
+  @@map("otp_challenges")
+}
+
+model RecoveryGrant {
+  id Int @id @default(autoincrement())
+  hash Bytes @unique @db.Binary(32)
+  userId Int @map("user_id")
+  expiresAt DateTime @db.DateTime2 @map("expires_at")
+  consumedAt DateTime? @db.DateTime2 @map("consumed_at")
+  userRef User @relation("RecoveryGrant_userRef", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([expiresAt])
+  @@index([userId])
+  @@map("recovery_grants")
+}
+
+model RateWindow {
+  id Int @id @default(autoincrement())
+  scope String @db.NVarChar(40)
+  keyHash Bytes @db.Binary(32) @map("key_hash")
+  count Int
+  windowEndsAt DateTime @db.DateTime2 @map("window_ends_at")
+  lockedUntil DateTime? @db.DateTime2 @map("locked_until")
+
+  @@unique([scope, keyHash])
+  @@map("auth_rate_windows")
+}
+
+model AuthAudit {
+  id Int @id @default(autoincrement())
+  userId Int? @map("user_id")
+  event String @db.NVarChar(100)
+  outcome String @db.NVarChar(24)
+  reason String? @db.NVarChar(100)
+  occurredAt DateTime @db.DateTime2 @map("occurred_at")
+  userRef User? @relation("AuthAudit_userRef", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([userId, occurredAt])
+  @@map("authentication_audit")
+}
+
+model Invitation {
+  userId Int @map("user_id")
+  revision Int
+  issuedBy Int @map("issued_by")
+  issuedAt DateTime @db.DateTime2 @map("issued_at")
+  expiresAt DateTime @db.DateTime2 @map("expires_at")
+  state String @db.NVarChar(24)
+  reservedCustomer Boolean @map("reserved_customer")
+  userRef User @relation("Invitation_userRef", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  issuedByRef User @relation("Invitation_issuedByRef", fields: [issuedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  otpChallenge_invitationRef OtpChallenge[] @relation("OtpChallenge_invitationRef")
+  provisioningGrant_invitationRef ProvisioningGrant[] @relation("ProvisioningGrant_invitationRef")
+  @@id([userId, revision])
+  @@index([expiresAt])
+  @@index([userId])
+  @@index([issuedBy])
+  @@map("account_invitations")
+}
+
+model ProvisioningGrant {
+  id Int @id @default(autoincrement())
+  hash Bytes @unique @db.Binary(32)
+  purpose String @db.NVarChar(16)
+  mobile String @db.NVarChar(16)
+  bindingHash Bytes @db.Binary(32) @map("binding_hash")
+  challengeId Int @map("challenge_id")
+  userId Int? @map("user_id")
+  invitationRevision Int? @map("invitation_revision")
+  expiresAt DateTime @db.DateTime2 @map("expires_at")
+  consumedAt DateTime? @db.DateTime2 @map("consumed_at")
+  challengeRef OtpChallenge @relation("ProvisioningGrant_challengeRef", fields: [challengeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userRef User? @relation("ProvisioningGrant_userRef", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invitationRef Invitation? @relation("ProvisioningGrant_invitationRef", fields: [userId, invitationRevision], references: [userId, revision], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([expiresAt])
+  @@index([challengeId])
+  @@index([userId])
+  @@map("provisioning_grants")
+}
+
+model AuthorizationAudit {
+  id Int @id @default(autoincrement())
+  actorId Int? @map("actor_id")
+  targetId Int? @map("target_id")
+  actionCode String @db.NVarChar(100) @map("action_code")
+  outcome String @db.NVarChar(24)
+  occurredAt DateTime @db.DateTime2 @map("occurred_at")
+  safeDelta String? @db.NVarChar(Max) @map("safe_delta")
+  actorRef User? @relation("AuthorizationAudit_actorRef", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  targetRef User? @relation("AuthorizationAudit_targetRef", fields: [targetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([actorId, occurredAt])
+  @@index([targetId, occurredAt])
+  @@map("authorization_audit")
+}
+
+model Category {
+  code String @id @db.NVarChar(60)
+  parentCode String? @db.NVarChar(60) @map("parent_code")
+  label String @db.NVarChar(100)
+  parentRef Category? @relation("Category_parentRef", fields: [parentCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  category_parentRef Category[] @relation("Category_parentRef")
+  product_categoryRef Product[] @relation("Product_categoryRef")
+  @@index([parentCode])
+  @@map("product_categories")
+}
+
+model Product {
+  id Int @id @default(autoincrement())
+  categoryCode String @db.NVarChar(60) @map("category_code")
+  name String @db.NVarChar(160)
+  description String @db.NVarChar(Max)
+  active Boolean @default(true)
+  published Boolean
+  mediaKey String? @db.NVarChar(260) @map("media_key")
+  categoryRef Category @relation("Product_categoryRef", fields: [categoryCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  variant_productRef Variant[] @relation("Variant_productRef")
+  orderItem_productRef OrderItem[] @relation("OrderItem_productRef")
+  @@index([categoryCode])
+  @@map("products")
+}
+
+model Unit {
+  id String @id @db.NVarChar(24)
+  label String @db.NVarChar(100)
+  maxDecimals Int @map("max_decimals")
+  variant_baseUnitRef Variant[] @relation("Variant_baseUnitRef")
+  variantUnit_unitRef VariantUnit[] @relation("VariantUnit_unitRef")
+  productPrice_unitRef ProductPrice[] @relation("ProductPrice_unitRef")
+  orderItem_unitRef OrderItem[] @relation("OrderItem_unitRef")
+  @@map("units")
+}
+
+model Variant {
+  id Int @id @default(autoincrement())
+  productId Int @map("product_id")
+  sku String @unique @db.NVarChar(100)
+  barcode String? @db.NVarChar(100)
+  name String @db.NVarChar(160)
+  active Boolean @default(true)
+  baseUnitId String @db.NVarChar(24) @map("base_unit_id")
+  productRef Product @relation("Variant_productRef", fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  baseUnitRef Unit @relation("Variant_baseUnitRef", fields: [baseUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  variantUnit_variantRef VariantUnit[] @relation("VariantUnit_variantRef")
+  productPrice_variantRef ProductPrice[] @relation("ProductPrice_variantRef")
+  orderItem_variantRef OrderItem[] @relation("OrderItem_variantRef")
+  batch_variantRef Batch[] @relation("Batch_variantRef")
+  movement_variantRef Movement[] @relation("Movement_variantRef")
+  @@index([productId])
+  @@index([baseUnitId])
+  @@map("product_variants")
+}
+
+model VariantUnit {
+  variantId Int @map("variant_id")
+  unitId String @db.NVarChar(24) @map("unit_id")
+  baseFactor Int @map("base_factor")
+  variantRef Variant @relation("VariantUnit_variantRef", fields: [variantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  unitRef Unit @relation("VariantUnit_unitRef", fields: [unitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([variantId, unitId])
+  @@index([variantId])
+  @@index([unitId])
+  @@map("variant_units")
+}
+
+model PriceList {
+  code String @id @db.NVarChar(60)
+  customer_priceListRef Customer[] @relation("Customer_priceListRef")
+  productPrice_priceListRef ProductPrice[] @relation("ProductPrice_priceListRef")
+  @@map("price_lists")
+}
+
+model ProductPrice {
+  variantId Int @map("variant_id")
+  unitId String @db.NVarChar(24) @map("unit_id")
+  priceListCode String @db.NVarChar(60) @map("price_list_code")
+  amount BigInt
+  variantRef Variant @relation("ProductPrice_variantRef", fields: [variantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  unitRef Unit @relation("ProductPrice_unitRef", fields: [unitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  priceListRef PriceList @relation("ProductPrice_priceListRef", fields: [priceListCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([variantId, unitId, priceListCode])
+  @@index([variantId])
+  @@index([unitId])
+  @@index([priceListCode])
+  @@map("product_prices")
+}
+
+model PricingPolicy {
+  id Int @id @default(autoincrement())
+  definition String @db.NVarChar(Max)
+
+  @@map("pricing_policies")
+}
+
+model Order {
+  id Int @id @default(autoincrement())
+  externalId String @unique @db.NVarChar(64) @map("external_id")
+  number String @unique @db.NVarChar(64)
+  creatorId Int @map("creator_id")
+  creatorName String @db.NVarChar(100) @map("creator_name")
+  customerId Int @map("customer_id")
+  status String @db.NVarChar(24)
+  currentRevision Int @map("current_revision")
+  createdAt DateTime @db.DateTime2 @map("created_at")
+  updatedAt DateTime @db.DateTime2 @map("updated_at")
+  total BigInt
+  version BigInt @default(0)
+  creatorRef User @relation("Order_creatorRef", fields: [creatorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customerRef Customer @relation("Order_customerRef", fields: [customerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderRevision_orderRef OrderRevision[] @relation("OrderRevision_orderRef")
+  statusEvent_orderRef StatusEvent[] @relation("StatusEvent_orderRef")
+  movement_orderRef Movement[] @relation("Movement_orderRef")
+  @@index([customerId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([creatorId, createdAt])
+  @@index([status, updatedAt])
+  @@map("orders")
+}
+
+model OrderRevision {
+  orderId Int @map("order_id")
+  revision Int
+  customerId Int @map("customer_id")
+  createdAt DateTime @db.DateTime2 @map("created_at")
+  notes String @db.NVarChar(1000)
+  snapshot String @db.NVarChar(Max)
+  orderRef Order @relation("OrderRevision_orderRef", fields: [orderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customerRef Customer @relation("OrderRevision_customerRef", fields: [customerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderItem_revisionRef OrderItem[] @relation("OrderItem_revisionRef")
+  acceptance_revisionRef Acceptance[] @relation("Acceptance_revisionRef")
+  invoice_revisionRef Invoice[] @relation("Invoice_revisionRef")
+  orderAudit_revisionRef OrderAudit[] @relation("OrderAudit_revisionRef")
+  @@id([orderId, revision])
+  @@index([orderId])
+  @@index([customerId])
+  @@map("order_revisions")
+}
+
+model OrderItem {
+  orderId Int @map("order_id")
+  revision Int
+  lineNumber Int @map("line_number")
+  productId Int @map("product_id")
+  variantId Int @map("variant_id")
+  unitId String @db.NVarChar(24) @map("unit_id")
+  quantity Decimal @db.Decimal(19, 6)
+  baseQuantity Decimal @db.Decimal(19, 6) @map("base_quantity")
+  snapshot String @db.NVarChar(Max)
+  productRef Product @relation("OrderItem_productRef", fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  variantRef Variant @relation("OrderItem_variantRef", fields: [variantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  unitRef Unit @relation("OrderItem_unitRef", fields: [unitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  revisionRef OrderRevision @relation("OrderItem_revisionRef", fields: [orderId, revision], references: [orderId, revision], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([orderId, revision, lineNumber])
+  @@index([productId])
+  @@index([variantId])
+  @@index([unitId])
+  @@map("order_items")
+}
+
+model Acceptance {
+  orderId Int @map("order_id")
+  revision Int
+  actorId Int @map("actor_id")
+  actorName String @db.NVarChar(100) @map("actor_name")
+  occurredAt DateTime @db.DateTime2 @map("occurred_at")
+  note String @db.NVarChar(500)
+  actorRef User @relation("Acceptance_actorRef", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  revisionRef OrderRevision @relation("Acceptance_revisionRef", fields: [orderId, revision], references: [orderId, revision], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([orderId, revision])
+  @@index([actorId])
+  @@map("order_acceptances")
+}
+
+model StatusEvent {
+  id Int @id @default(autoincrement())
+  orderId Int @map("order_id")
+  actorId Int @map("actor_id")
+  actorName String @db.NVarChar(100) @map("actor_name")
+  previous String? @db.NVarChar(24)
+  next String @db.NVarChar(24)
+  occurredAt DateTime @db.DateTime2 @map("occurred_at")
+  note String @db.NVarChar(500)
+  orderRef Order @relation("StatusEvent_orderRef", fields: [orderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  actorRef User @relation("StatusEvent_actorRef", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([orderId])
+  @@index([actorId])
+  @@map("order_status_events")
+}
+
+model Invoice {
+  id Int @id @default(autoincrement())
+  number String @unique @db.NVarChar(64)
+  orderId Int @map("order_id")
+  revision Int
+  kind String @db.NVarChar(16)
+  occurredAt DateTime @db.DateTime2 @map("occurred_at")
+  total BigInt
+  snapshot String @db.NVarChar(Max)
+  revisionRef OrderRevision @relation("Invoice_revisionRef", fields: [orderId, revision], references: [orderId, revision], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([orderId, kind])
+  @@map("invoices")
+}
+
+model Batch {
+  id Int @id @default(autoincrement())
+  variantId Int @map("variant_id")
+  receivedAt DateTime @db.DateTime2 @map("received_at")
+  expiresAt DateTime? @db.DateTime2 @map("expires_at")
+  costPerBaseUnit BigInt @map("cost_per_base_unit")
+  variantRef Variant @relation("Batch_variantRef", fields: [variantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  allocation_batchRef Allocation[] @relation("Allocation_batchRef")
+  movement_batchRef Movement[] @relation("Movement_batchRef")
+  @@index([variantId, receivedAt, id])
+  @@map("inventory_batches")
+}
+
+model Allocation {
+  id Int @id @default(autoincrement())
+  sellerId Int @map("seller_id")
+  batchId Int @map("batch_id")
+  remaining Decimal @db.Decimal(19, 6)
+  version BigInt @default(0)
+  sellerRef User @relation("Allocation_sellerRef", fields: [sellerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  batchRef Batch @relation("Allocation_batchRef", fields: [batchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  movement_allocationRef Movement[] @relation("Movement_allocationRef")
+  @@index([sellerId, batchId])
+  @@index([batchId])
+  @@map("seller_allocations")
+}
+
+model Movement {
+  id Int @id @default(autoincrement())
+  orderId Int @map("order_id")
+  variantId Int @map("variant_id")
+  sellerId Int @map("seller_id")
+  allocationId Int @map("allocation_id")
+  batchId Int @map("batch_id")
+  quantity Decimal @db.Decimal(19, 6)
+  unitCost BigInt @map("unit_cost")
+  cost BigInt
+  occurredAt DateTime @db.DateTime2 @map("occurred_at")
+  orderRef Order @relation("Movement_orderRef", fields: [orderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  variantRef Variant @relation("Movement_variantRef", fields: [variantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sellerRef User @relation("Movement_sellerRef", fields: [sellerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  allocationRef Allocation @relation("Movement_allocationRef", fields: [allocationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  batchRef Batch @relation("Movement_batchRef", fields: [batchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([orderId])
+  @@index([variantId])
+  @@index([sellerId])
+  @@index([allocationId])
+  @@index([batchId])
+  @@map("inventory_movements")
+}
+
+model OrderAudit {
+  id Int @id @default(autoincrement())
+  orderId Int @map("order_id")
+  revision Int
+  actorId Int @map("actor_id")
+  action String @db.NVarChar(100)
+  occurredAt DateTime @db.DateTime2 @map("occurred_at")
+  actorRef User @relation("OrderAudit_actorRef", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  revisionRef OrderRevision @relation("OrderAudit_revisionRef", fields: [orderId, revision], references: [orderId, revision], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([actorId])
+  @@map("order_audit")
+}

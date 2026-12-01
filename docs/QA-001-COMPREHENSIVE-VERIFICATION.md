@@ -8,18 +8,16 @@ Read AGENTS.md, the project and use-case indexes, the current project report, al
 
 The task sequence covers baseline and inventory (QA-001 through QA-008), authentication (QA-009 through QA-028), authorization (QA-029 through QA-048), registration and provisioning (QA-049 through QA-064), administration (QA-065 through QA-076), entities and business workflows (QA-077 through QA-092), quality and delivery (QA-093 through QA-100) and synthetic credential authentication (FIXAUTH-01 through FIXAUTH-20).
 
-## Coverage and acceptance thresholds
+## Incremental testing and acceptance
+
+Follow [OPT-001](OPT-001-INCREMENTAL-TESTING.md). Use focused tests during ordinary development and comprehensive applicable regression at milestone and consolidated delivery gates.
 
 | Metric                                                        | Minimum |
 | ------------------------------------------------------------- | ------: |
-| Lines                                                         |     85% |
-| Branches                                                      |     80% |
-| Functions                                                     |     85% |
-| Statements                                                    |     85% |
 | Applicable security acceptance criteria with passing evidence |    100% |
 | Implemented technical entries with traceable verification     |    100% |
 
-Use the installed Vitest version with a compatible coverage provider. Include applicable first-party executable source, including untested files. Report global, per-module and security-critical coverage. Exercise implementation contracts and behavioral boundaries with positive, negative, boundary, concurrency and regression assertions as applicable. Static checks can verify purely declarative contracts. Keep production-dependent tests and owner manual acceptance separate.
+Code coverage measurement is optional and its percentages are informational. When measured, use a compatible Vitest provider, include applicable first-party executable source, including untested files, and report global, per-module and security-critical coverage. Exercise implementation contracts and behavioral boundaries with positive, negative, boundary, concurrency and regression assertions as applicable. Preserve meaningful domain, authentication, authorization and ownership tests. Static checks can verify purely declarative contracts. Keep production-dependent tests and owner manual acceptance separate.
 
 ## Synthetic credential acceptance
 
@@ -59,8 +57,10 @@ Create a private owner-readable JSON inventory with credentials, lifecycle, expe
 
 Record stable test IDs, requirement and acceptance references, business and technical IDs, executable source and identifiers, level, category, criticality, evidence, outcomes and limitations. The supported outcomes are NOT_RUN, PASSED, FAILED, BLOCKED, NEEDS_REVIEW and NOT_APPLICABLE. Generate reports from actual results and validate references. Require traceable verification for every implemented entry in PROJECT-INDEX, including UC-005 and UC-007. Preserve independent implementation, persistence and verification status. Invalidate affected evidence after changes.
 
-Run the installation, formatting, lint, type, Vitest, Playwright, coverage, report, documentation, standalone production and Git diff checks listed in Prompt05 and package scripts. Verify production cannot read local fixture credentials or authenticate synthetic accounts. Publish actual test counts and coverage, technical traceability, criteria and task outcomes, defect corrections, retests, blockers and owner acceptance state. Verify synchronized canonical Markdown and DOCX. Threshold misses, unresolved local requirements and incomplete security evidence keep QA-001 open.
+Run the installation, formatting, lint, type, Vitest, Playwright, report, documentation, standalone production and Git diff checks listed in Prompt05 and package scripts. Verify production cannot read local fixture credentials or authenticate synthetic accounts. Publish actual test counts, technical traceability, criteria and task outcomes, defect corrections, retests, blockers and owner acceptance state. Include coverage results when measured. Verify synchronized canonical Markdown and DOCX. Unresolved local requirements and incomplete security evidence keep QA-001 open.
 
-Run `npm run test:quality` after generating local fixtures and synchronizing project documentation. It records static, tooling and standalone-build checks under ignored `.cache/`. Run `npm run test:coverage` after installing Chromium or setting `PLAYWRIGHT_CHANNEL` to an installed supported browser. It builds an isolated instrumented app, runs the normal Playwright workflows and tooling, and merges their source counters with Vitest results. Untested first-party files remain in the totals. A regular production build uses its original output directory and compiles without instrumentation. Run `npm run test:report` after the suites finish and `npm run test:check` to validate references independently.
+At a milestone or consolidated delivery gate, generate local fixtures and synchronize project documentation, then run `npm run test:quality` for static, tooling and standalone-build evidence. Run `npm test -- --reporter=default --reporter=json --outputFile=test-results/vitest-results.json`. Install Chromium or set `PLAYWRIGHT_CHANNEL` to an installed supported browser, set `PLAYWRIGHT_JSON_OUTPUT_FILE=test-results/playwright-results.json` in the environment, and run `npm run test:e2e -- --reporter=list,json`. Generate the consolidated report with `npm run test:report` and independently validate references with `npm run test:check`. Keep focused execution records separate from full-suite evidence.
+
+The optional `npm run test:coverage` command instruments an isolated build and combines Vitest, Playwright, server and tooling counters. The regular production build uses its own output directory and compiles without instrumentation.
 
 Preserve the SQL Server and Prisma freeze and exact fake-data markers. Production credentials, real SMS, database creation or connections, migrations, Prisma db push and database seeds require separate approval. Commit, push, remote branch, pull request, merge and tag also require separate approval. Stop at the consolidated delivery gate before UC-008.

@@ -2,7 +2,6 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const {
   browserResults,
-  coverageReview,
   evaluate,
   readResults,
   render,
@@ -19,7 +18,7 @@ const result = (status) => ({ path: task.tests[0].path, title: "Loads records", 
 test("validates the complete task manifest and renders missing evidence without false passes", () => {
   assert.doesNotThrow(validateIndex);
   const report = render({ tests: [] });
-  assert.match(report, /Coverage gate \*\*NOT_RUN/);
+  assert.match(report, /No coverage artifact was supplied/);
   assert.match(report, /QA-100 \|[^\n]+NOT_RUN/);
   assert.match(
     report,
@@ -28,20 +27,20 @@ test("validates the complete task manifest and renders missing evidence without 
   assert.match(render(readResults()), /# QA-001 verification status/);
 });
 
-test("applies every coverage threshold and fails on a single shortfall", () => {
-  const minimum = {
-    lines: { pct: 85 },
-    branches: { pct: 80 },
-    functions: { pct: 85 },
-    statements: { pct: 85 },
-  };
-  assert.equal(coverageReview(undefined).status, "NOT_RUN");
-  assert.equal(coverageReview({ total: minimum }).status, "PASSED");
-  for (const [field, { pct }] of Object.entries(minimum)) {
-    const outcome = coverageReview({ total: { ...minimum, [field]: { pct: pct - 0.01 } } });
-    assert.equal(outcome.status, "FAILED");
-    assert.match(outcome.evidence, new RegExp(field));
-  }
+test("records optional coverage without changing QA task outcomes", () => {
+  const tests = [
+    { path: "scripts/test-report.test.cjs", title: "records optional coverage", status: "PASSED" },
+  ];
+  const zero = { total: 1, covered: 0, pct: 0 };
+  const noCoverage = render({ tests });
+  const lowCoverage = render({
+    tests,
+    coverage: { total: { lines: zero, branches: zero, functions: zero, statements: zero } },
+  });
+  assert.match(noCoverage, /QA-100 \|[^\n]+PASSED/);
+  assert.match(lowCoverage, /QA-100 \|[^\n]+PASSED/);
+  assert.match(lowCoverage, /Global \| 0.00%/);
+  assert.match(lowCoverage, /Applicable security task evidence \*\*0\/89/);
 });
 
 test("preserves passed tests and requires actual evidence for missing, skipped and failed tests", () => {

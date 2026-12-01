@@ -17,6 +17,7 @@ import {
   JsonOrderReadRepository,
 } from "@/infrastructure/persistence/repositories/json/order-repositories";
 import { JsonOrderStore } from "@/infrastructure/persistence/repositories/json/order-store";
+import { JsonCustomerDashboardRepository } from "@/infrastructure/persistence/repositories/json/customer-dashboard-repository";
 import { JsonUnitOfWork } from "@/infrastructure/persistence/unit-of-work/json-unit-of-work";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
@@ -108,6 +109,26 @@ async function prepare(id: string) {
   for (const action of ["confirm", "process", "ready"] as const)
     await command(administrator, id, action);
 }
+
+it(
+  "shows an accepted pending order only to its customer and keeps drafts private",
+  async () => {
+    const dashboard = new JsonCustomerDashboardRepository(store);
+    const order = await service.create(seller, draft());
+    expect((await dashboard.readDashboard(1))?.orders).toEqual([]);
+    await command(seller, order.id, "accept");
+    expect((await dashboard.readDashboard(1))?.orders).toEqual([]);
+    await command(seller, order.id, "submit");
+    expect((await dashboard.readDashboard(1))?.orders).toMatchObject([{ status: "PENDING" }]);
+    expect((await dashboard.readDashboard(2))?.orders).toEqual([]);
+    await command(seller, order.id, "cancel");
+    expect((await dashboard.readDashboard(1))?.orders).toMatchObject([{ status: "CANCELLED" }]);
+    const privateDraft = await service.create(seller, draft());
+    await command(seller, privateDraft.id, "cancel");
+    expect((await dashboard.readDashboard(1))?.orders).toHaveLength(1);
+  },
+  filesystemTimeout,
+);
 
 beforeEach(async () => {
   await mkdir(cache, { recursive: true });

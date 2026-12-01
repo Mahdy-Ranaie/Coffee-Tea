@@ -16,7 +16,7 @@ import type { JsonOrderStore } from "./order-store";
 export class JsonCustomerDashboardRepository implements ICustomerDashboardRepository {
   constructor(private readonly store: JsonOrderStore) {}
 
-  /** Returns up to ten recent owned orders which have reached customer-visible fulfillment. */
+  /** Returns up to ten recent owned orders, including pending orders accepted at their current revision. */
   async readDashboard(customerId: number) {
     const [{ customers }, { state }] = await Promise.all([
       this.store.readCatalog(),
@@ -34,12 +34,25 @@ export class JsonCustomerDashboardRepository implements ICustomerDashboardReposi
         .filter((invoice) => invoice.kind === "final")
         .map((invoice) => [invoice.orderId, invoice.number]),
     );
+    const acceptedRevisions = new Set(
+      state.acceptances.map(({ orderId, revision }) => JSON.stringify([orderId, revision])),
+    );
+    const cancelledAfterSubmission = new Set(
+      state.history
+        .filter(({ previous, next }) => previous === "PENDING" && next === "CANCELLED")
+        .map(({ orderId }) => orderId),
+    );
     const orders = state.orders
       .filter(
         (order) =>
           order.customer.id === customerId &&
           (["CONFIRMED", "PROCESSING", "READY", "COMPLETED"].includes(order.status) ||
-            (order.status === "CANCELLED" && confirmed.has(order.id))),
+            (order.status === "PENDING" &&
+              acceptedRevisions.has(JSON.stringify([order.id, order.revision]))) ||
+            (order.status === "CANCELLED" &&
+              (confirmed.has(order.id) ||
+                (cancelledAfterSubmission.has(order.id) &&
+                  acceptedRevisions.has(JSON.stringify([order.id, order.revision])))))),
       )
       .sort(
         (first, second) =>

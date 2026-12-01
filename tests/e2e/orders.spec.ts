@@ -34,7 +34,7 @@ test("creates, reviews and completes a persisted order and refreshes another ses
       signInWithFixture(otherCustomerPage, "Customer B"),
     ]);
     await adminPage.goto(devUrl + "/staff/admin/orders");
-    await expect(adminPage.getByRole("heading", { name: "Manage orders" })).toBeVisible();
+    await expect(adminPage.getByRole("heading", { name: "Manage Orders" })).toBeVisible();
 
     await page.getByRole("link", { name: "Create Customer Order" }).click();
     await expect(page).toHaveURL(/\/staff\/orders\/create$/, routeReady);

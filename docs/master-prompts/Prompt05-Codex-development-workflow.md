@@ -1,6 +1,6 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.5 | 2026-11-30 | Development authentication and QA policy
+Product Flow | Specification v0.0.7 | 2026-12-01 | Incremental prompts and development efficiency
 
 ## 1. Agent contract
 
@@ -30,11 +30,13 @@ One reusable ConfirmDialog for all create/update/delete mutations and consequent
 
 ## 4. Verification and delivery
 
+Use the [OPT-001 incremental workflow](../OPT-001-INCREMENTAL-TESTING.md) and [approval index](../APPROVAL-INDEX.json). Classify scope from L1 to L5. Reference persistent approvals, state only new changes and retrieve the minimum sufficient context. Link each execution to its prior record and report changed work, actual evidence, blockers and the next focused action. Record measured input, output and cached tokens and actual cost when available. Preserve security, traceability and separate delivery approvals.
+
 Require meaningful TSDoc or JSDoc summaries using `/** ... */` for interfaces and their methods, entities, enums, DTOs, services, repositories, Unit of Work contracts and implementations, and important utility and business logic. Use parameter, return, exception, remarks, example, cross-reference and type-parameter tags where they clarify the actual contract. Document constraints, authorization, transaction scope, retries, rollback and other relevant effects. Update comments as behavior changes and use `@inheritDoc` for complete shared contracts. Pay particular attention to pricing and discounts, FIFO, ownership, role checks, transitions, JSON persistence, hierarchy rules and authentication. Run documentation linting and `npm run docs:code:check` as quality gates.
 
 Use Vitest for unit and integration tests and Playwright for browser tests. Test Zod limits, confirmation, cancellation, failure recovery, mutation without a full-page reload, responsive RTL/LTR, themes and keyboard interactions. Add tests for role changes, object ownership, login, FIFO and other business rules as those modules are introduced.
 
-Run focused verification during development and comprehensive regression at meaningful milestone boundaries. QA-001 defines approved scenarios and centralized tracking in `docs/TEST-INDEX.json`. Generate `docs/TEST-STATUS.md` from actual results. Cover applicable first-party executable source, including untested files. Global minimums are 85% lines, 80% branches, 85% functions and 85% statements. Require passing evidence for 100% of applicable security acceptance criteria and traceable verification for 100% of implemented technical entries. Include global, per-module and security-critical coverage in the report.
+Run focused tests during ordinary development and comprehensive applicable regression at milestone and consolidated delivery gates. QA-001 defines approved scenarios and centralized tracking in `docs/TEST-INDEX.json`. Generate `docs/TEST-STATUS.md` from actual results. Code coverage measurement is optional and informational. When measured, include applicable first-party executable source and report global, per-module and security-critical coverage. Add tests for meaningful behavior, including domain, authentication, authorization and ownership, and avoid repeated test generation solely to increase percentages. Require passing evidence for 100% of applicable security acceptance criteria and traceable verification for 100% of implemented technical entries.
 
 Record implementation, persistence and verification independently. Invalidate affected verification evidence after relevant changes. Correct scoped defects, add regression assertions where needed and record actual retest results. Track production-dependent and manual owner verification separately. Block the milestone gate when mandatory local evidence is missing or its checks fail.
 

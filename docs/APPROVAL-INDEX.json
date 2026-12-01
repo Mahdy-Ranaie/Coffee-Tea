@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "approvals": [
+    {
+      "id": "CR-001",
+      "approvedOn": "2026-12-01",
+      "specification": "docs/OPT-001-INCREMENTAL-TESTING.md",
+      "scope": "Authentication navigation, three verified manual credentials, 17 fixture scenarios and optional coverage. Supersedes earlier numeric coverage gates."
+    },
+    {
+      "id": "OPT-001",
+      "approvedOn": "2026-12-01",
+      "specification": "docs/OPT-001-INCREMENTAL-TESTING.md",
+      "scope": "All sixteen optimization tasks, subject to CR-001 coverage precedence.",
+      "tasks": [
+        {
+          "id": "OPT-01",
+          "title": "Analyze existing prompts and repeated requirements",
+          "evidence": "Prompt05 sections 1 and 4 and QA-001 previously repeated the testing policy."
+        },
+        {
+          "id": "OPT-02",
+          "title": "Identify redundant context and repeated implementation work",
+          "evidence": "The previous workflow ran regular browser regression and then repeated it under coverage in CI."
+        },
+        {
+          "id": "OPT-03",
+          "title": "Define complexity classification L1–L5",
+          "evidence": "OPT-001 complexity table."
+        },
+        {
+          "id": "OPT-04",
+          "title": "Implement centralized approval references",
+          "evidence": "docs/APPROVAL-INDEX.json"
+        },
+        {
+          "id": "OPT-05",
+          "title": "Define incremental prompt generation standards",
+          "evidence": "OPT-001 prompt contract and Prompt05."
+        },
+        {
+          "id": "OPT-06",
+          "title": "Define compact execution report contracts",
+          "evidence": "OPT-001 report contract and docs/DEVELOPMENT-EFFICIENCY.md."
+        },
+        {
+          "id": "OPT-07",
+          "title": "Track available input, output and cached token metrics",
+          "evidence": "Separate nullable input, output and cached input metrics."
+        },
+        {
+          "id": "OPT-08",
+          "title": "Track actual costs when available",
+          "evidence": "Nullable cost with source and currency when measured."
+        },
+        {
+          "id": "OPT-09",
+          "title": "Analyze avoidable repeated work",
+          "evidence": "Efficiency report records repeated work and how to avoid it."
+        },
+        {
+          "id": "OPT-10",
+          "title": "Compare current and previous execution results",
+          "evidence": "Efficiency report compares linked execution records and measured telemetry where comparable."
+        },
+        {
+          "id": "OPT-11",
+          "title": "Generate automated development efficiency reports",
+          "evidence": "scripts/development-efficiency.cjs"
+        },
+        {
+          "id": "OPT-12",
+          "title": "Generate focused next-step recommendations",
+          "evidence": "Report selects the first actionable pending item."
+        },
+        {
+          "id": "OPT-13",
+          "title": "Integrate existing project and testing inventories",
+          "evidence": "Report resolves technical and QA references against their existing indexes."
+        },
+        {
+          "id": "OPT-14",
+          "title": "Add reporting and validation tests",
+          "evidence": "scripts/development-efficiency.test.cjs"
+        },
+        {
+          "id": "OPT-15",
+          "title": "Update permanent Prompt05 optimization policies",
+          "evidence": "Prompt05 v0.0.7."
+        },
+        {
+          "id": "OPT-16",
+          "title": "Preserve current security, testing and delivery requirements",
+          "evidence": "CR-001 precedence and retained QA verification, security, database and delivery gates."
+        }
+      ]
+    },
+    {
+      "id": "DB-001",
+      "approvedOn": "2026-12-01",
+      "specification": "docs/database/DB-001-DESIGN.md",
+      "scope": "ADR-01 through ADR-21. Offline design validation and targeted BUG-001/002 corrections. Physical schema, execution and GitHub delivery require separate approval.",
+      "decisions": {
+        "ADR-14": "SQL Server 2022 Developer, ProductFlow_Dev, Prisma 7 mssql adapter and existing compatible Node.",
+        "ADR-15": "INT entity keys, BIGINT IRR, exact decimal quantities and rates, Unicode and UTC.",
+        "ADR-16": "Stable role codes and globally unique normalized names including inactive roles.",
+        "ADR-17": "Hybrid relational and immutable versioned JSON with append-only audit and indefinite development history.",
+        "ADR-18": "Clean 232-record baseline, preserved runtime generations, approved hashes only and fresh sessions.",
+        "ADR-19": "Explicit optimistic versions, scoped transactions and concurrency verification deferred to approved SQL Server execution.",
+        "ADR-20": "Owned accepted PENDING and later public states; private DRAFT; preserve visibility on cancellation.",
+        "ADR-21": "Contextual authorized navigation; NAV-001 administration deferred."
+      }
+    }
+  ]
+}

@@ -100,8 +100,13 @@
       "technicalEntries": ["development-workflow"],
       "category": "Baseline and inventory",
       "criticality": "standard",
-      "tests": [],
-      "check": "coverageInventory"
+      "tests": [
+        {
+          "path": "scripts/test-report.test.cjs",
+          "executable": "renders missing evidence without false passes",
+          "level": "tooling"
+        }
+      ]
     },
     {
       "id": "QA-009",
@@ -1790,6 +1795,16 @@
           "path": "tests/e2e/account-provisioning.spec.ts",
           "executable": "registers a verified customer",
           "level": "browser"
+        },
+        {
+          "path": "tests/integration/order-workflow.test.ts",
+          "executable": "shows an accepted pending order",
+          "level": "integration"
+        },
+        {
+          "path": "tests/e2e/db-001-navigation.spec.ts",
+          "executable": "isolates order navigation",
+          "level": "browser"
         }
       ]
     },
@@ -2103,7 +2118,7 @@
     },
     {
       "id": "QA-100",
-      "title": "Coverage report and consolidated verification report",
+      "title": "Consolidated verification report with optional coverage",
       "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-100"],
       "acceptanceCriteria": ["QA-100"],
       "businessUseCases": [],
@@ -2113,11 +2128,10 @@
       "tests": [
         {
           "path": "scripts/test-report.test.cjs",
-          "executable": "applies every coverage threshold and fails on a single shortfall",
+          "executable": "records optional coverage",
           "level": "tooling"
         }
-      ],
-      "check": "coverage"
+      ]
     },
     {
       "id": "FIXAUTH-01",

@@ -1,6 +1,6 @@
 # Prompt03 — Homepage and application layouts
 
-Product Flow | Specification v0.0.2 | 2026-11-30 | Credential-based development authentication
+Product Flow | Specification v0.0.4 | 2026-12-01 | Customer order visibility and navigation
 
 ## 1. Initial experience
 
@@ -12,9 +12,13 @@ The shared root header exposes localized language, display mode and content colo
 
 /catalog: public catalog with search, category filters, sorting, responsive optimized images, configured public price list and availability status. /catalog/[id]: public product detail. No private cost, exact stock, checkout or order creation. /auth/login: mobile+password or mobile+OTP, password recovery using verified OTP, shared authentication. Customers can self-register; staff creation restricted. Verify authorization and account status server-side; route names or navigation choices do not grant access.
 
+Keep the primary sign-in panel focused on authentication. Customer registration at `/auth/register` and pending-account activation at `/auth/activate` remain independently accessible without a signed-in session. After sign-in, show account management navigation and actions according to current server-side permissions.
+
 ## 3. Customer experience
 
 /customer/dashboard, /customer/orders, /customer/orders/[id], /customer/club: own profile (read-only), orders, invoices, memberships, points and rewards. Authenticated ownership checks on all data and downloads. /share/orders/[token]: expiring, revocable, high-entropy token stored hashed, bound to customer and fixed order revision; require login and ownership verification; read-only preview with no internal costs, reliability, debt or staff notes. No public token-only access; invalidate old links after significant changes; seller records acceptance outside the customer workflow. No automatic customer notifications, online ordering or payments.
+
+Customer order visibility requires verified ownership. Hide drafts, show accepted submitted pending orders and confirmed through completed orders, and retain visibility of cancelled orders previously exposed. Staff links use contextual sales or management labels and current permissions.
 
 ## 4. Staff experience
 
