@@ -2,6 +2,8 @@
 
 DB-SQL-001 provides an offline-checked bootstrap and reconciliation scripts. For QA2-01–10, record the migration checksum, prove the target guards refuse an existing database or unexpected schema, verify the clean seed and identity continuity, then reconcile Prisma history against the same migration. Runtime evidence and recovery rehearsal remain pending.
 
+Use the [DB-EXEC-001 checklist](ssms/DB-EXEC-001-OWNER-CHECKLIST.md) for these same IDs. Record actual catalog and fixture checks, manual expression comparison, checksum and restore evidence after separate execution approval.
+
 These are 60 proposed scenarios. For each, record starting state, operation, expected outcome, durable rows and audit evidence where applicable. Existing QA and FIXAUTH runs establish contract baselines. SQL Server evidence is pending separate authorization. Preserve 100% applicable security evidence and technical traceability. Coverage is optional.
 
 ## Database and migration

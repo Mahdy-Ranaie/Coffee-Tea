@@ -170,6 +170,12 @@
       "approvedOn": "2026-12-02",
       "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md",
       "scope": "Adaptive Thinking Selection using OPT-001 complexity and verified evidence."
+    },
+    {
+      "id": "DB-EXEC-001",
+      "approvedOn": "2026-12-02",
+      "specification": "docs/database/ssms/DB-EXEC-001-OWNER-CHECKLIST.md",
+      "scope": "EXEC-01 through EXEC-07 offline preparation and local fast-forward to bac283f only. No database connection, execution, history registration or GitHub delivery approval."
     }
   ]
 }

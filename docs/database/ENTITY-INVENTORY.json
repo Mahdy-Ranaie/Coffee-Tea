@@ -223,7 +223,8 @@
     "fixtureMappings": "docs/database/FIXTURE-RELATIONAL-MAPPINGS.json",
     "offlineCheck": "scripts/check-db-relational-keys.cjs",
     "pricingScope": "DB-PRICE-001",
-    "initialMigration": "docs/database/migrations/20261201000100_db001_initial/migration.sql"
+    "initialMigration": "docs/database/migrations/20261201000100_db001_initial/migration.sql",
+    "executionPackage": "docs/database/ssms/DB-EXEC-001-OWNER-CHECKLIST.md"
   },
   "classificationSeed": "docs/database/TYPE-CLASSIFICATION-SEED.json"
 }

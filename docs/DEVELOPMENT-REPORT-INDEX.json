@@ -91,6 +91,32 @@
         }
       ],
       "telemetry": null
+    },
+    {
+      "id": "DB-EXEC-001-prepared",
+      "previous": "DB-SQL-001-pre-commit",
+      "complexity": "L4",
+      "approvals": ["DB-EXEC-001"],
+      "technical": ["repository-unit-of-work", "development-workflow"],
+      "checks": ["QA-100"],
+      "changes": [
+        "Froze SQL checksums and prepared an offline-checked execution configuration, read-only catalog and seed checks, and owner recovery checklist."
+      ],
+      "evidence": [
+        "Existing migration bytes matched. Offline Prisma validated the execution configuration and schema; focused checks reconcile 413 physical seed rows."
+      ],
+      "repetition": [
+        "Reused PR #13 offline and application verification rather than rerunning comprehensive review."
+      ],
+      "blockers": [
+        "SQL Server execution, history registration and isolated recovery evidence remain pending separate approval."
+      ],
+      "next": [
+        {
+          "action": "Review the DB-EXEC-001 owner checklist and approve the isolated target, execution scope and recovery checkpoints."
+        }
+      ],
+      "telemetry": null
     }
   ]
 }

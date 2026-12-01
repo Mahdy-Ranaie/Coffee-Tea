@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Prepare DB-EXEC-001 with frozen migration checksums, read-only SSMS reconciliation, and owner execution and recovery checkpoints.
+
 - Prepare the authoritative DB-SQL-001 migration, guarded SSMS bootstrap and verification scripts, and OPT-002 adaptive thinking policy.
 
 - Consolidate DBF-001 through DBF-007 in the final physical specification and descriptive migration blueprint.

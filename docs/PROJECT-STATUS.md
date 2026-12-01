@@ -5,7 +5,7 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `0df5cadd9906357d67a939c52527e139f7e0e654`. This report includes the current working-tree inventory and documentation.
+- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `bac283f04437e6b4cffd9bf3019163a301da045b`. This report includes the current working-tree inventory and documentation.
 - Report generation date 2026-12-02.
 - Technical index schema 2. Business inventory schema 1.
 - Canonical prompt versions `prompt01` v0.0.8, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.10.
@@ -122,11 +122,12 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Recorded quality checks
 
-- **Offline SQL**. Deterministic generation verified 41 tables, 41 INT IDENTITY primary keys, 72 integer foreign keys and 413 physical seed rows from 232 source records and 181 derived rows.
-- **Runtime baseline**. Reused accepted runtime and dependency evidence for unchanged application source and lockfile. SQL Server execution remains unverified.
+- **DB-EXEC-001**. Seven exact SHA-256 values and generated artifact parity verified. Reused two passing focused tests and Prisma 7.8.0 offline configuration and schema validation. Reviewed expected metadata and reconciliation for 413 physical seed rows.
+- **Runtime baseline**. Reused accepted runtime and dependency evidence for unchanged application source and lockfile. SQL Server execution and Prisma migration history registration remain frozen.
 
 ## GitHub findings
 
+- Merged baseline bac283f is the inspected local HEAD. The authoritative migration and existing SSMS scripts are unchanged. [Pull request #13](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/13)
 - Merged into develop at d89e2e0. The inspected local commit has identical tracked content before the DBF changes. [Pull request #11](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/11)
 - Merged at 291346b. The local feature branch is one merge commit behind develop with identical committed content. [Pull request #9](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/9)
 - UC-007 merged into develop at 2ce317a, integrating verified dynamic authorization. [Pull request #7](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/7)
@@ -138,10 +139,9 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Changes since the previous report
 
-Previous report PR #12 DBF-001 through DBF-007.
+Previous report PR #13 DB-SQL-001 migration preparation and OPT-002.
 
-- Prepared the authoritative DB-SQL-001 migration and SSMS verification runbook.
-- Reconciled 413 physical seed rows and synchronized Prompt05 v0.0.10 for OPT-002.
+- Prepared DB-EXEC-001 with frozen checksums, an execution configuration, read-only preflight and catalog checks, and owner-operated recovery checkpoints. Retained all 60 QA-002 scenario IDs.
 
 ## Recommended implementation sequence
 

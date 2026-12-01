@@ -1,0 +1,34 @@
+{
+  "baseline": "bac283f04437e6b4cffd9bf3019163a301da045b",
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "docs/database/ssms/00-check-instance.sql",
+      "sha256": "1a0015101aa435ab510dd9dfdaa6b4f3bf7d08897b99c4a48809dee4d44b8811"
+    },
+    {
+      "path": "docs/database/ssms/01-create-development-database.sql",
+      "sha256": "18b4899aac0aad9c2d64534ccca7732e7cbb82e77fc03e9def41455687f13b8b"
+    },
+    {
+      "path": "docs/database/migrations/20261201000100_db001_initial/migration.sql",
+      "sha256": "be9d5a3e50396985bee6e4fe7838469e30cabea04b47fefd4962874ee2a55f17"
+    },
+    {
+      "path": "docs/database/ssms/03-verify-clean-baseline.sql",
+      "sha256": "aa5b218f401d81c8f860c966f9f818910b7253df9440fc55fce0cd1674b0ed8c"
+    },
+    {
+      "path": "docs/database/ssms/04-verify-physical-and-seed.sql",
+      "sha256": "4b8cce6b9a1d8dbc53d8084ceb3e7c71d14d4ef627beea3ef436912a9efd5fac"
+    },
+    {
+      "path": "docs/database/migrations/migration_lock.toml",
+      "sha256": "39a739b195c441740bb3249def13ee0ad41a6aaf3ad124c58b86ddeec943cd7c"
+    },
+    {
+      "path": "docs/database/prisma.execution.config.mjs",
+      "sha256": "6d1214839de6992316c773891e16d85bfaf3cacfd14edc7046180e70029a98ab"
+    }
+  ]
+}
