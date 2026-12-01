@@ -1,0 +1,19 @@
+-- DB-001 physical review supplement to drafts 0007-0011.
+-- Dependencies: account types, roles, permissions, trusted actions and orders.
+-- This file is descriptive. Required physical schema and execution approvals are separate.
+-- Use one filtered unique current row per user-role, role-permission, role-menu,
+-- session refresh hash and invitation revision. Uniquely index linked non-null customer IDs.
+-- Use binary collation for normalized role names and registry keys. Validate name collisions
+-- before enforcement. Add check constraints for lifecycle statuses, purpose and eligibility,
+-- scale and positive movement quantities, nonnegative allocations, and ISJSON for snapshots.
+-- Backfill only reviewed stable relationships. Recheck cross-row invariants inside the UoW.
+-- Add menus and action endpoints with reviewed registry synchronization and no editable routes.
+-- CHECK users.status in PENDING_ACTIVATION, ACTIVE, INACTIVE. Require an invitation
+-- recipient and revision together for activation grants and require neither for registration.
+-- CHECK OTP attempts between 0 and 5 and expiry after issue. CHECK invoice kind in
+-- confirmed/final; enforce one per order and kind via the Prisma unique key.
+-- CHECK unit scale 0..3, variant base factor > 0, offer basis points 0..10000,
+-- prices and batch cost >= 0, available quantity >= 0 and consumed quantity > 0.
+-- Use controlled writes to enforce immutable accepted revisions and final invoices.
+-- Recheck order.current_revision existence and stock movement/allocation consistency
+-- in the same transaction. Retain restrictive foreign keys for history.

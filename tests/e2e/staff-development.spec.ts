@@ -43,7 +43,7 @@ test("signs in independently as customer and staff and switches with credentials
     await signInWithFixture(staffPage, "Accountant");
     await expect(staffPage.getByRole("heading", { name: "Staff dashboard" })).toBeVisible();
     await expect(staffPage.getByText("Working as Development Accountant.")).toBeVisible();
-    await expect(staffPage.getByRole("link", { name: "Manage orders" })).toHaveCount(0);
+    await expect(staffPage.getByRole("link", { name: "Manage Orders" })).toHaveCount(0);
     expect((await staffPage.request.get(developmentURL + "/api/v1/staff/orders")).status()).toBe(
       403,
     );

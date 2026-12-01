@@ -45,7 +45,7 @@ Development started from `develop` at `2ce317a`. UC-006 and UC-007 had passed th
 | ACC-31 | COMPLETED | Records verified public onboarding and administrative lifecycle, scoped assignments and decisions.                                  |
 | ACC-32 | COMPLETED | Verifies concurrent uniqueness and one-time proof, and rolls back partial drafts.                                                   |
 | ACC-33 | COMPLETED | Shares one account, credential, relationship and customer publication boundary.                                                     |
-| ACC-34 | COMPLETED | Added the localized registration form and sign-in navigation.                                                                       |
+| ACC-34 | COMPLETED | Added localized customer registration at its independent public route.                                                              |
 | ACC-35 | COMPLETED | Added the intended recipient's activation and first-password form.                                                                  |
 | ACC-36 | COMPLETED | Added the independently authorized account directory with ServerDataGrid.                                                           |
 | ACC-37 | COMPLETED | Staff provisioning offers only compatible delegable role choices.                                                                   |
@@ -62,6 +62,8 @@ Development started from `develop` at `2ce317a`. UC-006 and UC-007 had passed th
 | ACC-48 | COMPLETED | Generated and validated the updated status report and prepared the reviewed local branch for owner approval.                        |
 
 ## C. Affected implementation
+
+The primary sign-in panel contains authentication controls. Unauthenticated users can open `/auth/register` and `/auth/activate` independently. Staff navigation exposes **Manage accounts** when the current identity has `account.list`. The directory and each mutation enforce their own server-side requirements.
 
 - New code under `src/features/provisioning/`, `src/server/provisioning/`, and the registered public and staff account routes delivers the flows. Application ports, services, validation and code paths are indexed under `account-provisioning`. [Technical index](../../PROJECT-INDEX.json)
 - Revised shared authentication challenge binding, committed session reads, RBAC directory projection, protected default role and lifecycle invariant, with existing fixture identities and UC-006 token settings preserved.

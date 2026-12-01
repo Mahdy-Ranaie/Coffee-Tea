@@ -28,7 +28,7 @@ Maintain source documentation, tracking tags and TODO: Fake Data markers through
 
 Update affected business use-case records during development. Refresh [PROJECT-STATUS.md](docs/PROJECT-STATUS.md) during pre-commit preparation and when the owner requests current status. Follow Prompt05 section 14 for report evidence, generation and validation.
 
-Follow the approved [QA-001 requirements](docs/QA-001-COMPREHENSIVE-VERIFICATION.md) and Prompt05 for focused checks, milestone regression, coverage and centralized verification evidence.
+Follow the approved [QA-001 requirements](docs/QA-001-COMPREHENSIVE-VERIFICATION.md), [OPT-001 testing policy](docs/OPT-001-INCREMENTAL-TESTING.md) and Prompt05 for focused checks, milestone and delivery regression, optional coverage and centralized verification evidence.
 
 Prepare local branches and review changes before delivery. Get explicit owner approval before committing or pushing. Commit the implementation and synchronized documentation together. Creating remote branches, opening pull requests, merging and tagging releases also require explicit authorization. A pull request targets develop and has a separate owner approval gate before merge.
 

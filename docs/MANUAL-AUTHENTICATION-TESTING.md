@@ -11,6 +11,16 @@ The app reads verified Argon2id hashes from `data/local/synthetic-password-hashe
 
 ## Account and ownership checks
 
+Use these existing fixtures as the primary manual accounts. The names and IDs match the JSON inventory.
+
+| Manual account       | Fixture name           |  ID |
+| -------------------- | ---------------------- | --: |
+| Development Admin    | Development Admin      |   1 |
+| Development Seller   | Development Seller A   |   2 |
+| Development Customer | Development Customer A |   4 |
+
+Open **Manage accounts** from staff navigation when the signed-in account has the current account-list grant. Account changes require their own grants.
+
 Names below omit the shared **Development** prefix. The JSON lists each account’s precise role names, expected result, customer ID and initial allocation IDs.
 
 | Accounts                           | Expected area | What to check                                                                                                                                 |
@@ -29,6 +39,8 @@ Use a separate browser profile for each simultaneous identity, or independent br
 ## OTP, activation and recovery
 
 Select **One-time code** or **Recover access**, enter the chosen mobile and request a code. Open the newest message for the matching purpose under `data/runtime/auth-otp/local/` and enter its six-digit `code` within five minutes. Each code is single-use, and resend becomes available after 60 seconds. Registration and activation use the same mailbox and normal sign-in follows first-password setup. Use unused numbers in the reserved fictional range for new registration tests.
+
+Open [customer registration](http://127.0.0.1:3000/auth/register) or [pending-account activation](http://127.0.0.1:3000/auth/activate) directly before signing in.
 
 ## Reset behavior
 

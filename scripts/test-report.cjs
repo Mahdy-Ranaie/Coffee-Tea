@@ -6,17 +6,15 @@ const project = require("../PROJECT-INDEX.json");
 const useCaseIndex = require("../docs/USE-CASE-INDEX.json");
 
 const root = join(__dirname, "..");
-const thresholds = { lines: 85, branches: 80, functions: 85, statements: 85 };
+const coverageMetrics = ["lines", "branches", "functions", "statements"];
 const reviewKeys = new Set([
   "baseline",
   "documents",
   "inventory",
-  "coverageInventory",
   "architecture",
   "vitest",
   "playwright",
   "build",
-  "coverage",
 ]);
 const levels = new Set(["unit", "contract", "integration", "browser", "tooling"]);
 const slash = (path) => path.replaceAll("\\", "/");
@@ -120,7 +118,7 @@ function browserResults(suites) {
 
 /** Groups detailed test output without including failure messages or credential values. */
 function readResults() {
-  const vitest = optionalJson("coverage/vitest-results.json");
+  const vitest = optionalJson("test-results/vitest-results.json");
   const browser = optionalJson("test-results/playwright-results.json");
   const tooling = optionalJson(".cache/qa-quality-checks.json");
   const coverage = optionalJson("coverage/coverage-summary.json");
@@ -144,23 +142,9 @@ function review(status, evidence) {
   return { status, evidence };
 }
 
-/** Evaluates the applied coverage policy against current measured totals. */
-function coverageReview(coverage) {
-  if (!coverage?.total) return review("NOT_RUN", "The Vitest coverage summary is missing.");
-  const shortfalls = Object.entries(thresholds).filter(
-    ([metric, minimum]) => coverage.total[metric].pct < minimum,
-  );
-  return shortfalls.length
-    ? review(
-        "FAILED",
-        "Below the approved minimum for " + shortfalls.map(([metric]) => metric).join(", ") + ".",
-      )
-    : review("PASSED", "All four global coverage minimums passed.");
-}
-
 /** Uses actual command evidence for reviews that are not individual test cases. */
 function reviewChecks(results, inventory) {
-  const { vitest, browser, tooling, coverage, tests } = results;
+  const { vitest, browser, tooling, tests } = results;
   const checked = (name) =>
     tooling?.checks?.[name] ?? review("NOT_RUN", "Current command evidence is missing.");
   const resultCheck = (matching, name) =>
@@ -183,12 +167,6 @@ function reviewChecks(results, inventory) {
       inventory.reduce((sum, group) => sum + group.paths.length, 0) +
         " inventoried source paths. See the source inventory.",
     ),
-    coverageInventory: coverage
-      ? review(
-          "PASSED",
-          Object.keys(coverage).length - 1 + " files in the coverage summary. See module results.",
-        )
-      : review("NOT_RUN", "Coverage inventory is missing."),
     architecture: checked("architecture"),
     vitest: vitest
       ? resultCheck(
@@ -207,7 +185,6 @@ function reviewChecks(results, inventory) {
             browser ? "Playwright reported a runner error." : "Playwright results are missing.",
           ),
     build: checked("build"),
-    coverage: coverageReview(coverage),
   };
 }
 
@@ -301,10 +278,8 @@ function coverageGroups(coverage) {
     ]) {
       const current =
         groups.get(key) ??
-        Object.fromEntries(
-          Object.keys(thresholds).map((metric) => [metric, { covered: 0, total: 0 }]),
-        );
-      for (const metric of Object.keys(thresholds)) {
+        Object.fromEntries(coverageMetrics.map((metric) => [metric, { covered: 0, total: 0 }]));
+      for (const metric of coverageMetrics) {
         current[metric].covered += counts[metric].covered;
         current[metric].total += counts[metric].total;
       }
@@ -332,10 +307,9 @@ function render(results) {
   const testCounts = (pattern) => results.tests.filter(({ path }) => pattern.test(path));
   const coverageRow = (title, totals) =>
     "| " +
-    [
-      title,
-      ...Object.keys(thresholds).map((metric) => (totals ? percent(totals[metric]) : "—")),
-    ].join(" | ") +
+    [title, ...coverageMetrics.map((metric) => (totals ? percent(totals[metric]) : "—"))].join(
+      " | ",
+    ) +
     " |";
   const lines = [
     "# QA-001 verification status",
@@ -374,15 +348,8 @@ function render(results) {
         " |",
     ),
     "",
-    "## Coverage and acceptance gates",
+    "## Acceptance gates",
     "",
-    "| Scope | Lines | Branches | Functions | Statements |",
-    "| --- | ---: | ---: | ---: | ---: |",
-    "| Required | 85% | 80% | 85% | 85% |",
-    coverageRow("Global", enabled),
-    ...coverageGroups(results.coverage).map(([name, totals]) => coverageRow(name, totals)),
-    "",
-    "- Coverage gate **" + checks.coverage.status + "**. " + checks.coverage.evidence,
     "- Applicable security task evidence **" +
       count(security, "PASSED") +
       "/" +
@@ -394,7 +361,18 @@ function render(results) {
       technical.length +
       "**. Required 100%. Individual behavior and coverage results are recorded below.",
     "",
-    "The coverage gate combines source instrumentation from Vitest, Playwright browsers, Next.js servers and tooling. Untested first-party files remain in the totals.",
+    "## Optional coverage",
+    "",
+    ...(enabled
+      ? [
+          "The latest available coverage artifact is informational. Untested first-party files are included.",
+          "",
+          "| Scope | Lines | Branches | Functions | Statements |",
+          "| --- | ---: | ---: | ---: | ---: |",
+          coverageRow("Global", enabled),
+          ...coverageGroups(results.coverage).map(([name, totals]) => coverageRow(name, totals)),
+        ]
+      : ["No coverage artifact was supplied."]),
     "",
     "## Quality commands",
     "",
@@ -466,7 +444,7 @@ function writeReport() {
   console.log("Generated " + output + " from local verification evidence.");
 }
 
-module.exports = { browserResults, coverageReview, evaluate, readResults, render, validateIndex };
+module.exports = { browserResults, evaluate, readResults, render, validateIndex };
 
 if (require.main === module) {
   try {

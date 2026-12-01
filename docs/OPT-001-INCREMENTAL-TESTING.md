@@ -1,0 +1,27 @@
+# OPT-001 incremental testing
+
+The [approval index](APPROVAL-INDEX.json) records the sixteen owner-approved OPT-001 tasks and CR-001. CR-001 keeps public registration and initial activation independent of sign-in, puts account management behind current permissions, keeps three verified primary accounts and all seventeen local scenarios, and supersedes previous numeric coverage gates.
+
+| Level | Scope                      |
+| ----- | -------------------------- |
+| L1    | Small correction           |
+| L2    | Component or service       |
+| L3    | Business use case          |
+| L4    | Integrated milestone       |
+| L5    | Comprehensive verification |
+
+## Incremental prompts and reports
+
+Reference approval and inventory IDs. State only new changes, constraints and acceptance checks. Retrieve the minimum sufficient requirements, contracts, implementation and verified evidence. Reopen evidence affected by a change.
+
+Record complexity, changes since the linked prior execution, actual evidence, remaining blockers, avoidable repeated work and the next actionable step in the [execution index](DEVELOPMENT-REPORT-INDEX.json). Record input, output and cached input tokens and actual cost only from a named measurement source. Use null for unavailable values. Costs require a currency. Compare costs only when currencies match.
+
+Run `node scripts/development-efficiency.cjs --write` to update the report and `node scripts/development-efficiency.cjs --check` to verify it. Run `node --test scripts/development-efficiency.test.cjs` after changing the report tooling.
+
+The approved incremental testing policy applies to QA-001 and Prompt05.
+
+- Run focused tests during ordinary development. Reuse verified evidence for unaffected behavior and reopen affected cases when their implementation changes.
+- Run comprehensive applicable regression at milestone and consolidated delivery gates.
+- Measure code coverage when it helps identify verification gaps. Coverage percentages are informational. Add tests for meaningful behavior and regressions, including domain invariants, authentication, authorization and ownership.
+- Require passing evidence for 100% of applicable security acceptance criteria and traceable verification for 100% of implemented technical entries.
+- Retain useful tests, optional coverage tooling and centralized evidence. Record remaining manual and production verification separately.

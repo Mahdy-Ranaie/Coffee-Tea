@@ -1,6 +1,17 @@
 # QA-001 verification status
 
-This report is generated from the [approved test index](TEST-INDEX.json) and local execution reports.
+This checkpoint preserves the prior comprehensive run and adds focused evidence for the current [approved test index](TEST-INDEX.json).
+
+## Focused update for OPT-001 and authentication navigation
+
+- 23 Vitest integration cases passed across synthetic authentication, account provisioning and dynamic authorization.
+- Both Playwright provisioning scenarios passed. They exercised direct public registration and activation, the absence of onboarding links on sign-in, and grant-sensitive account management navigation.
+- All three primary manual inventory entries signed in through the browser against a fresh loopback server. Development Admin saw **Manage accounts**. Development Seller A and Development Customer A did not.
+- Four reporting tests passed. QA-008 and QA-100 now use the reporting checks for missing evidence and informational coverage, respectively.
+
+Coverage was not collected for this focused update. The comprehensive run below records the checks and policy in effect at that checkpoint. The next milestone or consolidated delivery gate requires applicable full regression under OPT-001.
+
+## Prior comprehensive run
 
 Inspected branch `feature/uc-005-account-provisioning` at `2ce317a0bcdabc64a5265f56144f82edb8686241`.
 
@@ -16,7 +27,7 @@ The 17-account synthetic inventory supports local verification. Manual owner acc
 | Managed browser scenarios   |     29 |      0 |     0 |
 | Tooling                     |      9 |      0 |     0 |
 
-## Coverage and acceptance gates
+## Historical coverage and acceptance gates
 
 | Scope                                     |   Lines | Branches | Functions | Statements |
 | ----------------------------------------- | ------: | -------: | --------: | ---------: |

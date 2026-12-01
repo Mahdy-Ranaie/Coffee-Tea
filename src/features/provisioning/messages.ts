@@ -4,6 +4,7 @@ const labels = {
   registration: ["Create customer account", "ایجاد حساب مشتری", "إنشاء حساب عميل"],
   activation: ["Activate account", "فعال‌سازی حساب", "تفعيل الحساب"],
   accounts: ["Accounts", "حساب‌ها", "الحسابات"],
+  manageAccounts: ["Manage accounts", "مدیریت حساب‌ها", "إدارة الحسابات"],
   provision: ["Provision account", "ساخت حساب", "إنشاء حساب"],
   staff: ["Staff", "کارکنان", "موظف"],
   customer: ["Customer", "مشتری", "عميل"],

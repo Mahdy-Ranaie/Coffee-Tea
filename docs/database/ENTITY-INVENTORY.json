@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "technicalInventory": "PROJECT-INDEX.json",
+  "fixtureTracking": "docs/FAKE-DATA-TRACKING.md",
+  "proposedModels": [
+    "AccountType",
+    "Customer",
+    "User",
+    "Role",
+    "Permission",
+    "UserRole",
+    "RolePermission",
+    "TrustedAction",
+    "ActionEndpoint",
+    "Menu",
+    "RoleMenu",
+    "Credential",
+    "Session",
+    "RefreshToken",
+    "OtpChallenge",
+    "RecoveryGrant",
+    "RateWindow",
+    "AuthAudit",
+    "Invitation",
+    "ProvisioningGrant",
+    "AuthorizationAudit",
+    "Category",
+    "Product",
+    "Unit",
+    "Variant",
+    "VariantUnit",
+    "PriceList",
+    "ProductPrice",
+    "PricingPolicy",
+    "Order",
+    "OrderRevision",
+    "OrderItem",
+    "Acceptance",
+    "StatusEvent",
+    "Invoice",
+    "Batch",
+    "Allocation",
+    "Movement",
+    "OrderAudit"
+  ],
+  "implementedGroups": {
+    "identity": [
+      "AccountTypeReference",
+      "User",
+      "DirectoryAccount",
+      "Role",
+      "ManagedRole",
+      "AccountInvitation",
+      "ProvisioningGrant"
+    ],
+    "auth": [
+      "Credential hash",
+      "SessionRecord",
+      "Refresh hash",
+      "OtpChallenge",
+      "RecoveryGrant",
+      "AuthenticationCounter",
+      "AuthenticationAuditEvent"
+    ],
+    "authorization": [
+      "Permission",
+      "UserRole",
+      "RolePermission",
+      "ActionMapping",
+      "AuthorizationAudit"
+    ],
+    "catalog": [
+      "Category",
+      "CatalogProduct",
+      "CatalogVariant",
+      "CatalogUnit",
+      "CatalogPrice",
+      "CatalogCustomer",
+      "PricingPolicy"
+    ],
+    "orders": [
+      "OrderRecord",
+      "OrderRevision",
+      "OrderItem",
+      "OrderAcceptance",
+      "OrderStatusEvent",
+      "OrderInvoice",
+      "OrderAudit",
+      "InventoryBatch",
+      "SellerAllocation",
+      "InventoryMovement"
+    ],
+    "foundation": ["DemoItem", "Browser preferences"]
+  },
+  "fixtures": [
+    {
+      "path": "data/mock/account-types.json",
+      "records": 2
+    },
+    {
+      "path": "data/mock/audit-logs.json",
+      "records": 0
+    },
+    {
+      "path": "data/mock/customers.json",
+      "records": 17
+    },
+    {
+      "path": "data/mock/inventory-batches.json",
+      "records": 24
+    },
+    {
+      "path": "data/mock/inventory-movements.json",
+      "records": 0
+    },
+    {
+      "path": "data/mock/invoices.json",
+      "records": 0
+    },
+    {
+      "path": "data/mock/order-acceptances.json",
+      "records": 0
+    },
+    {
+      "path": "data/mock/order-items.json",
+      "records": 0
+    },
+    {
+      "path": "data/mock/order-revisions.json",
+      "records": 0
+    },
+    {
+      "path": "data/mock/order-status-history.json",
+      "records": 0
+    },
+    {
+      "path": "data/mock/orders.json",
+      "records": 0
+    },
+    {
+      "path": "data/mock/pricing-policy.json",
+      "records": 1
+    },
+    {
+      "path": "data/mock/product-categories.json",
+      "records": 5
+    },
+    {
+      "path": "data/mock/product-prices.json",
+      "records": 69
+    },
+    {
+      "path": "data/mock/product-variants.json",
+      "records": 12
+    },
+    {
+      "path": "data/mock/products.json",
+      "records": 5
+    },
+    {
+      "path": "data/mock/roles.json",
+      "records": 4
+    },
+    {
+      "path": "data/mock/seller-allocations.json",
+      "records": 72
+    },
+    {
+      "path": "data/mock/units.json",
+      "records": 4
+    },
+    {
+      "path": "data/mock/users.json",
+      "records": 17
+    }
+  ],
+  "mutableStores": [
+    {
+      "source": "data/runtime/orders",
+      "kind": "Committed numbered business snapshots"
+    },
+    {
+      "source": "data/runtime/auth-otp",
+      "kind": "Ephemeral mailbox, excluded"
+    },
+    {
+      "source": "data/local",
+      "kind": "Private fixture hashes and readable inventory, plaintext excluded"
+    },
+    {
+      "source": "src/server/composition/authorization.ts",
+      "kind": "Process account, customer, invitation, grant and authorization state"
+    },
+    {
+      "source": "src/server/composition/session-authentication.ts",
+      "kind": "Process credential, OTP, counter, session and audit state"
+    },
+    {
+      "source": "src/infrastructure/persistence/repositories/in-memory/demo-cookie-store.ts",
+      "kind": "Demo-only browser state"
+    },
+    {
+      "source": "playwright.config.ts",
+      "kind": "Isolated automated test profiles and order stores"
+    },
+    {
+      "source": "src/server/composition/preferences.ts",
+      "kind": "Browser locale and preferences"
+    }
+  ],
+  "importManifest": "docs/database/FIXTURE-IMPORT-MANIFEST.json",
+  "runtimeArchive": {
+    "path": ".cache/db-001-runtime-archive",
+    "verifiedGenerations": 13,
+    "includeInImport": false
+  }
+}

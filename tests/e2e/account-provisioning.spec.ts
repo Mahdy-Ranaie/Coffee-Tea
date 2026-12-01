@@ -65,7 +65,9 @@ test("registers a verified customer and requires normal sign-in before showing t
   await page.context().addCookies([{ name: "pf-locale", value: "en", url: developmentURL }]);
   await page.goto(developmentURL + "/auth/login");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  await page.getByRole("link", { name: "Create customer account", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Create customer account" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Activate account" })).toHaveCount(0);
+  await page.goto(developmentURL + "/auth/register");
   await expect(page).toHaveURL(/\/auth\/register$/);
   await verify(page, number, "registration");
   const staffRegistration = await page.request.post(
@@ -103,6 +105,7 @@ test("registers a verified customer and requires normal sign-in before showing t
   await expect(page).toHaveURL(/\/customer\/dashboard$/);
   await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   await expect(page.getByText("C-1001", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Manage accounts" })).toHaveCount(0);
   const administrator = await browser.newContext();
   try {
     const admin = await administrator.newPage();
@@ -152,7 +155,8 @@ test("provisions, activates, deactivates and reactivates staff in separate brows
     );
     for (const permissionId of permissions)
       await changeAccess(page, "assignment.rolePermissionGrant", { roleId, permissionId });
-    await page.goto(developmentURL + "/staff/settings/accounts");
+    await page.getByRole("link", { name: "Manage accounts" }).click();
+    await expect(page).toHaveURL(/\/staff\/settings\/accounts$/);
     await page.getByRole("link", { name: "Provision account" }).click();
     await expect(page).toHaveURL(/\/staff\/settings\/accounts\/create$/);
     await page.getByLabel("Display name").fill(name);
@@ -180,6 +184,7 @@ test("provisions, activates, deactivates and reactivates staff in separate brows
     await expect(user).toHaveURL(/\/auth\/login\?switch=1$/);
     await signIn(user, number, password);
     await expect(user).toHaveURL(/\/staff\/dashboard$/);
+    await expect(user.getByRole("link", { name: "Manage accounts" })).toHaveCount(0);
     expect((await user.request.get(authorizationApi + "audit")).status()).toBe(200);
     expect((await user.request.get(authorizationApi + "roles")).status()).toBe(403);
     const secondUser = await second.newPage();

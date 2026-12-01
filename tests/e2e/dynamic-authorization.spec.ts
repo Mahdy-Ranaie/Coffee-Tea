@@ -132,7 +132,7 @@ test("separates regular Admin order management from protected Super Admin access
       await expect(
         page
           .getByRole("navigation", { name: "Staff" })
-          .getByRole("link", { name: "Manage orders" }),
+          .getByRole("link", { name: "Manage Orders" }),
       ).toBeVisible();
       expect((await page.request.get(api + "roles")).status()).toBe(expected);
     } finally {

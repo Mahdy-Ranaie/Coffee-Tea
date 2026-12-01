@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "totalRecords": 232,
+  "files": [
+    {
+      "path": "data/mock/account-types.json",
+      "records": 2,
+      "sha256": "da14542ecede631fd801b53422d44fa8d7733f64b505119eddeb340a0f2acd4a"
+    },
+    {
+      "path": "data/mock/audit-logs.json",
+      "records": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "data/mock/customers.json",
+      "records": 17,
+      "sha256": "f5828f479f223b18ad50b2d1f5971cfefa151d3e8c5b784737157d7fe38a845c"
+    },
+    {
+      "path": "data/mock/inventory-batches.json",
+      "records": 24,
+      "sha256": "1496b53bf92c26e12e963a6e7c1de431500ed06be2fef17d01da79b215d75802"
+    },
+    {
+      "path": "data/mock/inventory-movements.json",
+      "records": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "data/mock/invoices.json",
+      "records": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "data/mock/order-acceptances.json",
+      "records": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "data/mock/order-items.json",
+      "records": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "data/mock/order-revisions.json",
+      "records": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "data/mock/order-status-history.json",
+      "records": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "data/mock/orders.json",
+      "records": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "data/mock/pricing-policy.json",
+      "records": 1,
+      "sha256": "f80a0ff7a06585589d58c36ed682c56563b7ac5dfcd93975f68f5eb48d864583"
+    },
+    {
+      "path": "data/mock/product-categories.json",
+      "records": 5,
+      "sha256": "c6404a28a4e81ab243f6a2adc0cb1910ebace008b599b0c21dd0d3dd16eaccf9"
+    },
+    {
+      "path": "data/mock/product-prices.json",
+      "records": 69,
+      "sha256": "2c3766dea0632511f54fbfb1a28a95e6ff0232bb486075c2a9b8e84f29251449"
+    },
+    {
+      "path": "data/mock/product-variants.json",
+      "records": 12,
+      "sha256": "2dafcbb52db106e34d5115c13877999abcdf2f1e2ecb82a0645285b3595c8eda"
+    },
+    {
+      "path": "data/mock/products.json",
+      "records": 5,
+      "sha256": "44810e486320bf10adbf74d4c847494450c8855a90021657f660dc6440c5c85a"
+    },
+    {
+      "path": "data/mock/roles.json",
+      "records": 4,
+      "sha256": "274b867821df4cc87394ebd02c895ec93d56e50a358cc59df98e50ded68c12d2"
+    },
+    {
+      "path": "data/mock/seller-allocations.json",
+      "records": 72,
+      "sha256": "2ebd3009f1fdabebf802a1b75275a12537f35ab74e5a17758ec44cb81264f92d"
+    },
+    {
+      "path": "data/mock/units.json",
+      "records": 4,
+      "sha256": "6d74bc2fec5e6dae7d7b9182451251a5743c035e1c3ee48dc31e155819646582"
+    },
+    {
+      "path": "data/mock/users.json",
+      "records": 17,
+      "sha256": "db30081c05238faa2a32e3fd561a5185765651e0fb51886d7ea5b336c3195fcc"
+    }
+  ]
+}

@@ -2,6 +2,9 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Keep customer registration and activation at independent public routes. Show account management in signed-in staff navigation when authorized, and identify three primary manual synthetic accounts in the testing guide.
+- Apply OPT-001 focused testing with optional coverage measurement. Keep comprehensive regression at milestone and delivery gates, and retain security verification and implementation traceability.
+
 - Extend QA-001 coverage to include actual browser, server and tooling execution. Verify administration grid recovery, domain value boundaries and JSON repository failure behavior. Preserve preexisting snapshot destinations and gate authorization submissions on client readiness.
 
 - Replace direct identity selection with normal password and OTP sign-in for 17 synthetic accounts. Generate private local credentials, preserve existing IDs and validate the production fixture boundary.
