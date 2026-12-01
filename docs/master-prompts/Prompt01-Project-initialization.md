@@ -1,6 +1,6 @@
 # Prompt01 — Project initialization
 
-Product Flow | Specification v0.0.5 | 2026-11-30 | Credential-based development authentication
+Product Flow | Specification v0.0.6 | 2026-12-01 | Native SQL Server category hierarchy
 
 ## 1. Purpose and scope
 
@@ -71,5 +71,7 @@ Use `docs/migrations/drafts/` for descriptive, uniquely named drafts such as `00
 Application grids use the shared server-side request and result contracts in Prompt05. A production repository should enforce filters and pagination in SQL and return the requested page and filtered counts.
 
 Assembly follows the application and infrastructure boundaries in Prompt05. Use transaction-scoped repositories for multi-record workflows. After approval, implement the SQL Server Unit of Work with a shared Prisma interactive transaction client and workflow-specific isolation. Handle PDF generation, SMS and storage side effects after commit or through an outbox when appropriate.
+
+ADR-22 defines the category hierarchy for SQL Server. Preserve unique business codes and existing product links. Store stable integer category and parent keys alongside a unique native hierarchyid path with a virtual root. Use parameterized SQL in the Prisma repository for ancestor and descendant queries, breadcrumbs and subtree filters. Nested creation and subtree movement acquire the same transaction-owned lock before reading tree state. Enforce parent/path consistency and reject cycles. Follow [HIER-01–12](../database/DB-HIER-001-DESIGN.md) and QA-002. Physical schema approval and execution remain separate.
 
 Use the mandatory marker in Prompt05 and keep the corresponding Prisma replacement, named migration draft and status in `docs/FAKE-DATA-TRACKING.md`. During database integration, search the project for `TODO: Fake Data` and review the inventory. Preserve service and dependency injection contracts when replacing runtime providers. Verify affected workflows against SQL Server before removing temporary runtime code or its markers. Keep isolated test fixtures where necessary and obtain explicit authorization before executing migrations.

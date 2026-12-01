@@ -8,6 +8,7 @@
 -- scale and positive movement quantities, nonnegative allocations, and ISJSON for snapshots.
 -- Backfill only reviewed stable relationships. Recheck cross-row invariants inside the UoW.
 -- Add menus and action endpoints with reviewed registry synchronization and no editable routes.
+-- Catalog hierarchy constraints and backfill are defined in the descriptive 0013 draft.
 -- CHECK users.status in PENDING_ACTIVATION, ACTIVE, INACTIVE. Require an invitation
 -- recipient and revision together for activation grants and require neither for registration.
 -- CHECK OTP attempts between 0 and 5 and expiry after issue. CHECK invoice kind in

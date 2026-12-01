@@ -46,4 +46,6 @@ Confirm SQL Server version/edition and Prisma adapter pin, identity width and ov
 
 ## Focused verification evidence
 
+DB-HIER-001 supersedes the adjacency-only category proposal. Categories use stable integer IDs, immutable unique business codes, a restrictive parent FK and a native hierarchyid path. The product FK continues referencing the category business code. The [hierarchy design](DB-HIER-001-DESIGN.md) defines the write boundary, validation and index strategy.
+
 Eight order-workflow integration tests passed. A read-only probe against the archived generation returned PF-000004 for customer 1 and excluded it from customer 2. A Playwright test passed across Admin, Super Admin, Seller, Accountant and Customer, checking the permission-gated staff links and customer heading.

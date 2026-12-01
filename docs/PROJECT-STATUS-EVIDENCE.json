@@ -2,13 +2,13 @@
   "repository": "Mahdy-Ranaie/Coffee-Tea",
   "branch": "feature/uc-005-account-provisioning",
   "sourceBranch": "develop",
-  "commit": "2ce317a0bcdabc64a5265f56144f82edb8686241",
-  "generatedOn": "2026-11-30",
-  "previousReport": "Credential-based fixture verification with 115 of 120 QA-001 tasks passed and the Vitest-only coverage gate open",
+  "commit": "42186f9770014c69fd66ad59d40cdff9a6495bda",
+  "generatedOn": "2026-12-01",
+  "previousReport": "PR #9 DB-001 offline design and acceptance defect corrections",
   "changes": [
-    "Closed QA-076 through QA-079 with administration grid recovery, domain boundary and repository failure tests.",
-    "Corrected authorization form readiness and protected the order snapshot destination from replacement when a regular file occupies it.",
-    "Closed QA-100 using combined browser, server, Vitest and tooling coverage across first-party source."
+    "Recorded ADR-22 and reconciled HIER-01 through HIER-12.",
+    "Drafted native hierarchyid with stable integer category keys, preserved product links and shared transaction-owned coordination.",
+    "Synchronized Prompt01 v0.0.6 and hierarchy verification probes in QA-002."
   ],
   "milestones": [
     {
@@ -63,6 +63,11 @@
     }
   ],
   "githubFindings": [
+    {
+      "label": "Pull request #9",
+      "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/9",
+      "summary": "Merged at 291346b. The local feature branch is one merge commit behind develop with identical committed content."
+    },
     {
       "label": "Pull request #7",
       "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/7",
@@ -138,12 +143,12 @@
   ],
   "qualityChecks": [
     {
-      "scope": "Dependency install",
-      "result": "Isolated npm ci installed 481 packages from the updated lockfile."
+      "scope": "Hierarchy draft",
+      "result": "Prisma CLI 7.8.0 validated the SQL Server schema offline. The fixture graph preserves five categories, two roots and five product links. QA-002 retains 60 proposed scenarios."
     },
     {
-      "scope": "Verification",
-      "result": "Passed 167 Vitest cases, 29 Playwright cases and nine tooling tests. The standalone build and credential isolation check passed. All 120 QA tasks have passing evidence. Coverage reached 92.13% lines, 82.75% branches, 93.96% functions and 89.60% statements."
+      "scope": "Runtime baseline",
+      "result": "Reused GATE-001 evidence for unchanged application source and dependencies. It covers 168 Vitest tests, 28 browser passes plus two passing focused retries, the production build and isolated installation of 481 packages."
     }
   ],
   "limitations": [

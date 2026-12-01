@@ -370,13 +370,15 @@ model AuthorizationAudit {
 }
 
 model Category {
-  code String @id @db.NVarChar(60)
-  parentCode String? @db.NVarChar(60) @map("parent_code")
+  id Int @id @default(autoincrement())
+  code String @unique @db.NVarChar(60)
+  parentId Int? @map("parent_id")
   label String @db.NVarChar(100)
-  parentRef Category? @relation("Category_parentRef", fields: [parentCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  hierarchyPath Unsupported("hierarchyid") @map("hierarchy_path")
+  parentRef Category? @relation("Category_parentRef", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   category_parentRef Category[] @relation("Category_parentRef")
   product_categoryRef Product[] @relation("Product_categoryRef")
-  @@index([parentCode])
+  @@index([parentId])
   @@map("product_categories")
 }
 

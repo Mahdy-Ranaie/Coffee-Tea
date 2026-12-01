@@ -1,0 +1,23 @@
+-- DB-HIER-001 category hierarchy design only.
+-- ADR-22 approves HIER-01 through HIER-12. Preserve the five fixture categories,
+-- two roots and five product associations.
+-- Depends on DB-001 catalog definitions and SQL Server 2022 native hierarchyid.
+-- In a fresh database, create hybrid categories before importing products.
+-- For an existing adjacency baseline, backfill stable integer IDs and resolve
+-- parent IDs and hierarchy paths parent first, retaining immutable business codes.
+-- Validate uniqueness, parent-path consistency and unchanged product associations.
+-- Use a clustered INT IDENTITY primary key and NOT NULL unique NVARCHAR(60)
+-- business code. Preserve the existing product category-code foreign key and index.
+-- Use a nullable INT parent_id FK to product_categories.id. Both category FKs
+-- use NO ACTION on update and delete. Retain the nonclustered parent_id index.
+-- Require a NOT NULL hierarchyid hierarchy_path and a UNIQUE NONCLUSTERED
+-- depth-first index on hierarchy_path. Add checks rejecting self-parenting and
+-- stored virtual-root paths. A NULL parent requires level 1; a non-NULL parent
+-- requires level > 1. Native hierarchyid enforces its 892-byte encoding limit.
+-- Enforce exact immediate-parent path matching across rows through the controlled
+-- write boundary. Reject targets in the source subtree. Keep category codes
+-- immutable through the same controlled write boundary.
+-- Nested creation and subtree movement use the same exclusive transaction-owned
+-- lock resource, product-flow:category-hierarchy, before reading any tree state.
+-- Publish parent and subtree path rewrites atomically, retaining rollback evidence.
+-- Author executable SQL only after separate physical schema approval.
