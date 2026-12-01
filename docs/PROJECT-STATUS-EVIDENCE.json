@@ -2,13 +2,12 @@
   "repository": "Mahdy-Ranaie/Coffee-Tea",
   "branch": "feature/uc-005-account-provisioning",
   "sourceBranch": "develop",
-  "commit": "42186f9770014c69fd66ad59d40cdff9a6495bda",
+  "commit": "6cc07ae2d990cbadfe7804ad0e14c7cf4a4a45e0",
   "generatedOn": "2026-12-01",
-  "previousReport": "PR #9 DB-001 offline design and acceptance defect corrections",
+  "previousReport": "PR #10 ADR-22 category hierarchy",
   "changes": [
-    "Recorded ADR-22 and reconciled HIER-01 through HIER-12.",
-    "Drafted native hierarchyid with stable integer category keys, preserved product links and shared transaction-owned coordination.",
-    "Synchronized Prompt01 v0.0.6 and hierarchy verification probes in QA-002."
+    "Recorded ADR-23 and ADR-24, added protected type references, and reconciled cross-layer requirements in SYNC-001.",
+    "Corrected price scope mapping for the fixed customer price and consolidated the offline design on the PR #10 merge baseline."
   ],
   "milestones": [
     {
@@ -143,12 +142,16 @@
   ],
   "qualityChecks": [
     {
-      "scope": "Hierarchy draft",
-      "result": "Prisma CLI 7.8.0 validated the SQL Server schema offline. The fixture graph preserves five categories, two roots and five product links. QA-002 retains 60 proposed scenarios."
+      "scope": "Offline design",
+      "result": "Prisma 7.8.0 validated 41 models. Deterministic validation found 41 integer identity PKs and 72 integer FKs. Six focused tooling tests passed."
+    },
+    {
+      "scope": "Fixture validation",
+      "result": "Verified 232 records across 20 files, including 68 list prices and one fixed customer price, with no unresolved relationships."
     },
     {
       "scope": "Runtime baseline",
-      "result": "Reused GATE-001 evidence for unchanged application source and dependencies. It covers 168 Vitest tests, 28 browser passes plus two passing focused retries, the production build and isolated installation of 481 packages."
+      "result": "Reused GATE-001 evidence for unchanged application source and dependencies."
     }
   ],
   "limitations": [

@@ -1,0 +1,13 @@
+-- DB-PRICE-001. Descriptive only. Depends on ADR-23 draft 0014.
+-- Product prices have nullable INT price_list_id and customer_id, each referencing
+-- its target identity PK with NO ACTION. Backfill by list code or preserved customer ID.
+-- Add a SQL CHECK requiring exactly one of these two foreign keys to be present.
+-- Preserve the existing nonnegative integer IRR contract and validate BIGINT bounds.
+-- Add filtered UNIQUE indexes on (variant_id, unit_id, price_list_id) for non-null
+-- price_list_id and (variant_id, unit_id, customer_id) for non-null customer_id.
+-- Reject duplicate scopes, unknown targets and units outside the variant's selling
+-- units. Recheck variant/unit membership within the same transaction as the write.
+-- Import 68 list prices and one fixed price for customer 1, variant 101, unit kg.
+-- Repository reads resolve the fixed price first and otherwise use the assigned list.
+-- Preserve code-based DTOs and historical financial snapshots. No fixture rows change.
+-- Physical schema and database execution require separate approval.

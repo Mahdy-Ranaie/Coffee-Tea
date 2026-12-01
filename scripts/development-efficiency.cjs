@@ -2,12 +2,103 @@ const { readFileSync, writeFileSync, existsSync } = require("node:fs");
 const { join } = require("node:path");
 const { approvals } = require("../docs/APPROVAL-INDEX.json");
 const { executions } = require("../docs/DEVELOPMENT-REPORT-INDEX.json");
-const { entries: technical } = require("../PROJECT-INDEX.json");
+const { entries: technical, databaseSynchronization } = require("../PROJECT-INDEX.json");
 const { entries: checks } = require("../docs/TEST-INDEX.json");
 
 const root = join(__dirname, "..");
 const metrics = ["input", "output", "cachedInput"];
 const unavailable = "Unavailable";
+const synchronizationLayers = [
+  "database",
+  "domain",
+  "repositories",
+  "services",
+  "dto",
+  "api",
+  "serverActions",
+  "validation",
+  "forms",
+  "grids",
+  "selectors",
+  "navigation",
+  "actionControls",
+  "permissions",
+  "localization",
+  "tests",
+  "ownerAcceptance",
+];
+const synchronizationMilestoneId = /^[A-Z][A-Z0-9]*-\d{3,}$/;
+
+/** Validates decision references and reports whether all applicable layers have verified implementations. */
+function synchronizationStatus({ requirement, records }) {
+  const known = new Set(approvals.map(({ id }) => id));
+  const db = approvals.find(({ id }) => id === "DB-001");
+  const decisions = new Set([
+    ...Array.from({ length: 13 }, (_, index) => "ADR-" + String(index + 1).padStart(2, "0")),
+    ...Object.keys(db.decisions),
+    ...[...known].filter((id) => /^ADR-\d+$/.test(id)),
+  ]);
+  const seen = new Set();
+  const requirementIds = new Set();
+  if (requirement !== "SYNC-001" || !known.has(requirement))
+    throw new Error("Missing SYNC-001 approval.");
+  const results = records.map(
+    ({ id, technical: refs, design, verificationPlan, next, layers, requirements }) => {
+      if (
+        !decisions.has(id) ||
+        seen.has(id) ||
+        !refs.length ||
+        refs.some((ref) => !technical.some((entry) => entry.id === ref)) ||
+        ![design, verificationPlan].every((path) => path && existsSync(join(root, path))) ||
+        Object.keys(layers).length !== synchronizationLayers.length ||
+        !requirements?.length
+      )
+        throw new Error("Invalid synchronization record: " + id);
+      seen.add(id);
+      let remaining = 0;
+      for (const layer of synchronizationLayers) {
+        const { implementation, verification, evidence } = layers[layer] ?? {};
+        if (
+          !["DESIGN_ONLY", "DEFERRED", "PARTIAL", "IMPLEMENTED", "NOT_APPLICABLE"].includes(
+            implementation,
+          ) ||
+          !["PENDING", "FAILED", "VERIFIED", "NOT_APPLICABLE"].includes(verification) ||
+          (implementation === "NOT_APPLICABLE") !== (verification === "NOT_APPLICABLE") ||
+          (verification === "VERIFIED" && (implementation !== "IMPLEMENTED" || !evidence))
+        )
+          throw new Error("Invalid synchronization status: " + id + " " + layer);
+        if (verification !== "NOT_APPLICABLE" && verification !== "VERIFIED") remaining++;
+      }
+      for (const work of requirements) {
+        if (
+          !work.id ||
+          requirementIds.has(work.id) ||
+          !synchronizationMilestoneId.test(work.milestone) ||
+          !work.impact ||
+          !work.layers?.length ||
+          work.layers.some(
+            (layer) => !layers[layer] || layers[layer].implementation === "NOT_APPLICABLE",
+          ) ||
+          !work.dependsOn?.every(
+            (dependency) => typeof dependency === "string" && dependency.trim(),
+          ) ||
+          !["DESIGN_ONLY", "DEFERRED", "PARTIAL", "IMPLEMENTED"].includes(work.implementation) ||
+          !["PENDING", "FAILED", "VERIFIED"].includes(work.verification) ||
+          (work.verification === "VERIFIED" &&
+            (work.implementation !== "IMPLEMENTED" || !work.evidence))
+        )
+          throw new Error("Invalid milestone requirement: " + id);
+        requirementIds.add(work.id);
+      }
+      const pending = requirements.filter(({ verification }) => verification !== "VERIFIED");
+      if ((remaining || pending.length) && !next) throw new Error("Missing deferred action: " + id);
+      return { id, remaining: remaining || pending.length, pending };
+    },
+  );
+  if (seen.size !== decisions.size)
+    throw new Error("Missing database decision synchronization record.");
+  return results;
+}
 
 /** Validates approvals, earlier execution links, inventory references and measured telemetry. */
 function validate(records) {
@@ -73,6 +164,27 @@ function render(records) {
     "Generated from the development report and approval indexes.",
     "",
   ];
+  const synchronized = synchronizationStatus(databaseSynchronization);
+  const deferred = synchronized.filter(({ remaining }) => remaining);
+  lines.push(
+    "## Database synchronization",
+    "",
+    "- " +
+      (synchronized.length - deferred.length) +
+      "/" +
+      synchronized.length +
+      " decisions have all applicable layers implemented and verified.",
+    "- Pending layers by decision: " +
+      (deferred.map(({ id, remaining }) => id + " (" + remaining + ")").join(", ") || "none") +
+      ".",
+    "- Layer status, baseline evidence and deferred actions are recorded in [the project index](../PROJECT-INDEX.json).",
+    "- Pending milestones: " +
+      [
+        ...new Set(deferred.flatMap(({ pending }) => pending.map(({ milestone }) => milestone))),
+      ].join(", ") +
+      ".",
+    "",
+  );
   for (const record of records) {
     const { id, previous, telemetry } = record;
     const prior = records.find((item) => item.id === previous);
@@ -120,7 +232,7 @@ function render(records) {
   return lines.join("\n");
 }
 
-module.exports = { render, validate };
+module.exports = { render, validate, synchronizationStatus };
 
 if (require.main === module) {
   const report = render(executions);

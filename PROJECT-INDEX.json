@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "canonicalPromptVersions": {
-    "prompt01": "0.0.6",
+    "prompt01": "0.0.8",
     "prompt02": "0.0.1",
     "prompt03": "0.0.4",
     "prompt04": "0.0.1",
-    "prompt05": "0.0.7"
+    "prompt05": "0.0.9"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -814,5 +814,2768 @@
         "tests/unit/qa-build-config.test.ts"
       ]
     }
-  ]
+  ],
+  "databaseSynchronization": {
+    "requirement": "SYNC-001",
+    "records": [
+      {
+        "id": "ADR-01",
+        "title": "Isolated development database and environment configuration",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["repository-unit-of-work", "seller-orders", "session-authentication"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Map persistence and serialization without changing business IDs. Verify on an authorized SQL Server instance.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-01-01",
+            "milestone": "DB-002",
+            "impact": "Isolated development database and environment configuration",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["Final physical schema approval", "Separate database execution approval"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-01-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-02",
+        "title": "Prisma adapters and transaction-scoped Unit of Work",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["repository-unit-of-work", "seller-orders", "session-authentication"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Map persistence and serialization without changing business IDs. Verify on an authorized SQL Server instance.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-02-01",
+            "milestone": "DB-002",
+            "impact": "Prisma adapters and transaction-scoped Unit of Work",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["Final physical schema approval", "Separate database execution approval"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-02-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-03",
+        "title": "Stable identifiers and fixture association mapping",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["repository-unit-of-work", "seller-orders", "session-authentication"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Map persistence and serialization without changing business IDs. Verify on an authorized SQL Server instance.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-03-01",
+            "milestone": "DB-002",
+            "impact": "Stable identifiers and fixture association mapping",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["Final physical schema approval", "Separate database execution approval"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-03-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-04",
+        "title": "Separate menus and role-menu assignment persistence",
+        "design": "docs/database/ADR-24-TYPE-CLASSIFICATION.md",
+        "technical": ["dynamic-authorization", "account-provisioning"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Implement and verify persisted menu definitions, endpoint metadata, delegation and type-aware presentation. Existing contextual labels provide baseline evidence.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "grids": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "selectors": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "navigation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "permissions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-04-01",
+            "milestone": "NAV-001",
+            "impact": "Separate menus and role-menu assignment persistence",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "forms",
+              "grids",
+              "selectors",
+              "navigation",
+              "permissions",
+              "localization",
+              "tests",
+              "serverActions",
+              "actionControls",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-04-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["NAV-001"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-05",
+        "title": "Area-compatible menu visibility and current trusted permission",
+        "design": "docs/database/ADR-24-TYPE-CLASSIFICATION.md",
+        "technical": ["dynamic-authorization", "account-provisioning"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Implement and verify persisted menu definitions, endpoint metadata, delegation and type-aware presentation. Existing contextual labels provide baseline evidence.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "grids": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "selectors": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "navigation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "permissions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-05-01",
+            "milestone": "NAV-001",
+            "impact": "Area-compatible menu visibility and current trusted permission",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "forms",
+              "grids",
+              "selectors",
+              "navigation",
+              "permissions",
+              "localization",
+              "tests",
+              "serverActions",
+              "actionControls",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-05-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["NAV-001"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-06",
+        "title": "Localization keys and translated navigation labels",
+        "design": "docs/database/ADR-24-TYPE-CLASSIFICATION.md",
+        "technical": ["dynamic-authorization", "account-provisioning"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Implement and verify persisted menu definitions, endpoint metadata, delegation and type-aware presentation. Existing contextual labels provide baseline evidence.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "grids": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "selectors": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "navigation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "permissions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-06-01",
+            "milestone": "NAV-001",
+            "impact": "Localization keys and translated navigation labels",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "forms",
+              "grids",
+              "selectors",
+              "navigation",
+              "permissions",
+              "localization",
+              "tests",
+              "serverActions",
+              "actionControls",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-06-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["NAV-001"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-07",
+        "title": "Shared personal profile and customer projection",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["public-customer-experience", "session-authentication"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Implement and verify shared profile and customer-only projection.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "permissions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-07-01",
+            "milestone": "PROFILE-001",
+            "impact": "Shared authenticated My Profile page, localized labels and customer-only projection. Preserve read-only profile behavior.",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "navigation",
+              "permissions",
+              "localization",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-07-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["PROFILE-001"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-08",
+        "title": "Server-paged assignment selectors and stable IDs",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["dynamic-authorization", "account-provisioning"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Verify authorized paged selectors and normalized names against persisted role data.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "grids": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "selectors": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-08-01",
+            "milestone": "RBAC-002",
+            "impact": "Server-paged assignment selectors and stable IDs",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "forms",
+              "grids",
+              "selectors",
+              "permissions",
+              "localization",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-08-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["RBAC-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-09",
+        "title": "Normalized globally unique role names",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["dynamic-authorization", "account-provisioning"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Verify authorized paged selectors and normalized names against persisted role data.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "grids": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "selectors": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-09-01",
+            "milestone": "RBAC-002",
+            "impact": "Normalized globally unique role names",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "forms",
+              "grids",
+              "selectors",
+              "permissions",
+              "localization",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-09-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["RBAC-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-10",
+        "title": "Source-controlled action endpoint metadata",
+        "design": "docs/database/ADR-24-TYPE-CLASSIFICATION.md",
+        "technical": ["dynamic-authorization", "account-provisioning"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Implement and verify persisted menu definitions, endpoint metadata, delegation and type-aware presentation. Existing contextual labels provide baseline evidence.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "grids": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "selectors": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "navigation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "permissions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-10-01",
+            "milestone": "RBAC-002",
+            "impact": "Source-controlled action endpoint metadata",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "forms",
+              "grids",
+              "selectors",
+              "navigation",
+              "permissions",
+              "localization",
+              "tests",
+              "serverActions",
+              "actionControls",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-10-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["RBAC-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-11",
+        "title": "Default role-menu seeds and supported destinations",
+        "design": "docs/database/ADR-24-TYPE-CLASSIFICATION.md",
+        "technical": ["dynamic-authorization", "account-provisioning"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Implement and verify persisted menu definitions, endpoint metadata, delegation and type-aware presentation. Existing contextual labels provide baseline evidence.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "grids": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "selectors": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "navigation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "permissions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-11-01",
+            "milestone": "NAV-001",
+            "impact": "Default role-menu seeds and supported destinations",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "forms",
+              "grids",
+              "selectors",
+              "navigation",
+              "permissions",
+              "localization",
+              "tests",
+              "serverActions",
+              "actionControls",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-11-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["NAV-001"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-12",
+        "title": "SQL Server QA-002 verification and evidence",
+        "design": "docs/database/QA-002-SQL-SERVER.md",
+        "technical": ["development-workflow"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Obtain separate physical and execution approvals, then verify the approved SQL Server scenarios.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "repositories": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "services": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "dto": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "api": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "validation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-12-01",
+            "milestone": "QA-002",
+            "impact": "SQL Server QA-002 verification and evidence",
+            "layers": ["database", "tests", "ownerAcceptance"],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-13",
+        "title": "Physical schema and database execution approval gates",
+        "design": "docs/database/QA-002-SQL-SERVER.md",
+        "technical": ["development-workflow"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Obtain separate physical and execution approvals, then verify the approved SQL Server scenarios.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "repositories": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "services": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "dto": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "api": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "validation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-13-01",
+            "milestone": "DB-002",
+            "impact": "Physical schema and database execution approval gates",
+            "layers": ["database", "tests", "ownerAcceptance"],
+            "dependsOn": ["Final physical schema approval", "Separate database execution approval"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-13-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-14",
+        "title": "SQL Server, Prisma adapter and Node compatibility",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["repository-unit-of-work", "seller-orders", "session-authentication"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Map persistence and serialization without changing business IDs. Verify on an authorized SQL Server instance.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-14-01",
+            "milestone": "DB-002",
+            "impact": "SQL Server, Prisma adapter and Node compatibility",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["Final physical schema approval", "Separate database execution approval"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-14-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-15",
+        "title": "Integer identities, IRR and exact quantity boundaries",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["repository-unit-of-work", "seller-orders", "session-authentication"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Map persistence and serialization without changing business IDs. Verify on an authorized SQL Server instance.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-15-01",
+            "milestone": "DB-002",
+            "impact": "Integer identities, IRR and exact quantity boundaries",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["Final physical schema approval", "Separate database execution approval"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-15-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-16",
+        "title": "Role normalization, collation and collision handling",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["dynamic-authorization"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Enforce normalized uniqueness including inactive roles, with SQL collation and boundary tests.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "grids": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "selectors": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-16-01",
+            "milestone": "RBAC-002",
+            "impact": "Role normalization, collation and collision handling",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "forms",
+              "grids",
+              "selectors",
+              "localization",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-16-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["RBAC-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-17",
+        "title": "Immutable history and versioned snapshots",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["repository-unit-of-work", "seller-orders", "session-authentication"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Map persistence and serialization without changing business IDs. Verify on an authorized SQL Server instance.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-17-01",
+            "milestone": "DB-002",
+            "impact": "Immutable history and versioned snapshots",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["Final physical schema approval", "Separate database execution approval"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-17-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-18",
+        "title": "Clean fixture import and fresh authentication state",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["repository-unit-of-work", "seller-orders", "session-authentication"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Map persistence and serialization without changing business IDs. Verify on an authorized SQL Server instance.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-18-01",
+            "milestone": "DB-002",
+            "impact": "Clean fixture import and fresh authentication state",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["Final physical schema approval", "Separate database execution approval"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-18-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-19",
+        "title": "Optimistic concurrency and atomic workflow writes",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["repository-unit-of-work", "seller-orders", "session-authentication"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Map persistence and serialization without changing business IDs. Verify on an authorized SQL Server instance.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-19-01",
+            "milestone": "DB-002",
+            "impact": "Optimistic concurrency and atomic workflow writes",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["Final physical schema approval", "Separate database execution approval"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-19-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-20",
+        "title": "Accepted pending orders and customer ownership",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["public-customer-experience", "seller-orders"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Carry forward synthetic ownership and visibility evidence. Verify SQL projection and authorization parity.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "repositories": {
+            "implementation": "PARTIAL",
+            "verification": "PENDING",
+            "baselineEvidence": "docs/database/DB-001-DESIGN.md#focused-verification-evidence"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "PARTIAL",
+            "verification": "PENDING",
+            "baselineEvidence": "docs/database/DB-001-DESIGN.md#focused-verification-evidence"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-20-01",
+            "milestone": "DB-002",
+            "impact": "Accepted pending orders and customer ownership",
+            "layers": [
+              "database",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "permissions",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["Final physical schema approval", "Separate database execution approval"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-20-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-21",
+        "title": "Contextual navigation labels and area isolation",
+        "design": "docs/database/ADR-24-TYPE-CLASSIFICATION.md",
+        "technical": ["dynamic-authorization", "account-provisioning"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Implement and verify persisted menu definitions, endpoint metadata, delegation and type-aware presentation. Existing contextual labels provide baseline evidence.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "grids": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "selectors": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "navigation": {
+            "implementation": "PARTIAL",
+            "verification": "PENDING",
+            "baselineEvidence": "docs/database/DB-001-DESIGN.md#focused-verification-evidence"
+          },
+          "permissions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "PARTIAL",
+            "verification": "PENDING",
+            "baselineEvidence": "docs/database/DB-001-DESIGN.md#focused-verification-evidence"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-21-01",
+            "milestone": "NAV-001",
+            "impact": "Contextual navigation labels and area isolation",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "forms",
+              "grids",
+              "selectors",
+              "navigation",
+              "permissions",
+              "localization",
+              "tests",
+              "serverActions",
+              "actionControls",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-21-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["NAV-001"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-22",
+        "title": "Native hierarchy paths, subtree writes and catalog filtering",
+        "design": "docs/database/DB-HIER-001-DESIGN.md",
+        "technical": ["uc-004-product-catalog", "repository-unit-of-work"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Implement native hierarchy repository and verify creation, moves and catalog reads after database approval.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "grids": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "selectors": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-22-01",
+            "milestone": "UC-008",
+            "impact": "Native hierarchy paths, subtree writes and catalog filtering",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "forms",
+              "grids",
+              "selectors",
+              "permissions",
+              "localization",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-22-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["UC-008", "SYNC-ADR22-UI"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "SYNC-ADR22-UI",
+            "milestone": "UC-008",
+            "impact": "Category parent selector, validated create and move forms, breadcrumbs, localized tree labels and exact-category versus subtree product filtering with consistent grid counts.",
+            "layers": ["forms", "selectors", "grids", "localization"],
+            "dependsOn": ["DB-002", "HIER-05", "HIER-06", "HIER-09", "HIER-10"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-23",
+        "title": "Integer relational keys and code-to-ID boundary mappings",
+        "design": "docs/database/DB-001-DESIGN.md",
+        "technical": ["repository-unit-of-work", "seller-orders", "session-authentication"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Implement scoped pricing and relational mapping after physical schema and database execution approval.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "grids": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "selectors": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "tests": {
+            "implementation": "PARTIAL",
+            "verification": "PENDING",
+            "baselineEvidence": "scripts/check-db-relational-keys.test.cjs"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-23-01",
+            "milestone": "DB-002",
+            "impact": "Integer relational keys and code-to-ID boundary mappings",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "tests",
+              "serverActions",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["Final physical schema approval", "Separate database execution approval"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-23-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["DB-002", "SYNC-ADR23-CATALOG", "SYNC-ADR23-ACCESS", "SYNC-ADR23-MENU"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "SYNC-ADR23-CATALOG",
+            "milestone": "UC-008",
+            "impact": "Keep category and unit labels and codes visible while resolving physical IDs behind catalog and price selectors, scoped grid filters and form submissions.",
+            "layers": ["forms", "selectors", "grids", "localization"],
+            "dependsOn": ["DB-002", "ADR-23-01"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "SYNC-ADR23-ACCESS",
+            "milestone": "RBAC-002",
+            "impact": "Verify trusted-action and account assignment selectors keep readable codes and labels with integer physical IDs resolved at the repository boundary.",
+            "layers": ["selectors", "grids", "localization"],
+            "dependsOn": ["DB-002", "ADR-23-01"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "SYNC-ADR23-MENU",
+            "milestone": "NAV-001",
+            "impact": "Verify menu action selectors and link eligibility resolve trusted action IDs without changing displayed labels or authority.",
+            "layers": ["selectors", "grids", "localization"],
+            "dependsOn": ["RBAC-002", "ADR-23-01"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "DB-PRICE-001",
+            "milestone": "DB-002",
+            "impact": "Persist one price scope, preserve customer pricing precedence and mapping, and verify SQL constraints.",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "tests"
+            ],
+            "dependsOn": ["ADR-23-01"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "DB-PRICE-001-UI",
+            "milestone": "UC-009",
+            "impact": "Add mutually exclusive customer/list fields, authorized unit and scope selectors, scoped grid filters and localized validation.",
+            "layers": ["forms", "grids", "selectors", "localization", "validation"],
+            "dependsOn": ["DB-PRICE-001"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "DB-PRICE-001-VERIFY",
+            "milestone": "QA-002",
+            "impact": "Verify fixed-price precedence, fallback, scope enforcement, authorization and owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["DB-PRICE-001-UI"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-24",
+        "title": "Protected menu and permission classifications",
+        "design": "docs/database/ADR-24-TYPE-CLASSIFICATION.md",
+        "technical": ["dynamic-authorization", "account-provisioning"],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Implement and verify persisted menu definitions, endpoint metadata, delegation and type-aware presentation. Existing contextual labels provide baseline evidence.",
+        "layers": {
+          "database": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "validation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "grids": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "selectors": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "navigation": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "permissions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "tests": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "actionControls": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "ADR-24-01",
+            "milestone": "RBAC-002",
+            "impact": "Protected menu and permission classifications",
+            "layers": [
+              "database",
+              "domain",
+              "repositories",
+              "services",
+              "dto",
+              "api",
+              "validation",
+              "forms",
+              "grids",
+              "selectors",
+              "navigation",
+              "permissions",
+              "localization",
+              "tests",
+              "serverActions",
+              "actionControls",
+              "ownerAcceptance"
+            ],
+            "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "ADR-24-02",
+            "milestone": "QA-002",
+            "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
+            "layers": ["tests", "ownerAcceptance"],
+            "dependsOn": ["NAV-001", "RBAC-002", "SYNC-ADR24-NAV", "SYNC-ADR24-RBAC"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "SYNC-ADR24-NAV",
+            "milestone": "NAV-001",
+            "impact": "Type-aware menu forms and selectors, role-menu grid filters, localized group and menu labels, and permission-aware ACTION controls.",
+            "layers": [
+              "forms",
+              "selectors",
+              "grids",
+              "navigation",
+              "actionControls",
+              "localization",
+              "permissions"
+            ],
+            "dependsOn": ["DB-002", "TYPE-03", "TYPE-07", "TYPE-08"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "SYNC-ADR24-RBAC",
+            "milestone": "RBAC-002",
+            "impact": "Permission-type selector, module/type grid filters, localized labels and delegation-aware assignment forms.",
+            "layers": ["forms", "selectors", "grids", "localization", "permissions"],
+            "dependsOn": ["DB-002", "TYPE-04", "TYPE-09"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      }
+    ]
+  }
 }

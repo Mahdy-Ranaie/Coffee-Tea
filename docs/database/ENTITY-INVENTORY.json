@@ -41,7 +41,9 @@
     "Batch",
     "Allocation",
     "Movement",
-    "OrderAudit"
+    "OrderAudit",
+    "MenuType",
+    "PermissionType"
   ],
   "implementedGroups": {
     "identity": [
@@ -213,5 +215,14 @@
     "path": ".cache/db-001-runtime-archive",
     "verifiedGenerations": 13,
     "includeInImport": false
-  }
+  },
+  "relationalKeys": {
+    "approval": "ADR-23",
+    "modelCount": 41,
+    "foreignKeyCount": 72,
+    "fixtureMappings": "docs/database/FIXTURE-RELATIONAL-MAPPINGS.json",
+    "offlineCheck": "scripts/check-db-relational-keys.cjs",
+    "pricingScope": "DB-PRICE-001"
+  },
+  "classificationSeed": "docs/database/TYPE-CLASSIFICATION-SEED.json"
 }

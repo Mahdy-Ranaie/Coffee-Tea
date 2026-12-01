@@ -24,15 +24,16 @@ model Customer {
   type String @db.NVarChar(60)
   group String @db.NVarChar(60)
   active Boolean @default(true)
-  priceList String @db.NVarChar(60) @map("price_list")
+  priceListId Int @map("price_list_id")
   debt BigInt
   creditLimit BigInt @map("credit_limit")
   offerBps Int @map("offer_bps")
-  priceListRef PriceList @relation("Customer_priceListRef", fields: [priceList], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  priceListRef PriceList @relation("Customer_priceListRef", fields: [priceListId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   user_customerRef User[] @relation("User_customerRef")
   order_customerRef Order[] @relation("Order_customerRef")
   orderRevision_customerRef OrderRevision[] @relation("OrderRevision_customerRef")
-  @@index([priceList])
+  productPrice_customerRef ProductPrice[] @relation("ProductPrice_customerRef")
+  @@index([priceListId])
   @@map("customers")
 }
 
@@ -92,7 +93,17 @@ model Role {
   @@map("roles")
 }
 
+model PermissionType {
+  id Int @id @default(autoincrement())
+  code String @unique @db.NVarChar(16)
+  entries Permission[]
+  @@map("permission_types")
+}
+
 model Permission {
+  permissionTypeId Int @map("permission_type_id")
+  typeRef PermissionType @relation(fields: [permissionTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   id Int @id @default(autoincrement())
   code String @unique @db.NVarChar(100)
   label String @db.NVarChar(100)
@@ -100,6 +111,7 @@ model Permission {
   active Boolean @default(true)
   rolePermission_permissionRef RolePermission[] @relation("RolePermission_permissionRef")
   trustedAction_permissionRef TrustedAction[] @relation("TrustedAction_permissionRef")
+  @@index([permissionTypeId])
   @@map("permissions")
 }
 
@@ -144,7 +156,8 @@ model RolePermission {
 }
 
 model TrustedAction {
-  code String @id @db.NVarChar(100)
+  id Int @id @default(autoincrement())
+  code String @unique @db.NVarChar(100)
   permissionId Int @map("permission_id")
   accountTypeId Int? @map("account_type_id")
   active Boolean @default(true)
@@ -160,18 +173,28 @@ model TrustedAction {
 
 model ActionEndpoint {
   id Int @id @default(autoincrement())
-  actionCode String @db.NVarChar(100) @map("action_code")
+  actionId Int @map("action_id")
   kind String @db.NVarChar(20)
   routeTemplate String @db.NVarChar(300) @map("route_template")
   httpMethod String? @db.NVarChar(8) @map("http_method")
   entryKey String @unique @db.NVarChar(150) @map("entry_key")
-  actionRef TrustedAction @relation("ActionEndpoint_actionRef", fields: [actionCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  actionRef TrustedAction @relation("ActionEndpoint_actionRef", fields: [actionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([actionCode])
+  @@index([actionId])
   @@map("action_endpoints")
 }
 
+model MenuType {
+  id Int @id @default(autoincrement())
+  code String @unique @db.NVarChar(16)
+  entries Menu[]
+  @@map("menu_types")
+}
+
 model Menu {
+  menuTypeId Int @map("menu_type_id")
+  typeRef MenuType @relation(fields: [menuTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   id Int @id @default(autoincrement())
   code String @unique @db.NVarChar(100)
   parentId Int? @map("parent_id")
@@ -179,19 +202,20 @@ model Menu {
   area String @db.NVarChar(20)
   labelKey String @db.NVarChar(100) @map("label_key")
   routeKey String? @db.NVarChar(100) @map("route_key")
-  actionCode String? @db.NVarChar(100) @map("action_code")
+  actionId Int? @map("action_id")
   icon String? @db.NVarChar(60)
   sortOrder Int @map("sort_order")
   active Boolean @default(true)
   parentRef Menu? @relation("Menu_parentRef", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   accountTypeRef AccountType @relation("Menu_accountTypeRef", fields: [accountTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  actionRef TrustedAction? @relation("Menu_actionRef", fields: [actionCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  actionRef TrustedAction? @relation("Menu_actionRef", fields: [actionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   menu_parentRef Menu[] @relation("Menu_parentRef")
   roleMenu_menuRef RoleMenu[] @relation("RoleMenu_menuRef")
   @@index([area, parentId, sortOrder, id])
   @@index([parentId])
   @@index([accountTypeId])
-  @@index([actionCode])
+  @@index([actionId])
+  @@index([menuTypeId])
   @@map("menus")
 }
 
@@ -216,7 +240,8 @@ model RoleMenu {
 }
 
 model Credential {
-  userId Int @id @map("user_id")
+  id Int @id @default(autoincrement())
+  userId Int @unique @map("user_id")
   hash String @db.NVarChar(512)
   updatedAt DateTime @db.DateTime2 @map("updated_at")
   version BigInt @default(0)
@@ -258,7 +283,7 @@ model OtpChallenge {
   mobile String @db.NVarChar(16)
   purpose String @db.NVarChar(16)
   bindingHash Bytes? @db.Binary(32) @map("binding_hash")
-  invitationRevision Int? @map("invitation_revision")
+  invitationId Int? @map("invitation_id")
   keyId String @db.NVarChar(100) @map("key_id")
   verifier Bytes @db.Binary(32)
   issuedAt DateTime @db.DateTime2 @map("issued_at")
@@ -267,11 +292,12 @@ model OtpChallenge {
   consumedAt DateTime? @db.DateTime2 @map("consumed_at")
   supersededAt DateTime? @db.DateTime2 @map("superseded_at")
   userRef User? @relation("OtpChallenge_userRef", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  invitationRef Invitation? @relation("OtpChallenge_invitationRef", fields: [userId, invitationRevision], references: [userId, revision], onDelete: NoAction, onUpdate: NoAction)
+  invitationRef Invitation? @relation("OtpChallenge_invitationRef", fields: [invitationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   provisioningGrant_challengeRef ProvisioningGrant[] @relation("ProvisioningGrant_challengeRef")
   @@index([mobile, purpose, issuedAt])
   @@index([expiresAt])
   @@index([userId])
+  @@index([invitationId])
   @@map("otp_challenges")
 }
 
@@ -314,6 +340,7 @@ model AuthAudit {
 }
 
 model Invitation {
+  id Int @id @default(autoincrement())
   userId Int @map("user_id")
   revision Int
   issuedBy Int @map("issued_by")
@@ -325,7 +352,7 @@ model Invitation {
   issuedByRef User @relation("Invitation_issuedByRef", fields: [issuedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
   otpChallenge_invitationRef OtpChallenge[] @relation("OtpChallenge_invitationRef")
   provisioningGrant_invitationRef ProvisioningGrant[] @relation("ProvisioningGrant_invitationRef")
-  @@id([userId, revision])
+  @@unique([userId, revision])
   @@index([expiresAt])
   @@index([userId])
   @@index([issuedBy])
@@ -340,16 +367,17 @@ model ProvisioningGrant {
   bindingHash Bytes @db.Binary(32) @map("binding_hash")
   challengeId Int @map("challenge_id")
   userId Int? @map("user_id")
-  invitationRevision Int? @map("invitation_revision")
+  invitationId Int? @map("invitation_id")
   expiresAt DateTime @db.DateTime2 @map("expires_at")
   consumedAt DateTime? @db.DateTime2 @map("consumed_at")
   challengeRef OtpChallenge @relation("ProvisioningGrant_challengeRef", fields: [challengeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   userRef User? @relation("ProvisioningGrant_userRef", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  invitationRef Invitation? @relation("ProvisioningGrant_invitationRef", fields: [userId, invitationRevision], references: [userId, revision], onDelete: NoAction, onUpdate: NoAction)
+  invitationRef Invitation? @relation("ProvisioningGrant_invitationRef", fields: [invitationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([expiresAt])
   @@index([challengeId])
   @@index([userId])
+  @@index([invitationId])
   @@map("provisioning_grants")
 }
 
@@ -384,21 +412,22 @@ model Category {
 
 model Product {
   id Int @id @default(autoincrement())
-  categoryCode String @db.NVarChar(60) @map("category_code")
+  categoryId Int @map("category_id")
   name String @db.NVarChar(160)
   description String @db.NVarChar(Max)
   active Boolean @default(true)
   published Boolean
   mediaKey String? @db.NVarChar(260) @map("media_key")
-  categoryRef Category @relation("Product_categoryRef", fields: [categoryCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  categoryRef Category @relation("Product_categoryRef", fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   variant_productRef Variant[] @relation("Variant_productRef")
   orderItem_productRef OrderItem[] @relation("OrderItem_productRef")
-  @@index([categoryCode])
+  @@index([categoryId])
   @@map("products")
 }
 
 model Unit {
-  id String @id @db.NVarChar(24)
+  id Int @id @default(autoincrement())
+  code String @unique @db.NVarChar(24)
   label String @db.NVarChar(100)
   maxDecimals Int @map("max_decimals")
   variant_baseUnitRef Variant[] @relation("Variant_baseUnitRef")
@@ -415,7 +444,7 @@ model Variant {
   barcode String? @db.NVarChar(100)
   name String @db.NVarChar(160)
   active Boolean @default(true)
-  baseUnitId String @db.NVarChar(24) @map("base_unit_id")
+  baseUnitId Int @map("base_unit_id")
   productRef Product @relation("Variant_productRef", fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   baseUnitRef Unit @relation("Variant_baseUnitRef", fields: [baseUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   variantUnit_variantRef VariantUnit[] @relation("VariantUnit_variantRef")
@@ -429,38 +458,44 @@ model Variant {
 }
 
 model VariantUnit {
+  id Int @id @default(autoincrement())
   variantId Int @map("variant_id")
-  unitId String @db.NVarChar(24) @map("unit_id")
+  unitId Int @map("unit_id")
   baseFactor Int @map("base_factor")
   variantRef Variant @relation("VariantUnit_variantRef", fields: [variantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   unitRef Unit @relation("VariantUnit_unitRef", fields: [unitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@id([variantId, unitId])
+  @@unique([variantId, unitId])
   @@index([variantId])
   @@index([unitId])
   @@map("variant_units")
 }
 
 model PriceList {
-  code String @id @db.NVarChar(60)
+  id Int @id @default(autoincrement())
+  code String @unique @db.NVarChar(60)
   customer_priceListRef Customer[] @relation("Customer_priceListRef")
   productPrice_priceListRef ProductPrice[] @relation("ProductPrice_priceListRef")
   @@map("price_lists")
 }
 
 model ProductPrice {
+  id Int @id @default(autoincrement())
   variantId Int @map("variant_id")
-  unitId String @db.NVarChar(24) @map("unit_id")
-  priceListCode String @db.NVarChar(60) @map("price_list_code")
+  unitId Int @map("unit_id")
+  priceListId Int? @map("price_list_id")
+  customerId Int? @map("customer_id")
   amount BigInt
   variantRef Variant @relation("ProductPrice_variantRef", fields: [variantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   unitRef Unit @relation("ProductPrice_unitRef", fields: [unitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  priceListRef PriceList @relation("ProductPrice_priceListRef", fields: [priceListCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  priceListRef PriceList? @relation("ProductPrice_priceListRef", fields: [priceListId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customerRef Customer? @relation("ProductPrice_customerRef", fields: [customerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@id([variantId, unitId, priceListCode])
+  // DB-PRICE-001 scope checks and filtered uniqueness are described in draft 0016.
   @@index([variantId])
   @@index([unitId])
-  @@index([priceListCode])
+  @@index([priceListId])
+  @@index([customerId])
   @@map("product_prices")
 }
 
@@ -492,10 +527,12 @@ model Order {
   @@index([customerId, createdAt(sort: Desc), id(sort: Desc)])
   @@index([creatorId, createdAt])
   @@index([status, updatedAt])
+  invoice_orderRef Invoice[] @relation("Invoice_orderRef")
   @@map("orders")
 }
 
 model OrderRevision {
+  id Int @id @default(autoincrement())
   orderId Int @map("order_id")
   revision Int
   customerId Int @map("customer_id")
@@ -505,48 +542,48 @@ model OrderRevision {
   orderRef Order @relation("OrderRevision_orderRef", fields: [orderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   customerRef Customer @relation("OrderRevision_customerRef", fields: [customerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   orderItem_revisionRef OrderItem[] @relation("OrderItem_revisionRef")
-  acceptance_revisionRef Acceptance[] @relation("Acceptance_revisionRef")
+  acceptance_revisionRef Acceptance? @relation("Acceptance_revisionRef")
   invoice_revisionRef Invoice[] @relation("Invoice_revisionRef")
   orderAudit_revisionRef OrderAudit[] @relation("OrderAudit_revisionRef")
-  @@id([orderId, revision])
+  @@unique([orderId, revision])
   @@index([orderId])
   @@index([customerId])
   @@map("order_revisions")
 }
 
 model OrderItem {
-  orderId Int @map("order_id")
-  revision Int
+  id Int @id @default(autoincrement())
+  revisionId Int @map("revision_id")
   lineNumber Int @map("line_number")
   productId Int @map("product_id")
   variantId Int @map("variant_id")
-  unitId String @db.NVarChar(24) @map("unit_id")
+  unitId Int @map("unit_id")
   quantity Decimal @db.Decimal(19, 6)
   baseQuantity Decimal @db.Decimal(19, 6) @map("base_quantity")
   snapshot String @db.NVarChar(Max)
   productRef Product @relation("OrderItem_productRef", fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   variantRef Variant @relation("OrderItem_variantRef", fields: [variantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   unitRef Unit @relation("OrderItem_unitRef", fields: [unitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  revisionRef OrderRevision @relation("OrderItem_revisionRef", fields: [orderId, revision], references: [orderId, revision], onDelete: NoAction, onUpdate: NoAction)
+  revisionRef OrderRevision @relation("OrderItem_revisionRef", fields: [revisionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@id([orderId, revision, lineNumber])
+  @@unique([revisionId, lineNumber])
   @@index([productId])
   @@index([variantId])
   @@index([unitId])
+  @@index([revisionId])
   @@map("order_items")
 }
 
 model Acceptance {
-  orderId Int @map("order_id")
-  revision Int
+  id Int @id @default(autoincrement())
+  revisionId Int @unique @map("revision_id")
   actorId Int @map("actor_id")
   actorName String @db.NVarChar(100) @map("actor_name")
   occurredAt DateTime @db.DateTime2 @map("occurred_at")
   note String @db.NVarChar(500)
   actorRef User @relation("Acceptance_actorRef", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  revisionRef OrderRevision @relation("Acceptance_revisionRef", fields: [orderId, revision], references: [orderId, revision], onDelete: NoAction, onUpdate: NoAction)
+  revisionRef OrderRevision @relation("Acceptance_revisionRef", fields: [revisionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@id([orderId, revision])
   @@index([actorId])
   @@map("order_acceptances")
 }
@@ -572,14 +609,16 @@ model Invoice {
   id Int @id @default(autoincrement())
   number String @unique @db.NVarChar(64)
   orderId Int @map("order_id")
-  revision Int
+  revisionId Int @map("revision_id")
   kind String @db.NVarChar(16)
   occurredAt DateTime @db.DateTime2 @map("occurred_at")
   total BigInt
   snapshot String @db.NVarChar(Max)
-  revisionRef OrderRevision @relation("Invoice_revisionRef", fields: [orderId, revision], references: [orderId, revision], onDelete: NoAction, onUpdate: NoAction)
+  orderRef Order @relation("Invoice_orderRef", fields: [orderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  revisionRef OrderRevision @relation("Invoice_revisionRef", fields: [revisionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([orderId, kind])
+  @@index([revisionId])
   @@map("invoices")
 }
 
@@ -637,14 +676,14 @@ model Movement {
 
 model OrderAudit {
   id Int @id @default(autoincrement())
-  orderId Int @map("order_id")
-  revision Int
+  revisionId Int @map("revision_id")
   actorId Int @map("actor_id")
   action String @db.NVarChar(100)
   occurredAt DateTime @db.DateTime2 @map("occurred_at")
   actorRef User @relation("OrderAudit_actorRef", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  revisionRef OrderRevision @relation("OrderAudit_revisionRef", fields: [orderId, revision], references: [orderId, revision], onDelete: NoAction, onUpdate: NoAction)
+  revisionRef OrderRevision @relation("OrderAudit_revisionRef", fields: [revisionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([actorId])
+  @@index([revisionId])
   @@map("order_audit")
 }

@@ -7,7 +7,8 @@
 -- parent IDs and hierarchy paths parent first, retaining immutable business codes.
 -- Validate uniqueness, parent-path consistency and unchanged product associations.
 -- Use a clustered INT IDENTITY primary key and NOT NULL unique NVARCHAR(60)
--- business code. Preserve the existing product category-code foreign key and index.
+-- business code. Preserve product associations when switching to the indexed
+-- integer product category FK described in draft 0014.
 -- Use a nullable INT parent_id FK to product_categories.id. Both category FKs
 -- use NO ACTION on update and delete. Retain the nonclustered parent_id index.
 -- Require a NOT NULL hierarchyid hierarchy_path and a UNIQUE NONCLUSTERED

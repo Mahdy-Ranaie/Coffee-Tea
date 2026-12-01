@@ -1,0 +1,9 @@
+-- ADR-24 / TYPE-01–10. Descriptive only. Depends on ADR-23 draft 0014.
+-- Seed protected menu_types and permission_types with preserved INT IDENTITY IDs,
+-- unique stable codes and controlled read-only reference access.
+-- Classify existing definitions and backfill menu_type_id and permission_type_id.
+-- Reject unknown codes, then enforce required INT FKs and indexes with NO ACTION.
+-- Enforce group/menu/action field requirements and compatible parent and area rules
+-- through the reviewed SQL write boundary because classification spans rows.
+-- Preserve ActionEndpoint HTTP metadata, action mappings, existing grants and audit.
+-- Verify parity before enabling readers. Separate approval is required for execution.
