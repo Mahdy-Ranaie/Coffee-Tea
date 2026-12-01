@@ -64,6 +64,8 @@ Reuse QA-065–076, QA-093–095.
 
 ## Business data and relationships
 
+Keep all 60 IDs for DB-REVIEW-FIX-001. Add probes to QA2-04–09 for frozen type seeds, collation exceptions and collisions, and clean-fixture restore. Extend the account/authentication and authorization scenarios with expiry boundaries, duplicate current rows, replay, binding mismatches, cleanup and assignment history. Extend QA2-41–60 with deliberately mismatched order/revision, variant/unit, seller/batch and menu-parent pairs, and verify atomic rejection and audit behavior.
+
 DB-PRICE-001 extends QA2-04–07 and QA2-47. Verify import of the 68 list prices and the fixed C-1001 price, reject both or neither scope, reject duplicates in each scope and prove fixed-price precedence and list fallback for other customers.
 
 ADR-24 adds TYPE-01–10 probes to the existing database, RBAC and administration scenarios. Verify protected type seeds and required FKs, classify all source-backed permissions, reject invalid type/route combinations, hide empty groups and denied actions, and verify that menu assignment or a type change cannot grant direct execution or bypass delegation.

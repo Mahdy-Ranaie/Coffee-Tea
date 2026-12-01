@@ -2,12 +2,12 @@
   "repository": "Mahdy-Ranaie/Coffee-Tea",
   "branch": "feature/uc-005-account-provisioning",
   "sourceBranch": "develop",
-  "commit": "6cc07ae2d990cbadfe7804ad0e14c7cf4a4a45e0",
+  "commit": "7248eed155dd082908a611e08d2487d3ebebb3bd",
   "generatedOn": "2026-12-01",
-  "previousReport": "PR #10 ADR-22 category hierarchy",
+  "previousReport": "PR #11 relational keys, permission types, pricing scope and cross-layer tracking",
   "changes": [
-    "Recorded ADR-23 and ADR-24, added protected type references, and reconciled cross-layer requirements in SYNC-001.",
-    "Corrected price scope mapping for the fixed customer price and consolidated the offline design on the PR #10 merge baseline."
+    "Consolidated DBF-001 through DBF-007 in the final physical specification and descriptive draft 0017.",
+    "Reconciled protected type seeds, assignment history, collation, authentication integrity, cross-table enforcement and migration recovery."
   ],
   "milestones": [
     {
@@ -62,6 +62,11 @@
     }
   ],
   "githubFindings": [
+    {
+      "label": "Pull request #11",
+      "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/11",
+      "summary": "Merged into develop at d89e2e0. The inspected local commit has identical tracked content before the DBF changes."
+    },
     {
       "label": "Pull request #9",
       "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/9",
@@ -143,15 +148,15 @@
   "qualityChecks": [
     {
       "scope": "Offline design",
-      "result": "Prisma 7.8.0 validated 41 models. Deterministic validation found 41 integer identity PKs and 72 integer FKs. Six focused tooling tests passed."
+      "result": "Prisma 7.8.0 validation passed. Verified 41 integer identity primary keys, 72 integer foreign keys, six focused tests and 60 retained QA-002 scenarios."
     },
     {
-      "scope": "Fixture validation",
-      "result": "Verified 232 records across 20 files, including 68 list prices and one fixed customer price, with no unresolved relationships."
+      "scope": "Fixture verification",
+      "result": "Verified all 20 raw fixture checksums and 232 source records. Reviewed draft 0007 against the final enforcement rules."
     },
     {
       "scope": "Runtime baseline",
-      "result": "Reused GATE-001 evidence for unchanged application source and dependencies."
+      "result": "Reused accepted runtime evidence for unchanged application code and dependencies."
     }
   ],
   "limitations": [

@@ -5,7 +5,7 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `6cc07ae2d990cbadfe7804ad0e14c7cf4a4a45e0`. This report includes the current working-tree inventory and documentation.
+- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `7248eed155dd082908a611e08d2487d3ebebb3bd`. This report includes the current working-tree inventory and documentation.
 - Report generation date 2026-12-01.
 - Technical index schema 2. Business inventory schema 1.
 - Canonical prompt versions `prompt01` v0.0.8, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.9.
@@ -122,12 +122,13 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Recorded quality checks
 
-- **Offline design**. Prisma 7.8.0 validated 41 models. Deterministic validation found 41 integer identity PKs and 72 integer FKs. Six focused tooling tests passed.
-- **Fixture validation**. Verified 232 records across 20 files, including 68 list prices and one fixed customer price, with no unresolved relationships.
-- **Runtime baseline**. Reused GATE-001 evidence for unchanged application source and dependencies.
+- **Offline design**. Prisma 7.8.0 validation passed. Verified 41 integer identity primary keys, 72 integer foreign keys, six focused tests and 60 retained QA-002 scenarios.
+- **Fixture verification**. Verified all 20 raw fixture checksums and 232 source records. Reviewed draft 0007 against the final enforcement rules.
+- **Runtime baseline**. Reused accepted runtime evidence for unchanged application code and dependencies.
 
 ## GitHub findings
 
+- Merged into develop at d89e2e0. The inspected local commit has identical tracked content before the DBF changes. [Pull request #11](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/11)
 - Merged at 291346b. The local feature branch is one merge commit behind develop with identical committed content. [Pull request #9](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/9)
 - UC-007 merged into develop at 2ce317a, integrating verified dynamic authorization. [Pull request #7](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/7)
 - PR #7 passed all checks, including browser tests. UC-005 records its own scoped local evidence. [UC-007 Foundation quality checks](https://github.com/Mahdy-Ranaie/Coffee-Tea/actions/runs/46387371043)
@@ -138,10 +139,10 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Changes since the previous report
 
-Previous report PR #10 ADR-22 category hierarchy.
+Previous report PR #11 relational keys, permission types, pricing scope and cross-layer tracking.
 
-- Recorded ADR-23 and ADR-24, added protected type references, and reconciled cross-layer requirements in SYNC-001.
-- Corrected price scope mapping for the fixed customer price and consolidated the offline design on the PR #10 merge baseline.
+- Consolidated DBF-001 through DBF-007 in the final physical specification and descriptive draft 0017.
+- Reconciled protected type seeds, assignment history, collation, authentication integrity, cross-table enforcement and migration recovery.
 
 ## Recommended implementation sequence
 

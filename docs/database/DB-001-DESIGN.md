@@ -1,5 +1,7 @@
 # DB-001 approved architecture and physical review
 
+The [final physical specification](DB-001-FINAL-PHYSICAL-SPEC.md) governs physical constraints, collation, enforcement and rollout. Historical ADR counts and draft wording describe prior checkpoints.
+
 The owner approved ADR-01 through ADR-21 for design and defect analysis. Physical schema and execution approvals are pending separately.
 
 | ADR   | Approved decision                                                                                                                                                                                             |
@@ -18,7 +20,7 @@ The owner approved ADR-01 through ADR-21 for design and defect analysis. Physica
 
 [Entity and fixture inventory](ENTITY-INVENTORY.json) covers DB-01–03 and references the existing technical inventory. [Prisma model draft](schema.prisma) specifies DB-04–08, including keys, types, field nullability and regular indexes. [Descriptive constraints draft](../migrations/drafts/0012_db001_constraints_and_navigation_draft.sql) supplements Prisma with SQL Server constraints and collation. Model provider is sqlserver. Pinned CLI and adapter validation remain prerequisites. Keep unimplemented modules outside this schema.
 
-Use Unicode text and UTC DATETIME2. Contract input lengths include normalized mobile 16, account name and role label 100, role code 60, permission code 100, description 400, unit ID 24, draft notes 1000 and transition/acceptance notes 500. The normalized label allows expansion and must be validated before persistence. SQL INT identities cover current fixture IDs; existing validators accepting up to 15–16 digits require explicit SQL INT range validation at the persistence boundary. Use whole IRR BIGINT and exact DECIMAL(19,3) quantity at persistence boundaries; retain scaled integer arithmetic and serialize decimal strings. Quantity input is seven integral and three fractional digits and a draft can contain 40 lines. Validate aggregate and per-line BIGINT/decimal bounds including unit factors and taxes before writing. Audit and immutable snapshots use validated versioned Unicode text; project money and join/filter keys into typed columns. Pricing policy preserves existing basis-point and combination rules.
+Use Unicode text and UTC DATETIME2. Contract input lengths include normalized mobile 16, account name and role label 100, role code 60, permission code 100, description 400, unit ID 24, draft notes 1000 and transition/acceptance notes 500. The normalized label allows expansion and must be validated before persistence. SQL INT identities cover current fixture IDs; existing validators accepting up to 15–16 digits require explicit SQL INT range validation at the persistence boundary. Use whole IRR BIGINT and exact DECIMAL(19,6) quantity at persistence boundaries; retain scaled integer arithmetic and serialize decimal strings. Quantity input is seven integral and three fractional digits and a draft can contain 40 lines. Validate aggregate and per-line BIGINT/decimal bounds including unit factors and taxes before writing. Audit and immutable snapshots use validated versioned Unicode text; project money and join/filter keys into typed columns. Pricing policy preserves existing basis-point and combination rules.
 
 **DB-09 transactions.** Use one Prisma interactive transaction client per write workflow. Apply serializable isolation or conditional version updates for contested rows, stable lock ordering and bounded retries of recognized retryable conflicts. Confirm adapter error classification and locking behavior on the isolated approved instance. Couple registration/activation with identity, proof consumption and audit. Couple reset/deactivation with session and proof revocation. Serialize refresh consumption and commit replay revocation. Serialize protected Super Admin mutations. Deduct allocation FIFO and write movements, final invoice, status and audit atomically. Put external effects after commit. Use restricted database identities and redact secrets from diagnostics.
 
@@ -34,7 +36,7 @@ Use server-paged, allowlisted user-role, role-permission and role-menu selectors
 
 ## Physical approval questions
 
-Confirm SQL Server version/edition and Prisma adapter pin, identity width and overflow policy, normalization/collation and collision disposition, snapshot format and retention, runtime import generation, and the exact Admin acceptance URL. Approve physical schema before authorizing any database execution.
+Verify the pinned SQL Server and Prisma adapter, SQL INT range handling, normalization and collation, snapshot retention, and clean fixture import against the final physical specification. Approve physical schema before authorizing any database execution.
 
 ## ADR-14?21 physical validation checkpoint
 

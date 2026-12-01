@@ -1033,6 +1033,19 @@
             "dependsOn": ["DB-002"],
             "implementation": "DEFERRED",
             "verification": "PENDING"
+          },
+          {
+            "id": "DBF-002-SYNC",
+            "milestone": "DB-002",
+            "impact": "Align persistence adapters, migration and quantity serialization to final physical storage.",
+            "layers": ["database", "repositories", "dto", "validation", "tests"],
+            "dependsOn": [
+              "DB-REVIEW-FIX-001",
+              "Final physical schema approval",
+              "Separate database execution approval"
+            ],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
           }
         ]
       },
@@ -2151,6 +2164,19 @@
             "dependsOn": ["DB-002"],
             "implementation": "DEFERRED",
             "verification": "PENDING"
+          },
+          {
+            "id": "DBF-007-SYNC",
+            "milestone": "QA-002",
+            "impact": "Verify clean import, applied history, restore and recovery on the approved isolated target.",
+            "layers": ["database", "tests", "ownerAcceptance"],
+            "dependsOn": [
+              "DB-REVIEW-FIX-001",
+              "Final physical schema approval",
+              "Separate database execution approval"
+            ],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
           }
         ]
       },
@@ -2580,6 +2606,19 @@
             "dependsOn": ["RBAC-002"],
             "implementation": "DEFERRED",
             "verification": "PENDING"
+          },
+          {
+            "id": "DBF-004-SYNC",
+            "milestone": "RBAC-002",
+            "impact": "Use reviewed SQL comparison, normalization and collision handling in validators and role selectors.",
+            "layers": ["database", "validation", "forms", "selectors", "tests"],
+            "dependsOn": [
+              "DB-REVIEW-FIX-001",
+              "Final physical schema approval",
+              "Separate database execution approval"
+            ],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
           }
         ]
       },
@@ -2905,6 +2944,19 @@
             "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
             "layers": ["tests", "ownerAcceptance"],
             "dependsOn": ["DB-002"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "DBF-005-SYNC",
+            "milestone": "DB-002",
+            "impact": "Enforce expiry, proof binding, replay, current rows and cleanup in persistence transactions.",
+            "layers": ["database", "repositories", "services", "validation", "tests"],
+            "dependsOn": [
+              "DB-REVIEW-FIX-001",
+              "Final physical schema approval",
+              "Separate database execution approval"
+            ],
             "implementation": "DEFERRED",
             "verification": "PENDING"
           }
@@ -3431,6 +3483,19 @@
             "dependsOn": ["DB-PRICE-001-UI"],
             "implementation": "DEFERRED",
             "verification": "PENDING"
+          },
+          {
+            "id": "DBF-006-SYNC",
+            "milestone": "DB-002",
+            "impact": "Verify cross-table agreements at the persistence boundary and reject mismatched writes before publication.",
+            "layers": ["database", "repositories", "services", "validation", "tests"],
+            "dependsOn": [
+              "DB-REVIEW-FIX-001",
+              "Final physical schema approval",
+              "Separate database execution approval"
+            ],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
           }
         ]
       },
@@ -3571,6 +3636,41 @@
             "impact": "Permission-type selector, module/type grid filters, localized labels and delegation-aware assignment forms.",
             "layers": ["forms", "selectors", "grids", "localization", "permissions"],
             "dependsOn": ["DB-002", "TYPE-04", "TYPE-09"],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "DBF-001-SYNC",
+            "milestone": "RBAC-002",
+            "impact": "Protected type backfill, localized labels and type selectors.",
+            "layers": ["database", "forms", "selectors", "localization", "tests"],
+            "dependsOn": [
+              "DB-REVIEW-FIX-001",
+              "Final physical schema approval",
+              "Separate database execution approval"
+            ],
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "DBF-003-SYNC",
+            "milestone": "RBAC-002",
+            "impact": "Preserve assignment history and audit in mutation endpoints, assignment controls and grids.",
+            "layers": [
+              "database",
+              "repositories",
+              "services",
+              "api",
+              "forms",
+              "grids",
+              "permissions",
+              "tests"
+            ],
+            "dependsOn": [
+              "DB-REVIEW-FIX-001",
+              "Final physical schema approval",
+              "Separate database execution approval"
+            ],
             "implementation": "DEFERRED",
             "verification": "PENDING"
           }

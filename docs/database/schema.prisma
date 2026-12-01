@@ -96,6 +96,9 @@ model Role {
 model PermissionType {
   id Int @id @default(autoincrement())
   code String @unique @db.NVarChar(16)
+  name String @db.NVarChar(100)
+  description String? @db.NVarChar(400)
+  isActive Boolean @default(true) @map("is_active")
   entries Permission[]
   @@map("permission_types")
 }
@@ -187,6 +190,9 @@ model ActionEndpoint {
 model MenuType {
   id Int @id @default(autoincrement())
   code String @unique @db.NVarChar(16)
+  name String @db.NVarChar(100)
+  description String? @db.NVarChar(400)
+  isActive Boolean @default(true) @map("is_active")
   entries Menu[]
   @@map("menu_types")
 }
