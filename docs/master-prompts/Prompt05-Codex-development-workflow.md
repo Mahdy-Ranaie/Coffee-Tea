@@ -1,6 +1,6 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.10 | 2026-12-02 | Adaptive thinking selection
+Product Flow | Specification v0.0.11 | 2026-12-02 | Development SQL Server edition verification
 
 ## 1. Agent contract
 
@@ -32,7 +32,9 @@ One reusable ConfirmDialog for all create/update/delete mutations and consequent
 
 OPT-002 Adaptive Thinking Selection uses the existing OPT-001 complexity levels. Select the least reasoning effort sufficient for the task's uncertainty, impact and verification needs when the runtime exposes that setting. For L1 and routine L2 work, use focused reasoning and direct checks. For L3 work, compare material alternatives and test the affected workflow. For L4 and L5 work, use deeper reasoning for cross-layer changes, security, irreversible decisions and release gates. Reassess the level when risks or evidence change. Reuse verified evidence and record material changes in effort and their reasons in the existing development report. Follow explicit owner or runtime settings where applicable, and report unavailable telemetry as unavailable.
 
-SYNC-001 applies to ADR-01 through ADR-24 and every future approved database design change. Record cross-layer impact in the existing `PROJECT-INDEX.json` database synchronization section using stable approval or requirement IDs and existing technical entries. Assess database entities, domain models, repositories, application services, DTOs, APIs, validation, forms, grids, selectors, navigation, permissions, localization and tests. Mark inapplicable layers explicitly. Use existing contracts and test evidence by reference.
+SYNC-001 applies to ADR-01 through ADR-25 and every future approved database design change. Record cross-layer impact in the existing `PROJECT-INDEX.json` database synchronization section using stable approval or requirement IDs and existing technical entries. Assess database entities, domain models, repositories, application services, DTOs, APIs, validation, forms, grids, selectors, navigation, permissions, localization and tests. Mark inapplicable layers explicitly. Use existing contracts and test evidence by reference.
+
+For ADR-25, verify that each generated SQL entry point requires the confirmed development instance and an approved SQL Server 2022 edition. Reconcile generator output and the exact DB-EXEC-001 checksums offline. Compare the migration against the inspected Git baseline to verify that its schema and seed payload stayed intact. Record runtime acceptance separately after execution approval.
 
 Track implementation and verification independently for each layer. Record deferred work with the decision reference and next action. Reopen evidence when a contract changes and distinguish existing synthetic verification from SQL Server verification. A database change is complete only when every applicable layer is implemented and verified, including application behavior and UI. Report layer progress and deferred work through OPT-001 using the project inventory as the source. Keep physical schema, database execution and GitHub delivery approvals separate.
 

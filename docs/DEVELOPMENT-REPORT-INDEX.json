@@ -117,6 +117,64 @@
         }
       ],
       "telemetry": null
+    },
+    {
+      "id": "ADR-25-editions-offline",
+      "previous": "DB-EXEC-001-prepared",
+      "complexity": "L2",
+      "approvals": ["ADR-25", "OPT-001", "OPT-002"],
+      "technical": ["development-workflow"],
+      "checks": ["QA-100"],
+      "changes": [
+        "Allowed SQL Server 2022 Developer and Enterprise on the approved development instance, refreshed generated SQL and checksums, and synchronized the affected prompts and SYNC-001 inventory."
+      ],
+      "evidence": [
+        "Passed 11 focused Node tests, both SQL generator parity checks and all seven SHA-256 comparisons.",
+        "Git baseline parity confirmed unchanged physical and seed SQL with 41 tables, 72 foreign keys and 413 rows, unchanged approved ADR and SYNC-001 records, and unchanged QA-002 with all 60 scenarios."
+      ],
+      "repetition": [
+        "Reused existing application and Prisma schema evidence because only development SQL guards and supporting tooling and documents changed."
+      ],
+      "blockers": [
+        "SQL Server execution, history registration and runtime QA-002 remain pending separate approval."
+      ],
+      "next": [
+        {
+          "action": "After separate execution approval, use the DB-EXEC-001 checklist for preflight, backup and runtime verification on the confirmed target."
+        }
+      ],
+      "telemetry": null
+    },
+    {
+      "id": "ADR-25-pre-commit",
+      "previous": "ADR-25-editions-offline",
+      "complexity": "L2",
+      "approvals": ["ADR-25", "OPT-001", "OPT-002"],
+      "technical": ["development-workflow"],
+      "checks": ["QA-008", "QA-100"],
+      "changes": [
+        "Fast-forwarded locally to bc1bb27 with identical tracked trees. Verified the same SHA-256 values for all 35 changed and untracked paths, including six untracked images."
+      ],
+      "evidence": [
+        "Verified the approved migration guard as the sole migration change, all five target guards, both generators and all seven artifact checksums against the synchronized baseline.",
+        "Confirmed 41 table definitions, 72 foreign keys, 413 physical seed rows, unchanged fixture inputs, prior ADR and SYNC-001 records, and all 60 QA-002 scenarios.",
+        "Validated Prompt01 and Prompt05 DOCX generation and OOXML content.",
+        "Passed isolated offline npm ci, formatting, ESLint, TypeScript, 168 Vitest tests with one worker, QA inventory validation for 120 references and the inward dependency check.",
+        "Passed the standalone production build and fixture isolation check, then all 30 Chrome Playwright tests with one worker. Stopped the two isolated test listeners after the tests finished so Playwright could exit."
+      ],
+      "repetition": [
+        "Reused the 11 passing focused Node tests because the fast-forward preserved all of their inputs."
+      ],
+      "blockers": [
+        "DOCX visual verification could not complete because the supported renderer dependencies were unavailable.",
+        "SQL Server execution, history registration, runtime QA-002 and GitHub delivery require separate approval."
+      ],
+      "next": [
+        {
+          "action": "Review the delivery diff and proposed Conventional Commit message before authorizing any commit."
+        }
+      ],
+      "telemetry": null
     }
   ]
 }

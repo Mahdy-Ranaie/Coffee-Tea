@@ -4,8 +4,8 @@ Generated from the development report and approval indexes.
 
 ## Database synchronization
 
-- 0/24 decisions have all applicable layers implemented and verified.
-- Pending layers by decision: ADR-01 (10), ADR-02 (10), ADR-03 (10), ADR-04 (17), ADR-05 (17), ADR-06 (17), ADR-07 (13), ADR-08 (15), ADR-09 (15), ADR-10 (17), ADR-11 (17), ADR-12 (3), ADR-13 (3), ADR-14 (10), ADR-15 (10), ADR-16 (14), ADR-17 (10), ADR-18 (10), ADR-19 (10), ADR-20 (9), ADR-21 (17), ADR-22 (15), ADR-23 (14), ADR-24 (17).
+- 0/25 decisions have all applicable layers implemented and verified.
+- Pending layers by decision: ADR-01 (10), ADR-02 (10), ADR-03 (10), ADR-04 (17), ADR-05 (17), ADR-06 (17), ADR-07 (13), ADR-08 (15), ADR-09 (15), ADR-10 (17), ADR-11 (17), ADR-12 (3), ADR-13 (3), ADR-14 (10), ADR-15 (10), ADR-16 (14), ADR-17 (10), ADR-18 (10), ADR-19 (10), ADR-20 (9), ADR-21 (17), ADR-22 (15), ADR-23 (14), ADR-24 (17), ADR-25 (1).
 - Layer status, baseline evidence and deferred actions are recorded in [the project index](../PROJECT-INDEX.json).
 - Pending milestones: DB-002, QA-002, NAV-001, PROFILE-001, RBAC-002, UC-008, UC-009.
 
@@ -87,6 +87,40 @@ Generated from the development report and approval indexes.
 - Repeated work: Reused PR #13 offline and application verification rather than rerunning comprehensive review.
 - Blockers: SQL Server execution, history registration and isolated recovery evidence remain pending separate approval.
 - Next action: Review the DB-EXEC-001 owner checklist and approve the isolated target, execution scope and recovery checkpoints.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
+
+## ADR-25-editions-offline
+
+- Complexity L2. Approvals ADR-25, OPT-001, OPT-002.
+- Compared with DB-EXEC-001-prepared.
+- Changes: Allowed SQL Server 2022 Developer and Enterprise on the approved development instance, refreshed generated SQL and checksums, and synchronized the affected prompts and SYNC-001 inventory.
+- Evidence: Passed 11 focused Node tests, both SQL generator parity checks and all seven SHA-256 comparisons. Git baseline parity confirmed unchanged physical and seed SQL with 41 tables, 72 foreign keys and 413 rows, unchanged approved ADR and SYNC-001 records, and unchanged QA-002 with all 60 scenarios.
+- Previous evidence: Existing migration bytes matched. Offline Prisma validated the execution configuration and schema; focused checks reconcile 413 physical seed rows.
+- Traceability: development-workflow, QA-100
+- Repeated work: Reused existing application and Prisma schema evidence because only development SQL guards and supporting tooling and documents changed.
+- Blockers: SQL Server execution, history registration and runtime QA-002 remain pending separate approval.
+- Next action: After separate execution approval, use the DB-EXEC-001 checklist for preflight, backup and runtime verification on the confirmed target.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
+
+## ADR-25-pre-commit
+
+- Complexity L2. Approvals ADR-25, OPT-001, OPT-002.
+- Compared with ADR-25-editions-offline.
+- Changes: Fast-forwarded locally to bc1bb27 with identical tracked trees. Verified the same SHA-256 values for all 35 changed and untracked paths, including six untracked images.
+- Evidence: Verified the approved migration guard as the sole migration change, all five target guards, both generators and all seven artifact checksums against the synchronized baseline. Confirmed 41 table definitions, 72 foreign keys, 413 physical seed rows, unchanged fixture inputs, prior ADR and SYNC-001 records, and all 60 QA-002 scenarios. Validated Prompt01 and Prompt05 DOCX generation and OOXML content. Passed isolated offline npm ci, formatting, ESLint, TypeScript, 168 Vitest tests with one worker, QA inventory validation for 120 references and the inward dependency check. Passed the standalone production build and fixture isolation check, then all 30 Chrome Playwright tests with one worker. Stopped the two isolated test listeners after the tests finished so Playwright could exit.
+- Previous evidence: Passed 11 focused Node tests, both SQL generator parity checks and all seven SHA-256 comparisons. Git baseline parity confirmed unchanged physical and seed SQL with 41 tables, 72 foreign keys and 413 rows, unchanged approved ADR and SYNC-001 records, and unchanged QA-002 with all 60 scenarios.
+- Traceability: development-workflow, QA-008, QA-100
+- Repeated work: Reused the 11 passing focused Node tests because the fast-forward preserved all of their inputs.
+- Blockers: DOCX visual verification could not complete because the supported renderer dependencies were unavailable. SQL Server execution, history registration, runtime QA-002 and GitHub delivery require separate approval.
+- Next action: Review the delivery diff and proposed Conventional Commit message before authorizing any commit.
 - Measurement source: Unavailable
 - input tokens: Unavailable
 - output tokens: Unavailable

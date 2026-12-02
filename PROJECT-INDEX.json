@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "canonicalPromptVersions": {
-    "prompt01": "0.0.8",
+    "prompt01": "0.0.9",
     "prompt02": "0.0.1",
     "prompt03": "0.0.4",
     "prompt04": "0.0.1",
-    "prompt05": "0.0.10"
+    "prompt05": "0.0.11"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -763,7 +763,8 @@
           "2026-11-30. Verified the synthetic JSON and memory persistence classification, index associations, refreshed report and Word synchronization. See docs/use-cases/UC-007-dynamic-rbac.md.",
           "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
           "2026-11-30. Added combined coverage from Vitest, Playwright, Next.js servers and report tooling with the approved global thresholds. See docs/TEST-STATUS.md.",
-          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references."
+          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references.",
+          "2026-12-02. ADR-25 generator and reporting changes passed 11 focused Node tests and Git baseline parity checks. See docs/DEVELOPMENT-EFFICIENCY.md."
         ]
       },
       "requirements": {
@@ -806,11 +807,16 @@
         "docs/PROJECT-STATUS-EVIDENCE.json",
         "docs/QA-001-COMPREHENSIVE-VERIFICATION.md",
         "docs/TEST-INDEX.json",
-        "docs/TEST-STATUS.md"
+        "docs/TEST-STATUS.md",
+        "docs/database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md",
+        "docs/database/ssms/DB-EXEC-001-OWNER-CHECKLIST.md"
       ],
       "tests": [
         "scripts/project-status.test.cjs",
         "scripts/test-report.test.cjs",
+        "scripts/generate-db001-sql.test.cjs",
+        "scripts/prepare-db001-execution.test.cjs",
+        "scripts/development-efficiency.test.cjs",
         "tests/unit/qa-build-config.test.ts"
       ]
     }
@@ -3690,6 +3696,145 @@
               "Separate database execution approval"
             ],
             "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-25",
+        "title": "SQL Server 2022 development target and edition guards",
+        "design": "docs/database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md",
+        "technical": ["development-workflow"],
+        "verificationPlan": "docs/database/ssms/DB-EXEC-001-OWNER-CHECKLIST.md",
+        "next": "Obtain separate execution approval before verifying the target guards and baseline against SQL Server.",
+        "layers": {
+          "database": {
+            "implementation": "PARTIAL",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "repositories": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "services": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "dto": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "api": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "validation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Eleven focused Node tests passed with generator and guard assertions, and the independent Git baseline comparison passed."
+          },
+          "serverActions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Owner approved ADR-25 and EDITION-01 through EDITION-06 on 2026-12-02. Scope covers the target decision and offline updates."
+          }
+        },
+        "requirements": [
+          {
+            "id": "EDITION-01",
+            "milestone": "DB-002",
+            "impact": "Confirm Enterprise on c23018\\MYSQL with a new dedicated ProductFlow_Dev database.",
+            "layers": ["ownerAcceptance"],
+            "dependsOn": ["ADR-25"],
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Owner approved ADR-25 and EDITION-01 through EDITION-06 on 2026-12-02. Scope covers the target decision and offline updates."
+          },
+          {
+            "id": "EDITION-02",
+            "milestone": "DB-002",
+            "impact": "Allow SQL Server 2022 Developer and Enterprise on the approved instance.",
+            "layers": ["database", "tests"],
+            "dependsOn": ["EDITION-01"],
+            "implementation": "IMPLEMENTED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "EDITION-03",
+            "milestone": "DB-002",
+            "impact": "Apply target guards to the five SQL entry points while preserving existing database checks.",
+            "layers": ["database", "tests"],
+            "dependsOn": ["EDITION-02"],
+            "implementation": "IMPLEMENTED",
+            "verification": "PENDING"
+          },
+          {
+            "id": "EDITION-04",
+            "milestone": "DB-002",
+            "impact": "Regenerate SQL, refresh byte checksums and verify physical and seed payload parity.",
+            "layers": ["tests"],
+            "dependsOn": ["DB-SQL-001", "DB-EXEC-001"],
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Both generator checks, all seven SHA-256 checks and Git migration payload parity passed offline."
+          },
+          {
+            "id": "EDITION-05",
+            "milestone": "DB-002",
+            "impact": "Synchronize affected prompts and database documentation under SYNC-001.",
+            "layers": ["ownerAcceptance", "tests"],
+            "dependsOn": ["SYNC-001", "EDITION-01"],
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Canonical DOCX generation check and unchanged prior ADR, SYNC-001 and QA-002 baseline comparisons passed."
+          },
+          {
+            "id": "EDITION-06",
+            "milestone": "DB-002",
+            "impact": "Verify offline now and retain SQL Server runtime verification as a separate step.",
+            "layers": ["database", "tests"],
+            "dependsOn": ["EDITION-03", "Separate database execution approval"],
+            "implementation": "PARTIAL",
             "verification": "PENDING"
           }
         ]

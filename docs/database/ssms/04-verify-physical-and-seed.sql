@@ -2,8 +2,12 @@
 -- Review the returned expression pairs manually before accepting the baseline.
 USE [ProductFlow_Dev];
 SET NOCOUNT ON;
+IF COALESCE(TRY_CONVERT(int, SERVERPROPERTY('ProductMajorVersion')), 0) <> 16
+   OR COALESCE(TRY_CONVERT(bigint, SERVERPROPERTY('EditionID')), 0) NOT IN (-2117995310, 1804890536, 1872460670)
+  THROW 51130, 'Expected SQL Server 2022 Developer or Enterprise.', 1;
+IF COALESCE(CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), N'') COLLATE Latin1_General_100_CI_AS_SC <> N'c23018\MYSQL'
+  THROW 51130, 'Use the approved development instance c23018\MYSQL.', 2;
 IF DB_NAME() <> N'ProductFlow_Dev' THROW 51129, 'Unexpected database.', 1;
-IF TRY_CONVERT(int, SERVERPROPERTY('ProductMajorVersion')) <> 16 OR CONVERT(nvarchar(128), SERVERPROPERTY('Edition')) NOT LIKE N'%Developer%' THROW 51130, 'Expected SQL Server 2022 Developer.', 1;
 IF CONVERT(nvarchar(128), DATABASEPROPERTYEX(DB_NAME(), 'Collation')) <> N'Latin1_General_100_CI_AS_SC' THROW 51131, 'Unexpected default collation.', 1;
 IF (SELECT compatibility_level FROM sys.databases WHERE database_id = DB_ID()) <> 160 THROW 51132, 'Expected compatibility level 160.', 1;
 IF COALESCE(HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'VIEW DEFINITION'), 0) <> 1 THROW 51133, 'VIEW DEFINITION is required for catalog verification.', 1;

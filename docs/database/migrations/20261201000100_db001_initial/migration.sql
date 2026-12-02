@@ -8,9 +8,13 @@ SET ARITHABORT ON;
 SET CONCAT_NULL_YIELDS_NULL ON;
 SET QUOTED_IDENTIFIER ON;
 SET NUMERIC_ROUNDABORT OFF;
+IF COALESCE(TRY_CONVERT(int, SERVERPROPERTY('ProductMajorVersion')), 0) <> 16
+   OR COALESCE(TRY_CONVERT(bigint, SERVERPROPERTY('EditionID')), 0) NOT IN (-2117995310, 1804890536, 1872460670)
+  THROW 51002, 'Expected SQL Server 2022 Developer or Enterprise.', 1;
+IF COALESCE(CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), N'') COLLATE Latin1_General_100_CI_AS_SC <> N'c23018\MYSQL'
+  THROW 51002, 'Use the approved development instance c23018\MYSQL.', 2;
 IF DB_NAME() <> N'ProductFlow_Dev' THROW 51000, 'Use ProductFlow_Dev explicitly.', 1;
 IF CONVERT(nvarchar(128), DATABASEPROPERTYEX(DB_NAME(), 'Collation')) <> N'Latin1_General_100_CI_AS_SC' THROW 51001, 'Unexpected database collation.', 1;
-IF TRY_CONVERT(int, SERVERPROPERTY('ProductMajorVersion')) <> 16 OR CONVERT(nvarchar(128), SERVERPROPERTY('Edition')) NOT LIKE N'%Developer%' THROW 51002, 'Use SQL Server 2022 Developer.', 1;
 IF @@TRANCOUNT <> 0 THROW 51004, 'Run with no open transaction.', 1;
 BEGIN TRY
 BEGIN TRANSACTION;

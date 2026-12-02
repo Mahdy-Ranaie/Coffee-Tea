@@ -10,7 +10,7 @@ The marker also applies to fixture loaders, in-memory repositories and Unit of W
 
 Temporary authentication also carries the exact marker `TODO: Fake Data - Replace with real authentication and SQL Server.`
 
-The [DB-SQL-001 generator](../scripts/generate-db001-sql.cjs) reads the [20 registered clean fixture files](database/FIXTURE-IMPORT-MANIFEST.json) and projects synthetic development rows into the initial migration. The initial migration excludes local credentials, runtime data and archived snapshots.
+The [DB-SQL-001 generator](../scripts/generate-db001-sql.cjs) reads the [20 registered clean fixture files](database/FIXTURE-IMPORT-MANIFEST.json) and projects synthetic development rows into the initial migration. The [DB-EXEC-001 generator](../scripts/prepare-db001-execution.cjs) reads those synthetic rows from the migration to generate read-only seed reconciliation checks. The initial migration excludes local credentials, runtime data and archived snapshots.
 
 The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.sql) and [seller order draft](migrations/drafts/0007_seller_order_workflow_draft.sql) are comment-only. The order workflow also uses tracked JSON fixtures under `data/mock`. Schema implementation remains subject to approval.
 
