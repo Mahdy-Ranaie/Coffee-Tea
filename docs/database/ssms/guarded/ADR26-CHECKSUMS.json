@@ -4,27 +4,27 @@
   "files": [
     {
       "path": "docs/database/migrations/20261202000100_adr26_guarded_writes/migration.sql",
-      "sha256": "2d5744af27b3e731181cf990de693ed0c8520fc182fdd2c982627a9008be31ff"
+      "sha256": "87941fdd2201931086f771835f6837d953f05a031e5890f8d33673f61dc189f7"
     },
     {
       "path": "docs/database/ssms/guarded/01-deploy-isolated.sql",
-      "sha256": "992344eeb066c8cdad88f67f55fe7e646cc2435a4e6306c5c9c9bceef1b798e6"
+      "sha256": "e166d83d5bc4280f39ee9e9492743601c72af0a919374b75e5070b3863d123ab"
     },
     {
       "path": "docs/database/ssms/guarded/02-verify-isolated.sql",
-      "sha256": "97415b1506b9b573341c62b0e1f9ab1a21a4f72e5463c6a86a905aaa7cda14e0"
+      "sha256": "80f51706c3a50246007e7ec9adfff9d0ef4fd7aac688c592b16c01d2cc08939e"
     },
     {
       "path": "docs/database/ssms/guarded/04-check-recovery-state.sql",
-      "sha256": "81afca23883315752dce263c0145cbfea4b10ee41332cc702ca97698eb96ac5c"
+      "sha256": "a82e91c7237110ba969416262531f5f48d561103f3060d9846e5611681f4aef8"
     },
     {
       "path": "docs/database/ssms/guarded/05-assign-cutover-permissions.sql",
-      "sha256": "0a8ec3a65dc3dc81e161e9fb53db476c1a5f153083ed46336bd34378e427dffa"
+      "sha256": "65bc78a9bc93f0cad2a16bb2b6e181e9d81ddc77de0b48e0704f11dbd7ddc976"
     },
     {
       "path": "docs/database/ssms/guarded/06-verify-cutover-permissions.sql",
-      "sha256": "01df00696374c8815f427a23509353e984edb28ca3728fe3d68bd2799ca17a9b"
+      "sha256": "6762c383cc69f2614a2a7e883d040ebc601166d66311a61d84f793472fb7075b"
     }
   ]
 }

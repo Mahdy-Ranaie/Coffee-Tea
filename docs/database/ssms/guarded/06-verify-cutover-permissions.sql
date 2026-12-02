@@ -3,10 +3,17 @@ SET NOCOUNT ON;
 IF @@TRANCOUNT <> 0 OR DB_NAME() COLLATE Latin1_General_100_BIN2 NOT IN (N'ProductFlow_Dev_ADR26_Isolated',N'ProductFlow_Dev')
     OR ISNULL(CONVERT(nvarchar(128),SERVERPROPERTY('ServerName')),N'') COLLATE Latin1_General_100_CI_AS_SC<>N'c23018\MYSQL'
     OR ISNULL(IS_SRVROLEMEMBER(N'sysadmin'),0)<>1 OR SUSER_SNAME()<>ORIGINAL_LOGIN()
-    OR NOT EXISTS (SELECT 1 FROM sys.dm_exec_connections WHERE session_id=@@SPID AND net_transport=N'TCP' AND encrypt_option=N'TRUE')
+    OR NOT EXISTS (SELECT 1 FROM sys.dm_exec_connections WHERE session_id = @@SPID
+        AND (
+            net_transport = N'Shared memory'
+            OR (
+                net_transport = N'TCP'
+                AND encrypt_option = N'TRUE'
+            )
+        ))
     OR EXISTS (SELECT 1 FROM sys.databases WHERE database_id=DB_ID() AND (is_trustworthy_on=1 OR is_db_chaining_on=1))
     OR EXISTS (SELECT 1 FROM sys.configurations WHERE name=N'cross db ownership chaining' AND value_in_use<>0)
-    THROW 51326, 'Use an approved encrypted owner session with database trust and chaining disabled.', 1;
+    THROW 51326, 'Use an approved owner session over local Shared Memory or encrypted TCP with database trust and chaining disabled.', 1;
 DECLARE @guarded int=DATABASE_PRINCIPAL_ID(N'ProductFlow_GuardedExecutor'),
     @runtime int=DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime'),
     @app int=DATABASE_PRINCIPAL_ID(N'ProductFlow_App'), @writer int=DATABASE_PRINCIPAL_ID(N'ProductFlow_GuardedWriter');
@@ -197,4 +204,4 @@ BEGIN
     SELECT login_name,kind,securable,permission_name FROM @issues ORDER BY login_name,kind,securable,permission_name;
     THROW 51336, 'Effective permission or database isolation checks did not pass.', 1;
 END;
-SELECT N'Review catalog and effective permission evidence with the TLS client connection records.' AS verification;
+SELECT N'Review catalog and effective permission evidence with the separate certificate-validated TCP records for both application identities.' AS verification;

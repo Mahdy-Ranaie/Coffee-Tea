@@ -1,6 +1,6 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.13 | 2026-12-02 | Database closure scope and verification
+Product Flow | Specification v0.0.14 | 2026-12-03 | ADR-26 owner connection verification
 
 ## 1. Agent contract
 
@@ -37,6 +37,8 @@ SYNC-001 applies to ADR-01 through ADR-26 and every future approved database des
 For ADR-25, verify that each generated SQL entry point requires the confirmed development instance and an approved SQL Server 2022 edition. Reconcile generator output and the exact DB-EXEC-001 checksums offline. Compare the migration against the inspected Git baseline to verify that its schema and seed payload stayed intact. Record runtime acceptance separately after execution approval.
 
 For ADR-26, verify the frozen initial migration and separate additive package, individually granted guarded procedures, one transaction client and shared lock order. Exercise authenticated binding, deterministic keyed digests, expired requests, safe reconciliation, and explicit commit or rollback outcomes within the existing QA-002 scenarios. Track physical design approval, implementation and live verification independently. [ADR-26 guarded writes](../database/ADR-26-GUARDED-WRITES.md)
+
+Keep the ADR-26 and generated DB-ACCESS-001 owner transport checks aligned. Verify that local Shared Memory and encrypted TCP satisfy the transport predicate, and that unencrypted TCP and Named Pipes fail. Keep original-login, authorization and target validation independent of transport. Verify remote owner and application TCP certificate validation in the client. [Connection policy](../database/ssms/guarded/README.md#connection-policy)
 
 Track implementation and verification independently for each layer. Record deferred work with the decision reference and next action. Reopen evidence when a contract changes and distinguish existing synthetic verification from SQL Server verification. A database change is complete only when every applicable layer is implemented and verified, including application behavior and UI. Report layer progress and deferred work through OPT-001 using the project inventory as the source. Keep physical schema, database execution and GitHub delivery approvals separate.
 

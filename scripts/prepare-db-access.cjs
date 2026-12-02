@@ -14,8 +14,8 @@ const role = "[ProductFlow_Runtime]";
 
 /**
  * Renders the shared owner-session checks before access configuration or verification.
- * The batch throws unless the instance, database context, administrator and encrypted
- * TCP session match the approved setup. The owner validates the certificate in the client.
+ * The batch throws unless the instance, database context and owner session match the
+ * approved setup. Local Shared Memory is permitted. On TCP, the owner validates the certificate in the client.
  * @param {string} database - The context required for this batch.
  * @returns {string} Target and session guard SQL.
  */
@@ -28,9 +28,16 @@ IF DB_NAME() <> N'${database}' OR ISNULL(IS_SRVROLEMEMBER(N'sysadmin'), 0) <> 1
   THROW 51201, 'Use a fresh owner administration session in the required database.', 1;
 IF NOT EXISTS (
   SELECT 1 FROM sys.dm_exec_connections
-  WHERE session_id = @@SPID AND net_transport = N'TCP' AND encrypt_option = N'TRUE'
+  WHERE session_id = @@SPID
+    AND (
+      net_transport = N'Shared memory'
+      OR (
+        net_transport = N'TCP'
+        AND encrypt_option = N'TRUE'
+      )
+    )
 )
-  THROW 51202, 'Use an encrypted TCP connection with certificate validation enabled in the client.', 1;`;
+  THROW 51202, 'Use local Shared Memory or encrypted TCP with certificate validation enabled in the client.', 1;`;
 }
 
 /**

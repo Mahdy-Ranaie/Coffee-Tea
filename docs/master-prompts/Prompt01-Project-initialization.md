@@ -1,6 +1,6 @@
 # Prompt01 — Project initialization
 
-Product Flow | Specification v0.0.11 | 2026-12-02 | Approved guarded recovery and session revocation
+Product Flow | Specification v0.0.12 | 2026-12-03 | ADR-26 owner connection policy
 
 ## 1. Purpose and scope
 
@@ -71,6 +71,8 @@ ADR-25 permits SQL Server 2022 Developer and Enterprise in the approved developm
 ADR-26 approves the guarded write physical design for UC-005, UC-006 and UC-007. Use separate runtime and guarded writer identities with individual procedure EXECUTE grants. The additive target contains 42 application tables, including the guarded operation receipt. Verify original authority and issuance for reconciliation, retain receipts for 90 days, and limit reconciliation to 24 hours. Rotate application credentials every 90 days. Deployment and live acceptance require separate approval. [ADR-26 guarded writes](../database/ADR-26-GUARDED-WRITES.md)
 
 The approved ADR-26 amendment binds recovery grants to their OTP challenge and versioned browser evidence. Retire unbound recovery grants at cutover and restart interrupted recovery. Refresh-only logout revokes the associated session and token family. [ADR-26 amendment](../database/ADR-26-DB-ACCESS-003-FIX.md)
+
+For ADR-26 and DB-ACCESS-001, approved owners may use Shared Memory on the SQL Server host for administration and migration work on `c23018\MYSQL`. Encryption is optional on that local transport. Remote administration and application connections require encrypted TCP with client certificate validation. [Connection policy](../database/ssms/guarded/README.md#connection-policy)
 
 Use `docs/migrations/drafts/` for descriptive, uniquely named drafts such as `0001_foundation_no_schema_changes.sql` or `0003_identity_rbac_draft.sql`. Document each draft's purpose, dependencies and proposed schema changes. The foundation checkpoint is comment-only.
 

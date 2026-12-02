@@ -8,7 +8,13 @@ IF @@TRANCOUNT <> 0 OR COALESCE(TRY_CONVERT(int, SERVERPROPERTY('ProductMajorVer
    OR ISNULL(TRY_CONVERT(nvarchar(128), SESSION_CONTEXT(N'ADR26_approved_target')), N'') COLLATE Latin1_General_100_BIN2 <> DB_NAME() COLLATE Latin1_General_100_BIN2
    OR ISNULL(IS_SRVROLEMEMBER(N'sysadmin'), 0) <> 1 OR SUSER_SNAME() <> ORIGINAL_LOGIN()
    OR NOT EXISTS (SELECT 1 FROM sys.dm_exec_connections WHERE session_id = @@SPID
-       AND net_transport = N'TCP' AND encrypt_option = N'TRUE')
+       AND (
+           net_transport = N'Shared memory'
+           OR (
+               net_transport = N'TCP'
+               AND encrypt_option = N'TRUE'
+           )
+       ))
    OR EXISTS (SELECT 1 FROM sys.databases WHERE database_id = DB_ID() AND
       (compatibility_level <> 160 OR is_db_chaining_on = 1 OR is_trustworthy_on = 1))
    OR EXISTS (SELECT 1 FROM sys.configurations WHERE name = N'cross db ownership chaining' AND value_in_use <> 0)

@@ -1,9 +1,17 @@
--- Read-only physical verification in an approved TLS session.
+-- Read-only physical verification on an approved owner connection.
 SET NOCOUNT ON;
 IF DB_NAME() COLLATE Latin1_General_100_BIN2 <> N'ProductFlow_Dev_ADR26_Isolated'
    OR ISNULL(CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), N'') COLLATE Latin1_General_100_CI_AS_SC <> N'c23018\MYSQL'
-   OR NOT EXISTS (SELECT 1 FROM sys.dm_exec_connections WHERE session_id=@@SPID
-       AND net_transport=N'TCP' AND encrypt_option=N'TRUE')
+   OR NOT EXISTS (SELECT 1 FROM sys.dm_exec_connections WHERE session_id = @@SPID
+       AND (
+           net_transport = N'Shared memory'
+           OR (
+               net_transport = N'TCP'
+               AND encrypt_option = N'TRUE'
+           )
+       )
+       AND (net_transport <> N'Shared memory'
+            OR (IS_SRVROLEMEMBER(N'sysadmin') = 1 AND SUSER_SNAME() = ORIGINAL_LOGIN())))
     THROW 51321, 'Use the approved ADR-26 isolated restore.', 1;
 IF ISNULL(HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'VIEW DEFINITION'),0) <> 1
     THROW 51322, 'Catalog visibility is required.', 1;
