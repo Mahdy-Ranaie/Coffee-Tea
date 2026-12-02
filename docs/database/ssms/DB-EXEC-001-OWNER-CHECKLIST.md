@@ -38,6 +38,8 @@ Inject the full connection URL as a process-scoped `PRODUCT_FLOW_DB_EXEC_URL` us
 
 Before resolving the migration, confirm CLI version 7.8.0 and the frozen checksum. Use an encrypted, certificate-validated read-only connection to confirm the SQL Server instance, edition and current database, and confirm there are no existing migration history rows. After resolution, verify exactly one completed, non-rolled-back `dbo._prisma_migrations` row for the approved migration and compare its checksum with the frozen SHA-256. Stop on any failed check.
 
-The owner reported that live Prisma 7.8.0 `migrate status` on `c23018\MYSQL` and `ProductFlow_Dev` passed the provider check without P3019, connected over TLS, authenticated and discovered exactly one unapplied migration, `20261201000100_db001_initial`. This was a status check. Registration and verification of the recorded history row and checksum remain pending.
+The owner reported that live Prisma 7.8.0 `migrate status` on `c23018\MYSQL` and `ProductFlow_Dev` passed the provider check without P3019, connected over TLS, authenticated and discovered exactly one unapplied migration, `20261201000100_db001_initial`.
+
+The owner subsequently confirmed successful migration reconciliation, final backup verification and rotation of the administrator password. DB-ACCESS-001 records that evidence and prepares a separate runtime login and role offline. Runtime provisioning and enablement require separate authorization. [Runtime access policy and scripts](../DB-ACCESS-001-RUNTIME-ACCESS.md)
 
 [Prisma configuration reference](https://www.prisma.io/docs/orm/v7/reference/prisma-config-reference) · [Prisma migration resolution](https://www.prisma.io/docs/cli/v7/migrate/resolve)

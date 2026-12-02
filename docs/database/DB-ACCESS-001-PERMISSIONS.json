@@ -1,0 +1,46 @@
+{
+  "readOnly": [
+    "account_types",
+    "permission_types",
+    "permissions",
+    "trusted_actions",
+    "user_roles",
+    "role_permissions",
+    "product_categories",
+    "products",
+    "units",
+    "product_variants",
+    "variant_units",
+    "price_lists",
+    "product_prices",
+    "pricing_policies",
+    "inventory_batches"
+  ],
+  "readAndAppend": [
+    "authorization_audit",
+    "order_revisions",
+    "order_items",
+    "order_acceptances",
+    "order_status_events",
+    "invoices"
+  ],
+  "appendOnly": ["authentication_audit", "order_audit", "inventory_movements"],
+  "deferred": ["action_endpoints", "menu_types", "menus", "role_menus"],
+  "readInsertAndUpdate": {
+    "customers": ["active"],
+    "account_credentials": ["hash", "updated_at", "version"],
+    "auth_sessions": ["revoked_at"],
+    "refresh_token_hashes": ["consumed_at"],
+    "otp_challenges": ["attempts", "consumed_at", "superseded_at"],
+    "recovery_grants": ["consumed_at"],
+    "auth_rate_windows": ["count", "window_ends_at", "locked_until"],
+    "account_invitations": ["state"],
+    "provisioning_grants": ["consumed_at"],
+    "orders": ["customer_id", "status", "current_revision", "updated_at", "total", "version"]
+  },
+  "readAndUpdate": {
+    "users": ["name", "version"],
+    "roles": ["label", "normalized_name", "description"],
+    "seller_allocations": ["remaining", "version"]
+  }
+}

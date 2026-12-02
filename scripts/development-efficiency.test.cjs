@@ -7,8 +7,9 @@ const { databaseSynchronization } = require("../PROJECT-INDEX.json");
 test("tracks all approved database decisions and rejects unverified completion", () => {
   const inventory = structuredClone(databaseSynchronization);
   const decisions = synchronizationStatus(inventory);
-  assert.equal(decisions.length, 25);
+  assert.equal(decisions.length, 26);
   assert.ok(decisions.some(({ id }) => id === "ADR-25"));
+  assert.ok(decisions.some(({ id }) => id === "ADR-26"));
   inventory.records[0].layers.database.verification = "VERIFIED";
   assert.throws(() => synchronizationStatus(inventory), /Invalid synchronization status/);
   assert.throws(

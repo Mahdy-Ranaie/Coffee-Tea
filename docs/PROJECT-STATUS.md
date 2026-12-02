@@ -5,10 +5,10 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `6515855a604d20b4848873af7b16f953761598df`. This report includes the current working-tree inventory and documentation.
+- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `4f861e9fda2a878b4d81f8068cd6319c96ef4ac1`. This report includes the current working-tree inventory and documentation.
 - Report generation date 2026-12-02.
 - Technical index schema 2. Business inventory schema 1.
-- Canonical prompt versions `prompt01` v0.0.9, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.11.
+- Canonical prompt versions `prompt01` v0.0.11, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.13.
 
 ## Business implementation
 
@@ -122,6 +122,7 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Recorded quality checks
 
+- **DB-R02 and DB-R03**. Focused offline SQL and package checks, Prisma 7.8.0 schema validation and generated master prompt synchronization passed. All seven frozen and six additive checksums match. The initial 41-table, 72-FK, 413-row migration and all 60 QA-002 scenarios are unchanged.
 - **DB-FIX-001**. Reused eight passing focused tests and Prisma 7.8.0 schema validation. Verified all seven file checksums and byte parity for migration SQL, Prisma schema, fixture inputs and all 60 QA-002 scenarios. The owner reported that live migrate status passed the provider check without P3019, connected over TLS, authenticated and found the single unapplied migration 20261201000100_db001_initial.
 - **ADR-25**. Reused 11 passing focused Node tests. Both SQL generators and all seven SHA-256 checks passed. Git baseline comparison verified exact guard-only changes in the migration, all five target guards, unchanged physical definitions and fixtures, prior ADR and SYNC-001 records, and all 60 QA-002 scenarios.
 - **Master prompts**. The repository generator check passed. ZIP and OOXML validation confirmed the versions and ADR-25 text in both updated DOCX files.
@@ -143,10 +144,11 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Changes since the previous report
 
-Previous report ADR-25 pre-commit review.
+Previous report DB-FIX-001 pre-commit review.
 
-- Synchronized locally to merge 6515855 for ADR-25 and preserved the six untracked catalog images.
-- Prepared DB-FIX-001 to resolve Prisma 7.8.0 P3019 and recorded the owner-reported live migration status on c23018\MYSQL and ProductFlow_Dev.
+- Reviewed local changes from develop baseline 4f861e9 and preserved the six untracked catalog images.
+- Registered DATABASE-CLOSURE-001 and recorded owner approval of the ADR-26 amendment.
+- Prepared the additive migration, 25 GWP entry points, updated Prisma model and revised runtime permissions for offline delivery review.
 
 ## Recommended implementation sequence
 
@@ -167,13 +169,13 @@ This order is a proposal. The master prompts govern approved requirements. Depen
 
 - Local automated QA-001 verification passed. Manual owner acceptance and separate GitHub delivery approval remain pending.
 - SQL Server and Prisma remain the approved future stack. Database creation, connections, schema changes, migration and seed execution require owner approval of design and execution.
-- The owner reported successful EXEC-08 SSMS execution and verification. Prisma migration history registration and checksum verification remain pending.
+- The owner reported successful EXEC-08 execution, initial Prisma migration reconciliation, final backup verification and administrator password rotation. Additive deployment, live procedure verification and adapter integration remain pending.
 - New account, customer, invitation and credential changes are process-local. Development order snapshots retain their history. Production needs approved shared persistence, SMS, audit retention and verified integration.
 - UC-005 is scoped to minimum account and customer ownership requirements. Full customer administration remains UC-015. Production database execution and live provider verification require separate approval.
 - Synthetic workflows use development identities, JSON, in-memory adapters or browser preferences. Production readiness requires approved persistence, live authentication, current authorization and relevant production verification.
 - Confirm pricing, tax and rounding for real use, returns and charge treatment, loyalty rules, reliability thresholds, SMS, storage and job providers, and deployment choices under Prompt01 section 8.
 - Catalog placeholders cover missing images. Existing local media files were outside the reviewed tracked baseline. Confirm owner provenance and register assets under the media policy before use.
-- The owner accepted the prior ADR-25 DOCX visual verification limitation. DB-FIX-001 has no master prompt content changes.
+- The Word copies match the canonical Markdown generator. Page-level visual verification was unavailable due to the bundled renderer dependency. The owner accepted this limitation for the reviewed local commit on 2026-12-02.
 
 - `UC-017` Reliability thresholds require an owner decision under Prompt01 section 8.
 - `UC-024` Return treatment and the linked loyalty rules require owner approval.

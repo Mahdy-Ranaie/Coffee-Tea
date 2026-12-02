@@ -251,6 +251,158 @@
         }
       ],
       "telemetry": null
+    },
+    {
+      "id": "DB-ACCESS-001-offline",
+      "previous": "DB-FIX-001-pre-commit",
+      "complexity": "L4",
+      "approvals": ["DB-ACCESS-001", "OPT-001", "OPT-002"],
+      "technical": [
+        "development-workflow",
+        "repository-unit-of-work",
+        "session-authentication",
+        "dynamic-authorization",
+        "account-provisioning",
+        "seller-orders"
+      ],
+      "checks": ["QA-100"],
+      "changes": [
+        "Prepared explicit table and column grants for the isolated development runtime identity and generated separate login, role assignment and effective permission verification batches."
+      ],
+      "evidence": [
+        "The owner confirmed successful migration reconciliation, final backup verification and administrator password rotation.",
+        "Four focused offline access tests passed for reproducibility, physical table and column scope, protected objects and read-only verification. SQL Server 2022 ScriptDom parsed all three batches and the nested system database probe offline."
+      ],
+      "repetition": [
+        "Reused approved physical schema, frozen execution artifacts and service contract evidence."
+      ],
+      "blockers": [
+        "Runtime login provisioning, certificate and effective permission checks, enablement and adapter parity remain pending separate approval."
+      ],
+      "next": [
+        {
+          "action": "Review the permission matrix and resolve the runtime password lifecycle and permission-definition management boundary before authorization."
+        }
+      ],
+      "telemetry": null
+    },
+    {
+      "id": "DB-ACCESS-001-corrections-offline",
+      "previous": "DB-ACCESS-001-offline",
+      "complexity": "L4",
+      "approvals": ["DB-ACCESS-001-CORRECTIONS", "OPT-001", "OPT-002"],
+      "technical": [
+        "development-workflow",
+        "repository-unit-of-work",
+        "session-authentication",
+        "dynamic-authorization",
+        "account-provisioning",
+        "seller-orders"
+      ],
+      "checks": ["QA-100"],
+      "changes": [
+        "Regenerated access scripts for explicit login policy, dormant maintenance principals, stricter inherited access and database checks, and reduced direct runtime grants.",
+        "Documented guarded transaction and audit requirements for authority changes, separate maintenance workflows and the controlled password rotation procedure."
+      ],
+      "evidence": [
+        "Five focused offline access tests passed. SQL Server 2022 ScriptDom parsed all generated batches and the nested probe. The seven frozen checksums, frozen file bytes, prior ADRs and all 60 QA-002 scenario entries matched the baseline."
+      ],
+      "repetition": [
+        "Reused approved physical schema, frozen execution artifacts and service contract evidence."
+      ],
+      "blockers": [
+        "Guarded authority and maintenance operations, live permissions and TLS evidence, password rotation ownership and schedule, and runtime enablement remain pending."
+      ],
+      "next": [
+        {
+          "action": "Review the corrected offline package and the remaining transaction and isolation gates before runtime provisioning."
+        }
+      ],
+      "telemetry": null
+    },
+    {
+      "id": "ADR-26-physical-design",
+      "previous": "DB-ACCESS-001-corrections-offline",
+      "complexity": "L4",
+      "approvals": ["ADR-26", "OPT-001", "OPT-002"],
+      "technical": [
+        "development-workflow",
+        "repository-unit-of-work",
+        "session-authentication",
+        "dynamic-authorization",
+        "account-provisioning"
+      ],
+      "checks": ["QA-100"],
+      "changes": [
+        "Recorded the approved 42-table guarded write target, exact grant delta, deterministic receipt design, transaction and Prisma contracts, and acceptance gates."
+      ],
+      "evidence": [
+        "The focused synchronization tests passed with 26 ADR records. The offline frozen execution check still reconciles the initial 41 tables, 72 foreign keys and 413 seed rows."
+      ],
+      "repetition": ["Reused DB-ACCESS-001 offline access and SQL syntax evidence."],
+      "blockers": [
+        "Additive migration implementation, adapter integration and live acceptance require separate authorization."
+      ],
+      "next": [
+        {
+          "action": "Use the approved physical design for the separately authorized implementation."
+        }
+      ],
+      "telemetry": null
+    },
+    {
+      "id": "DB-R01-final-design",
+      "previous": "ADR-26-physical-design",
+      "complexity": "L4",
+      "approvals": ["DATABASE-CLOSURE-001", "ADR-26", "OPT-001", "OPT-002"],
+      "technical": ["development-workflow", "session-authentication"],
+      "checks": ["QA-002", "QA-100"],
+      "changes": [
+        "DATABASE-CLOSURE-001 freezes work to approved scope across future milestones unless the owner explicitly approves a change. Resolve demonstrated security, integrity and functional blockers, defer nonessential improvements, review affected dependencies and reuse valid evidence. Consolidate documentation and DOCX synchronization at DB-R03.",
+        "Registered DB-R01 through DB-R08 in the [database closure record](database/DATABASE-CLOSURE-001.md). Finalized the proposed ADR-26 amendment covering F12 through F14 for owner approval."
+      ],
+      "evidence": [
+        "Focused offline checks verified the project indexes, all seven frozen execution checksums, byte-identical initial migration, 25 GWP IDs, 42-table target and all 60 original QA-002 scenarios."
+      ],
+      "repetition": ["Reused valid ADR-26 and unaffected application verification evidence."],
+      "blockers": ["Physical design approval is pending for DB-R01."],
+      "next": [
+        {
+          "action": "Obtain owner approval of the ADR-26 amendment, then proceed directly to DB-R02 offline implementation."
+        }
+      ],
+      "telemetry": null
+    },
+    {
+      "id": "DB-R02-R03-offline",
+      "previous": "DB-R01-final-design",
+      "complexity": "L4",
+      "approvals": ["DATABASE-CLOSURE-001", "DB-ACCESS-003-FIX", "ADR-26", "OPT-001", "OPT-002"],
+      "technical": [
+        "development-workflow",
+        "session-authentication",
+        "dynamic-authorization",
+        "account-provisioning"
+      ],
+      "checks": ["QA-002", "QA-100"],
+      "changes": [
+        "Completed DB-R01 approval and prepared the 25 guarded procedures, additive schema, permission cutover, and isolated verification scripts.",
+        "Synchronized Prompt01, Prompt05, the project indexes and the Word copies at the consolidated review boundary."
+      ],
+      "evidence": [
+        "Focused offline package and regression checks, SQL Server 2022 syntax, Prisma 7.8.0 validation, and Markdown-to-DOCX synchronization passed. The frozen migration and seven hashes, 42-table target and all 60 QA-002 scenarios were verified.",
+        "Word page-level visual verification was unavailable due to the renderer dependency. The owner accepted the limitation and authorized the reviewed local commit on 2026-12-02."
+      ],
+      "repetition": ["Reused unaffected application and baseline SQL evidence."],
+      "blockers": [
+        "Remote Git delivery and DB-R04 isolated deployment require separate approvals."
+      ],
+      "next": [
+        {
+          "action": "Obtain separate remote Git delivery and DB-R04 execution approvals."
+        }
+      ],
+      "telemetry": null
     }
   ]
 }

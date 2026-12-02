@@ -1,6 +1,6 @@
 # Prompt01 — Project initialization
 
-Product Flow | Specification v0.0.9 | 2026-12-02 | Development SQL Server target
+Product Flow | Specification v0.0.11 | 2026-12-02 | Approved guarded recovery and session revocation
 
 ## 1. Purpose and scope
 
@@ -67,6 +67,10 @@ These are requirements, not implemented features. Prompt02 governs UI and media,
 Milestone 01 uses synthetic records and a replaceable repository contract. SQL Server and Prisma are reserved for future integration. The freeze covers database creation, connections, migrations, schema changes, Prisma db push and seeds until the owner explicitly approves both the final database design and migration execution.
 
 ADR-25 permits SQL Server 2022 Developer and Enterprise in the approved development environment. The confirmed target is Enterprise on `c23018\MYSQL` with a new dedicated `ProductFlow_Dev` database. Keep `Temp01` and `Test01` outside the execution scope. Follow [EDITION-01–06](../database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md).
+
+ADR-26 approves the guarded write physical design for UC-005, UC-006 and UC-007. Use separate runtime and guarded writer identities with individual procedure EXECUTE grants. The additive target contains 42 application tables, including the guarded operation receipt. Verify original authority and issuance for reconciliation, retain receipts for 90 days, and limit reconciliation to 24 hours. Rotate application credentials every 90 days. Deployment and live acceptance require separate approval. [ADR-26 guarded writes](../database/ADR-26-GUARDED-WRITES.md)
+
+The approved ADR-26 amendment binds recovery grants to their OTP challenge and versioned browser evidence. Retire unbound recovery grants at cutover and restart interrupted recovery. Refresh-only logout revokes the associated session and token family. [ADR-26 amendment](../database/ADR-26-DB-ACCESS-003-FIX.md)
 
 Use `docs/migrations/drafts/` for descriptive, uniquely named drafts such as `0001_foundation_no_schema_changes.sql` or `0003_identity_rbac_draft.sql`. Document each draft's purpose, dependencies and proposed schema changes. The foundation checkpoint is comment-only.
 
