@@ -11,6 +11,58 @@ const sql = (name) => read("docs/database/ssms/access/" + name + ".sql");
 const role = sql("02-assign-runtime-role");
 const verify = sql("03-verify-runtime-access");
 
+test("isolated provisioning keeps both history checks and supports guarded cutover", () => {
+  const target = "ProductFlow_Dev_ADR26_Isolated";
+  const batch = (name) => read("docs/database/ssms/access/isolated/" + name + ".sql");
+  const configure = batch("01-configure-runtime-login");
+  for (const login of ["ProductFlow_App", "ProductFlow_GuardedWriter"]) {
+    assert.ok(
+      configure.includes("ALTER LOGIN [" + login + "] WITH DEFAULT_DATABASE = [" + target + "]"),
+    );
+    assert.ok(configure.includes("DENY VIEW ANY DATABASE TO [" + login + "];"));
+  }
+  for (const script of [
+    configure,
+    batch("02-assign-runtime-role"),
+    batch("03-verify-runtime-access"),
+    batch("05-assign-cutover-permissions"),
+    batch("06-verify-cutover-permissions"),
+  ]) {
+    assert.doesNotMatch(script, /USE \[ProductFlow_Dev\]|DEFAULT_DATABASE = \[ProductFlow_Dev\]/);
+    assert.match(script, /COUNT_BIG\(\*\) FROM dbo\._prisma_migrations\) <> 2/);
+    for (const manifest of [
+      "../docs/database/ssms/DB-EXEC-001-CHECKSUMS.json",
+      "../docs/database/ssms/guarded/ADR26-CHECKSUMS.json",
+    ]) {
+      const { path, sha256 } = require(manifest).files.find((file) =>
+        file.path.endsWith("/migration.sql"),
+      );
+      assert.ok(script.includes(path.split("/").at(-2)));
+      assert.ok(script.includes(sha256));
+    }
+    assert.equal(
+      (script.match(/finished_at IS NOT NULL AND rolled_back_at IS NULL/g) ?? []).length,
+      2,
+    );
+    assert.match(script, /net_transport = N'Shared memory'/);
+  }
+  const guardedAssignment = batch("05-assign-cutover-permissions");
+  const guardedVerify = batch("06-verify-cutover-permissions");
+  assert.equal(
+    (guardedAssignment.match(/^\s*GRANT EXECUTE ON OBJECT::guarded\./gm) ?? []).length,
+    25,
+  );
+  assert.match(
+    guardedVerify,
+    /SUSER_ID\(N'ProductFlow_App'\), SUSER_ID\(N'ProductFlow_GuardedWriter'\)\)\s+AND class=100 AND permission_name=N'VIEW ANY DATABASE' AND state=N'D'\s+\) <> 2/,
+  );
+  assert.match(guardedVerify, /ISNULL\(HAS_DBACCESS\(name\),1\)<>0/);
+  const connection = batch("07-verify-application-connection");
+  assert.match(connection, /net_transport=N'TCP' AND encrypt_option=N'TRUE'/);
+  assert.doesNotMatch(connection, /Shared memory/);
+  assert.match(connection, /ISNULL\(HAS_DBACCESS\(N'ProductFlow_Dev'\), 1\) <> 0/);
+});
+
 test("reproduces the three credential-free SQL artifacts with guarded contexts", () => {
   execFileSync(process.execPath, ["scripts/prepare-db-access.cjs", "--check"], { cwd: root });
   const login = sql("01-configure-runtime-login");

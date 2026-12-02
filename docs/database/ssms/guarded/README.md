@@ -18,6 +18,8 @@ If interrupted, use [04-check-recovery-state.sql](04-check-recovery-state.sql) o
 
 ## Permission cutover
 
+For DB-R05 on the isolated database, use the generated isolated sequence. It checks the reconciled two-row history and checks explicit database-discovery denial for both logins in the final permission verifier. [Isolated access package](../access/isolated/README.md)
+
 After separate authorization, the DBA creates the guarded SQL login through the secure client with password policy enabled and automatic expiration disabled. Supply secrets through the approved provider and use an encrypted connection with certificate validation for each application identity. The DBA and application operator retain the 90-day rotation policy.
 
 Use the reviewed DB-ACCESS-001 runtime role as the prerequisite. Set the session's `ADR26_approved_target` context value to the exact approved database name after checking the connection. [05-assign-cutover-permissions.sql](05-assign-cutover-permissions.sql) grants the 25 individual entry points to the guarded role and applies the exact runtime withdrawal and invitation projection. Close the assignment session before running [06-verify-cutover-permissions.sql](06-verify-cutover-permissions.sql) from a fresh owner session using the connection policy above. Exercise separate certificate-validated TCP connections for both application identities and record TLS validation, permission checks and denied access. An inaccessible or restricted unrelated database remains unverified. Keep both maintenance principals dormant.

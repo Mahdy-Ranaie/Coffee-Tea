@@ -41,6 +41,8 @@ The role has CONNECT on the target. Existing order snapshots and audit rows are 
 
 ## Owner execution and validation gates
 
+For DB-R05 use the isolated variants. They pin the isolated database, both completed migration rows and their checksums. The development scripts below remain for their original target. [Isolated access package](ssms/access/isolated/README.md)
+
 The three generated batches are separate from the Prisma migration directory. Their shared checks require the approved instance and database context, a fresh sysadmin session, and the original login. The owner may use Shared Memory on the SQL Server host or encrypted TCP with certificate validation. For TCP, require encryption and leave **Trust server certificate** cleared so SSMS validates the server name and certificate chain. A server-side encryption flag alone cannot establish client-side certificate validation. Remote administration and application connections require certificate-validated TCP. [Generated batches](ssms/access/) · [ADR-26 connection policy](ssms/guarded/README.md#connection-policy)
 
 1. Use the approved secret provider and SSMS login UI to create the dedicated SQL login with a unique managed password and password policy enabled, then keep it disabled before application distribution. If the login already exists or any runtime sessions are active, stop for owner review. Make no changes to the deployment login or to other database users. Run the configuration script from an approved owner connection to configure the existing disabled login. SQL artifacts contain no password literal or substitution directive. [01-configure-runtime-login.sql](ssms/access/01-configure-runtime-login.sql)

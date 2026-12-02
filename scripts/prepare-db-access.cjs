@@ -1,4 +1,4 @@
-const { readFileSync, writeFileSync } = require("node:fs");
+const { mkdirSync, readFileSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { developmentTargetGuard } = require("./db001-development-target.cjs");
 const policy = require("../docs/database/DB-ACCESS-001-PERMISSIONS.json");
@@ -6,6 +6,12 @@ const manifest = require("../docs/database/ssms/DB-EXEC-001-CHECKSUMS.json");
 
 const root = join(__dirname, "..");
 const folder = "docs/database/ssms/access/";
+const isolated = "ProductFlow_Dev_ADR26_Isolated";
+const additiveManifest = require("../docs/database/ssms/guarded/ADR26-CHECKSUMS.json");
+const additiveName = "20261202000100_adr26_guarded_writes";
+const additiveSha = additiveManifest.files.find(({ path }) =>
+  path.endsWith(additiveName + "/migration.sql"),
+).sha256;
 const migrationName = "20261201000100_db001_initial";
 const { sha256 } = manifest.files.find(({ path }) =>
   path.endsWith(migrationName + "/migration.sql"),
@@ -106,6 +112,49 @@ IF (SELECT COUNT_BIG(*) FROM dbo._prisma_migrations) <> 1
        AND finished_at IS NOT NULL AND rolled_back_at IS NULL
    )
   THROW 51206, 'Expected the single reconciled migration with the frozen SQL checksum.', 2;`;
+const isolatedHistory = `IF DB_NAME() COLLATE Latin1_General_100_BIN2 <> N'${isolated}'
+  THROW 51208, 'Connect to the isolated database only.', 1;
+IF OBJECT_ID(N'dbo._prisma_migrations', N'U') IS NULL
+  THROW 51206, 'Approved migration history is missing.', 1;
+IF (SELECT COUNT_BIG(*) FROM dbo._prisma_migrations) <> 2
+   OR NOT EXISTS (
+     SELECT 1 FROM dbo._prisma_migrations WHERE migration_name COLLATE Latin1_General_100_BIN2 = N'${migrationName}'
+       AND checksum COLLATE Latin1_General_100_BIN2 = N'${sha256}'
+       AND finished_at IS NOT NULL AND rolled_back_at IS NULL
+   )
+   OR NOT EXISTS (
+     SELECT 1 FROM dbo._prisma_migrations WHERE migration_name COLLATE Latin1_General_100_BIN2 = N'${additiveName}'
+       AND checksum COLLATE Latin1_General_100_BIN2 = N'${additiveSha}'
+       AND finished_at IS NOT NULL AND rolled_back_at IS NULL
+   )
+  THROW 51206, 'Expected exactly two completed isolated migrations with approved checksums.', 2;`;
+
+const isolatedWriterBoundary = `DECLARE @writer_login_id int = SUSER_ID(N'ProductFlow_GuardedWriter');
+IF EXISTS (SELECT 1 FROM sys.server_principals WHERE owning_principal_id = @writer_login_id)
+   OR EXISTS (SELECT 1 FROM sys.databases WHERE owner_sid = SUSER_SID(N'ProductFlow_GuardedWriter'))
+   OR EXISTS (SELECT 1 FROM sys.linked_logins WHERE local_principal_id IN (0, @writer_login_id))
+  THROW 51204, 'The guarded writer has ownership or linked access.', 1;`;
+
+const isolatedLoginPreflight = `USE [${isolated}];
+${isolatedHistory}
+USE [master];
+${isolatedWriterBoundary}
+IF NOT EXISTS (
+  SELECT 1 FROM sys.sql_logins WHERE principal_id = @writer_login_id
+    AND name = N'ProductFlow_GuardedWriter' AND is_disabled = 1
+) OR EXISTS (
+  SELECT 1 FROM sys.dm_exec_sessions WHERE original_login_name = N'ProductFlow_GuardedWriter'
+) OR EXISTS (
+  SELECT 1 FROM sys.server_role_members WHERE member_principal_id = @writer_login_id
+) OR EXISTS (
+  SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = @writer_login_id
+    AND NOT (class = 100 AND ((permission_name = N'CONNECT SQL' AND state = 'G')
+      OR (permission_name = N'VIEW ANY DATABASE' AND state = 'D')))
+)
+  THROW 51204, 'Expected a disabled guarded writer without active sessions, ownership or elevated permissions.', 1;
+ALTER LOGIN [ProductFlow_GuardedWriter] WITH DEFAULT_DATABASE = [${isolated}],
+  CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
+DENY VIEW ANY DATABASE TO [ProductFlow_GuardedWriter];`;
 const securityBoundary = `IF EXISTS (
   SELECT 1 FROM sys.databases WHERE database_id = DB_ID()
     AND (is_trustworthy_on = 1 OR is_db_chaining_on = 1)
@@ -133,25 +182,27 @@ const catalogRows = permissions.map(({ table, column, permission, state }) => {
   return "  (1, " + object + ", " + minorId + ", N'" + permission + "', '" + state + "')";
 });
 
-const scripts = {
-  "01-configure-runtime-login.sql": [
-    ownerGuard("master"),
-    loginLookup,
-    disabledLogin,
-    `IF DB_ID(N'ProductFlow_Dev') IS NULL
+/** Builds the original runtime sequence or its isolated counterpart with the same grant policy. */
+function runtimeScripts(database, history) {
+  return {
+    "01-configure-runtime-login.sql": [
+      ownerGuard("master"),
+      loginLookup,
+      disabledLogin,
+      `IF DB_ID(N'${database}') IS NULL
   THROW 51208, 'The approved target database must already exist.', 1;
-ALTER LOGIN [ProductFlow_App] WITH DEFAULT_DATABASE = [ProductFlow_Dev],
+${database === isolated ? isolatedLoginPreflight + "\n" : ""}ALTER LOGIN [ProductFlow_App] WITH DEFAULT_DATABASE = [${database}],
   CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
 DENY VIEW ANY DATABASE TO [ProductFlow_App];`,
-  ],
-  "02-assign-runtime-role.sql": [
-    ownerGuard("ProductFlow_Dev"),
-    loginLookup,
-    disabledLogin,
-    reconciliation,
-    securityBoundary,
-    configuredLogin,
-    `IF DATABASE_PRINCIPAL_ID(N'ProductFlow_App') IS NOT NULL
+    ],
+    "02-assign-runtime-role.sql": [
+      ownerGuard(database),
+      loginLookup,
+      disabledLogin,
+      history,
+      securityBoundary,
+      configuredLogin,
+      `IF DATABASE_PRINCIPAL_ID(N'ProductFlow_App') IS NOT NULL
    OR DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime') IS NOT NULL
    OR DATABASE_PRINCIPAL_ID(N'ProductFlow_PermissionMaintenance') IS NOT NULL
    OR DATABASE_PRINCIPAL_ID(N'ProductFlow_RetentionMaintenance') IS NOT NULL
@@ -168,26 +219,26 @@ BEGIN TRY
   REVOKE CONNECT FROM [ProductFlow_PermissionMaintenance];
   REVOKE CONNECT FROM [ProductFlow_RetentionMaintenance];
   GRANT CONNECT TO [ProductFlow_Runtime];`,
-    ...permissions.map(({ table, permission, state, column }) => {
-      const verb = state === "G" ? "GRANT" : "DENY";
-      const target = `[dbo].[${table}]${column ? " ([" + column + "])" : ""}`;
-      return `  ${verb} ${permission} ON OBJECT::${target} TO ${role};`;
-    }),
-    `  ALTER ROLE [ProductFlow_Runtime] ADD MEMBER [ProductFlow_App];
+      ...permissions.map(({ table, permission, state, column }) => {
+        const verb = state === "G" ? "GRANT" : "DENY";
+        const target = `[dbo].[${table}]${column ? " ([" + column + "])" : ""}`;
+        return `  ${verb} ${permission} ON OBJECT::${target} TO ${role};`;
+      }),
+      `  ALTER ROLE [ProductFlow_Runtime] ADD MEMBER [ProductFlow_App];
   COMMIT TRANSACTION;
 END TRY
 BEGIN CATCH
   IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
   THROW;
 END CATCH;`,
-  ],
-  "03-verify-runtime-access.sql": [
-    ownerGuard("ProductFlow_Dev"),
-    loginLookup,
-    reconciliation,
-    securityBoundary,
-    configuredLogin,
-    `DECLARE @user_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_App');
+    ],
+    "03-verify-runtime-access.sql": [
+      ownerGuard(database),
+      loginLookup,
+      history,
+      securityBoundary,
+      configuredLogin,
+      `DECLARE @user_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_App');
 DECLARE @role_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime');
 IF NOT EXISTS (
   SELECT 1 FROM sys.database_principals
@@ -292,14 +343,14 @@ DECLARE @cookie varbinary(8000);
 BEGIN TRY
   EXECUTE AS LOGIN = 'ProductFlow_App' WITH COOKIE INTO @cookie;
   IF EXISTS (
-    SELECT 1 FROM @databases WHERE name NOT IN (N'ProductFlow_Dev', N'master', N'tempdb')
+    SELECT 1 FROM @databases WHERE name NOT IN (N'${database}', N'master', N'tempdb')
       AND HAS_DBACCESS(name) IS NULL
   )
     THROW 51217, 'A database access result is unavailable. Isolation remains unverified.', 2;
-  IF USER_NAME() <> N'ProductFlow_App' OR ISNULL(HAS_DBACCESS(N'ProductFlow_Dev'), 0) <> 1
+  IF USER_NAME() <> N'ProductFlow_App' OR ISNULL(HAS_DBACCESS(N'${database}'), 0) <> 1
      OR ISNULL(HAS_PERMS_BY_NAME(NULL, N'SERVER', N'CONNECT SQL'), 0) <> 1
      OR EXISTS (
-       SELECT 1 FROM @databases WHERE name NOT IN (N'ProductFlow_Dev', N'master', N'tempdb')
+       SELECT 1 FROM @databases WHERE name NOT IN (N'${database}', N'master', N'tempdb')
          AND HAS_DBACCESS(name) = 1
      )
      OR EXISTS (SELECT 1 FROM sys.fn_my_permissions(NULL, N'SERVER') WHERE permission_name <> N'CONNECT SQL')
@@ -354,21 +405,91 @@ IF EXISTS (
   THROW 51217, 'The database inventory changed during verification. Isolation remains unverified.', 3;
 SELECT N'ProductFlow_Runtime' AS verified_role, N'ProductFlow_App' AS verified_user,
        (SELECT COUNT(*) FROM @expected WHERE state = 'G') AS grant_count;`,
+    ],
+  };
+}
+
+/**
+ * Renders an isolated guarded batch from the delivered SQL. Requires the reviewed preflight anchors.
+ * @param {string} name - Delivered guarded script name.
+ * @returns {string} Isolated batch with two-row history and matching login policy.
+ */
+function isolatedGuarded(name) {
+  const source = readFileSync(join(root, "docs/database/ssms/guarded", name), "utf8");
+  const targetGuard =
+    "DB_NAME() COLLATE Latin1_General_100_BIN2 NOT IN (N'ProductFlow_Dev_ADR26_Isolated',N'ProductFlow_Dev')";
+  const principalAnchor = "DECLARE @guarded int=";
+  const loginCondition = "AND NOT (permission_name=N'CONNECT SQL' AND state=N'G'))";
+  if (
+    [targetGuard, principalAnchor, loginCondition].some(
+      (anchor) => source.split(anchor).length !== 2,
+    )
+  )
+    throw Error("Guarded cutover preflight drift: " + name);
+  const loginChecks = `IF (SELECT COUNT(*) FROM sys.sql_logins
+    WHERE name IN (N'ProductFlow_App', N'ProductFlow_GuardedWriter')
+      AND default_database_name COLLATE Latin1_General_100_BIN2 = N'${isolated}'
+      AND is_policy_checked = 1 AND is_expiration_checked = 0) <> 2
+    THROW 51209, 'Both logins require the isolated default database and reviewed password policy.', 1;
+IF (SELECT COUNT(*) FROM sys.server_permissions
+    WHERE grantee_principal_id IN (SUSER_ID(N'ProductFlow_App'), SUSER_ID(N'ProductFlow_GuardedWriter'))
+      AND class=100 AND permission_name=N'VIEW ANY DATABASE' AND state=N'D'
+) <> 2
+    THROW 51209, 'Expected database discovery denial for both application logins.', 1;
+`;
+  return source
+    .replace(targetGuard, `DB_NAME() COLLATE Latin1_General_100_BIN2 <> N'${isolated}'`)
+    .replace(
+      principalAnchor,
+      isolatedHistory + "\n" + loginChecks + isolatedWriterBoundary + "\n" + principalAnchor,
+    )
+    .replace(
+      loginCondition,
+      "AND NOT (class=100 AND ((permission_name=N'CONNECT SQL' AND state=N'G')\n" +
+        "        OR (permission_name=N'VIEW ANY DATABASE' AND state=N'D'))))",
+    );
+}
+
+const isolatedScripts = {
+  ...runtimeScripts(isolated, isolatedHistory),
+  "05-assign-cutover-permissions.sql": [isolatedGuarded("05-assign-cutover-permissions.sql")],
+  "06-verify-cutover-permissions.sql": [isolatedGuarded("06-verify-cutover-permissions.sql")],
+  "07-verify-application-connection.sql": [
+    `SET NOCOUNT ON;
+${developmentTargetGuard(51200)}
+IF DB_NAME() COLLATE Latin1_General_100_BIN2 <> N'${isolated}'
+   OR ORIGINAL_LOGIN() NOT IN (N'ProductFlow_App', N'ProductFlow_GuardedWriter')
+   OR SUSER_SNAME() <> ORIGINAL_LOGIN() OR USER_NAME() <> ORIGINAL_LOGIN() OR @@TRANCOUNT <> 0
+   OR NOT EXISTS (SELECT 1 FROM sys.dm_exec_connections WHERE session_id=@@SPID
+       AND net_transport=N'TCP' AND encrypt_option=N'TRUE')
+  THROW 51218, 'Connect directly with an approved application login over certificate-validated TCP.', 1;
+IF ISNULL(HAS_DBACCESS(N'ProductFlow_Dev'), 1) <> 0
+  THROW 51213, 'Access to ProductFlow_Dev was granted or could not be verified.', 1;
+SELECT ORIGINAL_LOGIN() AS application_login, DB_NAME() AS target_database,
+       net_transport, encrypt_option
+FROM sys.dm_exec_connections WHERE session_id=@@SPID;`,
   ],
 };
-
 const check = process.argv.includes("--check");
-for (const [name, batches] of Object.entries(scripts)) {
-  const path = join(root, folder, name);
-  const contents =
-    "-- Generated by scripts/prepare-db-access.cjs. Run only after separate execution approval.\n" +
-    batches.join("\n\n") +
-    "\n";
-  if (check) {
-    if (!readFileSync(path).equals(Buffer.from(contents)))
-      throw Error("Runtime access SQL drift: " + name);
-  } else {
-    writeFileSync(path, contents);
+const isolatedOnly = process.argv.includes("--isolated");
+const variants = [
+  ...(!isolatedOnly ? [[folder, runtimeScripts("ProductFlow_Dev", reconciliation)]] : []),
+  [folder + "isolated/", isolatedScripts],
+];
+for (const [destination, scripts] of variants) {
+  if (!check) mkdirSync(join(root, destination), { recursive: true });
+  for (const [name, batches] of Object.entries(scripts)) {
+    const path = join(root, destination, name);
+    const contents =
+      "-- Generated by scripts/prepare-db-access.cjs. Run only after separate execution approval.\n" +
+      batches.map((batch) => batch.trimEnd()).join("\n\n") +
+      "\n";
+    if (check) {
+      if (!readFileSync(path).equals(Buffer.from(contents)))
+        throw Error("Runtime access SQL drift: " + name);
+    } else {
+      writeFileSync(path, contents);
+    }
   }
 }
 console.log("Verified DB-ACCESS-001 offline SQL artifacts.");
