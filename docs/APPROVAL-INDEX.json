@@ -230,6 +230,12 @@
       "approvedOn": "2026-12-03",
       "specification": "docs/database/ADR-26-GUARDED-WRITES.md",
       "scope": "Allows local Shared Memory with optional encryption for approved owner administration and migration on the approved instance. Covers the ADR-26 additive package and the DB-ACCESS-001 generator and generated owner scripts. Requires certificate-validated TCP for remote administration and application connections. Approves offline package updates and focused verification."
+    },
+    {
+      "id": "DB-R05-ISOLATED-PACKAGE",
+      "approvedOn": "2026-12-03",
+      "specification": "docs/database/ssms/access/isolated/README.md",
+      "scope": "Approves offline correction and verification of the isolated DB-R05 execution package, preserving both applied migrations and the original development scripts."
     }
   ]
 }
