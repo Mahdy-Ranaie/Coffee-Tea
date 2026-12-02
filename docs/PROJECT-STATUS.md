@@ -5,7 +5,7 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `bc1bb27e75d204e60edfe83e9056113106e206d8`. This report includes the current working-tree inventory and documentation.
+- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `6515855a604d20b4848873af7b16f953761598df`. This report includes the current working-tree inventory and documentation.
 - Report generation date 2026-12-02.
 - Technical index schema 2. Business inventory schema 1.
 - Canonical prompt versions `prompt01` v0.0.9, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.11.
@@ -122,12 +122,14 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Recorded quality checks
 
+- **DB-FIX-001**. Reused eight passing focused tests and Prisma 7.8.0 schema validation. Verified all seven file checksums and byte parity for migration SQL, Prisma schema, fixture inputs and all 60 QA-002 scenarios. The owner reported that live migrate status passed the provider check without P3019, connected over TLS, authenticated and found the single unapplied migration 20261201000100_db001_initial.
 - **ADR-25**. Reused 11 passing focused Node tests. Both SQL generators and all seven SHA-256 checks passed. Git baseline comparison verified exact guard-only changes in the migration, all five target guards, unchanged physical definitions and fixtures, prior ADR and SYNC-001 records, and all 60 QA-002 scenarios.
 - **Master prompts**. The repository generator check passed. ZIP and OOXML validation confirmed the versions and ADR-25 text in both updated DOCX files.
-- **Runtime baseline**. Passed isolated offline npm ci with 481 packages, formatting, ESLint, TypeScript, 168 Vitest tests with one worker, QA inventory validation for 120 references and the inward dependency check. The standalone production build and fixture isolation check passed. All 30 Chrome Playwright tests passed with one worker in the isolated copy. SQL Server execution and Prisma migration history registration remain frozen.
+- **Runtime baseline**. Reused the ADR-25 application baseline. Isolated offline npm ci with 481 packages, formatting, ESLint, TypeScript, 168 Vitest tests, QA inventory validation for 120 references, the inward dependency check, the standalone production build, fixture isolation and 30 Chrome Playwright tests passed.
 
 ## GitHub findings
 
+- The inspected local origin/develop history records the ADR-25 merge at 6515855. [Pull request #15](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/15)
 - The local origin/develop reference points to merge bc1bb27. Its tracked tree matches the previous local HEAD at 00ff897. [Pull request #14](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/14)
 - Merge bac283f was the baseline for preparing DB-EXEC-001. [Pull request #13](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/13)
 - Merged into develop at d89e2e0. The inspected local commit has identical tracked content before the DBF changes. [Pull request #11](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/11)
@@ -141,10 +143,10 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Changes since the previous report
 
-Previous report ADR-25 offline implementation.
+Previous report ADR-25 pre-commit review.
 
-- Prepared ADR-25 and EDITION-01 through EDITION-06 for delivery. The confirmed target is c23018\MYSQL on SQL Server 2022 Enterprise with a new dedicated ProductFlow_Dev database.
-- Fast-forwarded locally to origin/develop with identical tracked trees. Verified all 35 changed and untracked paths by SHA-256, including the six untracked image files.
+- Synchronized locally to merge 6515855 for ADR-25 and preserved the six untracked catalog images.
+- Prepared DB-FIX-001 to resolve Prisma 7.8.0 P3019 and recorded the owner-reported live migration status on c23018\MYSQL and ProductFlow_Dev.
 
 ## Recommended implementation sequence
 
@@ -165,12 +167,13 @@ This order is a proposal. The master prompts govern approved requirements. Depen
 
 - Local automated QA-001 verification passed. Manual owner acceptance and separate GitHub delivery approval remain pending.
 - SQL Server and Prisma remain the approved future stack. Database creation, connections, schema changes, migration and seed execution require owner approval of design and execution.
+- The owner reported successful EXEC-08 SSMS execution and verification. Prisma migration history registration and checksum verification remain pending.
 - New account, customer, invitation and credential changes are process-local. Development order snapshots retain their history. Production needs approved shared persistence, SMS, audit retention and verified integration.
 - UC-005 is scoped to minimum account and customer ownership requirements. Full customer administration remains UC-015. Production database execution and live provider verification require separate approval.
 - Synthetic workflows use development identities, JSON, in-memory adapters or browser preferences. Production readiness requires approved persistence, live authentication, current authorization and relevant production verification.
 - Confirm pricing, tax and rounding for real use, returns and charge treatment, loyalty rules, reliability thresholds, SMS, storage and job providers, and deployment choices under Prompt01 section 8.
 - Catalog placeholders cover missing images. Existing local media files were outside the reviewed tracked baseline. Confirm owner provenance and register assets under the media policy before use.
-- Visual verification of Prompt01 v0.0.9 and Prompt05 v0.0.11 was attempted. The documents renderer stopped because pdf2image is unavailable, and LibreOffice and Poppler were unavailable on PATH.
+- The owner accepted the prior ADR-25 DOCX visual verification limitation. DB-FIX-001 has no master prompt content changes.
 
 - `UC-017` Reliability thresholds require an owner decision under Prompt01 section 8.
 - `UC-024` Return treatment and the linked loyalty rules require owner approval.

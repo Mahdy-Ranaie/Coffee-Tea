@@ -7,6 +7,13 @@ const test = require("node:test");
 const root = join(__dirname, "..");
 const config = "docs/database/prisma.execution.config.mjs";
 
+test("Prisma 7.8.0 uses the mssql migration lock and sqlserver datasource provider", () => {
+  const lock = readFileSync(join(root, "docs/database/migrations/migration_lock.toml"), "utf8");
+  const schema = readFileSync(join(root, "docs/database/schema.prisma"), "utf8");
+  assert.equal(lock.trim(), 'provider = "mssql"');
+  assert.match(schema, /^datasource db \{\r?\n\s*provider\s*=\s*"sqlserver"\s*\}/m);
+});
+
 test("all five SQL entry points require the approved 2022 editions and instance", () => {
   const { files } = JSON.parse(
     readFileSync(join(root, "docs/database/ssms/DB-EXEC-001-CHECKSUMS.json"), "utf8"),

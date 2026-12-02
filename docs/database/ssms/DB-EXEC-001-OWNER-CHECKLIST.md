@@ -1,6 +1,6 @@
 # DB-EXEC-001 execution approval package
 
-This package prepares EXEC-01–07. [ADR-25](../ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md) confirms SQL Server 2022 Enterprise on `c23018\MYSQL` with a new dedicated `ProductFlow_Dev` database. Keep `Temp01` and `Test01` outside the execution scope. Database execution remains frozen. The [checksum manifest](DB-EXEC-001-CHECKSUMS.json) records exact LF bytes after the target-guard update against baseline `00ff8975008cb4bf70def78383e9ba8273cf9a25`.
+This package prepares EXEC-01–07. [ADR-25](../ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md) confirms SQL Server 2022 Enterprise on `c23018\MYSQL` with a new dedicated `ProductFlow_Dev` database. Keep `Temp01` and `Test01` outside the execution scope. EXEC-08 authorizes the owner-operated run on this target. The [checksum manifest](DB-EXEC-001-CHECKSUMS.json) records exact LF bytes after the target-guard update against baseline `00ff8975008cb4bf70def78383e9ba8273cf9a25`.
 
 | Gate              | Owner-operated action after authorization                                                                                                                                                                                                                                           | Expected evidence                                                                                                                                                                                                                                                                                     |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -24,6 +24,20 @@ Step 04 compares column types, lengths, numeric precision, nullability, identity
 
 ## Decisions needed before execution
 
-Approve database execution, deployment identity and secure connection configuration, backup destination and restore rehearsal, execution window, and the scope of any Prisma history registration. The owner operates SSMS. Record QA-002 outcomes under the existing QA2-01–10 IDs. Catalog results, history compatibility, identity continuity and recovery behavior are pending runtime verification.
+Obtain separate approval for any subsequent execution scope. Record QA-002 outcomes under the existing QA2-01–10 IDs. The owner-operated execution and approved history registration are tracked below.
+
+## EXEC-08 execution evidence and Prisma history
+
+The owner reported successful SSMS execution and physical verification on `c23018\MYSQL` against the new `ProductFlow_Dev` database. The reported results cover 413 matched seed rows, 104 constraint expression comparisons, 41 identity checks, backup verification, a restore rehearsal and `DBCC CHECKDB`.
+
+The owner separately approved registering only migration `20261201000100_db001_initial` using Prisma 7.8.0 and Git baseline `6515855a604d20b4848873af7b16f953761598df`. The frozen migration SHA-256 is `bd0fc777acbb0dad53e7c868ce0e37f8241131abb0c9a812f46217044c38b1ab`.
+
+DB-FIX-001 corrects the lock provider to `mssql` for the pinned migration engine. The Prisma schema still declares `sqlserver`. Verify the updated [execution checksum manifest](DB-EXEC-001-CHECKSUMS.json) before any further history operation.
+
+Inject the full connection URL as a process-scoped `PRODUCT_FLOW_DB_EXEC_URL` using a local secret provider. Use the approved deployment identity, `database=ProductFlow_Dev`, `schema=dbo`, `encrypt=true` and `trustServerCertificate=false`. The endpoint must match a name covered by the trusted server certificate and resolve to the approved named instance. Keep the URL out of command arguments, output and repository files. [Prisma SQL Server connection options](https://docs.prisma.io/docs/orm/v7/core-concepts/supported-databases/sql-server#connection-details)
+
+Before resolving the migration, confirm CLI version 7.8.0 and the frozen checksum. Use an encrypted, certificate-validated read-only connection to confirm the SQL Server instance, edition and current database, and confirm there are no existing migration history rows. After resolution, verify exactly one completed, non-rolled-back `dbo._prisma_migrations` row for the approved migration and compare its checksum with the frozen SHA-256. Stop on any failed check.
+
+The owner reported that live Prisma 7.8.0 `migrate status` on `c23018\MYSQL` and `ProductFlow_Dev` passed the provider check without P3019, connected over TLS, authenticated and discovered exactly one unapplied migration, `20261201000100_db001_initial`. This was a status check. Registration and verification of the recorded history row and checksum remain pending.
 
 [Prisma configuration reference](https://www.prisma.io/docs/orm/v7/reference/prisma-config-reference) · [Prisma migration resolution](https://www.prisma.io/docs/cli/v7/migrate/resolve)

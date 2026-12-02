@@ -126,3 +126,54 @@ Generated from the development report and approval indexes.
 - output tokens: Unavailable
 - cachedInput tokens: Unavailable
 - Actual cost: Unavailable
+
+## EXEC-08-owner-evidence
+
+- Complexity L4. Approvals EXEC-08.
+- Compared with ADR-25-pre-commit.
+- Changes: Recorded the owner-operated SSMS results, the separate Prisma registration approval, and the secure connection and history checks.
+- Evidence: The owner reported successful physical verification, 413 matched seed rows, 104 constraint expression comparisons, 41 identity checks, backup verification, a restore rehearsal and DBCC CHECKDB. Verified Git baseline 6515855a604d20b4848873af7b16f953761598df and the frozen migration SHA-256 offline.
+- Previous evidence: Verified the approved migration guard as the sole migration change, all five target guards, both generators and all seven artifact checksums against the synchronized baseline. Confirmed 41 table definitions, 72 foreign keys, 413 physical seed rows, unchanged fixture inputs, prior ADR and SYNC-001 records, and all 60 QA-002 scenarios. Validated Prompt01 and Prompt05 DOCX generation and OOXML content. Passed isolated offline npm ci, formatting, ESLint, TypeScript, 168 Vitest tests with one worker, QA inventory validation for 120 references and the inward dependency check. Passed the standalone production build and fixture isolation check, then all 30 Chrome Playwright tests with one worker. Stopped the two isolated test listeners after the tests finished so Playwright could exit.
+- Traceability: development-workflow, QA-100
+- Repeated work: Reused the approved ADR-25 and DB-EXEC-001 baseline evidence.
+- Blockers: PRODUCT_FLOW_DB_EXEC_URL is unavailable in the execution session. Live target, certificate and migration history remain unverified.
+- Next action: No actionable item recorded.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
+
+## DB-FIX-001-offline
+
+- Complexity L2. Approvals DB-FIX-001, OPT-001, OPT-002.
+- Compared with EXEC-08-owner-evidence.
+- Changes: Corrected the Prisma 7.8.0 migration lock provider to mssql and updated its execution checksum, regression assertion and runbook.
+- Evidence: Confirmed the provider against Prisma 7.8.0 engine revision 3c6e192761c0362d496ed980de936e2f3cebcd3a. The cached CLI reported the same revision and passed offline schema validation. Eight focused tests and both generator checks passed. Verified all seven checksums and byte parity for the frozen migration, Prisma schema, fixture manifests and all 60 QA-002 scenarios.
+- Previous evidence: The owner reported successful physical verification, 413 matched seed rows, 104 constraint expression comparisons, 41 identity checks, backup verification, a restore rehearsal and DBCC CHECKDB. Verified Git baseline 6515855a604d20b4848873af7b16f953761598df and the frozen migration SHA-256 offline.
+- Traceability: development-workflow, QA-100
+- Repeated work: Reused unaffected application and ADR verification.
+- Blockers: Live Prisma migration history and the result of a registration retry remain unverified.
+- Next action: Inspect the approved target's migration history read-only before any further history operation.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
+
+## DB-FIX-001-pre-commit
+
+- Complexity L2. Approvals DB-FIX-001, OPT-001, OPT-002.
+- Compared with DB-FIX-001-offline.
+- Changes: Recorded the owner-reported live Prisma status check and synchronized the execution documentation, project report and changelog.
+- Evidence: The owner reported that Prisma 7.8.0 migrate status passed the provider check without P3019, connected over TLS, authenticated and found the single unapplied migration 20261201000100_db001_initial. Verified all seven checksums and compared the frozen migration, Prisma schema, fixture inputs and all 60 QA-002 scenarios against Git baseline 6515855.
+- Previous evidence: Confirmed the provider against Prisma 7.8.0 engine revision 3c6e192761c0362d496ed980de936e2f3cebcd3a. The cached CLI reported the same revision and passed offline schema validation. Eight focused tests and both generator checks passed. Verified all seven checksums and byte parity for the frozen migration, Prisma schema, fixture manifests and all 60 QA-002 scenarios.
+- Traceability: development-workflow, QA-100
+- Repeated work: Reused all eight passing focused tests and earlier verification evidence.
+- Blockers: Prisma history registration and verification of the recorded checksum remain pending.
+- Next action: Review the delivery diff and proposed Conventional Commit message before authorizing staging or commit.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable

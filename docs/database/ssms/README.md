@@ -41,6 +41,10 @@ The checked-in `migration.sql` is the authoritative initial migration for both S
 
 For the execution approval package, pin the Prisma configuration to `docs/database/schema.prisma` and `docs/database/migrations` and have it read the approved connection URL from the secure environment. After verified SSMS execution, the history operation is Prisma 7.8.0 `migrate resolve --applied 20261201000100_db001_initial` using that configuration. Confirm the recorded migration and checksum before enabling any future deploy workflow. Preserve the checked-in LF bytes.
 
+DB-FIX-001 resolves the reported Prisma 7.8.0 P3019 mismatch. Keep `provider = "mssql"` in `migration_lock.toml` for the pinned migration engine and `provider = "sqlserver"` in `schema.prisma` for the Prisma datasource. The execution manifest tracks the corrected lock file checksum. The migration SQL retains its frozen checksum. [Pinned SQL Server engine connector](https://github.com/prisma/prisma-engines/blob/3c6e192761c0362d496ed980de936e2f3cebcd3a/schema-engine/connectors/sql-schema-connector/src/flavour/mssql.rs#L186-L188)
+
+The owner-reported live status check passed the provider check, connected over TLS, authenticated and found the single unapplied migration. See the [execution checklist](DB-EXEC-001-OWNER-CHECKLIST.md#exec-08-execution-evidence-and-prisma-history) for the evidence and pending history registration.
+
 ## Backup, rollback and recovery
 
 Before any authorized work, retain an external backup of any applicable existing development baseline and rehearse a restore under a separate database name. An existing ProductFlow_Dev requires separate review and fails creation. Take a verified checkpoint of the newly created target before schema creation, and another after verification and history reconciliation. Preserve backup file hashes, the fixture manifest, script checksums and execution results.

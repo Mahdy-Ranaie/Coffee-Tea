@@ -182,6 +182,18 @@
       "approvedOn": "2026-12-02",
       "specification": "docs/database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md",
       "scope": "EDITION-01 through EDITION-06 approve the SQL Server 2022 development edition allowlist, c23018\\MYSQL with new dedicated ProductFlow_Dev, and offline artifact updates. Database execution and GitHub delivery require separate approval."
+    },
+    {
+      "id": "EXEC-08",
+      "approvedOn": "2026-12-02",
+      "specification": "docs/database/ssms/DB-EXEC-001-OWNER-CHECKLIST.md",
+      "scope": "Controlled owner-operated SSMS execution on c23018\\MYSQL targeting the new ProductFlow_Dev database, followed by separate approval to register only the verified 20261201000100_db001_initial migration using Prisma 7.8.0 at baseline 6515855a604d20b4848873af7b16f953761598df."
+    },
+    {
+      "id": "DB-FIX-001",
+      "approvedOn": "2026-12-02",
+      "specification": "docs/database/ssms/DB-EXEC-001-OWNER-CHECKLIST.md",
+      "scope": "Correct the Prisma 7.8.0 P3019 migration lock provider to mssql, refresh its checksum and validate offline while preserving the schema, migration SQL and history."
     }
   ]
 }

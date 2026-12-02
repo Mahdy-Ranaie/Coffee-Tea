@@ -24,7 +24,7 @@
     },
     {
       "path": "docs/database/migrations/migration_lock.toml",
-      "sha256": "39a739b195c441740bb3249def13ee0ad41a6aaf3ad124c58b86ddeec943cd7c"
+      "sha256": "a2ed599bafac4e3b0b7a9aa179420d42d4ccb02911ca4d6be73c6d8be7b32782"
     },
     {
       "path": "docs/database/prisma.execution.config.mjs",
