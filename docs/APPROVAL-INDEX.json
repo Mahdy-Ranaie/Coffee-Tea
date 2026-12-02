@@ -176,6 +176,12 @@
       "approvedOn": "2026-12-02",
       "specification": "docs/database/ssms/DB-EXEC-001-OWNER-CHECKLIST.md",
       "scope": "EXEC-01 through EXEC-07 offline preparation and local fast-forward to bac283f only. No database connection, execution, history registration or GitHub delivery approval."
+    },
+    {
+      "id": "ADR-25",
+      "approvedOn": "2026-12-02",
+      "specification": "docs/database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md",
+      "scope": "EDITION-01 through EDITION-06 approve the SQL Server 2022 development edition allowlist, c23018\\MYSQL with new dedicated ProductFlow_Dev, and offline artifact updates. Database execution and GitHub delivery require separate approval."
     }
   ]
 }

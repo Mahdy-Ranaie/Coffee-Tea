@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const { createHash } = require("node:crypto");
 const { join } = require("node:path");
 const { inspect } = require("./check-db-relational-keys.cjs");
+const { developmentTargetGuard } = require("./db001-development-target.cjs");
 
 const root = join(__dirname, "..");
 const read = (file) => fs.readFileSync(join(root, file));
@@ -605,19 +606,20 @@ function seedFixtures() {
 
 const database = "ProductFlow_Dev";
 const collation = "Latin1_General_100_CI_AS_SC";
+const serverGuard = developmentTargetGuard(51002);
 const target = [
+  serverGuard,
   "IF DB_NAME() <> N'ProductFlow_Dev' THROW 51000, 'Use ProductFlow_Dev explicitly.', 1;",
   "IF CONVERT(nvarchar(128), DATABASEPROPERTYEX(DB_NAME(), 'Collation')) <> N'" +
     collation +
     "' THROW 51001, 'Unexpected database collation.', 1;",
-  "IF TRY_CONVERT(int, SERVERPROPERTY('ProductMajorVersion')) <> 16 OR CONVERT(nvarchar(128), SERVERPROPERTY('Edition')) NOT LIKE N'%Developer%' THROW 51002, 'Use SQL Server 2022 Developer.', 1;",
 ];
 const migrationDir = "docs/database/migrations/20261201000100_db001_initial";
 const files = {
   "docs/database/ssms/01-create-development-database.sql": [
     "USE [master];",
     "SET NOCOUNT ON;",
-    target[2],
+    serverGuard,
     "IF DB_ID(N'ProductFlow_Dev') IS NOT NULL THROW 51003, 'Database already exists. Stop for review.', 1;",
     "EXEC(N'CREATE DATABASE [" + database + "] COLLATE " + collation + "');",
   ],

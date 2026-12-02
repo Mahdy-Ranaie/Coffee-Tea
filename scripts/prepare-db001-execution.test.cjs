@@ -7,6 +7,33 @@ const test = require("node:test");
 const root = join(__dirname, "..");
 const config = "docs/database/prisma.execution.config.mjs";
 
+test("all five SQL entry points require the approved 2022 editions and instance", () => {
+  const { files } = JSON.parse(
+    readFileSync(join(root, "docs/database/ssms/DB-EXEC-001-CHECKSUMS.json"), "utf8"),
+  );
+  const sqlFiles = files.filter(({ path }) => path.endsWith(".sql"));
+  assert.equal(sqlFiles.length, 5);
+  for (const { path } of sqlFiles) {
+    const sql = readFileSync(join(root, path), "utf8");
+    assert.match(
+      sql,
+      /COALESCE\(TRY_CONVERT\(int, SERVERPROPERTY\('ProductMajorVersion'\)\), 0\) <> 16/,
+      path,
+    );
+    assert.match(
+      sql,
+      /COALESCE\(TRY_CONVERT\(bigint, SERVERPROPERTY\('EditionID'\)\), 0\) NOT IN \(-2117995310, 1804890536, 1872460670\)/,
+      path,
+    );
+    assert.match(
+      sql,
+      /COALESCE\(CONVERT\(nvarchar\(128\), SERVERPROPERTY\('ServerName'\)\), N''\) COLLATE Latin1_General_100_CI_AS_SC <> N'c23018\\MYSQL'/,
+      path,
+    );
+    assert.doesNotMatch(sql, /\b(?:Temp01|Test01)\b/i, path);
+  }
+});
+
 test("checks frozen artifacts and emits one read-only probe per physical seed row", () => {
   const result = execFileSync(
     process.execPath,

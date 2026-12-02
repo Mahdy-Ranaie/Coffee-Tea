@@ -1,26 +1,26 @@
 {
-  "baseline": "bac283f04437e6b4cffd9bf3019163a301da045b",
+  "baseline": "00ff8975008cb4bf70def78383e9ba8273cf9a25",
   "algorithm": "SHA-256",
   "files": [
     {
       "path": "docs/database/ssms/00-check-instance.sql",
-      "sha256": "1a0015101aa435ab510dd9dfdaa6b4f3bf7d08897b99c4a48809dee4d44b8811"
+      "sha256": "622e09960b57e1ba0f2ac9e6456b91b3b3055cd20baab6589678d15e2269d1e8"
     },
     {
       "path": "docs/database/ssms/01-create-development-database.sql",
-      "sha256": "18b4899aac0aad9c2d64534ccca7732e7cbb82e77fc03e9def41455687f13b8b"
+      "sha256": "04df20998b3693c405851e6ec72ffade86eaf514ddfccf92b6aa69f460dc2898"
     },
     {
       "path": "docs/database/migrations/20261201000100_db001_initial/migration.sql",
-      "sha256": "be9d5a3e50396985bee6e4fe7838469e30cabea04b47fefd4962874ee2a55f17"
+      "sha256": "bd0fc777acbb0dad53e7c868ce0e37f8241131abb0c9a812f46217044c38b1ab"
     },
     {
       "path": "docs/database/ssms/03-verify-clean-baseline.sql",
-      "sha256": "aa5b218f401d81c8f860c966f9f818910b7253df9440fc55fce0cd1674b0ed8c"
+      "sha256": "9ca5c45246f7d552c5d39e54c5844b17deb13f1cb2d6d92cadbdfefc4e4a9916"
     },
     {
       "path": "docs/database/ssms/04-verify-physical-and-seed.sql",
-      "sha256": "4b8cce6b9a1d8dbc53d8084ceb3e7c71d14d4ef627beea3ef436912a9efd5fac"
+      "sha256": "213e7971dc4892246260fa443e9f91cf57db21b8fccd697418c38af1296899da"
     },
     {
       "path": "docs/database/migrations/migration_lock.toml",

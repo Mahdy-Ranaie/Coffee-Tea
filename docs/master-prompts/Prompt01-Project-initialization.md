@@ -1,6 +1,6 @@
 # Prompt01 — Project initialization
 
-Product Flow | Specification v0.0.8 | 2026-12-01 | Menu and permission classification
+Product Flow | Specification v0.0.9 | 2026-12-02 | Development SQL Server target
 
 ## 1. Purpose and scope
 
@@ -65,6 +65,8 @@ These are requirements, not implemented features. Prompt02 governs UI and media,
 ## 9. Foundation database freeze
 
 Milestone 01 uses synthetic records and a replaceable repository contract. SQL Server and Prisma are reserved for future integration. The freeze covers database creation, connections, migrations, schema changes, Prisma db push and seeds until the owner explicitly approves both the final database design and migration execution.
+
+ADR-25 permits SQL Server 2022 Developer and Enterprise in the approved development environment. The confirmed target is Enterprise on `c23018\MYSQL` with a new dedicated `ProductFlow_Dev` database. Keep `Temp01` and `Test01` outside the execution scope. Follow [EDITION-01–06](../database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md).
 
 Use `docs/migrations/drafts/` for descriptive, uniquely named drafts such as `0001_foundation_no_schema_changes.sql` or `0003_identity_rbac_draft.sql`. Document each draft's purpose, dependencies and proposed schema changes. The foundation checkpoint is comment-only.
 

@@ -1,6 +1,6 @@
 # DB-SQL-001 SSMS execution runbook
 
-The owner approved physical design and script generation. Execution is frozen until separately approved. The scripts have offline checks only. The first authorized run must be on an isolated SQL Server 2022 Developer instance.
+The owner approved physical design, script generation and the development target. The scripts have offline checks only. After separate execution approval, use the new dedicated `ProductFlow_Dev` database on `c23018\MYSQL` (SQL Server 2022 Enterprise). [ADR-25](../ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md) permits SQL Server 2022 Developer and Enterprise in the approved development environment. Keep `Temp01` and `Test01` outside the execution scope.
 
 Use the [DB-EXEC-001 owner checklist](DB-EXEC-001-OWNER-CHECKLIST.md) for frozen checksums, target preflight, supplemental verification and approval checkpoints.
 
@@ -15,7 +15,7 @@ Use the [DB-EXEC-001 owner checklist](DB-EXEC-001-OWNER-CHECKLIST.md) for frozen
 | 5    | Reconcile Prisma history using the strategy below                                                                            | SQL-09                                                                                                                                            |
 | 6    | Retain execution evidence and obtain approval before application cutover                                                     | SQL-11 and SQL-12                                                                                                                                 |
 
-Use the approved isolated server and a deployment identity with only the required administrative access. Confirm the instance, database name, collation, operator, change window and backup location in the execution record. Keep application identities disconnected throughout bootstrap. Do not select or run only fragments of the migration batch. The script refuses an unexpected target, an existing transaction, concurrent bootstrap, and user objects. Every application FK is restrictive.
+Use the approved development instance and a deployment identity with only the required administrative access. Confirm the instance, database name, collation, operator, change window and backup location in the execution record. Keep application identities disconnected throughout bootstrap. Run the entire migration batch. The script refuses an unexpected target, an existing transaction, concurrent bootstrap, and user objects. Every application FK is restrictive.
 
 ## Fixture and identity reconciliation
 

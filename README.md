@@ -98,6 +98,8 @@ The public catalog browses published fixtures and uses a placeholder where produ
 
 SQL Server and Prisma are the approved future data stack. The database freeze applies until the owner explicitly approves the final design and execution. The [comment-only checkpoint](docs/migrations/drafts/0001_foundation_no_schema_changes.sql) records the foundation schema status.
 
+The confirmed development target is a new dedicated `ProductFlow_Dev` database on `c23018\MYSQL` (SQL Server 2022 Enterprise). [ADR-25](docs/database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md) allows SQL Server 2022 Developer and Enterprise in the approved development environment.
+
 Development accounts and roles reference protected STAFF or CUSTOMER classifications. The stable codes govern staff and order authorization. See the [authentication architecture](docs/architecture/AUTHENTICATION-AND-JWT.md) and [account type migration draft](docs/migrations/drafts/0008_account_types_reference_draft.sql).
 
 Track temporary fake business data, the affected code and each planned Prisma replacement in the [fake data inventory](docs/FAKE-DATA-TRACKING.md).

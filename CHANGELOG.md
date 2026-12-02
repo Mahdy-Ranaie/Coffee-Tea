@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Record ADR-25 and update development bootstrap and verification guards for SQL Server 2022 Developer and Enterprise. Refresh DB-EXEC-001 checksums for the confirmed `ProductFlow_Dev` target.
+
 - Prepare DB-EXEC-001 with frozen migration checksums, read-only SSMS reconciliation, and owner execution and recovery checkpoints.
 
 - Prepare the authoritative DB-SQL-001 migration, guarded SSMS bootstrap and verification scripts, and OPT-002 adaptive thinking policy.
