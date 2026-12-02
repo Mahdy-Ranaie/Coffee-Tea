@@ -1,0 +1,367 @@
+const { readFileSync, writeFileSync } = require("node:fs");
+const { join } = require("node:path");
+const { developmentTargetGuard } = require("./db001-development-target.cjs");
+const policy = require("../docs/database/DB-ACCESS-001-PERMISSIONS.json");
+const manifest = require("../docs/database/ssms/DB-EXEC-001-CHECKSUMS.json");
+
+const root = join(__dirname, "..");
+const folder = "docs/database/ssms/access/";
+const migrationName = "20261201000100_db001_initial";
+const { sha256 } = manifest.files.find(({ path }) =>
+  path.endsWith(migrationName + "/migration.sql"),
+);
+const role = "[ProductFlow_Runtime]";
+
+/**
+ * Renders the shared owner-session checks before access configuration or verification.
+ * The batch throws unless the instance, database context, administrator and encrypted
+ * TCP session match the approved setup. The owner validates the certificate in the client.
+ * @param {string} database - The context required for this batch.
+ * @returns {string} Target and session guard SQL.
+ */
+function ownerGuard(database) {
+  return `USE [${database}];
+SET NOCOUNT ON;
+${developmentTargetGuard(51200)}
+IF DB_NAME() <> N'${database}' OR ISNULL(IS_SRVROLEMEMBER(N'sysadmin'), 0) <> 1
+   OR SUSER_SNAME() <> ORIGINAL_LOGIN() OR @@TRANCOUNT <> 0
+  THROW 51201, 'Use a fresh owner administration session in the required database.', 1;
+IF NOT EXISTS (
+  SELECT 1 FROM sys.dm_exec_connections
+  WHERE session_id = @@SPID AND net_transport = N'TCP' AND encrypt_option = N'TRUE'
+)
+  THROW 51202, 'Use an encrypted TCP connection with certificate validation enabled in the client.', 1;`;
+}
+
+/**
+ * Expands the explicit policy into catalog rows used by both SQL assignment and verification.
+ * All updates use individual physical columns, and migration history is denied explicitly.
+ * @returns {{table: string, permission: string, state: string, column?: string}[]} Permission rows.
+ */
+function objectPermissions() {
+  const permissions = [];
+  for (const [table, operations] of [
+    ...policy.readOnly.map((table) => [table, ["SELECT"]]),
+    ...policy.readAndAppend.map((table) => [table, ["SELECT", "INSERT"]]),
+    ...policy.appendOnly.map((table) => [table, ["INSERT"]]),
+    ...Object.keys(policy.readInsertAndUpdate).map((table) => [table, ["SELECT", "INSERT"]]),
+    ...Object.keys(policy.readAndUpdate).map((table) => [table, ["SELECT"]]),
+  ]) {
+    for (const permission of operations) permissions.push({ table, permission, state: "G" });
+  }
+  for (const [table, columns] of Object.entries({
+    ...policy.readInsertAndUpdate,
+    ...policy.readAndUpdate,
+  })) {
+    for (const column of columns)
+      permissions.push({ table, column, permission: "UPDATE", state: "G" });
+  }
+  for (const permission of [
+    "SELECT",
+    "INSERT",
+    "UPDATE",
+    "DELETE",
+    "ALTER",
+    "CONTROL",
+    "REFERENCES",
+    "VIEW DEFINITION",
+  ])
+    permissions.push({ table: "_prisma_migrations", permission, state: "D" });
+  return permissions;
+}
+
+const permissions = objectPermissions();
+const loginLookup = `DECLARE @login_id int = SUSER_ID(N'ProductFlow_App');
+IF NOT EXISTS (
+  SELECT 1 FROM sys.sql_logins
+    WHERE principal_id = @login_id AND name = N'ProductFlow_App'
+)
+  THROW 51203, 'Expected the SQL login created by the owner through the secure client.', 1;
+IF EXISTS (SELECT 1 FROM sys.server_role_members WHERE member_principal_id = @login_id)
+   OR EXISTS (SELECT 1 FROM sys.server_principals WHERE owning_principal_id = @login_id)
+   OR EXISTS (SELECT 1 FROM sys.databases WHERE owner_sid = SUSER_SID(N'ProductFlow_App'))
+   OR EXISTS (
+     SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = @login_id
+     AND NOT (class = 100 AND ((permission_name = N'CONNECT SQL' AND state = 'G')
+       OR (permission_name = N'VIEW ANY DATABASE' AND state = 'D')))
+   )
+  THROW 51204, 'The login has pre-existing server privileges or ownership.', 1;`;
+const disabledLogin = `IF NOT EXISTS (SELECT 1 FROM sys.sql_logins WHERE principal_id = @login_id AND is_disabled = 1)
+   OR EXISTS (SELECT 1 FROM sys.dm_exec_sessions WHERE original_login_name = N'ProductFlow_App')
+  THROW 51205, 'Keep the runtime login disabled and close its sessions during provisioning.', 1;`;
+const reconciliation = `IF OBJECT_ID(N'dbo._prisma_migrations', N'U') IS NULL
+  THROW 51206, 'Approved migration history is missing.', 1;
+IF (SELECT COUNT_BIG(*) FROM dbo._prisma_migrations) <> 1
+   OR NOT EXISTS (
+     SELECT 1 FROM dbo._prisma_migrations
+     WHERE migration_name = N'${migrationName}'
+       AND checksum COLLATE Latin1_General_100_BIN2 = N'${sha256}'
+       AND finished_at IS NOT NULL AND rolled_back_at IS NULL
+   )
+  THROW 51206, 'Expected the single reconciled migration with the frozen SQL checksum.', 2;`;
+const securityBoundary = `IF EXISTS (
+  SELECT 1 FROM sys.databases WHERE database_id = DB_ID()
+    AND (is_trustworthy_on = 1 OR is_db_chaining_on = 1)
+) OR EXISTS (
+  SELECT 1 FROM sys.configurations
+  WHERE name IN (N'cross db ownership chaining', N'Ad Hoc Distributed Queries')
+    AND value_in_use <> 0
+) OR EXISTS (
+  SELECT 1 FROM sys.linked_logins AS l
+  WHERE l.local_principal_id IN (0, @login_id)
+)
+  THROW 51207, 'Review cross-database trust or remote access before enabling this login.', 1;`;
+const configuredLogin = `IF NOT EXISTS (
+  SELECT 1 FROM sys.sql_logins
+  WHERE principal_id = @login_id AND default_database_name = DB_NAME()
+    AND is_policy_checked = 1 AND is_expiration_checked = 0
+) OR NOT EXISTS (
+  SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = @login_id
+    AND class = 100 AND permission_name = N'VIEW ANY DATABASE' AND state = 'D'
+)
+  THROW 51209, 'Complete the runtime login configuration first.', 1;`;
+const catalogRows = permissions.map(({ table, column, permission, state }) => {
+  const object = "OBJECT_ID(N'dbo." + table + "', N'U')";
+  const minorId = column ? "COLUMNPROPERTY(" + object + ", N'" + column + "', 'ColumnId')" : "0";
+  return "  (1, " + object + ", " + minorId + ", N'" + permission + "', '" + state + "')";
+});
+
+const scripts = {
+  "01-configure-runtime-login.sql": [
+    ownerGuard("master"),
+    loginLookup,
+    disabledLogin,
+    `IF DB_ID(N'ProductFlow_Dev') IS NULL
+  THROW 51208, 'The approved target database must already exist.', 1;
+ALTER LOGIN [ProductFlow_App] WITH DEFAULT_DATABASE = [ProductFlow_Dev],
+  CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
+DENY VIEW ANY DATABASE TO [ProductFlow_App];`,
+  ],
+  "02-assign-runtime-role.sql": [
+    ownerGuard("ProductFlow_Dev"),
+    loginLookup,
+    disabledLogin,
+    reconciliation,
+    securityBoundary,
+    configuredLogin,
+    `IF DATABASE_PRINCIPAL_ID(N'ProductFlow_App') IS NOT NULL
+   OR DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime') IS NOT NULL
+   OR DATABASE_PRINCIPAL_ID(N'ProductFlow_PermissionMaintenance') IS NOT NULL
+   OR DATABASE_PRINCIPAL_ID(N'ProductFlow_RetentionMaintenance') IS NOT NULL
+   OR EXISTS (SELECT 1 FROM sys.database_principals WHERE sid = SUSER_SID(N'ProductFlow_App'))
+  THROW 51210, 'An existing role or user requires owner review.', 1;
+SET XACT_ABORT ON;
+BEGIN TRY
+  BEGIN TRANSACTION;
+  CREATE ROLE [ProductFlow_Runtime] AUTHORIZATION [dbo];
+  CREATE USER [ProductFlow_App] FOR LOGIN [ProductFlow_App] WITH DEFAULT_SCHEMA = [dbo];
+  CREATE USER [ProductFlow_PermissionMaintenance] WITHOUT LOGIN;
+  CREATE USER [ProductFlow_RetentionMaintenance] WITHOUT LOGIN;
+  REVOKE CONNECT FROM [ProductFlow_App];
+  REVOKE CONNECT FROM [ProductFlow_PermissionMaintenance];
+  REVOKE CONNECT FROM [ProductFlow_RetentionMaintenance];
+  GRANT CONNECT TO [ProductFlow_Runtime];`,
+    ...permissions.map(({ table, permission, state, column }) => {
+      const verb = state === "G" ? "GRANT" : "DENY";
+      const target = `[dbo].[${table}]${column ? " ([" + column + "])" : ""}`;
+      return `  ${verb} ${permission} ON OBJECT::${target} TO ${role};`;
+    }),
+    `  ALTER ROLE [ProductFlow_Runtime] ADD MEMBER [ProductFlow_App];
+  COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+  IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+  THROW;
+END CATCH;`,
+  ],
+  "03-verify-runtime-access.sql": [
+    ownerGuard("ProductFlow_Dev"),
+    loginLookup,
+    reconciliation,
+    securityBoundary,
+    configuredLogin,
+    `DECLARE @user_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_App');
+DECLARE @role_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime');
+IF NOT EXISTS (
+  SELECT 1 FROM sys.database_principals
+  WHERE principal_id = @user_id AND type = 'S' AND authentication_type = 1
+    AND sid = SUSER_SID(N'ProductFlow_App') AND default_schema_name = N'dbo'
+) OR NOT EXISTS (
+  SELECT 1 FROM sys.database_principals
+  WHERE principal_id = @role_id AND type = 'R' AND owning_principal_id = DATABASE_PRINCIPAL_ID(N'dbo')
+) OR NOT EXISTS (
+  SELECT 1 FROM sys.database_role_members
+  WHERE role_principal_id = @role_id AND member_principal_id = @user_id
+) OR EXISTS (
+  SELECT 1 FROM sys.database_role_members
+  WHERE (member_principal_id = @user_id AND role_principal_id <> @role_id)
+     OR (role_principal_id = @role_id AND member_principal_id <> @user_id)
+     OR member_principal_id = @role_id
+) OR EXISTS (
+  SELECT 1 FROM sys.database_permissions WHERE grantee_principal_id = @user_id
+) OR EXISTS (
+  SELECT 1 FROM sys.schemas WHERE principal_id IN (@user_id, @role_id)
+) OR EXISTS (
+  SELECT 1 FROM sys.objects WHERE principal_id IN (@user_id, @role_id)
+) OR EXISTS (
+  SELECT 1 FROM sys.database_principals WHERE owning_principal_id IN (@user_id, @role_id)
+) OR EXISTS (
+  SELECT 1 FROM sys.database_permissions
+  WHERE grantee_principal_id = DATABASE_PRINCIPAL_ID(N'public')
+    AND state IN ('G', 'W')
+    AND NOT (state = 'G' AND (
+      (class = 0 AND permission_name IN (N'CONNECT', N'VIEW ANY COLUMN ENCRYPTION KEY DEFINITION',
+                                         N'VIEW ANY COLUMN MASTER KEY DEFINITION'))
+      OR (class = 1 AND (
+        ISNULL(OBJECTPROPERTYEX(major_id, 'IsMSShipped'), 0) = 1
+        OR EXISTS (SELECT 1 FROM sys.system_objects s WHERE s.object_id = major_id)
+      ))
+    ))
+) OR EXISTS (
+  SELECT 1 FROM sys.server_permissions
+  WHERE grantee_principal_id = (SELECT principal_id FROM sys.server_principals WHERE name = N'public')
+    AND state IN ('G', 'W')
+    AND NOT (state = 'G' AND (
+      (class = 100 AND permission_name IN (N'CONNECT SQL', N'VIEW ANY DATABASE'))
+      OR (class_desc = N'ENDPOINT' AND permission_name = N'CONNECT')
+    ))
+)
+  THROW 51211, 'Runtime user mapping, role membership, direct grants or ownership differ.', 1;
+
+DECLARE @maintenance TABLE (principal_id int PRIMARY KEY);
+INSERT INTO @maintenance
+SELECT p.principal_id FROM sys.database_principals p
+WHERE p.name IN (N'ProductFlow_PermissionMaintenance', N'ProductFlow_RetentionMaintenance')
+  AND p.type = 'S' AND p.authentication_type = 0
+  AND NOT EXISTS (SELECT 1 FROM sys.server_principals s WHERE s.sid = p.sid);
+IF (SELECT COUNT(*) FROM @maintenance) <> 2
+   OR EXISTS (SELECT 1 FROM sys.database_permissions WHERE grantee_principal_id IN (SELECT principal_id FROM @maintenance))
+   OR EXISTS (SELECT 1 FROM sys.database_role_members WHERE member_principal_id IN (SELECT principal_id FROM @maintenance))
+   OR EXISTS (SELECT 1 FROM sys.schemas WHERE principal_id IN (SELECT principal_id FROM @maintenance))
+   OR EXISTS (SELECT 1 FROM sys.objects WHERE principal_id IN (SELECT principal_id FROM @maintenance))
+   OR EXISTS (SELECT 1 FROM sys.database_principals WHERE owning_principal_id IN (SELECT principal_id FROM @maintenance))
+   OR EXISTS (SELECT 1 FROM sys.sql_modules WHERE execute_as_principal_id IN (SELECT principal_id FROM @maintenance))
+  THROW 51216, 'Expected two isolated maintenance users with no direct permissions, roles, ownership or bound modules.', 1;
+
+DECLARE @expected TABLE (class int, major_id int NOT NULL, minor_id int NOT NULL, permission_name sysname, state char(1));
+INSERT INTO @expected VALUES
+  (0, 0, 0, N'CONNECT', 'G'),
+${catalogRows.join(",\n")};
+DECLARE @actual TABLE (class int, major_id int, minor_id int, permission_name sysname, state char(1));
+INSERT INTO @actual
+SELECT class, major_id, minor_id, permission_name, state
+FROM sys.database_permissions WHERE grantee_principal_id = @role_id;
+IF EXISTS (SELECT * FROM @expected EXCEPT SELECT * FROM @actual)
+   OR EXISTS (SELECT * FROM @actual EXCEPT SELECT * FROM @expected)
+  THROW 51212, 'Runtime role grants and denials differ from the allowlist.', 1;
+
+-- Capture securables under the owner before runtime metadata filtering applies.
+DECLARE @databases TABLE (database_id int PRIMARY KEY, name sysname, state tinyint, user_access tinyint);
+INSERT INTO @databases SELECT database_id, name, state, user_access FROM sys.databases;
+IF EXISTS (SELECT 1 FROM @databases WHERE state <> 0 OR user_access <> 0)
+  THROW 51217, 'Database isolation is unverified while a database is offline or restricted.', 1;
+DECLARE @objects TABLE (object_id int, name nvarchar(517), is_table bit);
+INSERT INTO @objects
+SELECT object_id, QUOTENAME(SCHEMA_NAME(schema_id)) + N'.' + QUOTENAME(name),
+       IIF(type = 'U', 1, 0)
+FROM sys.objects WHERE is_ms_shipped = 0;
+DECLARE @columns TABLE (object_id int, column_id int, name sysname);
+INSERT INTO @columns
+SELECT c.object_id, c.column_id, c.name FROM sys.columns c
+JOIN @objects o ON o.object_id = c.object_id
+JOIN sys.objects catalog ON catalog.object_id = c.object_id
+WHERE catalog.type IN ('U', 'V', 'IF', 'TF', 'FT');
+DECLARE @schemas TABLE (name sysname);
+INSERT INTO @schemas SELECT name FROM sys.schemas WHERE name NOT IN (N'sys', N'INFORMATION_SCHEMA');
+-- SQL Server uses master and tempdb for system access. Check their custom objects separately.
+DECLARE @systemDatabaseProbe nvarchar(max) = N'
+IF EXISTS (
+  SELECT 1 FROM sys.objects o
+  CROSS APPLY sys.fn_my_permissions(QUOTENAME(SCHEMA_NAME(o.schema_id)) + N''.'' + QUOTENAME(o.name), N''OBJECT'') p
+  WHERE o.is_ms_shipped = 0
+)
+  THROW 51215, ''Unexpected access to custom objects in a system database.'', 1;';
+DECLARE @cookie varbinary(8000);
+BEGIN TRY
+  EXECUTE AS LOGIN = 'ProductFlow_App' WITH COOKIE INTO @cookie;
+  IF EXISTS (
+    SELECT 1 FROM @databases WHERE name NOT IN (N'ProductFlow_Dev', N'master', N'tempdb')
+      AND HAS_DBACCESS(name) IS NULL
+  )
+    THROW 51217, 'A database access result is unavailable. Isolation remains unverified.', 2;
+  IF USER_NAME() <> N'ProductFlow_App' OR ISNULL(HAS_DBACCESS(N'ProductFlow_Dev'), 0) <> 1
+     OR ISNULL(HAS_PERMS_BY_NAME(NULL, N'SERVER', N'CONNECT SQL'), 0) <> 1
+     OR EXISTS (
+       SELECT 1 FROM @databases WHERE name NOT IN (N'ProductFlow_Dev', N'master', N'tempdb')
+         AND HAS_DBACCESS(name) = 1
+     )
+     OR EXISTS (SELECT 1 FROM sys.fn_my_permissions(NULL, N'SERVER') WHERE permission_name <> N'CONNECT SQL')
+     OR EXISTS (
+       SELECT 1 FROM sys.fn_my_permissions(NULL, N'DATABASE')
+       WHERE permission_name NOT IN (N'CONNECT', N'VIEW ANY COLUMN ENCRYPTION KEY DEFINITION',
+                                    N'VIEW ANY COLUMN MASTER KEY DEFINITION')
+     )
+     OR EXISTS (
+       SELECT 1 FROM @schemas s CROSS APPLY sys.fn_my_permissions(QUOTENAME(s.name), N'SCHEMA')
+     )
+    THROW 51213, 'Unexpected effective server, schema or cross-database privileges.', 1;
+
+  IF EXISTS (
+    SELECT 1 FROM @objects o
+    CROSS JOIN (VALUES (N'INSERT'), (N'DELETE'), (N'ALTER'), (N'CONTROL'),
+                       (N'EXECUTE'), (N'TAKE OWNERSHIP'), (N'VIEW DEFINITION')) p(name)
+    WHERE ISNULL(HAS_PERMS_BY_NAME(o.name, N'OBJECT', p.name), 0) <>
+      IIF(EXISTS (SELECT 1 FROM @expected e WHERE e.major_id = o.object_id
+                  AND e.minor_id = 0 AND e.permission_name = p.name AND e.state = 'G'), 1, 0)
+  ) OR EXISTS (
+    SELECT 1 FROM @objects o WHERE o.is_table = 0
+      AND (HAS_PERMS_BY_NAME(o.name, N'OBJECT', N'SELECT') = 1
+           OR HAS_PERMS_BY_NAME(o.name, N'OBJECT', N'UPDATE') = 1
+           OR HAS_PERMS_BY_NAME(o.name, N'OBJECT', N'REFERENCES') = 1)
+  ) OR EXISTS (
+    SELECT 1 FROM @columns c JOIN @objects o ON o.object_id = c.object_id
+    CROSS JOIN (VALUES (N'SELECT'), (N'UPDATE'), (N'REFERENCES')) p(name)
+    WHERE ISNULL(HAS_PERMS_BY_NAME(o.name, N'OBJECT', p.name, c.name, N'COLUMN'), 0) <>
+      IIF(EXISTS (SELECT 1 FROM @expected e WHERE e.major_id = c.object_id
+                  AND e.minor_id IN (0, c.column_id) AND e.permission_name = p.name AND e.state = 'G'), 1, 0)
+  ) OR EXISTS (
+    SELECT 1 FROM sys.user_token WHERE type IN (N'DATABASE ROLE', N'SQL USER')
+      AND name NOT IN (N'public', N'ProductFlow_Runtime', N'ProductFlow_App')
+  )
+    THROW 51214, 'Effective runtime object or column permissions differ from the allowlist.', 1;
+  EXEC master.sys.sp_executesql @systemDatabaseProbe;
+  EXEC tempdb.sys.sp_executesql @systemDatabaseProbe;
+  REVERT WITH COOKIE = @cookie;
+END TRY
+BEGIN CATCH
+  IF @cookie IS NOT NULL AND SUSER_SNAME() = N'ProductFlow_App' REVERT WITH COOKIE = @cookie;
+  THROW;
+END CATCH;
+IF EXISTS (
+  SELECT database_id, name, state, user_access FROM @databases
+  EXCEPT SELECT database_id, name, state, user_access FROM sys.databases
+) OR EXISTS (
+  SELECT database_id, name, state, user_access FROM sys.databases
+  EXCEPT SELECT database_id, name, state, user_access FROM @databases
+)
+  THROW 51217, 'The database inventory changed during verification. Isolation remains unverified.', 3;
+SELECT N'ProductFlow_Runtime' AS verified_role, N'ProductFlow_App' AS verified_user,
+       (SELECT COUNT(*) FROM @expected WHERE state = 'G') AS grant_count;`,
+  ],
+};
+
+const check = process.argv.includes("--check");
+for (const [name, batches] of Object.entries(scripts)) {
+  const path = join(root, folder, name);
+  const contents =
+    "-- Generated by scripts/prepare-db-access.cjs. Run only after separate execution approval.\n" +
+    batches.join("\n\n") +
+    "\n";
+  if (check) {
+    if (!readFileSync(path).equals(Buffer.from(contents)))
+      throw Error("Runtime access SQL drift: " + name);
+  } else {
+    writeFileSync(path, contents);
+  }
+}
+console.log("Verified DB-ACCESS-001 offline SQL artifacts.");

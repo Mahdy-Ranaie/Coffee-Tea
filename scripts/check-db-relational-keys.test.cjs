@@ -2,12 +2,13 @@ const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const test = require("node:test");
-const { inspect } = require("./check-db-relational-keys.cjs");
+const { inspect, initialSchema } = require("./check-db-relational-keys.cjs");
 
 const schema = readFileSync(join(__dirname, "../docs/database/schema.prisma"), "utf8");
 
 test("validates the complete DB-001 physical key inventory", () => {
-  assert.deepEqual(inspect(schema), { models: 41, relationships: 72 });
+  assert.deepEqual(inspect(schema), { models: 42, relationships: 73 });
+  assert.deepEqual(inspect(initialSchema(schema)), { models: 41, relationships: 72 });
 });
 
 test("rejects string foreign keys, alternate key references and nonidentity primary keys", () => {

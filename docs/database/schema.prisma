@@ -1,4 +1,4 @@
-// DB-001 physical review draft. Requires separate owner approval.
+// DB-001 and ADR-26 additive physical model. Deployment requires separate owner approval.
 datasource db {
   provider = "sqlserver"
 }
@@ -300,6 +300,7 @@ model OtpChallenge {
   userRef User? @relation("OtpChallenge_userRef", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   invitationRef Invitation? @relation("OtpChallenge_invitationRef", fields: [invitationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   provisioningGrant_challengeRef ProvisioningGrant[] @relation("ProvisioningGrant_challengeRef")
+  recoveryGrants RecoveryGrant[] @relation("RecoveryGrant_challengeRef")
   @@index([mobile, purpose, issuedAt])
   @@index([expiresAt])
   @@index([userId])
@@ -313,11 +314,35 @@ model RecoveryGrant {
   userId Int @map("user_id")
   expiresAt DateTime @db.DateTime2 @map("expires_at")
   consumedAt DateTime? @db.DateTime2 @map("consumed_at")
+  // The trusted complete-or-retired check and filtered unique index are defined in the additive SQL.
+  challengeId Int? @map("challenge_id")
+  bindingHash Bytes? @db.Binary(32) @map("binding_hash")
+  bindingKeyVersion Int? @db.SmallInt @map("binding_key_version")
   userRef User @relation("RecoveryGrant_userRef", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  challengeRef OtpChallenge? @relation("RecoveryGrant_challengeRef", fields: [challengeId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_recovery_grants_challenge_id")
 
   @@index([expiresAt])
   @@index([userId])
   @@map("recovery_grants")
+}
+
+// Authority bindings and outcome allowlists are enforced by the additive SQL.
+model GuardedOperationReceipt {
+  id Int @id @default(autoincrement()) @db.Int
+  requestId String @unique(map: "UX_guarded_receipt_request_id") @db.UniqueIdentifier @map("request_id")
+  procedureId Int @db.SmallInt @map("procedure_id")
+  bindingDigest Bytes @db.Binary(32) @map("binding_digest")
+  requestDigest Bytes @db.Binary(32) @map("request_digest")
+  digestKeyVersion Int @db.SmallInt @map("digest_key_version")
+  outcome Int @db.TinyInt
+  reason String @db.NVarChar(24)
+  resourceId Int? @map("resource_id")
+  resourceVersion BigInt? @map("resource_version")
+  issuedAt DateTime @db.DateTime2 @map("issued_at")
+  completedAt DateTime @db.DateTime2 @map("completed_at")
+
+  @@index([completedAt, id], map: "IX_guarded_receipt_retention")
+  @@map("guarded_operation_receipts")
 }
 
 model RateWindow {

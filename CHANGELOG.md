@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Implement the ADR-26 additive migration, 25 individually granted guarded procedures, recovery proof binding and receipt reconciliation. Prepare isolated verification and revised runtime permissions under DATABASE-CLOSURE-001.
+
 - Fix Prisma 7.8.0 P3019 by correcting the SQL Server migration lock provider to `mssql`. Record the owner-reported status check for the single unapplied DB-SQL-001 migration.
 
 - Record ADR-25 and update development bootstrap and verification guards for SQL Server 2022 Developer and Enterprise. Refresh DB-EXEC-001 checksums for the confirmed `ProductFlow_Dev` target.

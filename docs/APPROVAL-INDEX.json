@@ -194,6 +194,36 @@
       "approvedOn": "2026-12-02",
       "specification": "docs/database/ssms/DB-EXEC-001-OWNER-CHECKLIST.md",
       "scope": "Correct the Prisma 7.8.0 P3019 migration lock provider to mssql, refresh its checksum and validate offline while preserving the schema, migration SQL and history."
+    },
+    {
+      "id": "DB-ACCESS-001",
+      "approvedOn": "2026-12-02",
+      "specification": "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
+      "scope": "ACCESS-01 through ACCESS-08 approve offline preparation for ProductFlow_App and ProductFlow_Runtime on the confirmed development target. Provisioning, enablement and live verification require separate authorization."
+    },
+    {
+      "id": "DB-ACCESS-001-CORRECTIONS",
+      "approvedOn": "2026-12-02",
+      "specification": "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
+      "scope": "ACCESS-F01 through ACCESS-F08 and ACCESS-D01 through ACCESS-D03 approve offline password, maintenance identity, runtime permission and isolation corrections."
+    },
+    {
+      "id": "ADR-26",
+      "approvedOn": "2026-12-02",
+      "specification": "docs/database/ADR-26-GUARDED-WRITES.md",
+      "scope": "Approves DB-ACCESS-002 physical design, GUARD-01 through GUARD-08, GUARD-F01 through GUARD-F11 and GUARD-D01 through GUARD-D08. Implementation, SQL deployment and live acceptance require separate approval."
+    },
+    {
+      "id": "DATABASE-CLOSURE-001",
+      "approvedOn": "2026-12-02",
+      "specification": "docs/database/DATABASE-CLOSURE-001.md",
+      "scope": "Registers the scope freeze and authorizes DB-R01 design work and subsequent approved offline scope after the physical design gate. Live database execution, destructive changes and Git delivery retain separate owner approvals."
+    },
+    {
+      "id": "DB-ACCESS-003-FIX",
+      "approvedOn": "2026-12-02",
+      "specification": "docs/database/ADR-26-DB-ACCESS-003-FIX.md",
+      "scope": "Approves GUARD-F12 through F14, legacy grant retirement in the reviewed additive design, and offline DB-R02 and DB-R03. Execution and Git delivery retain separate gates."
     }
   ]
 }

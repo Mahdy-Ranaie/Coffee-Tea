@@ -1,0 +1,196 @@
+const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const test = require("node:test");
+const policy = require("../docs/database/DB-ACCESS-001-PERMISSIONS.json");
+
+const root = join(__dirname, "..");
+const read = (file) => readFileSync(join(root, file), "utf8");
+const sql = (name) => read("docs/database/ssms/access/" + name + ".sql");
+const role = sql("02-assign-runtime-role");
+const verify = sql("03-verify-runtime-access");
+
+test("reproduces the three credential-free SQL artifacts with guarded contexts", () => {
+  execFileSync(process.execPath, ["scripts/prepare-db-access.cjs", "--check"], { cwd: root });
+  const login = sql("01-configure-runtime-login");
+  assert.match(login, /^USE \[master\];/m);
+  assert.match(
+    login,
+    /ALTER LOGIN \[ProductFlow_App\] WITH DEFAULT_DATABASE = \[ProductFlow_Dev\],\s+CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;/,
+  );
+  for (const batch of [login, role, verify]) {
+    assert.match(batch, /c23018\\MYSQL/);
+    assert.match(batch, /net_transport = N'TCP' AND encrypt_option = N'TRUE'/);
+    assert.doesNotMatch(
+      batch,
+      /\b(?:CREATE LOGIN|PASSWORD\s*=|ALTER LOGIN [^;]* ENABLE|WITH GRANT OPTION)\b/i,
+    );
+  }
+  for (const batch of [role, verify]) {
+    assert.match(batch, /^USE \[ProductFlow_Dev\];/m);
+    assert.match(batch, /bd0fc777acbb0dad53e7c868ce0e37f8241131abb0c9a812f46217044c38b1ab/);
+    assert.match(batch, /finished_at IS NOT NULL AND rolled_back_at IS NULL/);
+    assert.match(batch, /is_policy_checked = 1 AND is_expiration_checked = 0/);
+  }
+  assert.match(
+    role,
+    /is_disabled = 1[\s\S]*BEGIN TRANSACTION[\s\S]*CREATE USER[\s\S]*ALTER ROLE[\s\S]*COMMIT TRANSACTION[\s\S]*ROLLBACK TRANSACTION/,
+  );
+});
+
+test("covers the 41 physical tables with only reviewed object and column grants", () => {
+  const migration = read("docs/database/migrations/20261201000100_db001_initial/migration.sql");
+  const tables = new Map(
+    [...migration.matchAll(/^CREATE TABLE dbo\.\[(\w+)\] \(\n([\s\S]*?)^\);/gm)].map(
+      ([, name, columns]) => [
+        name,
+        [...columns.matchAll(/^  \[(\w+)\] /gm)].map(([, column]) => column),
+      ],
+    ),
+  );
+  const grants = [
+    ...role.matchAll(
+      /^  GRANT (SELECT|INSERT|UPDATE) ON OBJECT::\[dbo\]\.\[(\w+)\](?: \(\[(\w+)\]\))? TO \[ProductFlow_Runtime\];$/gm,
+    ),
+  ];
+  assert.equal(tables.size, 41);
+  assert.deepEqual(
+    new Set([...grants.map(([, , table]) => table), ...policy.deferred]),
+    new Set(tables.keys()),
+  );
+  assert.equal(
+    new Set(grants.map(([, verb, table, column]) => [verb, table, column].join("."))).size,
+    grants.length,
+  );
+  assert.equal([...role.matchAll(/^\s*GRANT /gm)].length, grants.length + 1);
+  assert.match(role, /^  GRANT CONNECT TO \[ProductFlow_Runtime\];$/m);
+  for (const [table, columns] of tables) {
+    const tableGrants = grants.filter(([, , name]) => name === table);
+    const actualColumns = tableGrants
+      .filter(([, verb]) => verb === "UPDATE")
+      .map(([, , , column]) => column);
+    assert.deepEqual(
+      actualColumns,
+      policy.readInsertAndUpdate[table] ?? policy.readAndUpdate[table] ?? [],
+      table,
+    );
+    assert.ok(
+      actualColumns.every((column) => columns.includes(column)),
+      table,
+    );
+    assert.equal(
+      tableGrants.some(([, verb]) => verb === "SELECT"),
+      !policy.appendOnly.includes(table) && !policy.deferred.includes(table),
+      table,
+    );
+    const insert =
+      policy.readAndAppend.includes(table) ||
+      policy.appendOnly.includes(table) ||
+      Object.hasOwn(policy.readInsertAndUpdate, table);
+    assert.equal(
+      tableGrants.some(([, verb]) => verb === "INSERT"),
+      insert,
+      table,
+    );
+  }
+  assert.doesNotMatch(
+    role,
+    /^\s*GRANT (?:DELETE|ALTER|CONTROL|EXECUTE|IMPERSONATE|REFERENCES)\b|\bdb_(?:owner|datawriter|datareader)\b/im,
+  );
+});
+
+test("protects the registries, append-only records and migration history", () => {
+  for (const table of ["permissions", "trusted_actions", "account_types", "permission_types"]) {
+    assert.match(role, new RegExp("GRANT SELECT ON OBJECT::\\[dbo\\]\\.\\[" + table + "\\]"));
+    assert.doesNotMatch(
+      role,
+      new RegExp("GRANT (?:INSERT|UPDATE) ON OBJECT::\\[dbo\\]\\.\\[" + table + "\\]"),
+    );
+  }
+  for (const table of [
+    "authentication_audit",
+    "authorization_audit",
+    "order_audit",
+    "order_revisions",
+    "order_items",
+    "order_acceptances",
+    "order_status_events",
+    "invoices",
+    "inventory_movements",
+  ]) {
+    assert.match(role, new RegExp("GRANT INSERT ON OBJECT::\\[dbo\\]\\.\\[" + table + "\\]"));
+    assert.doesNotMatch(
+      role,
+      new RegExp("GRANT UPDATE ON OBJECT::\\[dbo\\]\\.\\[" + table + "\\]"),
+    );
+  }
+  for (const operation of [
+    "SELECT",
+    "INSERT",
+    "UPDATE",
+    "DELETE",
+    "ALTER",
+    "CONTROL",
+    "REFERENCES",
+    "VIEW DEFINITION",
+  ])
+    assert.ok(
+      role.includes(
+        "DENY " + operation + " ON OBJECT::[dbo].[_prisma_migrations] TO [ProductFlow_Runtime];",
+      ),
+    );
+  assert.doesNotMatch(role, /GRANT [^;]+\[_prisma_migrations\]/);
+});
+
+test("verification compares exact and effective permissions without persistent writes", () => {
+  assert.match(
+    verify,
+    /@expected EXCEPT SELECT \* FROM @actual[\s\S]*@actual EXCEPT SELECT \* FROM @expected/,
+  );
+  assert.match(verify, /EXECUTE AS LOGIN = 'ProductFlow_App' WITH COOKIE INTO @cookie/);
+  assert.match(verify, /HAS_DBACCESS\(name\) = 1/);
+  assert.match(verify, /HAS_DBACCESS\(name\) IS NULL/);
+  assert.match(verify, /WHERE state <> 0 OR user_access <> 0/);
+  assert.match(
+    verify,
+    /REVERT WITH COOKIE = @cookie;[\s\S]*EXCEPT SELECT database_id, name, state, user_access FROM sys\.databases/,
+  );
+  assert.match(verify, /catalog\.type IN \('U', 'V', 'IF', 'TF', 'FT'\)/);
+  assert.match(verify, /DATABASE_PRINCIPAL_ID\(N'public'\)[\s\S]*IsMSShipped/);
+  assert.match(verify, /EXEC master\.sys\.sp_executesql @systemDatabaseProbe/);
+  assert.match(verify, /EXEC tempdb\.sys\.sp_executesql @systemDatabaseProbe/);
+  assert.match(verify, /sys\.fn_my_permissions\(NULL, N'SERVER'\)/);
+  assert.match(verify, /HAS_PERMS_BY_NAME\(o\.name, N'OBJECT', p\.name, c\.name, N'COLUMN'\)/);
+  assert.match(verify, /BEGIN CATCH[\s\S]*REVERT WITH COOKIE = @cookie/);
+  assert.doesNotMatch(
+    verify,
+    /^\s*(?:CREATE|ALTER|DROP|GRANT|DENY|REVOKE|UPDATE|DELETE|TRUNCATE|DBCC)\s|^\s*INSERT\s+INTO\s+(?!@)/im,
+  );
+});
+
+test("keeps maintenance identities dormant and withholds authority-changing runtime grants", () => {
+  for (const name of ["ProductFlow_PermissionMaintenance", "ProductFlow_RetentionMaintenance"]) {
+    assert.ok(role.includes("CREATE USER [" + name + "] WITHOUT LOGIN;"));
+    assert.ok(role.includes("REVOKE CONNECT FROM [" + name + "];"));
+    assert.ok(verify.includes("N'" + name + "'"));
+    assert.ok(
+      !role.split("\n").some((line) => /(?:GRANT|ADD MEMBER) /.test(line) && line.includes(name)),
+    );
+  }
+  assert.match(verify, /authentication_type = 0/);
+  assert.match(verify, /execute_as_principal_id IN \(SELECT principal_id FROM @maintenance\)/);
+  assert.doesNotMatch(
+    role,
+    /GRANT INSERT ON OBJECT::\[dbo\]\.\[(?:users|roles|user_roles|role_permissions)\]/,
+  );
+  assert.doesNotMatch(
+    role,
+    /GRANT UPDATE ON OBJECT::\[dbo\]\.\[users\] \(\[(?:is_super_admin|status|verified_mobile_at)\]\)/,
+  );
+  assert.doesNotMatch(role, /GRANT UPDATE ON OBJECT::\[dbo\]\.\[(?:user_roles|role_permissions)\]/);
+  assert.doesNotMatch(role, /GRANT SELECT ON OBJECT::\[dbo\]\.\[inventory_movements\]/);
+  for (const name of policy.deferred) assert.ok(!role.includes("[dbo].[" + name + "]"));
+  for (const batch of [sql("01-configure-runtime-login"), role, verify])
+    assert.doesNotMatch(batch, /(?:GRANT|REVOKE|DENY) CONNECT (?:TO|FROM) \[?guest\]?\b/i);
+});

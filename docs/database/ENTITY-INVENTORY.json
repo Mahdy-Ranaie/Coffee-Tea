@@ -226,5 +226,34 @@
     "initialMigration": "docs/database/migrations/20261201000100_db001_initial/migration.sql",
     "executionPackage": "docs/database/ssms/DB-EXEC-001-OWNER-CHECKLIST.md"
   },
-  "classificationSeed": "docs/database/TYPE-CLASSIFICATION-SEED.json"
+  "classificationSeed": "docs/database/TYPE-CLASSIFICATION-SEED.json",
+  "guardedWriteTarget": {
+    "approval": "ADR-26",
+    "baselineApplicationTableCount": 41,
+    "targetApplicationTableCount": 42,
+    "baselineInventory": "docs/database/migrations/20261201000100_db001_initial/migration.sql",
+    "targetInventory": "docs/database/schema.prisma",
+    "addedTables": ["dbo.guarded_operation_receipts"],
+    "addedForeignKeys": 1,
+    "addedSeedRows": 0,
+    "excludedInfrastructureTables": ["dbo._prisma_migrations"],
+    "physicalDesign": "docs/database/ADR-26-GUARDED-WRITES.md",
+    "additiveDeployment": "docs/migrations/drafts/DB-ACCESS-002-ADDITIVE-DESIGN.md",
+    "amendment": {
+      "id": "DB-ACCESS-003-FIX",
+      "status": "APPROVED",
+      "targetApplicationTableCount": 42,
+      "targetForeignKeyCount": 73,
+      "addedForeignKeys": [
+        {
+          "name": "FK_recovery_grants_challenge_id",
+          "from": "dbo.recovery_grants.challenge_id",
+          "to": "dbo.otp_challenges.id"
+        }
+      ],
+      "physicalDesign": "docs/database/ADR-26-DB-ACCESS-003-FIX.md",
+      "migration": "docs/database/migrations/20261202000100_adr26_guarded_writes/migration.sql",
+      "checksumManifest": "docs/database/ssms/guarded/ADR26-CHECKSUMS.json"
+    }
+  }
 }

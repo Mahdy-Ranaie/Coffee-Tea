@@ -1,13 +1,13 @@
 const fs = require("node:fs");
 const { createHash } = require("node:crypto");
 const { join } = require("node:path");
-const { inspect } = require("./check-db-relational-keys.cjs");
+const { inspect, initialSchema } = require("./check-db-relational-keys.cjs");
 const { developmentTargetGuard } = require("./db001-development-target.cjs");
 
 const root = join(__dirname, "..");
 const read = (file) => fs.readFileSync(join(root, file));
 const json = (file) => JSON.parse(read(file));
-const schema = read("docs/database/schema.prisma").toString();
+const schema = initialSchema(read("docs/database/schema.prisma").toString());
 const counts = inspect(schema);
 if (counts.models !== 41 || counts.relationships !== 72)
   throw Error("Physical key inventory drift.");

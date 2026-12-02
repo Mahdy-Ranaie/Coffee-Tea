@@ -43,7 +43,11 @@ For the execution approval package, pin the Prisma configuration to `docs/databa
 
 DB-FIX-001 resolves the reported Prisma 7.8.0 P3019 mismatch. Keep `provider = "mssql"` in `migration_lock.toml` for the pinned migration engine and `provider = "sqlserver"` in `schema.prisma` for the Prisma datasource. The execution manifest tracks the corrected lock file checksum. The migration SQL retains its frozen checksum. [Pinned SQL Server engine connector](https://github.com/prisma/prisma-engines/blob/3c6e192761c0362d496ed980de936e2f3cebcd3a/schema-engine/connectors/sql-schema-connector/src/flavour/mssql.rs#L186-L188)
 
-The owner-reported live status check passed the provider check, connected over TLS, authenticated and found the single unapplied migration. See the [execution checklist](DB-EXEC-001-OWNER-CHECKLIST.md#exec-08-execution-evidence-and-prisma-history) for the evidence and pending history registration.
+The owner-reported live status check passed the provider check, connected over TLS, authenticated and found the single unapplied migration. The owner later confirmed successful reconciliation, final backup verification and administrator password rotation. [Execution evidence](DB-EXEC-001-OWNER-CHECKLIST.md#exec-08-execution-evidence-and-prisma-history)
+
+The DB-ACCESS-001 runtime login and role package is separate from bootstrap and migration history. Its SQL is prepared offline and requires separate owner authorization for provisioning and enablement. [Runtime access policy and scripts](../DB-ACCESS-001-RUNTIME-ACCESS.md)
+
+The ADR-26 package has its own additive migration, checksum manifest and isolated restore checks. The initial execution manifest remains the frozen baseline. [ADR-26 execution package](guarded/README.md)
 
 ## Backup, rollback and recovery
 

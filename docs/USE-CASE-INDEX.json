@@ -92,7 +92,10 @@
       "priority": "P2",
       "dependencies": [],
       "implementations": ["uc-004-product-catalog", "seller-orders", "dynamic-authorization"],
-      "documents": ["docs/use-cases/UC-004-product-catalog.md"],
+      "documents": [
+        "docs/use-cases/UC-004-product-catalog.md",
+        "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md"
+      ],
       "remainingWork": [
         "Replace the fixture repository under the approved SQL Server design. Register supplied images through UC-010."
       ],
@@ -130,7 +133,13 @@
       "blockers": [
         "Production completion requires owner-approved SQL Server design and execution and verified production authentication and SMS dependencies."
       ],
-      "documents": ["docs/use-cases/UC-005-account-provisioning.md", "docs/TEST-STATUS.md"],
+      "documents": [
+        "docs/use-cases/UC-005-account-provisioning.md",
+        "docs/TEST-STATUS.md",
+        "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
+        "docs/database/ADR-26-GUARDED-WRITES.md",
+        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md"
+      ],
       "persistenceDetails": "Original identities and customers load from JSON. Onboarding, credential and session state, customer links, assignments and audit share transactional process memory.",
       "verificationEvidence": "All 48 approved development tasks completed. Passed 143 unit and integration tests and 23 browser tests, including verified signup, activation, session revocation and production denial. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md."
     },
@@ -166,7 +175,14 @@
       ],
       "verificationEvidence": "Verified the local credential, OTP, recovery and session lifecycle with 12 scoped integration tests, the existing JWT/classification tests and three new browser tests. Production persistence and SMS are outstanding. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
       "persistenceDetails": "Original accounts load from JSON. UC-005 shares the process-memory account, credential, challenge, session and authorization transaction.",
-      "documents": ["docs/use-cases/UC-006-authentication.md", "docs/TEST-STATUS.md"]
+      "documents": [
+        "docs/use-cases/UC-006-authentication.md",
+        "docs/TEST-STATUS.md",
+        "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
+        "docs/database/ADR-26-GUARDED-WRITES.md",
+        "docs/database/ADR-26-DB-ACCESS-003-FIX.md",
+        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md"
+      ]
     },
     {
       "id": "UC-007",
@@ -204,7 +220,13 @@
       ],
       "verificationEvidence": "All 46 approved local tasks were verified. 11 new unit and integration tests and two new browser tests cover current grants, delegation, flag protection, audited assignments, settings and revocation. SQL Server and production integrations remain pending. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
       "persistenceDetails": "JSON seeds retain account and role IDs. Current grants, mappings and audit share the account provisioning and authentication process-memory publication boundary.",
-      "documents": ["docs/use-cases/UC-007-dynamic-rbac.md", "docs/TEST-STATUS.md"]
+      "documents": [
+        "docs/use-cases/UC-007-dynamic-rbac.md",
+        "docs/TEST-STATUS.md",
+        "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
+        "docs/database/ADR-26-GUARDED-WRITES.md",
+        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md"
+      ]
     },
     {
       "id": "UC-008",
@@ -486,7 +508,7 @@
       ],
       "blockers": [],
       "verificationEvidence": "Order integration and browser tests cover seller creation, revisions, pricing and warnings. Administrator creation remains outside that evidence. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
-      "documents": ["docs/TEST-STATUS.md"]
+      "documents": ["docs/TEST-STATUS.md", "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md"]
     },
     {
       "id": "UC-019",
@@ -511,7 +533,8 @@
         "Integrate the production account, authorization and persistence paths when approved."
       ],
       "blockers": [],
-      "verificationEvidence": "Order integration and browser coverage for acceptance, revision matching and submission."
+      "verificationEvidence": "Order integration and browser coverage for acceptance, revision matching and submission.",
+      "documents": ["docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md"]
     },
     {
       "id": "UC-020",
@@ -537,7 +560,7 @@
       ],
       "blockers": [],
       "verificationEvidence": "Order integration and browser coverage for status transitions, FIFO, costs, invoice snapshots and simultaneous sessions. Production and loyalty integration remain unverified. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
-      "documents": ["docs/TEST-STATUS.md"]
+      "documents": ["docs/TEST-STATUS.md", "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md"]
     },
     {
       "id": "UC-021",
@@ -564,7 +587,8 @@
       "blockers": [
         "Owner selection of job and storage providers is required for production PDF delivery."
       ],
-      "verificationEvidence": "Order integration and browser coverage for invoice snapshots and the staff JSON download. PDF delivery remains unverified."
+      "verificationEvidence": "Order integration and browser coverage for invoice snapshots and the staff JSON download. PDF delivery remains unverified.",
+      "documents": ["docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md"]
     },
     {
       "id": "UC-022",
@@ -667,7 +691,7 @@
       "remainingWork": ["Connect the approved live identity and persistent profile providers."],
       "blockers": [],
       "verificationEvidence": "Browser coverage checks the customer's own profile and independent development identities. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
-      "documents": ["docs/TEST-STATUS.md"]
+      "documents": ["docs/TEST-STATUS.md", "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md"]
     },
     {
       "id": "UC-026",
@@ -698,7 +722,7 @@
       ],
       "blockers": [],
       "verificationEvidence": "The local dashboard shows a limited summary of visible orders and invoice numbers. Browser tests cover current customer isolation. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
-      "documents": ["docs/TEST-STATUS.md"]
+      "documents": ["docs/TEST-STATUS.md", "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md"]
     },
     {
       "id": "UC-027",
@@ -818,7 +842,8 @@
         "Implement configurable KPIs, filters, comparisons and the remaining report families, including customer club and debt data as their workflows mature."
       ],
       "blockers": [],
-      "verificationEvidence": "Browser coverage exercises the current staff order-status dashboard and linked order filters. Broader reports remain unverified."
+      "verificationEvidence": "Browser coverage exercises the current staff order-status dashboard and linked order filters. Broader reports remain unverified.",
+      "documents": ["docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md"]
     },
     {
       "id": "UC-032",

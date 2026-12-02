@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "canonicalPromptVersions": {
-    "prompt01": "0.0.9",
+    "prompt01": "0.0.11",
     "prompt02": "0.0.1",
     "prompt03": "0.0.4",
     "prompt04": "0.0.1",
-    "prompt05": "0.0.11"
+    "prompt05": "0.0.13"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -200,7 +200,10 @@
         "docs/migrations/drafts/0009_authentication_session_lifecycle_draft.sql",
         "docs/use-cases/UC-006-authentication.md",
         "docs/FAKE-DATA-TRACKING.md",
-        "docs/MANUAL-AUTHENTICATION-TESTING.md"
+        "docs/MANUAL-AUTHENTICATION-TESTING.md",
+        "docs/database/ADR-26-GUARDED-WRITES.md",
+        "docs/database/ADR-26-DB-ACCESS-003-FIX.md",
+        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md"
       ],
       "tests": [
         "tests/unit/authentication-contracts.test.ts",
@@ -272,7 +275,9 @@
         "docs/architecture/AUTHORIZATION.md",
         "docs/use-cases/UC-007-dynamic-rbac.md",
         "docs/migrations/drafts/0010_dynamic_rbac_draft.sql",
-        "docs/FAKE-DATA-TRACKING.md"
+        "docs/FAKE-DATA-TRACKING.md",
+        "docs/database/ADR-26-GUARDED-WRITES.md",
+        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md"
       ],
       "tests": [
         "tests/unit/authorization-registry.test.ts",
@@ -345,7 +350,9 @@
         "docs/architecture/ACCOUNT-PROVISIONING.md",
         "docs/migrations/drafts/0011_account_provisioning_draft.sql",
         "docs/FAKE-DATA-TRACKING.md",
-        "docs/MANUAL-AUTHENTICATION-TESTING.md"
+        "docs/MANUAL-AUTHENTICATION-TESTING.md",
+        "docs/database/ADR-26-GUARDED-WRITES.md",
+        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md"
       ],
       "tests": [
         "tests/unit/provisioning-contracts.test.ts",
@@ -492,7 +499,9 @@
       "documents": [
         "docs/architecture/REPOSITORY-AND-UNIT-OF-WORK.md",
         "docs/architecture/DEPENDENCY-INJECTION.md",
-        "docs/FAKE-DATA-TRACKING.md"
+        "docs/FAKE-DATA-TRACKING.md",
+        "docs/database/ADR-26-GUARDED-WRITES.md",
+        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md"
       ],
       "tests": [
         "tests/unit/in-memory-repository.test.ts",
@@ -765,7 +774,9 @@
           "2026-11-30. Added combined coverage from Vitest, Playwright, Next.js servers and report tooling with the approved global thresholds. See docs/TEST-STATUS.md.",
           "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references.",
           "2026-12-02. ADR-25 generator and reporting changes passed 11 focused Node tests and Git baseline parity checks. See docs/DEVELOPMENT-EFFICIENCY.md.",
-          "2026-12-02. DB-FIX-001 passed eight offline SQL artifact and provider regression checks. Frozen migration, schema and fixture parity verified. The owner reported live migrate status passed the provider check and found the single unapplied migration. History registration remains pending."
+          "2026-12-02. DB-FIX-001 passed eight offline SQL artifact and provider regression checks. Frozen migration, schema and fixture parity verified. The owner reported live migrate status passed the provider check and found the single unapplied migration.",
+          "2026-12-02. DB-ACCESS-001 passed four focused offline tests for generation, physical permission scope, protected tables and read-only verification. Separate live provisioning and permission checks remain pending.",
+          "2026-12-02. ACCESS-F01 through ACCESS-F08 passed five focused tests for the revised runtime grants, dormant maintenance identities, login flags and fail-closed access checks."
         ]
       },
       "requirements": {
@@ -810,13 +821,22 @@
         "docs/TEST-INDEX.json",
         "docs/TEST-STATUS.md",
         "docs/database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md",
-        "docs/database/ssms/DB-EXEC-001-OWNER-CHECKLIST.md"
+        "docs/database/ssms/DB-EXEC-001-OWNER-CHECKLIST.md",
+        "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
+        "docs/database/DB-ACCESS-001-PERMISSIONS.json",
+        "docs/database/ADR-26-GUARDED-WRITES.md",
+        "docs/database/ADR-26-DB-ACCESS-003-FIX.md",
+        "docs/database/DATABASE-CLOSURE-001.md",
+        "docs/database/ssms/guarded/README.md",
+        "docs/migrations/drafts/DB-ACCESS-002-ADDITIVE-DESIGN.md"
       ],
       "tests": [
         "scripts/project-status.test.cjs",
         "scripts/test-report.test.cjs",
         "scripts/generate-db001-sql.test.cjs",
         "scripts/prepare-db001-execution.test.cjs",
+        "scripts/prepare-db-access.test.cjs",
+        "scripts/check-adr26-package.test.cjs",
         "scripts/development-efficiency.test.cjs",
         "tests/unit/qa-build-config.test.ts"
       ]
@@ -931,6 +951,20 @@
             "dependsOn": ["DB-002"],
             "implementation": "DEFERRED",
             "verification": "PENDING"
+          },
+          {
+            "id": "DB-ACCESS-001",
+            "milestone": "DB-002",
+            "impact": "Prepare the least-privilege development runtime login and role, preserve existing verification, and verify effective access after separate provisioning approval.",
+            "layers": ["database", "tests", "ownerAcceptance"],
+            "dependsOn": [
+              "EXEC-08",
+              "DB-FIX-001",
+              "Separate runtime provisioning and enablement approval"
+            ],
+            "implementation": "PARTIAL",
+            "verification": "PENDING",
+            "evidence": "Five focused offline checks passed for the corrected access scripts. Live provisioning, guarded operations, and effective permission verification remain pending. See docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md."
           }
         ]
       },
@@ -3835,6 +3869,223 @@
             "impact": "Verify offline now and retain SQL Server runtime verification as a separate step.",
             "layers": ["database", "tests"],
             "dependsOn": ["EDITION-03", "Separate database execution approval"],
+            "implementation": "PARTIAL",
+            "verification": "PENDING"
+          }
+        ]
+      },
+      {
+        "id": "ADR-26",
+        "title": "Guarded writes and operation receipts",
+        "design": "docs/database/ADR-26-GUARDED-WRITES.md",
+        "technical": [
+          "account-provisioning",
+          "session-authentication",
+          "dynamic-authorization",
+          "repository-unit-of-work",
+          "development-workflow"
+        ],
+        "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
+        "next": "Obtain separate isolated deployment approval. Verify permissions, transactions and reconciliation before adapters and live acceptance.",
+        "layers": {
+          "database": {
+            "implementation": "PARTIAL",
+            "verification": "PENDING"
+          },
+          "domain": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "repositories": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "services": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          },
+          "dto": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "api": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "validation": {
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          "forms": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "grids": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "selectors": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "navigation": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "permissions": {
+            "implementation": "PARTIAL",
+            "verification": "PENDING"
+          },
+          "localization": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "tests": {
+            "implementation": "PARTIAL",
+            "verification": "PENDING"
+          },
+          "serverActions": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "actionControls": {
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
+          },
+          "ownerAcceptance": {
+            "implementation": "DEFERRED",
+            "verification": "PENDING"
+          }
+        },
+        "requirements": [
+          {
+            "id": "GUARD-01",
+            "milestone": "QA-002",
+            "impact": "Enforce separate identities, exact EXECUTE grants and isolated access.",
+            "layers": ["database", "permissions", "tests"],
+            "dependsOn": [
+              "ADR-26",
+              "DB-ACCESS-001-CORRECTIONS",
+              "DB-R04 isolated verification and applicable downstream gates"
+            ],
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          {
+            "id": "GUARD-02",
+            "milestone": "QA-002",
+            "impact": "Recheck verified actor and proof binding in the transaction.",
+            "layers": ["services", "repositories", "validation", "tests"],
+            "dependsOn": [
+              "ADR-26",
+              "DB-ACCESS-001-CORRECTIONS",
+              "DB-R04 isolated verification and applicable downstream gates"
+            ],
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          {
+            "id": "GUARD-03",
+            "milestone": "QA-002",
+            "impact": "Recheck delegation ceiling, compatible grants and protected actions.",
+            "layers": ["services", "permissions", "tests"],
+            "dependsOn": [
+              "ADR-26",
+              "DB-ACCESS-001-CORRECTIONS",
+              "DB-R04 isolated verification and applicable downstream gates"
+            ],
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          {
+            "id": "GUARD-04",
+            "milestone": "QA-002",
+            "impact": "Serialize last Super Admin protection with account lifecycle changes.",
+            "layers": ["database", "repositories", "tests"],
+            "dependsOn": [
+              "ADR-26",
+              "DB-ACCESS-001-CORRECTIONS",
+              "DB-R04 isolated verification and applicable downstream gates"
+            ],
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          {
+            "id": "GUARD-05",
+            "milestone": "QA-002",
+            "impact": "Guard credential and one-way proof transitions with atomic revocation.",
+            "layers": ["database", "services", "repositories", "tests"],
+            "dependsOn": [
+              "ADR-26",
+              "DB-ACCESS-001-CORRECTIONS",
+              "DB-R04 isolated verification and applicable downstream gates"
+            ],
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          {
+            "id": "GUARD-06",
+            "milestone": "QA-002",
+            "impact": "Use one Prisma transaction, a shared lock order and safe receipt reconciliation.",
+            "layers": ["database", "repositories", "dto", "tests"],
+            "dependsOn": [
+              "ADR-26",
+              "DB-ACCESS-001-CORRECTIONS",
+              "DB-R04 isolated verification and applicable downstream gates"
+            ],
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          {
+            "id": "GUARD-07",
+            "milestone": "QA-002",
+            "impact": "Commit approved security outcomes and preserve atomic redacted audit.",
+            "layers": ["database", "repositories", "services", "tests"],
+            "dependsOn": [
+              "ADR-26",
+              "DB-ACCESS-001-CORRECTIONS",
+              "DB-R04 isolated verification and applicable downstream gates"
+            ],
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          {
+            "id": "GUARD-08",
+            "milestone": "QA-002",
+            "impact": "Verify 90-day credential rotation and dormant maintenance principals.",
+            "layers": ["permissions", "tests", "ownerAcceptance"],
+            "dependsOn": [
+              "ADR-26",
+              "DB-ACCESS-001-CORRECTIONS",
+              "DB-R04 isolated verification and applicable downstream gates"
+            ],
+            "implementation": "DESIGN_ONLY",
+            "verification": "PENDING"
+          },
+          {
+            "id": "GUARD-F12",
+            "milestone": "QA-002",
+            "impact": "Bind recovery grants to their originating challenge and browser, and retire unbound legacy grants at cutover.",
+            "layers": ["database", "repositories", "services", "tests"],
+            "dependsOn": ["DB-R04 isolated verification", "DB-R06 trusted server adapters"],
+            "implementation": "PARTIAL",
+            "verification": "PENDING"
+          },
+          {
+            "id": "GUARD-F13",
+            "milestone": "QA-002",
+            "impact": "Preserve refresh-only logout of the bound session and token family.",
+            "layers": ["repositories", "services", "tests"],
+            "dependsOn": ["DB-R04 isolated verification", "DB-R06 trusted server adapters"],
+            "implementation": "PARTIAL",
+            "verification": "PENDING"
+          },
+          {
+            "id": "GUARD-F14",
+            "milestone": "QA-002",
+            "impact": "Use the authoritative GUARD findings and decisions crosswalk in design and cutover checks.",
+            "layers": ["database", "permissions", "tests", "ownerAcceptance"],
+            "dependsOn": ["DB-R05 effective permission verification", "DB-R08 cutover"],
             "implementation": "PARTIAL",
             "verification": "PENDING"
           }

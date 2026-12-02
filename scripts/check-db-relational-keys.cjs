@@ -42,14 +42,36 @@ function inspect(schema) {
   return { models: models.size, relationships };
 }
 
+/**
+ * Projects the current model onto the frozen DB-001 inventory for its generator.
+ * @param {string} schema - The line-oriented checked-in Prisma model.
+ * @returns {string} Schema containing only the original DB-001 model and fields.
+ */
+function initialSchema(schema) {
+  return schema
+    .replace(/^model GuardedOperationReceipt \{\r?\n[\s\S]*?^\}\r?\n/gm, "")
+    .replace(
+      /^(model RecoveryGrant \{\r?\n)([\s\S]*?)(^\})/gm,
+      (_, opening, body, closing) =>
+        opening +
+        body.replace(
+          /^  (?:challengeId|challengeRef|bindingHash|bindingKeyVersion)\b[^\r\n]*\r?\n/gm,
+          "",
+        ) +
+        closing,
+    )
+    .replace(/^  recoveryGrants RecoveryGrant\[\][^\r\n]*\r?\n/gm, "");
+}
+
 if (require.main === module) {
   const result = inspect(
     readFileSync(resolve(__dirname, "../docs/database/schema.prisma"), "utf8"),
   );
-  if (result.models !== 41) throw new Error("Unexpected DB-001 model count.");
+  if (result.models !== 42 || result.relationships !== 73)
+    throw new Error("Unexpected ADR-26 model or foreign key count.");
   console.log(
     result.models + " INT IDENTITY primary keys; " + result.relationships + " INT foreign keys.",
   );
 }
 
-module.exports = { inspect };
+module.exports = { inspect, initialSchema };

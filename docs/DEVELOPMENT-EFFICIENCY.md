@@ -4,8 +4,8 @@ Generated from the development report and approval indexes.
 
 ## Database synchronization
 
-- 0/25 decisions have all applicable layers implemented and verified.
-- Pending layers by decision: ADR-01 (10), ADR-02 (10), ADR-03 (10), ADR-04 (17), ADR-05 (17), ADR-06 (17), ADR-07 (13), ADR-08 (15), ADR-09 (15), ADR-10 (17), ADR-11 (17), ADR-12 (3), ADR-13 (3), ADR-14 (10), ADR-15 (10), ADR-16 (14), ADR-17 (10), ADR-18 (10), ADR-19 (10), ADR-20 (9), ADR-21 (17), ADR-22 (15), ADR-23 (14), ADR-24 (17), ADR-25 (1).
+- 0/26 decisions have all applicable layers implemented and verified.
+- Pending layers by decision: ADR-01 (10), ADR-02 (10), ADR-03 (10), ADR-04 (17), ADR-05 (17), ADR-06 (17), ADR-07 (13), ADR-08 (15), ADR-09 (15), ADR-10 (17), ADR-11 (17), ADR-12 (3), ADR-13 (3), ADR-14 (10), ADR-15 (10), ADR-16 (14), ADR-17 (10), ADR-18 (10), ADR-19 (10), ADR-20 (9), ADR-21 (17), ADR-22 (15), ADR-23 (14), ADR-24 (17), ADR-25 (1), ADR-26 (8).
 - Layer status, baseline evidence and deferred actions are recorded in [the project index](../PROJECT-INDEX.json).
 - Pending milestones: DB-002, QA-002, NAV-001, PROFILE-001, RBAC-002, UC-008, UC-009.
 
@@ -172,6 +172,91 @@ Generated from the development report and approval indexes.
 - Repeated work: Reused all eight passing focused tests and earlier verification evidence.
 - Blockers: Prisma history registration and verification of the recorded checksum remain pending.
 - Next action: Review the delivery diff and proposed Conventional Commit message before authorizing staging or commit.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
+
+## DB-ACCESS-001-offline
+
+- Complexity L4. Approvals DB-ACCESS-001, OPT-001, OPT-002.
+- Compared with DB-FIX-001-pre-commit.
+- Changes: Prepared explicit table and column grants for the isolated development runtime identity and generated separate login, role assignment and effective permission verification batches.
+- Evidence: The owner confirmed successful migration reconciliation, final backup verification and administrator password rotation. Four focused offline access tests passed for reproducibility, physical table and column scope, protected objects and read-only verification. SQL Server 2022 ScriptDom parsed all three batches and the nested system database probe offline.
+- Previous evidence: The owner reported that Prisma 7.8.0 migrate status passed the provider check without P3019, connected over TLS, authenticated and found the single unapplied migration 20261201000100_db001_initial. Verified all seven checksums and compared the frozen migration, Prisma schema, fixture inputs and all 60 QA-002 scenarios against Git baseline 6515855.
+- Traceability: development-workflow, repository-unit-of-work, session-authentication, dynamic-authorization, account-provisioning, seller-orders, QA-100
+- Repeated work: Reused approved physical schema, frozen execution artifacts and service contract evidence.
+- Blockers: Runtime login provisioning, certificate and effective permission checks, enablement and adapter parity remain pending separate approval.
+- Next action: Review the permission matrix and resolve the runtime password lifecycle and permission-definition management boundary before authorization.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
+
+## DB-ACCESS-001-corrections-offline
+
+- Complexity L4. Approvals DB-ACCESS-001-CORRECTIONS, OPT-001, OPT-002.
+- Compared with DB-ACCESS-001-offline.
+- Changes: Regenerated access scripts for explicit login policy, dormant maintenance principals, stricter inherited access and database checks, and reduced direct runtime grants. Documented guarded transaction and audit requirements for authority changes, separate maintenance workflows and the controlled password rotation procedure.
+- Evidence: Five focused offline access tests passed. SQL Server 2022 ScriptDom parsed all generated batches and the nested probe. The seven frozen checksums, frozen file bytes, prior ADRs and all 60 QA-002 scenario entries matched the baseline.
+- Previous evidence: The owner confirmed successful migration reconciliation, final backup verification and administrator password rotation. Four focused offline access tests passed for reproducibility, physical table and column scope, protected objects and read-only verification. SQL Server 2022 ScriptDom parsed all three batches and the nested system database probe offline.
+- Traceability: development-workflow, repository-unit-of-work, session-authentication, dynamic-authorization, account-provisioning, seller-orders, QA-100
+- Repeated work: Reused approved physical schema, frozen execution artifacts and service contract evidence.
+- Blockers: Guarded authority and maintenance operations, live permissions and TLS evidence, password rotation ownership and schedule, and runtime enablement remain pending.
+- Next action: Review the corrected offline package and the remaining transaction and isolation gates before runtime provisioning.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
+
+## ADR-26-physical-design
+
+- Complexity L4. Approvals ADR-26, OPT-001, OPT-002.
+- Compared with DB-ACCESS-001-corrections-offline.
+- Changes: Recorded the approved 42-table guarded write target, exact grant delta, deterministic receipt design, transaction and Prisma contracts, and acceptance gates.
+- Evidence: The focused synchronization tests passed with 26 ADR records. The offline frozen execution check still reconciles the initial 41 tables, 72 foreign keys and 413 seed rows.
+- Previous evidence: Five focused offline access tests passed. SQL Server 2022 ScriptDom parsed all generated batches and the nested probe. The seven frozen checksums, frozen file bytes, prior ADRs and all 60 QA-002 scenario entries matched the baseline.
+- Traceability: development-workflow, repository-unit-of-work, session-authentication, dynamic-authorization, account-provisioning, QA-100
+- Repeated work: Reused DB-ACCESS-001 offline access and SQL syntax evidence.
+- Blockers: Additive migration implementation, adapter integration and live acceptance require separate authorization.
+- Next action: Use the approved physical design for the separately authorized implementation.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
+
+## DB-R01-final-design
+
+- Complexity L4. Approvals DATABASE-CLOSURE-001, ADR-26, OPT-001, OPT-002.
+- Compared with ADR-26-physical-design.
+- Changes: DATABASE-CLOSURE-001 freezes work to approved scope across future milestones unless the owner explicitly approves a change. Resolve demonstrated security, integrity and functional blockers, defer nonessential improvements, review affected dependencies and reuse valid evidence. Consolidate documentation and DOCX synchronization at DB-R03. Registered DB-R01 through DB-R08 in the [database closure record](database/DATABASE-CLOSURE-001.md). Finalized the proposed ADR-26 amendment covering F12 through F14 for owner approval.
+- Evidence: Focused offline checks verified the project indexes, all seven frozen execution checksums, byte-identical initial migration, 25 GWP IDs, 42-table target and all 60 original QA-002 scenarios.
+- Previous evidence: The focused synchronization tests passed with 26 ADR records. The offline frozen execution check still reconciles the initial 41 tables, 72 foreign keys and 413 seed rows.
+- Traceability: development-workflow, session-authentication, QA-002, QA-100
+- Repeated work: Reused valid ADR-26 and unaffected application verification evidence.
+- Blockers: Physical design approval is pending for DB-R01.
+- Next action: Obtain owner approval of the ADR-26 amendment, then proceed directly to DB-R02 offline implementation.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
+
+## DB-R02-R03-offline
+
+- Complexity L4. Approvals DATABASE-CLOSURE-001, DB-ACCESS-003-FIX, ADR-26, OPT-001, OPT-002.
+- Compared with DB-R01-final-design.
+- Changes: Completed DB-R01 approval and prepared the 25 guarded procedures, additive schema, permission cutover, and isolated verification scripts. Synchronized Prompt01, Prompt05, the project indexes and the Word copies at the consolidated review boundary.
+- Evidence: Focused offline package and regression checks, SQL Server 2022 syntax, Prisma 7.8.0 validation, and Markdown-to-DOCX synchronization passed. The frozen migration and seven hashes, 42-table target and all 60 QA-002 scenarios were verified. Word page-level visual verification was unavailable due to the renderer dependency. The owner accepted the limitation and authorized the reviewed local commit on 2026-12-02.
+- Previous evidence: Focused offline checks verified the project indexes, all seven frozen execution checksums, byte-identical initial migration, 25 GWP IDs, 42-table target and all 60 original QA-002 scenarios.
+- Traceability: development-workflow, session-authentication, dynamic-authorization, account-provisioning, QA-002, QA-100
+- Repeated work: Reused unaffected application and baseline SQL evidence.
+- Blockers: Remote Git delivery and DB-R04 isolated deployment require separate approvals.
+- Next action: Obtain separate remote Git delivery and DB-R04 execution approvals.
 - Measurement source: Unavailable
 - input tokens: Unavailable
 - output tokens: Unavailable
