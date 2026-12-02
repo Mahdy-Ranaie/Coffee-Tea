@@ -175,6 +175,82 @@
         }
       ],
       "telemetry": null
+    },
+    {
+      "id": "EXEC-08-owner-evidence",
+      "previous": "ADR-25-pre-commit",
+      "complexity": "L4",
+      "approvals": ["EXEC-08"],
+      "technical": ["development-workflow"],
+      "checks": ["QA-100"],
+      "changes": [
+        "Recorded the owner-operated SSMS results, the separate Prisma registration approval, and the secure connection and history checks."
+      ],
+      "evidence": [
+        "The owner reported successful physical verification, 413 matched seed rows, 104 constraint expression comparisons, 41 identity checks, backup verification, a restore rehearsal and DBCC CHECKDB.",
+        "Verified Git baseline 6515855a604d20b4848873af7b16f953761598df and the frozen migration SHA-256 offline."
+      ],
+      "repetition": ["Reused the approved ADR-25 and DB-EXEC-001 baseline evidence."],
+      "blockers": [
+        "PRODUCT_FLOW_DB_EXEC_URL is unavailable in the execution session. Live target, certificate and migration history remain unverified."
+      ],
+      "next": [
+        {
+          "action": "Inject PRODUCT_FLOW_DB_EXEC_URL from a local secret provider before verifying the target and registering the frozen migration.",
+          "blocked": true
+        }
+      ],
+      "telemetry": null
+    },
+    {
+      "id": "DB-FIX-001-offline",
+      "previous": "EXEC-08-owner-evidence",
+      "complexity": "L2",
+      "approvals": ["DB-FIX-001", "OPT-001", "OPT-002"],
+      "technical": ["development-workflow"],
+      "checks": ["QA-100"],
+      "changes": [
+        "Corrected the Prisma 7.8.0 migration lock provider to mssql and updated its execution checksum, regression assertion and runbook."
+      ],
+      "evidence": [
+        "Confirmed the provider against Prisma 7.8.0 engine revision 3c6e192761c0362d496ed980de936e2f3cebcd3a. The cached CLI reported the same revision and passed offline schema validation. Eight focused tests and both generator checks passed.",
+        "Verified all seven checksums and byte parity for the frozen migration, Prisma schema, fixture manifests and all 60 QA-002 scenarios."
+      ],
+      "repetition": ["Reused unaffected application and ADR verification."],
+      "blockers": [
+        "Live Prisma migration history and the result of a registration retry remain unverified."
+      ],
+      "next": [
+        {
+          "action": "Inspect the approved target's migration history read-only before any further history operation."
+        }
+      ],
+      "telemetry": null
+    },
+    {
+      "id": "DB-FIX-001-pre-commit",
+      "previous": "DB-FIX-001-offline",
+      "complexity": "L2",
+      "approvals": ["DB-FIX-001", "OPT-001", "OPT-002"],
+      "technical": ["development-workflow"],
+      "checks": ["QA-100"],
+      "changes": [
+        "Recorded the owner-reported live Prisma status check and synchronized the execution documentation, project report and changelog."
+      ],
+      "evidence": [
+        "The owner reported that Prisma 7.8.0 migrate status passed the provider check without P3019, connected over TLS, authenticated and found the single unapplied migration 20261201000100_db001_initial.",
+        "Verified all seven checksums and compared the frozen migration, Prisma schema, fixture inputs and all 60 QA-002 scenarios against Git baseline 6515855."
+      ],
+      "repetition": ["Reused all eight passing focused tests and earlier verification evidence."],
+      "blockers": [
+        "Prisma history registration and verification of the recorded checksum remain pending."
+      ],
+      "next": [
+        {
+          "action": "Review the delivery diff and proposed Conventional Commit message before authorizing staging or commit."
+        }
+      ],
+      "telemetry": null
     }
   ]
 }

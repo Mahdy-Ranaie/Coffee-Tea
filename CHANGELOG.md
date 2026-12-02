@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Fix Prisma 7.8.0 P3019 by correcting the SQL Server migration lock provider to `mssql`. Record the owner-reported status check for the single unapplied DB-SQL-001 migration.
+
 - Record ADR-25 and update development bootstrap and verification guards for SQL Server 2022 Developer and Enterprise. Refresh DB-EXEC-001 checksums for the confirmed `ProductFlow_Dev` target.
 
 - Prepare DB-EXEC-001 with frozen migration checksums, read-only SSMS reconciliation, and owner execution and recovery checkpoints.
