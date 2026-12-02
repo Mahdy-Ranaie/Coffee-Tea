@@ -262,3 +262,37 @@ Generated from the development report and approval indexes.
 - output tokens: Unavailable
 - cachedInput tokens: Unavailable
 - Actual cost: Unavailable
+
+## DB-R04-restore-and-offline-handoff
+
+- Complexity L4. Approvals DATABASE-CLOSURE-001, ADR-26, OPT-001, OPT-002.
+- Compared with DB-R02-R03-offline.
+- Changes: Recorded the blocked DB-R04 deployment and prepared the independent DB-R05 permission prerequisites and DB-R06 adapter handoff in the [closure record](database/DATABASE-CLOSURE-001.md).
+- Evidence: The initialized backup passed RESTORE VERIFYONLY WITH CHECKSUM and was restored into the dedicated isolated database with separate data and log paths. The original database was untouched. The restored database retained all 413 baseline records, with matching per-table counts and digests before and after the rejected migration attempt. DBCC CHECKDB returned no errors. Offline review matched all 25 guarded contracts, procedures and individual grants to the verification script. All seven frozen and six additive checksums match, and all 60 QA-002 scenarios are unchanged.
+- Previous evidence: Focused offline package and regression checks, SQL Server 2022 syntax, Prisma 7.8.0 validation, and Markdown-to-DOCX synchronization passed. The frozen migration and seven hashes, 42-table target and all 60 QA-002 scenarios were verified. Word page-level visual verification was unavailable due to the renderer dependency. The owner accepted the limitation and authorized the reviewed local commit on 2026-12-02.
+- Traceability: development-workflow, repository-unit-of-work, account-provisioning, session-authentication, dynamic-authorization, QA-002
+- Repeated work: Reused completed execution evidence and the approved QA-002 scenarios.
+- Blockers: The certificate-validated TCP session failed the original-login guard with error 51300 before the additive transaction. The owner deferred connection troubleshooting to the next execution cycle.
+- Next action: No actionable item recorded.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
+
+## ADR-26-connection-policy-offline
+
+- Complexity L2. Approvals ADR-26-CONNECTION-POLICY, ADR-26, DATABASE-CLOSURE-001, OPT-001.
+- Compared with DB-R04-restore-and-offline-handoff.
+- Changes: Aligns ADR-26 and the DB-ACCESS-001 generator and generated owner scripts on local Shared Memory or encrypted TCP. Retains certificate-validated TCP for applications and remote administration, and existing authorization, original-login and isolation checks. Synchronizes Prompt01 and Prompt05 and their Word copies.
+- Evidence: Twelve focused tests passed. SQL Server 2022 ScriptDom parsed all nine package SQL files. A transport truth table passed all 64 in-memory cases across eight guards. All seven frozen and six additive checksums match. The 42-table target, 73 foreign keys, 25 procedures and 60 original QA-002 scenarios are preserved.
+- Previous evidence: The initialized backup passed RESTORE VERIFYONLY WITH CHECKSUM and was restored into the dedicated isolated database with separate data and log paths. The original database was untouched. The restored database retained all 413 baseline records, with matching per-table counts and digests before and after the rejected migration attempt. DBCC CHECKDB returned no errors. Offline review matched all 25 guarded contracts, procedures and individual grants to the verification script. All seven frozen and six additive checksums match, and all 60 QA-002 scenarios are unchanged.
+- Traceability: development-workflow, QA-002
+- Repeated work: Reused completed DB-R04 restore and baseline evidence.
+- Blockers: The revised package has no live execution evidence. The owner-session check and isolated deployment remain pending. Word page-level rendering is unavailable because the bundled renderer lacks pdf2image. The owner accepted this limitation for the current delivery.
+- Next action: Review the connection-policy delivery before the next approved DB-R04 execution cycle.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable

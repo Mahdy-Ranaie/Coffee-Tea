@@ -224,6 +224,12 @@
       "approvedOn": "2026-12-02",
       "specification": "docs/database/ADR-26-DB-ACCESS-003-FIX.md",
       "scope": "Approves GUARD-F12 through F14, legacy grant retirement in the reviewed additive design, and offline DB-R02 and DB-R03. Execution and Git delivery retain separate gates."
+    },
+    {
+      "id": "ADR-26-CONNECTION-POLICY",
+      "approvedOn": "2026-12-03",
+      "specification": "docs/database/ADR-26-GUARDED-WRITES.md",
+      "scope": "Allows local Shared Memory with optional encryption for approved owner administration and migration on the approved instance. Covers the ADR-26 additive package and the DB-ACCESS-001 generator and generated owner scripts. Requires certificate-validated TCP for remote administration and application connections. Approves offline package updates and focused verification."
     }
   ]
 }

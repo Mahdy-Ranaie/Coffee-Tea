@@ -11,9 +11,16 @@ IF DB_NAME() <> N'master' OR ISNULL(IS_SRVROLEMEMBER(N'sysadmin'), 0) <> 1
   THROW 51201, 'Use a fresh owner administration session in the required database.', 1;
 IF NOT EXISTS (
   SELECT 1 FROM sys.dm_exec_connections
-  WHERE session_id = @@SPID AND net_transport = N'TCP' AND encrypt_option = N'TRUE'
+  WHERE session_id = @@SPID
+    AND (
+      net_transport = N'Shared memory'
+      OR (
+        net_transport = N'TCP'
+        AND encrypt_option = N'TRUE'
+      )
+    )
 )
-  THROW 51202, 'Use an encrypted TCP connection with certificate validation enabled in the client.', 1;
+  THROW 51202, 'Use local Shared Memory or encrypted TCP with certificate validation enabled in the client.', 1;
 
 DECLARE @login_id int = SUSER_ID(N'ProductFlow_App');
 IF NOT EXISTS (

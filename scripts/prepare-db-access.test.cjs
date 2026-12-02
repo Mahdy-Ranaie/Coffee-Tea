@@ -21,7 +21,14 @@ test("reproduces the three credential-free SQL artifacts with guarded contexts",
   );
   for (const batch of [login, role, verify]) {
     assert.match(batch, /c23018\\MYSQL/);
-    assert.match(batch, /net_transport = N'TCP' AND encrypt_option = N'TRUE'/);
+    assert.match(
+      batch,
+      /WHERE session_id = @@SPID\s+AND \(\s+net_transport = N'Shared memory'\s+OR \(\s+net_transport = N'TCP'\s+AND encrypt_option = N'TRUE'\s+\)\s+\)\s+\)\s+THROW 51202/,
+    );
+    assert.match(
+      batch,
+      /ISNULL\(IS_SRVROLEMEMBER\(N'sysadmin'\), 0\) <> 1\s+OR SUSER_SNAME\(\) <> ORIGINAL_LOGIN\(\) OR @@TRANCOUNT <> 0/,
+    );
     assert.doesNotMatch(
       batch,
       /\b(?:CREATE LOGIN|PASSWORD\s*=|ALTER LOGIN [^;]* ENABLE|WITH GRANT OPTION)\b/i,

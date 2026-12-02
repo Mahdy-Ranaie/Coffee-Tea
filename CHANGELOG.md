@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Allow local Shared Memory for owner-operated ADR-26 administration and migration execution. Keep certificate-validated TCP for applications and remote administration.
+
 - Implement the ADR-26 additive migration, 25 individually granted guarded procedures, recovery proof binding and receipt reconciliation. Prepare isolated verification and revised runtime permissions under DATABASE-CLOSURE-001.
 
 - Fix Prisma 7.8.0 P3019 by correcting the SQL Server migration lock provider to `mssql`. Record the owner-reported status check for the single unapplied DB-SQL-001 migration.

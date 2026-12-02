@@ -16,11 +16,53 @@ const sql = text(migrationPath);
 const assignment = text(directory + "05-assign-cutover-permissions.sql");
 const verification = text(directory + "06-verify-cutover-permissions.sql");
 const isolatedVerification = text(directory + "02-verify-isolated.sql");
+const recoveryCheck = text(directory + "04-check-recovery-state.sql");
 const procedures = new Map(
   [...sql.matchAll(/^-- GWP-(\d{3})\r?\nCREATE PROCEDURE guarded\.(\w+)([\s\S]*?)^GO\s*$/gm)].map(
     ([, id, name, body]) => [id, { name, body }],
   ),
 );
+
+test("owner entry points allow local Shared Memory or encrypted TCP and preserve the original login", () => {
+  const allowedTransport =
+    /WHERE session_id = @@SPID\s+AND \(\s+net_transport = N'Shared memory'\s+OR \(\s+net_transport = N'TCP'\s+AND encrypt_option = N'TRUE'\s+\)\s+\)/;
+  const normalize = (entry) => entry.replace(/\s+/g, "");
+  const owner = "ISNULL(IS_SRVROLEMEMBER(N'sysadmin'),0)<>1ORSUSER_SNAME()<>ORIGINAL_LOGIN()";
+  for (const [entry, error] of [
+    [sql, "51300"],
+    [assignment, "51326"],
+    [verification, "51326"],
+  ]) {
+    const preflight = entry.split("THROW " + error)[0];
+    assert.match(preflight, allowedTransport);
+    const guard = normalize(preflight);
+    assert.ok(guard.includes(owner));
+    assert.ok(guard.includes("c23018\\MYSQL"));
+    assert.ok(guard.includes("crossdbownershipchaining"));
+    assert.ok(guard.includes("@@TRANCOUNT<>0"));
+  }
+  for (const [entry, error] of [
+    [isolatedVerification, "51321"],
+    [recoveryCheck, "51325"],
+  ]) {
+    const guard = entry.split("THROW " + error)[0];
+    assert.match(guard, allowedTransport);
+    assert.match(
+      guard,
+      /AND \(net_transport <> N'Shared memory'\s+OR \(IS_SRVROLEMEMBER\(N'sysadmin'\) = 1 AND SUSER_SNAME\(\) = ORIGINAL_LOGIN\(\)\)\)\)/,
+    );
+    assert.ok(guard.includes("c23018\\MYSQL"));
+    assert.ok(guard.includes("N'ProductFlow_Dev_ADR26_Isolated'"));
+  }
+  assert.match(
+    verification,
+    /separate certificate-validated TCP records for both application identities/,
+  );
+  assert.match(
+    text(directory + "01-deploy-isolated.sql"),
+    /^:r docs\/database\/migrations\/20261202000100_adr26_guarded_writes\/migration\.sql\r?$/m,
+  );
+});
 
 test("the 25 approved names have implementations and exactly individual grants", () => {
   const contracts = text(database + "DB-ACCESS-002-PROCEDURE-CONTRACTS.md");
