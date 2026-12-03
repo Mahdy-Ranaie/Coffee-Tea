@@ -2,13 +2,14 @@
   "repository": "Mahdy-Ranaie/Coffee-Tea",
   "branch": "feature/uc-005-account-provisioning",
   "sourceBranch": "develop",
-  "commit": "3a0c71f208e47c69a7376f95fb80f6ccf4c8ee87",
+  "commit": "36a00449aa27d7c3ea941f4c5bf0c6c3785ad4db",
   "generatedOn": "2026-12-03",
   "previousReport": "ADR-26 additive migration pre-commit review",
   "changes": [
     "Synchronized to develop at 3a0c71f after PR #17 merged.",
     "Recorded the verified isolated restore and blocked DB-R04 migration attempt, and prepared the DB-R05 and DB-R06 offline handoffs.",
-    "Updated the ADR-26 and DB-ACCESS-001 owner connection checks, additive checksum manifest, Prompt01 and Prompt05, and the matching Word copies."
+    "Updated the ADR-26 and DB-ACCESS-001 owner connection checks, additive checksum manifest, Prompt01 and Prompt05, and the matching Word copies.",
+    "DB-R04 isolated history reconciliation completed. Consolidated the SQL Server-only scope and isolated DB-R05 discovery warning."
   ],
   "milestones": [
     {
@@ -196,6 +197,7 @@
     "Synthetic workflows use development identities, JSON, in-memory adapters or browser preferences. Production readiness requires approved persistence, live authentication, current authorization and relevant production verification.",
     "Confirm pricing, tax and rounding for real use, returns and charge treatment, loyalty rules, reliability thresholds, SMS, storage and job providers, and deployment choices under Prompt01 section 8.",
     "Catalog placeholders cover missing images. Existing local media files were outside the reviewed tracked baseline. Confirm owner provenance and register assets under the media policy before use.",
-    "The Word copies match the canonical Markdown generator. Page-level visual verification of the revised Prompt01 and Prompt05 copies is unavailable because the bundled renderer lacks pdf2image. The owner accepted this limitation for the current delivery. The owner accepted the rendering limitation for the earlier local commit on 2026-12-02."
+    "The Word copies match the canonical Markdown generator. Page-level visual verification of the revised Prompt01 and Prompt05 copies is unavailable because the bundled renderer lacks pdf2image. The owner accepted this limitation for the current delivery. The owner accepted the rendering limitation for the earlier local commit on 2026-12-02.",
+    "DB-R05 live acceptance remains pending. Word page-level rendering for the consolidated update is unavailable with the local renderer. The owner accepted this limitation for the consolidated DB-R05 commit."
   ]
 }

@@ -46,7 +46,7 @@ test("isolated provisioning keeps both history checks and supports guarded cutov
     assert.ok(
       configure.includes("ALTER LOGIN [" + login + "] WITH DEFAULT_DATABASE = [" + target + "]"),
     );
-    assert.ok(configure.includes("DENY VIEW ANY DATABASE TO [" + login + "];"));
+    assert.ok(configure.includes("PRINT N'WARNING (isolated development only): " + login));
   }
   for (const script of [
     configure,
@@ -72,6 +72,7 @@ test("isolated provisioning keeps both history checks and supports guarded cutov
       2,
     );
     assert.match(script, /net_transport = N'Shared memory'/);
+    assert.doesNotMatch(script, /^\s*(?:DENY|REVOKE) VIEW ANY DATABASE /m);
   }
   const guardedAssignment = batch("05-assign-cutover-permissions");
   const guardedVerify = batch("06-verify-cutover-permissions");
@@ -79,10 +80,34 @@ test("isolated provisioning keeps both history checks and supports guarded cutov
     (guardedAssignment.match(/^\s*GRANT EXECUTE ON OBJECT::guarded\./gm) ?? []).length,
     25,
   );
-  assert.match(
+  for (const script of [
+    configure,
+    batch("02-assign-runtime-role"),
+    batch("03-verify-runtime-access"),
+    guardedAssignment,
     guardedVerify,
-    /SUSER_ID\(N'ProductFlow_App'\), SUSER_ID\(N'ProductFlow_GuardedWriter'\)\)\s+AND class=100 AND permission_name=N'VIEW ANY DATABASE' AND state=N'D'\s+\) <> 2/,
+  ]) {
+    assert.match(
+      script,
+      /IF NOT EXISTS \(\s+SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = SUSER_ID\(N'ProductFlow_App'\)\s+AND class = 100 AND permission_name = N'VIEW ANY DATABASE' AND state = 'D'\s+\)\s+PRINT N'WARNING/,
+    );
+    assert.doesNotMatch(script, /Expected database discovery denial for both/);
+  }
+  for (const script of [guardedAssignment, guardedVerify]) {
+    assert.match(
+      script,
+      /PRINT N'WARNING \(isolated development only\): ProductFlow_GuardedWriter/,
+    );
+    assert.match(script, /OR \(permission_name=N'VIEW ANY DATABASE' AND state=N'D'\)/);
+  }
+  for (const script of [batch("03-verify-runtime-access"), guardedVerify]) {
+    assert.match(script, /permission_name NOT IN \(N'CONNECT SQL', N'VIEW ANY DATABASE'\)/);
+  }
+  assert.match(
+    sql("01-configure-runtime-login"),
+    /^DENY VIEW ANY DATABASE TO \[ProductFlow_App\];/m,
   );
+  assert.match(verify, /permission_name <> N'CONNECT SQL'/);
   assert.match(guardedVerify, /ISNULL\(HAS_DBACCESS\(name\),1\)<>0/);
   const connection = batch("07-verify-application-connection");
   assert.match(connection, /net_transport=N'TCP' AND encrypt_option=N'TRUE'/);

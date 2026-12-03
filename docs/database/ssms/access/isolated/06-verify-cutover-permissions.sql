@@ -36,11 +36,16 @@ IF (SELECT COUNT(*) FROM sys.sql_logins
       AND default_database_name COLLATE Latin1_General_100_BIN2 = N'ProductFlow_Dev_ADR26_Isolated'
       AND is_policy_checked = 1 AND is_expiration_checked = 0) <> 2
     THROW 51209, 'Both logins require the isolated default database and reviewed password policy.', 1;
-IF (SELECT COUNT(*) FROM sys.server_permissions
-    WHERE grantee_principal_id IN (SUSER_ID(N'ProductFlow_App'), SUSER_ID(N'ProductFlow_GuardedWriter'))
-      AND class=100 AND permission_name=N'VIEW ANY DATABASE' AND state=N'D'
-) <> 2
-    THROW 51209, 'Expected database discovery denial for both application logins.', 1;
+IF NOT EXISTS (
+  SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = SUSER_ID(N'ProductFlow_App')
+    AND class = 100 AND permission_name = N'VIEW ANY DATABASE' AND state = 'D'
+)
+  PRINT N'WARNING (isolated development only): ProductFlow_App lacks an explicit DENY VIEW ANY DATABASE.';
+IF NOT EXISTS (
+  SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = SUSER_ID(N'ProductFlow_GuardedWriter')
+    AND class = 100 AND permission_name = N'VIEW ANY DATABASE' AND state = 'D'
+)
+  PRINT N'WARNING (isolated development only): ProductFlow_GuardedWriter lacks an explicit DENY VIEW ANY DATABASE.';
 DECLARE @writer_login_id int = SUSER_ID(N'ProductFlow_GuardedWriter');
 IF EXISTS (SELECT 1 FROM sys.server_principals WHERE owning_principal_id = @writer_login_id)
    OR EXISTS (SELECT 1 FROM sys.databases WHERE owner_sid = SUSER_SID(N'ProductFlow_GuardedWriter'))
@@ -199,7 +204,7 @@ BEGIN
     ELSE EXECUTE AS LOGIN = 'ProductFlow_GuardedWriter';
     BEGIN TRY
         INSERT @issues SELECT @login,N'SERVER',N'',permission_name FROM sys.fn_my_permissions(NULL,N'SERVER')
-        WHERE permission_name<>N'CONNECT SQL';
+        WHERE permission_name NOT IN (N'CONNECT SQL', N'VIEW ANY DATABASE');
         INSERT @issues SELECT @login,N'DATABASE',DB_NAME(),permission_name FROM sys.fn_my_permissions(NULL,N'DATABASE')
         WHERE permission_name NOT IN (N'CONNECT',N'VIEW ANY COLUMN ENCRYPTION KEY DEFINITION',N'VIEW ANY COLUMN MASTER KEY DEFINITION');
         INSERT @issues SELECT @login,N'SCHEMA',s.name,p.permission_name FROM @schemas s

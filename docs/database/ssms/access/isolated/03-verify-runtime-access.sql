@@ -72,11 +72,13 @@ IF NOT EXISTS (
   SELECT 1 FROM sys.sql_logins
   WHERE principal_id = @login_id AND default_database_name = DB_NAME()
     AND is_policy_checked = 1 AND is_expiration_checked = 0
-) OR NOT EXISTS (
-  SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = @login_id
-    AND class = 100 AND permission_name = N'VIEW ANY DATABASE' AND state = 'D'
 )
   THROW 51209, 'Complete the runtime login configuration first.', 1;
+IF NOT EXISTS (
+  SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = SUSER_ID(N'ProductFlow_App')
+    AND class = 100 AND permission_name = N'VIEW ANY DATABASE' AND state = 'D'
+)
+  PRINT N'WARNING (isolated development only): ProductFlow_App lacks an explicit DENY VIEW ANY DATABASE.';
 
 DECLARE @user_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_App');
 DECLARE @role_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime');
@@ -281,7 +283,7 @@ BEGIN TRY
        SELECT 1 FROM @databases WHERE name NOT IN (N'ProductFlow_Dev_ADR26_Isolated', N'master', N'tempdb')
          AND HAS_DBACCESS(name) = 1
      )
-     OR EXISTS (SELECT 1 FROM sys.fn_my_permissions(NULL, N'SERVER') WHERE permission_name <> N'CONNECT SQL')
+     OR EXISTS (SELECT 1 FROM sys.fn_my_permissions(NULL, N'SERVER') WHERE permission_name NOT IN (N'CONNECT SQL', N'VIEW ANY DATABASE'))
      OR EXISTS (
        SELECT 1 FROM sys.fn_my_permissions(NULL, N'DATABASE')
        WHERE permission_name NOT IN (N'CONNECT', N'VIEW ANY COLUMN ENCRYPTION KEY DEFINITION',

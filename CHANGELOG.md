@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Make missing database-discovery denials a warning in the isolated DB-R05 package. Record SQL Server as authoritative and defer in-memory database improvements.
+
 - Allow local Shared Memory for owner-operated ADR-26 administration and migration execution. Keep certificate-validated TCP for applications and remote administration.
 
 - Implement the ADR-26 additive migration, 25 individually granted guarded procedures, recovery proof binding and receipt reconciliation. Prepare isolated verification and revised runtime permissions under DATABASE-CLOSURE-001.

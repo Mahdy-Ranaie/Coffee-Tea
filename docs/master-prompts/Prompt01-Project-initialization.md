@@ -1,6 +1,6 @@
 # Prompt01 — Project initialization
 
-Product Flow | Specification v0.0.12 | 2026-12-03 | ADR-26 owner connection policy
+Product Flow | Specification v0.0.13 | 2026-12-03 | Authoritative SQL Server persistence
 
 ## 1. Purpose and scope
 
@@ -64,7 +64,7 @@ These are requirements, not implemented features. Prompt02 governs UI and media,
 
 ## 9. Foundation database freeze
 
-Milestone 01 uses synthetic records and a replaceable repository contract. SQL Server and Prisma are reserved for future integration. The freeze covers database creation, connections, migrations, schema changes, Prisma db push and seeds until the owner explicitly approves both the final database design and migration execution.
+Microsoft SQL Server relational persistence is the sole authoritative database architecture. Prioritize relational repositories, Prisma integration and approved guarded procedures. Retain temporary development adapters only until their SQL Server replacements are verified. After relational cutover, surface persistence errors through the application and prohibit silent fallback to in-memory or JSON business persistence. Test fixtures and ordinary temporary computation remain in scope. Database creation, connections, migrations, schema changes, Prisma db push and seeds require explicit owner approval of the design and execution. [Scope and deferred tasks](../database/IMPROVEMENT-SESSION.md)
 
 ADR-25 permits SQL Server 2022 Developer and Enterprise in the approved development environment. The confirmed target is Enterprise on `c23018\MYSQL` with a new dedicated `ProductFlow_Dev` database. Keep `Temp01` and `Test01` outside the execution scope. Follow [EDITION-01–06](../database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md).
 

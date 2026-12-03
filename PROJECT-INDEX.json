@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "canonicalPromptVersions": {
-    "prompt01": "0.0.12",
+    "prompt01": "0.0.13",
     "prompt02": "0.0.1",
     "prompt03": "0.0.4",
     "prompt04": "0.0.1",
-    "prompt05": "0.0.14"
+    "prompt05": "0.0.15"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -13,6 +13,17 @@
     "prompt03": "docs/master-prompts/Prompt03-Homepage.md",
     "prompt04": "docs/master-prompts/Prompt04-GitHub-workflow.md",
     "prompt05": "docs/master-prompts/Prompt05-Codex-development-workflow.md"
+  },
+  "persistenceScope": {
+    "authoritativeDatabase": "Microsoft SQL Server relational persistence",
+    "activeWork": [
+      "SQL Server relational repositories",
+      "Prisma integration",
+      "Approved guarded procedures"
+    ],
+    "deferredInventory": "docs/database/IMPROVEMENT-SESSION.md",
+    "temporaryAdapters": "Retain only until each verified SQL Server replacement is ready.",
+    "allowSilentFallbackAfterCutover": false
   },
   "projectReporting": {
     "useCaseInventory": "docs/USE-CASE-INDEX.json",

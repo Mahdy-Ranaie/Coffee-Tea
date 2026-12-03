@@ -1,6 +1,6 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.14 | 2026-12-03 | ADR-26 owner connection verification
+Product Flow | Specification v0.0.15 | 2026-12-03 | Relational persistence and isolated database acceptance
 
 ## 1. Agent contract
 
@@ -47,6 +47,10 @@ Track Server Actions, action controls and owner acceptance explicitly. For each 
 Use the [OPT-001 incremental workflow](../OPT-001-INCREMENTAL-TESTING.md) and [approval index](../APPROVAL-INDEX.json). Classify scope from L1 to L5. Reference persistent approvals, state only new changes and retrieve the minimum sufficient context. Link each execution to its prior record and report changed work, actual evidence, blockers and the next focused action. Record measured input, output and cached tokens and actual cost when available. Preserve security, traceability and separate delivery approvals.
 
 DATABASE-CLOSURE-001 freezes work to approved scope. Resolve demonstrated security, integrity and functional blockers. Defer nonessential improvements until database closure. New business features, requirement expansions and unnecessary abstractions or development packages are outside scope. Review changed files and affected dependencies, reuse valid evidence and reopen only affected checks. Run required applicable milestone and delivery checks. Apply this scope discipline to future milestones unless the owner explicitly approves a change.
+
+Defer all in-memory database implementation, enhancement, optimization and dedicated maintenance to the Improvement Session. Keep the original task IDs, owning technical entries and verification history. Active persistence work targets SQL Server relational repositories, Prisma integration and approved guarded procedures. Keep temporary adapters until their replacements are verified. After relational cutover, report persistence failures through the existing error contract and prohibit silent fallback to in-memory or JSON business persistence. Retain test fixtures, test doubles and ordinary temporary computation. Preserve SQL Server security, integrity and acceptance gates. [Improvement Session inventory](../database/IMPROVEMENT-SESSION.md)
+
+Only the isolated DB-R05 development package may treat a missing explicit database-discovery denial as a warning. Keep actual cross-database isolation, least privilege, authentication, certificate-validated application TCP and integrity checks mandatory. Complete production account hardening and enforce explicit discovery denial before production deployment. [Isolated verification gates](../database/ssms/access/isolated/README.md)
 
 Use the [database closure record](../database/DATABASE-CLOSURE-001.md) for DB-R01 through DB-R08. Continue through related tasks within each authorized milestone and consolidate documentation and DOCX synchronization at DB-R03. Stop at required approval gates or when security, integrity, unavailable dependencies or irreversible operations prevent further work. Track implementation, verification and delivery separately and report actual results at milestone boundaries.
 
