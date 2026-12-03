@@ -236,6 +236,18 @@
       "approvedOn": "2026-12-03",
       "specification": "docs/database/ssms/access/isolated/README.md",
       "scope": "Approves offline correction and verification of the isolated DB-R05 execution package, preserving both applied migrations and the original development scripts."
+    },
+    {
+      "id": "SQL-SERVER-PERSISTENCE-SCOPE",
+      "approvedOn": "2026-12-03",
+      "specification": "docs/database/IMPROVEMENT-SESSION.md",
+      "scope": "Sets SQL Server relational persistence as the sole authoritative database architecture and defers dedicated in-memory database work. Keeps temporary adapters until verified replacement, prohibits silent business persistence fallback after cutover, and preserves existing execution and acceptance gates."
+    },
+    {
+      "id": "DB-R05-ISOLATED-DISCOVERY-WARNING",
+      "approvedOn": "2026-12-03",
+      "specification": "docs/database/ssms/access/isolated/README.md",
+      "scope": "Makes missing explicit database-discovery denial a warning only on the approved isolated development target. Retains actual access isolation and existing production requirements."
     }
   ]
 }

@@ -4,6 +4,8 @@ The database closure plan applies from 2026-12-02. It covers the approved develo
 
 ## Milestones
 
+Microsoft SQL Server relational persistence is the sole authoritative database architecture. DB-R06 prioritizes relational repositories, Prisma and approved guarded procedures. In-memory database implementation, enhancement, optimization and dedicated maintenance belong to the deferred Improvement Session under their existing technical references. Retain temporary adapters until their SQL Server replacements are verified. After cutover, persistence failures surface through the application without silent fallback to memory or JSON business state. Test fixtures and ordinary temporary computation remain in scope. This scope decision leaves DB-R05 execution and existing security, integrity and acceptance gates in place. [Deferred task inventory](IMPROVEMENT-SESSION.md)
+
 Track each milestone separately from implementation, verification and delivery. Use `PENDING`, `IN_PROGRESS`, `BLOCKED`, `VERIFIED` and `COMPLETED`. Update this record at each boundary with actual evidence and the next gate.
 
 | Milestone                                            | Status      | Implementation | Verification | Delivery  | Completion evidence and approval gate                                                                                                                                                                                                                                                                                       |
@@ -34,6 +36,8 @@ PR #17 was merged and the feature branch was fast-forwarded to `3a0c71f208e47c69
 ## Independent preparation for DB-R05 and DB-R06
 
 ### DB-R05 restricted identities
+
+The owner approved an isolated development-only warning for a missing explicit database-discovery denial. Production enforcement and account hardening are deferred to the Improvement Session and required before production deployment. The isolated scripts now emit the approved warning. Complete DB-R05 using an eligible owner session and live permission, isolation and application TCP checks. DB-R06 SQL Server persistence integration follows DB-R05 acceptance. [Isolated verification gates](ssms/access/isolated/README.md#execution-order-after-approval) · [Deferred inventory](IMPROVEMENT-SESSION.md#production-database-account-hardening)
 
 DB-R05's original runtime scripts selected the development database and expected one history row. The generated isolated sequence uses the verified two-row history and the existing permission policies. It checks the runtime mapping before applying guarded withdrawals and the 25 individual grants, then verifies effective permissions and actual application TCP connections. Treat inaccessible or restricted databases as unverified. No live provisioning or verification has run with this revision. [Isolated access package](ssms/access/isolated/README.md)
 

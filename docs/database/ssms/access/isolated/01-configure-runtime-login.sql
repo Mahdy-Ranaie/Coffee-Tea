@@ -83,7 +83,15 @@ IF NOT EXISTS (
   THROW 51204, 'Expected a disabled guarded writer without active sessions, ownership or elevated permissions.', 1;
 ALTER LOGIN [ProductFlow_GuardedWriter] WITH DEFAULT_DATABASE = [ProductFlow_Dev_ADR26_Isolated],
   CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
-DENY VIEW ANY DATABASE TO [ProductFlow_GuardedWriter];
 ALTER LOGIN [ProductFlow_App] WITH DEFAULT_DATABASE = [ProductFlow_Dev_ADR26_Isolated],
   CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
-DENY VIEW ANY DATABASE TO [ProductFlow_App];
+IF NOT EXISTS (
+  SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = SUSER_ID(N'ProductFlow_App')
+    AND class = 100 AND permission_name = N'VIEW ANY DATABASE' AND state = 'D'
+)
+  PRINT N'WARNING (isolated development only): ProductFlow_App lacks an explicit DENY VIEW ANY DATABASE.';
+IF NOT EXISTS (
+  SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = SUSER_ID(N'ProductFlow_GuardedWriter')
+    AND class = 100 AND permission_name = N'VIEW ANY DATABASE' AND state = 'D'
+)
+  PRINT N'WARNING (isolated development only): ProductFlow_GuardedWriter lacks an explicit DENY VIEW ANY DATABASE.';

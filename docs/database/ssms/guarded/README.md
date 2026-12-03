@@ -18,7 +18,7 @@ If interrupted, use [04-check-recovery-state.sql](04-check-recovery-state.sql) o
 
 ## Permission cutover
 
-For DB-R05 on the isolated database, use the generated isolated sequence. It checks the reconciled two-row history and checks explicit database-discovery denial for both logins in the final permission verifier. [Isolated access package](../access/isolated/README.md)
+For DB-R05 on the isolated database, use the generated isolated sequence. It checks the reconciled two-row history and reports missing database-discovery denials as isolated development warnings. [Isolated access package](../access/isolated/README.md)
 
 After separate authorization, the DBA creates the guarded SQL login through the secure client with password policy enabled and automatic expiration disabled. Supply secrets through the approved provider and use an encrypted connection with certificate validation for each application identity. The DBA and application operator retain the 90-day rotation policy.
 

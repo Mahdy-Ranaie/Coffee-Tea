@@ -76,11 +76,13 @@ IF NOT EXISTS (
   SELECT 1 FROM sys.sql_logins
   WHERE principal_id = @login_id AND default_database_name = DB_NAME()
     AND is_policy_checked = 1 AND is_expiration_checked = 0
-) OR NOT EXISTS (
-  SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = @login_id
-    AND class = 100 AND permission_name = N'VIEW ANY DATABASE' AND state = 'D'
 )
   THROW 51209, 'Complete the runtime login configuration first.', 1;
+IF NOT EXISTS (
+  SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = SUSER_ID(N'ProductFlow_App')
+    AND class = 100 AND permission_name = N'VIEW ANY DATABASE' AND state = 'D'
+)
+  PRINT N'WARNING (isolated development only): ProductFlow_App lacks an explicit DENY VIEW ANY DATABASE.';
 
 IF DATABASE_PRINCIPAL_ID(N'ProductFlow_App') IS NOT NULL
    OR DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime') IS NOT NULL

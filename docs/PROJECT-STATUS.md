@@ -5,10 +5,10 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `3a0c71f208e47c69a7376f95fb80f6ccf4c8ee87`. This report includes the current working-tree inventory and documentation.
+- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `36a00449aa27d7c3ea941f4c5bf0c6c3785ad4db`. This report includes the current working-tree inventory and documentation.
 - Report generation date 2026-12-03.
 - Technical index schema 2. Business inventory schema 1.
-- Canonical prompt versions `prompt01` v0.0.12, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.14.
+- Canonical prompt versions `prompt01` v0.0.13, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.15.
 
 ## Business implementation
 
@@ -150,6 +150,7 @@ Previous report ADR-26 additive migration pre-commit review.
 - Synchronized to develop at 3a0c71f after PR #17 merged.
 - Recorded the verified isolated restore and blocked DB-R04 migration attempt, and prepared the DB-R05 and DB-R06 offline handoffs.
 - Updated the ADR-26 and DB-ACCESS-001 owner connection checks, additive checksum manifest, Prompt01 and Prompt05, and the matching Word copies.
+- DB-R04 isolated history reconciliation completed. Consolidated the SQL Server-only scope and isolated DB-R05 discovery warning.
 
 ## Recommended implementation sequence
 
@@ -177,6 +178,7 @@ This order is a proposal. The master prompts govern approved requirements. Depen
 - Confirm pricing, tax and rounding for real use, returns and charge treatment, loyalty rules, reliability thresholds, SMS, storage and job providers, and deployment choices under Prompt01 section 8.
 - Catalog placeholders cover missing images. Existing local media files were outside the reviewed tracked baseline. Confirm owner provenance and register assets under the media policy before use.
 - The Word copies match the canonical Markdown generator. Page-level visual verification of the revised Prompt01 and Prompt05 copies is unavailable because the bundled renderer lacks pdf2image. The owner accepted this limitation for the current delivery. The owner accepted the rendering limitation for the earlier local commit on 2026-12-02.
+- DB-R05 live acceptance remains pending. Word page-level rendering for the consolidated update is unavailable with the local renderer. The owner accepted this limitation for the consolidated DB-R05 commit.
 
 - `UC-017` Reliability thresholds require an owner decision under Prompt01 section 8.
 - `UC-024` Return treatment and the linked loyalty rules require owner approval.

@@ -136,6 +136,18 @@ IF EXISTS (SELECT 1 FROM sys.server_principals WHERE owning_principal_id = @writ
      WHERE server_id <> 0 AND local_principal_id IN (0, @writer_login_id))
   THROW 51204, 'The guarded writer has ownership or linked access.', 1;`;
 
+/** Renders a nonfatal discovery warning for one of the isolated application logins. */
+function discoveryWarning(login) {
+  return `IF NOT EXISTS (
+  SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = SUSER_ID(N'${login}')
+    AND class = 100 AND permission_name = N'VIEW ANY DATABASE' AND state = 'D'
+)
+  PRINT N'WARNING (isolated development only): ${login} lacks an explicit DENY VIEW ANY DATABASE.';`;
+}
+
+const runtimeDiscoveryWarning = discoveryWarning("ProductFlow_App");
+const writerDiscoveryWarning = discoveryWarning("ProductFlow_GuardedWriter");
+
 const isolatedLoginPreflight = `USE [${isolated}];
 ${isolatedHistory}
 USE [master];
@@ -154,8 +166,7 @@ IF NOT EXISTS (
 )
   THROW 51204, 'Expected a disabled guarded writer without active sessions, ownership or elevated permissions.', 1;
 ALTER LOGIN [ProductFlow_GuardedWriter] WITH DEFAULT_DATABASE = [${isolated}],
-  CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
-DENY VIEW ANY DATABASE TO [ProductFlow_GuardedWriter];`;
+  CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;`;
 /** Renders the access boundary, excluding the local server mapping for the isolated package. */
 function securityBoundary(database) {
   return `IF EXISTS (
@@ -171,15 +182,22 @@ function securityBoundary(database) {
 )
   THROW 51207, 'Review cross-database trust or remote access before enabling this login.', 1;`;
 }
-const configuredLogin = `IF NOT EXISTS (
+/** Requires reviewed login settings. Only the isolated variant may warn on missing discovery denial. */
+function configuredLogin(database) {
+  return `IF NOT EXISTS (
   SELECT 1 FROM sys.sql_logins
   WHERE principal_id = @login_id AND default_database_name = DB_NAME()
     AND is_policy_checked = 1 AND is_expiration_checked = 0
-) OR NOT EXISTS (
+)${
+    database === isolated
+      ? ""
+      : ` OR NOT EXISTS (
   SELECT 1 FROM sys.server_permissions WHERE grantee_principal_id = @login_id
     AND class = 100 AND permission_name = N'VIEW ANY DATABASE' AND state = 'D'
-)
-  THROW 51209, 'Complete the runtime login configuration first.', 1;`;
+)`
+  }
+  THROW 51209, 'Complete the runtime login configuration first.', 1;${database === isolated ? "\n" + runtimeDiscoveryWarning : ""}`;
+}
 const catalogRows = permissions.map(({ table, column, permission, state }) => {
   const object = "OBJECT_ID(N'dbo." + table + "', N'U')";
   const minorId = column ? "COLUMNPROPERTY(" + object + ", N'" + column + "', 'ColumnId')" : "0";
@@ -197,7 +215,7 @@ function runtimeScripts(database, history) {
   THROW 51208, 'The approved target database must already exist.', 1;
 ${database === isolated ? isolatedLoginPreflight + "\n" : ""}ALTER LOGIN [ProductFlow_App] WITH DEFAULT_DATABASE = [${database}],
   CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
-DENY VIEW ANY DATABASE TO [ProductFlow_App];`,
+${database === isolated ? runtimeDiscoveryWarning + "\n" + writerDiscoveryWarning : "DENY VIEW ANY DATABASE TO [ProductFlow_App];"}`,
     ],
     "02-assign-runtime-role.sql": [
       ownerGuard(database),
@@ -205,7 +223,7 @@ DENY VIEW ANY DATABASE TO [ProductFlow_App];`,
       disabledLogin,
       history,
       securityBoundary(database),
-      configuredLogin,
+      configuredLogin(database),
       `IF DATABASE_PRINCIPAL_ID(N'ProductFlow_App') IS NOT NULL
    OR DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime') IS NOT NULL
    OR DATABASE_PRINCIPAL_ID(N'ProductFlow_PermissionMaintenance') IS NOT NULL
@@ -241,7 +259,7 @@ END CATCH;`,
       loginLookup,
       history,
       securityBoundary(database),
-      configuredLogin,
+      configuredLogin(database),
       `DECLARE @user_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_App');
 DECLARE @role_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime');
 IF NOT EXISTS (
@@ -357,7 +375,7 @@ BEGIN TRY
        SELECT 1 FROM @databases WHERE name NOT IN (N'${database}', N'master', N'tempdb')
          AND HAS_DBACCESS(name) = 1
      )
-     OR EXISTS (SELECT 1 FROM sys.fn_my_permissions(NULL, N'SERVER') WHERE permission_name <> N'CONNECT SQL')
+     OR EXISTS (SELECT 1 FROM sys.fn_my_permissions(NULL, N'SERVER') WHERE permission_name${database === isolated ? " NOT IN (N'CONNECT SQL', N'VIEW ANY DATABASE')" : " <> N'CONNECT SQL'"})
      OR EXISTS (
        SELECT 1 FROM sys.fn_my_permissions(NULL, N'DATABASE')
        WHERE permission_name NOT IN (N'CONNECT', N'VIEW ANY COLUMN ENCRYPTION KEY DEFINITION',
@@ -424,6 +442,7 @@ function isolatedGuarded(name) {
     "DB_NAME() COLLATE Latin1_General_100_BIN2 NOT IN (N'ProductFlow_Dev_ADR26_Isolated',N'ProductFlow_Dev')";
   const principalAnchor = "DECLARE @guarded int=";
   const loginCondition = "AND NOT (permission_name=N'CONNECT SQL' AND state=N'G'))";
+  const effectiveServerCheck = "WHERE permission_name<>N'CONNECT SQL';";
   if (
     [targetGuard, principalAnchor, loginCondition].some(
       (anchor) => source.split(anchor).length !== 2,
@@ -435,11 +454,8 @@ function isolatedGuarded(name) {
       AND default_database_name COLLATE Latin1_General_100_BIN2 = N'${isolated}'
       AND is_policy_checked = 1 AND is_expiration_checked = 0) <> 2
     THROW 51209, 'Both logins require the isolated default database and reviewed password policy.', 1;
-IF (SELECT COUNT(*) FROM sys.server_permissions
-    WHERE grantee_principal_id IN (SUSER_ID(N'ProductFlow_App'), SUSER_ID(N'ProductFlow_GuardedWriter'))
-      AND class=100 AND permission_name=N'VIEW ANY DATABASE' AND state=N'D'
-) <> 2
-    THROW 51209, 'Expected database discovery denial for both application logins.', 1;
+${runtimeDiscoveryWarning}
+${writerDiscoveryWarning}
 `;
   return source
     .replace(targetGuard, `DB_NAME() COLLATE Latin1_General_100_BIN2 <> N'${isolated}'`)
@@ -451,6 +467,10 @@ IF (SELECT COUNT(*) FROM sys.server_permissions
       loginCondition,
       "AND NOT (class=100 AND ((permission_name=N'CONNECT SQL' AND state=N'G')\n" +
         "        OR (permission_name=N'VIEW ANY DATABASE' AND state=N'D'))))",
+    )
+    .replace(
+      effectiveServerCheck,
+      "WHERE permission_name NOT IN (N'CONNECT SQL', N'VIEW ANY DATABASE');",
     );
 }
 
