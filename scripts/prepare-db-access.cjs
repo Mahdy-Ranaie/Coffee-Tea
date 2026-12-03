@@ -132,7 +132,8 @@ IF (SELECT COUNT_BIG(*) FROM dbo._prisma_migrations) <> 2
 const isolatedWriterBoundary = `DECLARE @writer_login_id int = SUSER_ID(N'ProductFlow_GuardedWriter');
 IF EXISTS (SELECT 1 FROM sys.server_principals WHERE owning_principal_id = @writer_login_id)
    OR EXISTS (SELECT 1 FROM sys.databases WHERE owner_sid = SUSER_SID(N'ProductFlow_GuardedWriter'))
-   OR EXISTS (SELECT 1 FROM sys.linked_logins WHERE local_principal_id IN (0, @writer_login_id))
+   OR EXISTS (SELECT 1 FROM sys.linked_logins
+     WHERE server_id <> 0 AND local_principal_id IN (0, @writer_login_id))
   THROW 51204, 'The guarded writer has ownership or linked access.', 1;`;
 
 const isolatedLoginPreflight = `USE [${isolated}];
@@ -155,7 +156,9 @@ IF NOT EXISTS (
 ALTER LOGIN [ProductFlow_GuardedWriter] WITH DEFAULT_DATABASE = [${isolated}],
   CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
 DENY VIEW ANY DATABASE TO [ProductFlow_GuardedWriter];`;
-const securityBoundary = `IF EXISTS (
+/** Renders the access boundary, excluding the local server mapping for the isolated package. */
+function securityBoundary(database) {
+  return `IF EXISTS (
   SELECT 1 FROM sys.databases WHERE database_id = DB_ID()
     AND (is_trustworthy_on = 1 OR is_db_chaining_on = 1)
 ) OR EXISTS (
@@ -164,9 +167,10 @@ const securityBoundary = `IF EXISTS (
     AND value_in_use <> 0
 ) OR EXISTS (
   SELECT 1 FROM sys.linked_logins AS l
-  WHERE l.local_principal_id IN (0, @login_id)
+  WHERE ${database === isolated ? "l.server_id <> 0 AND " : ""}l.local_principal_id IN (0, @login_id)
 )
   THROW 51207, 'Review cross-database trust or remote access before enabling this login.', 1;`;
+}
 const configuredLogin = `IF NOT EXISTS (
   SELECT 1 FROM sys.sql_logins
   WHERE principal_id = @login_id AND default_database_name = DB_NAME()
@@ -200,7 +204,7 @@ DENY VIEW ANY DATABASE TO [ProductFlow_App];`,
       loginLookup,
       disabledLogin,
       history,
-      securityBoundary,
+      securityBoundary(database),
       configuredLogin,
       `IF DATABASE_PRINCIPAL_ID(N'ProductFlow_App') IS NOT NULL
    OR DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime') IS NOT NULL
@@ -236,7 +240,7 @@ END CATCH;`,
       ownerGuard(database),
       loginLookup,
       history,
-      securityBoundary,
+      securityBoundary(database),
       configuredLogin,
       `DECLARE @user_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_App');
 DECLARE @role_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime');

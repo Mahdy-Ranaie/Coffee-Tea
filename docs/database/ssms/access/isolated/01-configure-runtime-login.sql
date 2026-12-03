@@ -65,7 +65,8 @@ USE [master];
 DECLARE @writer_login_id int = SUSER_ID(N'ProductFlow_GuardedWriter');
 IF EXISTS (SELECT 1 FROM sys.server_principals WHERE owning_principal_id = @writer_login_id)
    OR EXISTS (SELECT 1 FROM sys.databases WHERE owner_sid = SUSER_SID(N'ProductFlow_GuardedWriter'))
-   OR EXISTS (SELECT 1 FROM sys.linked_logins WHERE local_principal_id IN (0, @writer_login_id))
+   OR EXISTS (SELECT 1 FROM sys.linked_logins
+     WHERE server_id <> 0 AND local_principal_id IN (0, @writer_login_id))
   THROW 51204, 'The guarded writer has ownership or linked access.', 1;
 IF NOT EXISTS (
   SELECT 1 FROM sys.sql_logins WHERE principal_id = @writer_login_id
