@@ -11,6 +11,33 @@ const sql = (name) => read("docs/database/ssms/access/" + name + ".sql");
 const role = sql("02-assign-runtime-role");
 const verify = sql("03-verify-runtime-access");
 
+test("isolated linked-server guards exclude only the local server and retain wildcard mappings", () => {
+  for (const [name, principal] of [
+    ["01-configure-runtime-login", "writer_login_id"],
+    ["02-assign-runtime-role", "login_id"],
+    ["03-verify-runtime-access", "login_id"],
+    ["05-assign-cutover-permissions", "writer_login_id"],
+    ["06-verify-cutover-permissions", "writer_login_id"],
+    ["07-verify-application-connection", null],
+  ]) {
+    const script = read("docs/database/ssms/access/isolated/" + name + ".sql");
+    const predicates = [
+      ...script.matchAll(/FROM sys\.linked_logins(?: AS l)?\s+WHERE ([^\r\n]+)/g),
+    ];
+    assert.equal((script.match(/sys\.linked_logins/g) ?? []).length, principal ? 1 : 0, name);
+    if (principal) {
+      assert.equal(
+        predicates[0]?.[1].replace(/\bl\./g, "").trim(),
+        "server_id <> 0 AND local_principal_id IN (0, @" +
+          principal +
+          ")" +
+          (principal === "writer_login_id" ? ")" : ""),
+        name,
+      );
+    }
+  }
+});
+
 test("isolated provisioning keeps both history checks and supports guarded cutover", () => {
   const target = "ProductFlow_Dev_ADR26_Isolated";
   const batch = (name) => read("docs/database/ssms/access/isolated/" + name + ".sql");
