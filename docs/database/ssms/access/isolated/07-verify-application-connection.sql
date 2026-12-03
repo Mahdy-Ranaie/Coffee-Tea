@@ -8,6 +8,7 @@ IF COALESCE(CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), N'') COLLATE L
 IF DB_NAME() COLLATE Latin1_General_100_BIN2 <> N'ProductFlow_Dev_ADR26_Isolated'
    OR ORIGINAL_LOGIN() NOT IN (N'ProductFlow_App', N'ProductFlow_GuardedWriter')
    OR SUSER_SNAME() <> ORIGINAL_LOGIN() OR USER_NAME() <> ORIGINAL_LOGIN() OR @@TRANCOUNT <> 0
+   OR ISNULL(HAS_PERMS_BY_NAME(NULL, N'SERVER', N'CONNECT SQL'), 0) <> 1
    OR NOT EXISTS (SELECT 1 FROM sys.dm_exec_connections WHERE session_id=@@SPID
        AND net_transport=N'TCP' AND encrypt_option=N'TRUE')
   THROW 51218, 'Connect directly with an approved application login over certificate-validated TCP.', 1;

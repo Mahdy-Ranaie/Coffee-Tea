@@ -195,11 +195,51 @@ DECLARE @schemas table(name sysname);
 INSERT @schemas SELECT name FROM sys.schemas WHERE name NOT IN (N'sys',N'INFORMATION_SCHEMA');
 DECLARE @dbs table(name sysname,state_desc nvarchar(60),user_access_desc nvarchar(60));
 INSERT @dbs SELECT name,state_desc,user_access_desc FROM sys.databases
-WHERE database_id<>DB_ID() AND name NOT IN (N'master',N'tempdb');
+WHERE database_id<>DB_ID() AND name NOT IN (N'master',N'tempdb',N'msdb');
+IF NOT EXISTS (
+  SELECT 1 FROM sys.databases WHERE database_id = 4 AND name = N'msdb'
+    AND state = 0 AND user_access = 0
+)
+  THROW 51217, 'msdb is unavailable or restricted. Isolation remains unverified.', 4;
+DECLARE @msdbProbe nvarchar(max) = N'
+IF USER_NAME() <> N''guest'' OR EXISTS (
+  SELECT 1 FROM sys.user_token WHERE type IN (N''DATABASE ROLE'', N''SQL USER'')
+    AND name NOT IN (N''public'', N''guest'')
+) OR EXISTS (
+  SELECT 1 FROM sys.fn_my_permissions(NULL, N''DATABASE'')
+  WHERE permission_name NOT IN (N''CONNECT'', N''VIEW ANY COLUMN ENCRYPTION KEY DEFINITION'',
+                                N''VIEW ANY COLUMN MASTER KEY DEFINITION'')
+ ) OR EXISTS (
+  SELECT 1 FROM sys.schemas s
+  CROSS APPLY sys.fn_my_permissions(QUOTENAME(s.name), N''SCHEMA'') p
+  WHERE s.name NOT IN (N''sys'', N''INFORMATION_SCHEMA'')
+)
+  THROW 51215, ''Unexpected msdb identity or database or schema permissions.'', 2;
+IF EXISTS (
+  SELECT 1 FROM sys.objects o
+  CROSS APPLY sys.fn_my_permissions(QUOTENAME(SCHEMA_NAME(o.schema_id)) + N''.'' + QUOTENAME(o.name), N''OBJECT'') p
+  WHERE o.is_ms_shipped = 0
+     OR (SCHEMA_NAME(o.schema_id) = N''dbo'' AND o.name IN (
+       N''sysjobs'', N''sysjobsteps'', N''sysjobhistory'', N''sysproxies'',
+       N''backupset'', N''backupmediafamily'', N''restorehistory'',
+       N''sysmail_allitems'', N''sysssispackages''
+     ))
+)
+  THROW 51215, ''Unexpected access to custom objects or sensitive msdb data.'', 3;
+IF EXISTS (
+  SELECT 1 FROM (VALUES (N''dbo.sp_add_job''), (N''dbo.sp_update_job''), (N''dbo.sp_delete_job''),
+    (N''dbo.sp_add_jobstep''), (N''dbo.sp_update_jobstep''), (N''dbo.sp_start_job''),
+    (N''dbo.sp_stop_job''), (N''dbo.sp_add_proxy''), (N''dbo.sp_send_dbmail''),
+    (N''dbo.sp_delete_backuphistory''), (N''dbo.sp_ssis_addpackage''),
+    (N''dbo.sp_ssis_deletepackage'')) AS sensitive(name)
+  WHERE HAS_PERMS_BY_NAME(sensitive.name, N''OBJECT'', N''EXECUTE'') = 1
+)
+  THROW 51215, ''Unexpected execution permission on a sensitive msdb operation.'', 4;';
 DECLARE @issues table(login_name sysname, kind nvarchar(80), securable nvarchar(520), permission_name nvarchar(128));
 DECLARE @login sysname=N'ProductFlow_App',@role_id int=@runtime;
 WHILE @login IS NOT NULL
 BEGIN
+    DECLARE @loginDisabled bit = (SELECT is_disabled FROM sys.sql_logins WHERE principal_id = SUSER_ID(@login));
     IF @login=N'ProductFlow_App' EXECUTE AS LOGIN = 'ProductFlow_App';
     ELSE EXECUTE AS LOGIN = 'ProductFlow_GuardedWriter';
     BEGIN TRY
@@ -229,6 +269,12 @@ BEGIN
             CASE WHEN state_desc<>N'ONLINE' OR user_access_desc<>N'MULTI_USER' OR HAS_DBACCESS(name) IS NULL
                 THEN N'UNVERIFIED DATABASE' ELSE N'UNRELATED DATABASE ACCESS' END,name,N'CONNECT'
         FROM @dbs WHERE state_desc<>N'ONLINE' OR user_access_desc<>N'MULTI_USER' OR ISNULL(HAS_DBACCESS(name),1)<>0;
+        IF ISNULL(@loginDisabled, 0) = 0 AND ISNULL(HAS_PERMS_BY_NAME(NULL, N'SERVER', N'CONNECT SQL'), 0) <> 1
+            INSERT @issues VALUES (@login,N'SERVER',N'',N'MISSING CONNECT SQL');
+        IF HAS_DBACCESS(N'msdb') IS NULL
+          THROW 51217, 'msdb access could not be verified.', 5;
+        IF HAS_DBACCESS(N'msdb') = 1
+          EXEC msdb.sys.sp_executesql @msdbProbe;
         REVERT;
     END TRY
     BEGIN CATCH

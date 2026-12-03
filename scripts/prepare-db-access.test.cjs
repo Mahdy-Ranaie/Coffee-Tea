@@ -68,6 +68,42 @@ test("isolated verification uses exact collation on both sides of inventory comp
   }
 });
 
+test("isolated verifiers separate disabled-login checks from enabled connectivity and bound msdb access", () => {
+  const runtime = sql("isolated/03-verify-runtime-access");
+  const cutover = sql("isolated/06-verify-cutover-permissions");
+  const connection = sql("isolated/07-verify-application-connection");
+  const connect = /ISNULL\(HAS_PERMS_BY_NAME\(NULL, N'SERVER', N'CONNECT SQL'\), 0\) <> 1/;
+  for (const [script, flag] of [
+    [runtime, "runtimeDisabled"],
+    [cutover, "loginDisabled"],
+  ]) {
+    assert.match(script, new RegExp(`ISNULL\\(@${flag}, 0\\) = 0 AND ${connect.source}`));
+    assert.ok(
+      script.indexOf(`DECLARE @${flag} bit = (SELECT is_disabled`) <
+        script.indexOf("EXECUTE AS LOGIN"),
+    );
+    assert.match(script, /database_id = 4 AND name = N'msdb'\s+AND state = 0 AND user_access = 0/);
+    assert.match(script, /IF HAS_DBACCESS\(N'msdb'\) IS NULL\s+THROW 51217/);
+    assert.match(
+      script,
+      /IF HAS_DBACCESS\(N'msdb'\) = 1\s+EXEC msdb\.sys\.sp_executesql @msdbProbe/,
+    );
+    assert.match(script, /USER_NAME\(\) <> N''guest''/);
+    assert.match(script, /WHERE o\.is_ms_shipped = 0/);
+    assert.match(script, /N''backupset''/);
+    assert.match(script, /N''dbo\.sp_start_job''/);
+    assert.match(script, /HAS_PERMS_BY_NAME\(sensitive\.name, N''OBJECT'', N''EXECUTE''\) = 1/);
+  }
+  assert.match(
+    runtime,
+    /name NOT IN \(N'ProductFlow_Dev_ADR26_Isolated', N'master', N'tempdb', N'msdb'\)\s+AND HAS_DBACCESS\(name\) = 1/,
+  );
+  assert.match(cutover, /name NOT IN \(N'master',N'tempdb',N'msdb'\)/);
+  assert.match(cutover, /ISNULL\(HAS_DBACCESS\(name\),1\)<>0/);
+  assert.match(connection, connect);
+  assert.doesNotMatch(verify, /@msdbProbe|@runtimeDisabled/);
+});
+
 test("isolated provisioning keeps both history checks and supports guarded cutover", () => {
   const target = "ProductFlow_Dev_ADR26_Isolated";
   const batch = (name) => read("docs/database/ssms/access/isolated/" + name + ".sql");

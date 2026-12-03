@@ -18,6 +18,50 @@ const { sha256 } = manifest.files.find(({ path }) =>
 );
 const role = "[ProductFlow_Runtime]";
 const exactCollation = " COLLATE Latin1_General_100_BIN2";
+const connectSql = "ISNULL(HAS_PERMS_BY_NAME(NULL, N'SERVER', N'CONNECT SQL'), 0) <> 1";
+const msdbProbe = `IF NOT EXISTS (
+  SELECT 1 FROM sys.databases WHERE database_id = 4 AND name = N'msdb'
+    AND state = 0 AND user_access = 0
+)
+  THROW 51217, 'msdb is unavailable or restricted. Isolation remains unverified.', 4;
+DECLARE @msdbProbe nvarchar(max) = N'
+IF USER_NAME() <> N''guest'' OR EXISTS (
+  SELECT 1 FROM sys.user_token WHERE type IN (N''DATABASE ROLE'', N''SQL USER'')
+    AND name NOT IN (N''public'', N''guest'')
+) OR EXISTS (
+  SELECT 1 FROM sys.fn_my_permissions(NULL, N''DATABASE'')
+  WHERE permission_name NOT IN (N''CONNECT'', N''VIEW ANY COLUMN ENCRYPTION KEY DEFINITION'',
+                                N''VIEW ANY COLUMN MASTER KEY DEFINITION'')
+ ) OR EXISTS (
+  SELECT 1 FROM sys.schemas s
+  CROSS APPLY sys.fn_my_permissions(QUOTENAME(s.name), N''SCHEMA'') p
+  WHERE s.name NOT IN (N''sys'', N''INFORMATION_SCHEMA'')
+)
+  THROW 51215, ''Unexpected msdb identity or database or schema permissions.'', 2;
+IF EXISTS (
+  SELECT 1 FROM sys.objects o
+  CROSS APPLY sys.fn_my_permissions(QUOTENAME(SCHEMA_NAME(o.schema_id)) + N''.'' + QUOTENAME(o.name), N''OBJECT'') p
+  WHERE o.is_ms_shipped = 0
+     OR (SCHEMA_NAME(o.schema_id) = N''dbo'' AND o.name IN (
+       N''sysjobs'', N''sysjobsteps'', N''sysjobhistory'', N''sysproxies'',
+       N''backupset'', N''backupmediafamily'', N''restorehistory'',
+       N''sysmail_allitems'', N''sysssispackages''
+     ))
+)
+  THROW 51215, ''Unexpected access to custom objects or sensitive msdb data.'', 3;
+IF EXISTS (
+  SELECT 1 FROM (VALUES (N''dbo.sp_add_job''), (N''dbo.sp_update_job''), (N''dbo.sp_delete_job''),
+    (N''dbo.sp_add_jobstep''), (N''dbo.sp_update_jobstep''), (N''dbo.sp_start_job''),
+    (N''dbo.sp_stop_job''), (N''dbo.sp_add_proxy''), (N''dbo.sp_send_dbmail''),
+    (N''dbo.sp_delete_backuphistory''), (N''dbo.sp_ssis_addpackage''),
+    (N''dbo.sp_ssis_deletepackage'')) AS sensitive(name)
+  WHERE HAS_PERMS_BY_NAME(sensitive.name, N''OBJECT'', N''EXECUTE'') = 1
+)
+  THROW 51215, ''Unexpected execution permission on a sensitive msdb operation.'', 4;';`;
+const checkMsdb = `IF HAS_DBACCESS(N'msdb') IS NULL
+  THROW 51217, 'msdb access could not be verified.', 5;
+IF HAS_DBACCESS(N'msdb') = 1
+  EXEC msdb.sys.sp_executesql @msdbProbe;`;
 
 /**
  * Renders the shared owner-session checks before access configuration or verification.
@@ -362,18 +406,18 @@ IF EXISTS (
   WHERE o.is_ms_shipped = 0
 )
   THROW 51215, ''Unexpected access to custom objects in a system database.'', 1;';
-DECLARE @cookie varbinary(8000);
+${database === isolated ? msdbProbe + "\nDECLARE @runtimeDisabled bit = (SELECT is_disabled FROM sys.sql_logins WHERE principal_id = @login_id);\n" : ""}DECLARE @cookie varbinary(8000);
 BEGIN TRY
   EXECUTE AS LOGIN = 'ProductFlow_App' WITH COOKIE INTO @cookie;
   IF EXISTS (
-    SELECT 1 FROM @databases WHERE name NOT IN (N'${database}', N'master', N'tempdb')
+    SELECT 1 FROM @databases WHERE name NOT IN (N'${database}', N'master', N'tempdb'${database === isolated ? ", N'msdb'" : ""})
       AND HAS_DBACCESS(name) IS NULL
   )
     THROW 51217, 'A database access result is unavailable. Isolation remains unverified.', 2;
   IF USER_NAME() <> N'ProductFlow_App' OR ISNULL(HAS_DBACCESS(N'${database}'), 0) <> 1
-     OR ISNULL(HAS_PERMS_BY_NAME(NULL, N'SERVER', N'CONNECT SQL'), 0) <> 1
+     OR ${database === isolated ? `(ISNULL(@runtimeDisabled, 0) = 0 AND ${connectSql})` : connectSql}
      OR EXISTS (
-       SELECT 1 FROM @databases WHERE name NOT IN (N'${database}', N'master', N'tempdb')
+       SELECT 1 FROM @databases WHERE name NOT IN (N'${database}', N'master', N'tempdb'${database === isolated ? ", N'msdb'" : ""})
          AND HAS_DBACCESS(name) = 1
      )
      OR EXISTS (SELECT 1 FROM sys.fn_my_permissions(NULL, N'SERVER') WHERE permission_name${database === isolated ? " NOT IN (N'CONNECT SQL', N'VIEW ANY DATABASE')" : " <> N'CONNECT SQL'"})
@@ -412,7 +456,7 @@ BEGIN TRY
     THROW 51214, 'Effective runtime object or column permissions differ from the allowlist.', 1;
   EXEC master.sys.sp_executesql @systemDatabaseProbe;
   EXEC tempdb.sys.sp_executesql @systemDatabaseProbe;
-  REVERT WITH COOKIE = @cookie;
+${database === isolated ? "  " + checkMsdb.replaceAll("\n", "\n  ") + "\n" : ""}  REVERT WITH COOKIE = @cookie;
 END TRY
 BEGIN CATCH
   IF @cookie IS NOT NULL AND SUSER_SNAME() = N'ProductFlow_App' REVERT WITH COOKIE = @cookie;
@@ -494,6 +538,24 @@ ${writerDiscoveryWarning}
     .replace(
       literalPermission,
       `a.permission_name${exactCollation}=p.permission${exactCollation} AND`,
+    )
+    .replace(
+      "WHERE database_id<>DB_ID() AND name NOT IN (N'master',N'tempdb');",
+      `WHERE database_id<>DB_ID() AND name NOT IN (N'master',N'tempdb',N'msdb');
+${msdbProbe}`,
+    )
+    .replace(
+      "    IF @login=N'ProductFlow_App' EXECUTE AS LOGIN",
+      `    DECLARE @loginDisabled bit = (SELECT is_disabled FROM sys.sql_logins WHERE principal_id = SUSER_ID(@login));
+    IF @login=N'ProductFlow_App' EXECUTE AS LOGIN`,
+    )
+    .replace(
+      "        REVERT;\n    END TRY",
+      `        IF ISNULL(@loginDisabled, 0) = 0 AND ${connectSql}
+            INSERT @issues VALUES (@login,N'SERVER',N'',N'MISSING CONNECT SQL');
+        ${checkMsdb.replaceAll("\n", "\n        ")}
+        REVERT;
+    END TRY`,
     );
 }
 
@@ -507,6 +569,7 @@ ${developmentTargetGuard(51200)}
 IF DB_NAME() COLLATE Latin1_General_100_BIN2 <> N'${isolated}'
    OR ORIGINAL_LOGIN() NOT IN (N'ProductFlow_App', N'ProductFlow_GuardedWriter')
    OR SUSER_SNAME() <> ORIGINAL_LOGIN() OR USER_NAME() <> ORIGINAL_LOGIN() OR @@TRANCOUNT <> 0
+   OR ${connectSql}
    OR NOT EXISTS (SELECT 1 FROM sys.dm_exec_connections WHERE session_id=@@SPID
        AND net_transport=N'TCP' AND encrypt_option=N'TRUE')
   THROW 51218, 'Connect directly with an approved application login over certificate-validated TCP.', 1;
