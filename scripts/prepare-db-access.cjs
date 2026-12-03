@@ -17,6 +17,7 @@ const { sha256 } = manifest.files.find(({ path }) =>
   path.endsWith(migrationName + "/migration.sql"),
 );
 const role = "[ProductFlow_Runtime]";
+const exactCollation = " COLLATE Latin1_General_100_BIN2";
 
 /**
  * Renders the shared owner-session checks before access configuration or verification.
@@ -418,11 +419,11 @@ BEGIN CATCH
   THROW;
 END CATCH;
 IF EXISTS (
-  SELECT database_id, name, state, user_access FROM @databases
-  EXCEPT SELECT database_id, name, state, user_access FROM sys.databases
+  SELECT database_id, name${database === isolated ? exactCollation : ""}, state, user_access FROM @databases
+  EXCEPT SELECT database_id, name${database === isolated ? exactCollation : ""}, state, user_access FROM sys.databases
 ) OR EXISTS (
-  SELECT database_id, name, state, user_access FROM sys.databases
-  EXCEPT SELECT database_id, name, state, user_access FROM @databases
+  SELECT database_id, name${database === isolated ? exactCollation : ""}, state, user_access FROM sys.databases
+  EXCEPT SELECT database_id, name${database === isolated ? exactCollation : ""}, state, user_access FROM @databases
 )
   THROW 51217, 'The database inventory changed during verification. Isolation remains unverified.', 3;
 SELECT N'ProductFlow_Runtime' AS verified_role, N'ProductFlow_App' AS verified_user,
@@ -443,6 +444,16 @@ function isolatedGuarded(name) {
   const principalAnchor = "DECLARE @guarded int=";
   const loginCondition = "AND NOT (permission_name=N'CONNECT SQL' AND state=N'G'))";
   const effectiveServerCheck = "WHERE permission_name<>N'CONNECT SQL';";
+  const permissionProjection = ",permission_name,state FROM ";
+  const effectivePermission = "a.permission_name=p.permission_name";
+  const literalPermission = "a.permission_name=p.permission AND";
+  if (
+    name === "06-verify-cutover-permissions.sql" &&
+    [permissionProjection, effectivePermission, literalPermission].some(
+      (anchor, index) => source.split(anchor).length !== (index === 0 ? 5 : 2),
+    )
+  )
+    throw Error("Guarded permission comparison drift: " + name);
   if (
     [targetGuard, principalAnchor, loginCondition].some(
       (anchor) => source.split(anchor).length !== 2,
@@ -471,6 +482,18 @@ ${writerDiscoveryWarning}
     .replace(
       effectiveServerCheck,
       "WHERE permission_name NOT IN (N'CONNECT SQL', N'VIEW ANY DATABASE');",
+    )
+    .replaceAll(
+      permissionProjection,
+      `,permission_name${exactCollation},state${exactCollation} FROM `,
+    )
+    .replace(
+      effectivePermission,
+      `a.permission_name${exactCollation}=p.permission_name${exactCollation}`,
+    )
+    .replace(
+      literalPermission,
+      `a.permission_name${exactCollation}=p.permission${exactCollation} AND`,
     );
 }
 
