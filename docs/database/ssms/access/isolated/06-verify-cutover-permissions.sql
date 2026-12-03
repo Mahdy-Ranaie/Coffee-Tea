@@ -167,11 +167,11 @@ SELECT @runtime,1,OBJECT_ID(N'dbo.'+table_name),
     CASE WHEN column_name=N'' THEN 0 ELSE COLUMNPROPERTY(OBJECT_ID(N'dbo.'+table_name),column_name,'ColumnId') END,
     permission,'G'
 FROM @runtime_grants;
-IF EXISTS (SELECT grantee_principal_id,class,major_id,minor_id,permission_name,state FROM sys.database_permissions
+IF EXISTS (SELECT grantee_principal_id,class,major_id,minor_id,permission_name COLLATE Latin1_General_100_BIN2,state COLLATE Latin1_General_100_BIN2 FROM sys.database_permissions
         WHERE grantee_principal_id IN (SELECT id FROM @principals)
-        EXCEPT SELECT grantee,class,major_id,minor_id,permission_name,state FROM @allowed)
-    OR EXISTS (SELECT grantee,class,major_id,minor_id,permission_name,state FROM @allowed
-        EXCEPT SELECT grantee_principal_id,class,major_id,minor_id,permission_name,state FROM sys.database_permissions)
+        EXCEPT SELECT grantee,class,major_id,minor_id,permission_name COLLATE Latin1_General_100_BIN2,state COLLATE Latin1_General_100_BIN2 FROM @allowed)
+    OR EXISTS (SELECT grantee,class,major_id,minor_id,permission_name COLLATE Latin1_General_100_BIN2,state COLLATE Latin1_General_100_BIN2 FROM @allowed
+        EXCEPT SELECT grantee_principal_id,class,major_id,minor_id,permission_name COLLATE Latin1_General_100_BIN2,state COLLATE Latin1_General_100_BIN2 FROM sys.database_permissions)
     THROW 51334, 'Database catalog grants differ from the approved object and column matrix.', 1;
 DECLARE @maintenance table(id int NULL);
 INSERT @maintenance VALUES (DATABASE_PRINCIPAL_ID(N'ProductFlow_PermissionMaintenance')),
@@ -212,13 +212,13 @@ BEGIN
         INSERT @issues SELECT @login,N'OBJECT',o.qualified,p.permission_name FROM @objects o
         CROSS APPLY sys.fn_my_permissions(o.qualified,N'OBJECT') p
         WHERE p.subentity_name=N'' AND NOT EXISTS (SELECT 1 FROM @allowed a
-            WHERE a.grantee=@role_id AND a.major_id=o.id AND a.minor_id=0 AND a.permission_name=p.permission_name AND a.state='G');
+            WHERE a.grantee=@role_id AND a.major_id=o.id AND a.minor_id=0 AND a.permission_name COLLATE Latin1_General_100_BIN2=p.permission_name COLLATE Latin1_General_100_BIN2 AND a.state='G');
         INSERT @issues SELECT @login,N'COLUMN',o.qualified+N'.'+QUOTENAME(c.name),p.permission
         FROM @columns c JOIN @objects o ON o.id=c.id
         CROSS JOIN (VALUES (N'SELECT'),(N'UPDATE'),(N'REFERENCES')) p(permission)
         WHERE HAS_PERMS_BY_NAME(o.qualified,N'OBJECT',p.permission,c.name,N'COLUMN')=1
             AND NOT EXISTS (SELECT 1 FROM @allowed a WHERE a.grantee=@role_id AND a.major_id=o.id
-                AND a.minor_id IN (0,c.column_id) AND a.permission_name=p.permission AND a.state='G');
+                AND a.minor_id IN (0,c.column_id) AND a.permission_name COLLATE Latin1_General_100_BIN2=p.permission COLLATE Latin1_General_100_BIN2 AND a.state='G');
         INSERT @issues SELECT @login,N'MISSING ALLOWED PERMISSION',o.qualified,a.permission_name
         FROM @allowed a JOIN @objects o ON o.id=a.major_id
         LEFT JOIN @columns c ON c.id=o.id AND c.column_id=a.minor_id

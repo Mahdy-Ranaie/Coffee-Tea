@@ -326,11 +326,11 @@ BEGIN CATCH
   THROW;
 END CATCH;
 IF EXISTS (
-  SELECT database_id, name, state, user_access FROM @databases
-  EXCEPT SELECT database_id, name, state, user_access FROM sys.databases
+  SELECT database_id, name COLLATE Latin1_General_100_BIN2, state, user_access FROM @databases
+  EXCEPT SELECT database_id, name COLLATE Latin1_General_100_BIN2, state, user_access FROM sys.databases
 ) OR EXISTS (
-  SELECT database_id, name, state, user_access FROM sys.databases
-  EXCEPT SELECT database_id, name, state, user_access FROM @databases
+  SELECT database_id, name COLLATE Latin1_General_100_BIN2, state, user_access FROM sys.databases
+  EXCEPT SELECT database_id, name COLLATE Latin1_General_100_BIN2, state, user_access FROM @databases
 )
   THROW 51217, 'The database inventory changed during verification. Isolation remains unverified.', 3;
 SELECT N'ProductFlow_Runtime' AS verified_role, N'ProductFlow_App' AS verified_user,

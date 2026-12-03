@@ -38,6 +38,36 @@ test("isolated linked-server guards exclude only the local server and retain wil
   }
 });
 
+test("isolated verification uses exact collation on both sides of inventory comparisons", () => {
+  const runtime = sql("isolated/03-verify-runtime-access");
+  const cutover = sql("isolated/06-verify-cutover-permissions");
+  const collation = "COLLATE Latin1_General_100_BIN2";
+  const databases = `SELECT database_id, name ${collation}, state, user_access FROM `;
+  for (const [left, right] of [
+    ["@databases", "sys.databases"],
+    ["sys.databases", "@databases"],
+  ]) {
+    assert.ok(runtime.includes(`${databases}${left}\n  EXCEPT ${databases}${right}`));
+  }
+  assert.match(runtime, /THROW 51217, 'The database inventory changed/);
+
+  const permissionFields = `class,major_id,minor_id,permission_name ${collation},state ${collation}`;
+  const catalog = `SELECT grantee_principal_id,${permissionFields} FROM sys.database_permissions`;
+  const allowed = `SELECT grantee,${permissionFields} FROM @allowed`;
+  assert.ok(
+    cutover.includes(
+      `${catalog}\n        WHERE grantee_principal_id IN (SELECT id FROM @principals)\n        EXCEPT ${allowed}`,
+    ),
+  );
+  assert.ok(cutover.includes(`${allowed}\n        EXCEPT ${catalog}`));
+  assert.match(cutover, /THROW 51334, 'Database catalog grants differ/);
+  for (const permission of ["p.permission_name", "p.permission"]) {
+    assert.ok(
+      cutover.includes(`a.permission_name ${collation}=${permission} ${collation} AND a.state='G'`),
+    );
+  }
+});
+
 test("isolated provisioning keeps both history checks and supports guarded cutover", () => {
   const target = "ProductFlow_Dev_ADR26_Isolated";
   const batch = (name) => read("docs/database/ssms/access/isolated/" + name + ".sql");
