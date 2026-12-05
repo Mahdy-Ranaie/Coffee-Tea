@@ -7,7 +7,7 @@ import { getCurrentIdentity, identityDashboard } from "@/server/authorization/id
 import { hasDevelopmentAuthentication } from "@/server/composition/authentication";
 import { getPreferences } from "@/server/composition/preferences";
 import { authenticationCookies } from "@/server/authentication/cookies";
-import { getCredentialAuthentication } from "@/server/composition/session-authentication";
+import { getApplicationAuthentication } from "@/server/composition/application-authentication";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
@@ -26,7 +26,7 @@ export default async function Login({
   if (enabled) {
     const identity = await getCurrentIdentity();
     if (identity && params.switch !== "1") redirect(identityDashboard(identity.user));
-    const credentialAuthentication = await getCredentialAuthentication(
+    const credentialAuthentication = await getApplicationAuthentication(
       (await headers()).get("host"),
     );
     const renew =

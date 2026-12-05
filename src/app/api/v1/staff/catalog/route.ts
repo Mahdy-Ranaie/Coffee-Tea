@@ -9,7 +9,7 @@ export function GET(request: Request) {
   return businessResponse(async () => {
     const actor = await requireOrderApiActor();
     const input = orderQuery(request, sellerCatalogSchema);
-    const service = createProductCatalogService();
+    const service = await createProductCatalogService();
     const query = toCatalogQuery(input);
     return input.mode === "presentation"
       ? service.present(actor, input.customerId, query)

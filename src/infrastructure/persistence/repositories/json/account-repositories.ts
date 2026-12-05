@@ -78,15 +78,18 @@ export class JsonAccountTypeRepository implements IAccountTypeRepository {
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
-/** Loads validated account and role records from the same seed directory. */
-export async function readAccountDirectory(root: string): Promise<{
+/** Loads synthetic account and role records against the selected protected reference source. */
+export async function readAccountDirectory(
+  root: string,
+  accountTypes: IAccountTypeRepository = new JsonAccountTypeRepository(root),
+): Promise<{
   accounts: AccountFixture[];
   availableRoles: Role[];
 }> {
   const [records, availableRoles, types] = await Promise.all([
     readFixture(root, "users.json", users),
     readFixture(root, "roles.json", roles),
-    readFixture(root, "account-types.json", references),
+    accountTypes.list(),
   ]);
   const byType = new Map(types.map(({ id, code }) => [id, code]));
   const byRole = new Map(availableRoles.map((role) => [role.id, role]));

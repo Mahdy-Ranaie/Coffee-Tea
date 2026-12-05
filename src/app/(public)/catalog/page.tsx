@@ -5,13 +5,14 @@ import { StaffQueryProvider as CatalogQueryProvider } from "@/features/orders/st
 import { getMessages } from "@/lib/messages";
 import { createProductCatalogService } from "@/server/composition/orders";
 import { getCatalogPreferences, getPreferences } from "@/server/composition/preferences";
+import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Opens the public catalog with category navigation and browser-specific presentation preferences. */
 export default async function Catalog() {
   const [{ locale }, categories, preferences] = await Promise.all([
     getPreferences(),
-    createProductCatalogService().categories(),
+    createProductCatalogService().then((service) => service.categories()),
     getCatalogPreferences("public"),
   ]);
   const labels = getMessages(locale);
@@ -23,9 +24,11 @@ export default async function Catalog() {
         <Link href="/customer/dashboard" className={buttonStyles()}>
           {labels.customer}
         </Link>
-        <Link href="/demo" className={buttonStyles("outline")}>
-          {labels.demo}
-        </Link>
+        {!isolatedSqlSelected() && (
+          <Link href="/demo" className={buttonStyles("outline")}>
+            {labels.demo}
+          </Link>
+        )}
       </div>
       <CatalogQueryProvider>
         <ProductCatalog

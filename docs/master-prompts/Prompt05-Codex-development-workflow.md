@@ -1,6 +1,6 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.15 | 2026-12-03 | Relational persistence and isolated database acceptance
+Product Flow | Specification v0.0.16 | 2026-12-05 | Relational persistence and business-data reconciliation
 
 ## 1. Agent contract
 
@@ -47,6 +47,8 @@ Track Server Actions, action controls and owner acceptance explicitly. For each 
 Use the [OPT-001 incremental workflow](../OPT-001-INCREMENTAL-TESTING.md) and [approval index](../APPROVAL-INDEX.json). Classify scope from L1 to L5. Reference persistent approvals, state only new changes and retrieve the minimum sufficient context. Link each execution to its prior record and report changed work, actual evidence, blockers and the next focused action. Record measured input, output and cached tokens and actual cost when available. Preserve security, traceability and separate delivery approvals.
 
 DATABASE-CLOSURE-001 freezes work to approved scope. Resolve demonstrated security, integrity and functional blockers. Defer nonessential improvements until database closure. New business features, requirement expansions and unnecessary abstractions or development packages are outside scope. Review changed files and affected dependencies, reuse valid evidence and reopen only affected checks. Run required applicable milestone and delivery checks. Apply this scope discipline to future milestones unless the owner explicitly approves a change.
+
+DATA-SYNC-001 is a mandatory formal database closure gate. Verify DS-01 through DS-15 against the primary SQL Server database and existing implemented workflows. Record missing records, conflicts and archive disposition before separately approved imports. Isolate fixture composition to test harnesses and require a new verified final backup after persistent data changes. Preserve prior execution evidence and the QA-002 scenario inventory. [DATA-SYNC-001 requirements](../database/DATA-SYNC-001.md)
 
 Defer all in-memory database implementation, enhancement, optimization and dedicated maintenance to the Improvement Session. Keep the original task IDs, owning technical entries and verification history. Active persistence work targets SQL Server relational repositories, Prisma integration and approved guarded procedures. Keep temporary adapters until their replacements are verified. After relational cutover, report persistence failures through the existing error contract and prohibit silent fallback to in-memory or JSON business persistence. Retain test fixtures, test doubles and ordinary temporary computation. Preserve SQL Server security, integrity and acceptance gates. [Improvement Session inventory](../database/IMPROVEMENT-SESSION.md)
 

@@ -19,6 +19,37 @@ function normalizeSearch(value: string) {
   return value.normalize("NFC").toLowerCase();
 }
 
+/** Applies the existing bounded query to ephemeral projections from any authoritative source. */
+export function pageProjectedRows<TEntity, TQuery extends GridRequest<string, GridFilters>>(
+  rows: Iterable<TEntity>,
+  query: TQuery,
+  policy: ListPolicy<TEntity, TQuery>,
+) {
+  const { page, pageSize, filters, sortBy, sortOrder } = query;
+  const search = normalizeSearch(query.search);
+  const items = Array.from(rows)
+    .filter(
+      (row) =>
+        !search ||
+        policy.searchValues(row).some((value) => normalizeSearch(value).includes(search)),
+    )
+    .filter((row) => policy.matchesFilters(row, filters));
+  const total = items.length;
+  const direction = sortOrder === "asc" ? 1 : -1;
+  items.sort(
+    (first, second) =>
+      direction * policy.compare(first, second, sortBy) || policy.compareTies(first, second),
+  );
+  const offset = (page - 1) * pageSize;
+  return {
+    items: items.slice(offset, offset + pageSize),
+    total,
+    page,
+    pageSize,
+    totalPages: Math.ceil(total / pageSize),
+  };
+}
+
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Applies the module's filtering and normalized text search over a committed in-memory snapshot. */
 export class InMemoryReadRepository<
@@ -40,32 +71,6 @@ export class InMemoryReadRepository<
    * Applies the validated grid query, then uses deterministic tie-breaking before slicing the result.
    */
   async findMany(query: TQuery) {
-    const { page, pageSize, filters, sortBy, sortOrder } = query;
-    const rows = await this.readRows();
-    const search = normalizeSearch(query.search);
-    const items = Array.from(rows.values())
-      .filter(
-        (row) =>
-          !search ||
-          this.policy.searchValues(row).some((value) => normalizeSearch(value).includes(search)),
-      )
-      .filter((row) => this.policy.matchesFilters(row, filters));
-
-    const total = items.length;
-    const direction = sortOrder === "asc" ? 1 : -1;
-    items.sort(
-      (first, second) =>
-        direction * this.policy.compare(first, second, sortBy) ||
-        this.policy.compareTies(first, second),
-    );
-    const offset = (page - 1) * pageSize;
-
-    return {
-      items: items.slice(offset, offset + pageSize),
-      total,
-      page,
-      pageSize,
-      totalPages: Math.ceil(total / pageSize),
-    };
+    return pageProjectedRows((await this.readRows()).values(), query, this.policy);
   }
 }

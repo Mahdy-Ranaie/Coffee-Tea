@@ -11,6 +11,16 @@ const sql = (name) => read("docs/database/ssms/access/" + name + ".sql");
 const role = sql("02-assign-runtime-role");
 const verify = sql("03-verify-runtime-access");
 
+test("primary runtime guards exclude only the local server mapping", () => {
+  for (const script of [role, verify]) {
+    assert.match(
+      script,
+      /FROM sys\.linked_logins AS l\s+WHERE l\.server_id <> 0 AND l\.local_principal_id IN \(0, @login_id\)/,
+    );
+    assert.match(script, /permission_name = N'VIEW ANY DATABASE' AND state = 'D'/);
+  }
+});
+
 test("isolated linked-server guards exclude only the local server and retain wildcard mappings", () => {
   for (const [name, principal] of [
     ["01-configure-runtime-login", "writer_login_id"],

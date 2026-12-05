@@ -8,7 +8,7 @@ import {
   passwordLoginSchema,
 } from "@/application/validation/authentication";
 import { identityDashboard } from "@/server/authorization/identity";
-import { getCredentialAuthentication } from "@/server/composition/session-authentication";
+import { getApplicationAuthentication } from "@/server/composition/application-authentication";
 import { allowsDevelopmentAuthentication } from "@/server/config/authentication";
 import {
   authenticationCookies,
@@ -85,7 +85,7 @@ export async function readBoundedJson(
 async function completeLogin(
   request: NextRequest,
   session: SessionOutcome,
-  runtime: NonNullable<Awaited<ReturnType<typeof getCredentialAuthentication>>>,
+  runtime: NonNullable<Awaited<ReturnType<typeof getApplicationAuthentication>>>,
 ) {
   if (!session.ok) return failure(session.code);
   const https = request.nextUrl.protocol === "https:";
@@ -112,7 +112,7 @@ export async function handleAuthenticationRequest(request: NextRequest, action: 
   if (!allowsDevelopmentAuthentication(host) || process.env.DEV_CREDENTIAL_AUTH_ENABLED !== "true")
     return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   if (!validAuthenticationOrigin(request)) return failure("FORBIDDEN");
-  const runtime = await getCredentialAuthentication(host);
+  const runtime = await getApplicationAuthentication(host);
   if (!runtime) return failure("UNAVAILABLE");
 
   try {
@@ -126,7 +126,7 @@ export async function handleAuthenticationRequest(request: NextRequest, action: 
 async function performAuthentication(
   request: NextRequest,
   action: string,
-  runtime: NonNullable<Awaited<ReturnType<typeof getCredentialAuthentication>>>,
+  runtime: NonNullable<Awaited<ReturnType<typeof getApplicationAuthentication>>>,
 ) {
   const read = (name: string) => request.cookies.get(name)?.value;
   const https = request.nextUrl.protocol === "https:";

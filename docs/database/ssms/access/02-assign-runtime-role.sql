@@ -62,7 +62,7 @@ IF EXISTS (
     AND value_in_use <> 0
 ) OR EXISTS (
   SELECT 1 FROM sys.linked_logins AS l
-  WHERE l.local_principal_id IN (0, @login_id)
+  WHERE l.server_id <> 0 AND l.local_principal_id IN (0, @login_id)
 )
   THROW 51207, 'Review cross-database trust or remote access before enabling this login.', 1;
 

@@ -22,6 +22,14 @@ import {
 import { readBoundedJson, validAuthenticationOrigin } from "@/server/authentication/http";
 import { createAuthenticationService } from "@/server/composition/authentication";
 import { getCredentialAuthentication } from "@/server/composition/session-authentication";
+import {
+  getApplicationAuthentication,
+  getGuardedAdministration,
+  getIsolatedProvisioningQueries,
+} from "@/server/composition/application-authentication";
+import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
+import { allowsDevelopmentAuthentication } from "@/server/config/authentication";
+import { isGuardedAdminAction } from "@/server/composition/guarded-administration";
 
 const status = {
   UNAUTHENTICATED: 401,
@@ -53,7 +61,11 @@ async function respond(
   ) => Promise<Response>,
 ) {
   const runtime = await getCredentialAuthentication(request.headers.get("host"));
-  if (!runtime) return new Response(null, { status: 404, headers });
+  if (!runtime) {
+    return isolatedSqlSelected() && allowsDevelopmentAuthentication(request.headers.get("host"))
+      ? failure("UNAVAILABLE")
+      : new Response(null, { status: 404, headers });
+  }
   if (request.method !== "GET" && !validAuthenticationOrigin(request)) return failure("FORBIDDEN");
   try {
     return await work(runtime);
@@ -63,8 +75,12 @@ async function respond(
 }
 
 /** Dispatches only registration and activation workflow steps, keeping proof material in HttpOnly cookies. */
-export function publicProvisioning(request: NextRequest, purpose: string, operation: string) {
-  return respond(request, async ({ verification, provisioning }) => {
+export async function publicProvisioning(request: NextRequest, purpose: string, operation: string) {
+  const runtime = await getApplicationAuthentication(request.headers.get("host"));
+  if (!runtime) return new Response(null, { status: 404, headers });
+  if (!validAuthenticationOrigin(request)) return failure("FORBIDDEN");
+  try {
+    const { verification, provisioning } = runtime;
     if (purpose !== "registration" && purpose !== "activation") return failure("NOT_FOUND");
     const bindingName = challengeCookie(purpose);
     const grantName = authenticationCookies[`${purpose}Grant`];
@@ -98,12 +114,16 @@ export function publicProvisioning(request: NextRequest, purpose: string, operat
       return response;
     }
     return failure("NOT_FOUND");
-  });
+  } catch (error) {
+    return failure(isAuthorizationError(error) ? error.code : "UNAVAILABLE");
+  }
 }
 
 /** Executes one current account list, detail or role options read under its own trusted action. */
-export function accountRead(request: NextRequest, operation: string) {
-  return respond(request, async ({ provisioningQueries }) => {
+export async function accountRead(request: NextRequest, operation: string) {
+  const read = async (
+    provisioningQueries: Awaited<ReturnType<typeof getIsolatedProvisioningQueries>>,
+  ) => {
     const identity = await createAuthenticationService().getCurrentIdentity();
     const params = request.nextUrl.searchParams;
     if (operation === "detail") {
@@ -127,11 +147,21 @@ export function accountRead(request: NextRequest, operation: string) {
         ? await provisioningQueries.list(identity, query)
         : await provisioningQueries.staffRoleOptions(identity, query),
     );
-  });
+  };
+  if (!isolatedSqlSelected())
+    return respond(request, ({ provisioningQueries }) => read(provisioningQueries));
+  if (!allowsDevelopmentAuthentication(request.headers.get("host")))
+    return new Response(null, { status: 404, headers });
+  try {
+    return await read(await getIsolatedProvisioningQueries());
+  } catch (error) {
+    return failure(isAuthorizationError(error) ? error.code : "UNAVAILABLE");
+  }
 }
 
 /** Dispatches a guarded account mutation, reloading the verified identity inside the transaction. */
 export function accountWrite(request: NextRequest, operation: string) {
+  if (isolatedSqlSelected()) return writeIsolatedAccount(request, operation);
   return respond(request, async ({ provisioningAdmin }) => {
     if (!Object.hasOwn(provisioningAdminSchemas, operation))
       throw new AuthorizationError("NOT_FOUND");
@@ -144,4 +174,23 @@ export function accountWrite(request: NextRequest, operation: string) {
       ),
     );
   });
+}
+
+/** Dispatches the approved account mutations through the restricted Guarded Writer. */
+async function writeIsolatedAccount(request: NextRequest, operation: string) {
+  if (!Object.hasOwn(provisioningAdminSchemas, operation) || !isGuardedAdminAction(operation))
+    return failure("NOT_FOUND");
+  if (!validAuthenticationOrigin(request)) return failure("FORBIDDEN");
+  try {
+    const runtime = await getGuardedAdministration(request.headers.get("host"));
+    if (!runtime) return failure("UNAVAILABLE");
+    const actor = await runtime.sessions.administrativeBinding(
+      request.cookies.get(authenticationCookies.access)?.value,
+    );
+    return success(
+      await runtime.guardedAdministration.execute(actor, operation, await readBoundedJson(request)),
+    );
+  } catch (error) {
+    return failure(isAuthorizationError(error) ? error.code : "UNAVAILABLE");
+  }
 }

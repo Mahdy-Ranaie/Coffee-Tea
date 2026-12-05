@@ -39,6 +39,14 @@ export type AuthorizationGrid = (
   query: AuthorizationQuery,
 ) => Promise<GridPage<AuthorizationRow>>;
 
+/** Applies the selected grid query in the transaction that supplies the authorization snapshot. */
+export type AuthorizationPageReader = (
+  view: AuthorizationView,
+  query: AuthorizationQuery,
+  authorize: (snapshot: AuthorizationSnapshot) => Promise<void>,
+  projectRows: (snapshot: AuthorizationSnapshot) => Promise<AuthorizationRow[]>,
+) => Promise<GridPage<AuthorizationRow>>;
+
 /** Resolves safe read projections with independent permission checks on one current snapshot. */
 export class AuthorizationQueries {
   constructor(
@@ -46,6 +54,7 @@ export class AuthorizationQueries {
     private readonly types: IAccountTypeRepository,
     private readonly authorization: AuthorizationService,
     private readonly grid: AuthorizationGrid,
+    private readonly pageReader?: AuthorizationPageReader,
   ) {}
 
   /**
@@ -58,13 +67,20 @@ export class AuthorizationQueries {
     query: AuthorizationQuery,
   ) {
     if (!identity) throw new AuthorizationError("UNAUTHENTICATED");
+    const authorize = async (snapshot: AuthorizationSnapshot) => {
+      const context = await this.authorization.resolve(identity, snapshot);
+      requireAuthorizationAction(context, "staff.enter");
+      requireAuthorizationAction(context, authorizationViews[view]);
+    };
+    const projectRows = async (snapshot: AuthorizationSnapshot) => {
+      const refs = await this.types.list();
+      const types = new Map(refs.map(({ id, code }) => [id, code]));
+      return project(view, snapshot, types);
+    };
+    if (this.pageReader) return this.pageReader(view, query, authorize, projectRows);
     const snapshot = await this.reader.read();
-    const context = await this.authorization.resolve(identity, snapshot);
-    requireAuthorizationAction(context, "staff.enter");
-    requireAuthorizationAction(context, authorizationViews[view]);
-    const refs = await this.types.list();
-    const types = new Map(refs.map(({ id, code }) => [id, code]));
-    return this.grid(project(view, snapshot, types), query);
+    await authorize(snapshot);
+    return this.grid(await projectRows(snapshot), query);
   }
 }
 
