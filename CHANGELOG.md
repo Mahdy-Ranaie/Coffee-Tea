@@ -2,6 +2,10 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Complete DATABASE-CLOSURE-001 on December 5, 2026. Use SQL Server and Prisma for the approved authentication, administration, catalog, customer and order workflows on `ProductFlow_Dev`. Record the guarded migrations, restricted access, focused acceptance, verified recovery and final backups, and fail-closed cutover. Retain the original QA-002 scenarios and deferred Improvement Session work.
+
+- Close DATA-SYNC-001 with all 15 requirements accepted. Record the 413 matching seed rows, preserve the four historical test orders, and use SQL Server grid queries for catalog, customer selection and administration. Resolve PERF-001 and retain its measured reload verification.
+
 - Make missing database-discovery denials a warning in the isolated DB-R05 package. Record SQL Server as authoritative and defer in-memory database improvements.
 
 - Allow local Shared Memory for owner-operated ADR-26 administration and migration execution. Keep certificate-validated TCP for applications and remote administration.

@@ -212,8 +212,8 @@ IF NOT EXISTS (
   THROW 51204, 'Expected a disabled guarded writer without active sessions, ownership or elevated permissions.', 1;
 ALTER LOGIN [ProductFlow_GuardedWriter] WITH DEFAULT_DATABASE = [${isolated}],
   CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;`;
-/** Renders the access boundary, excluding the local server mapping for the isolated package. */
-function securityBoundary(database) {
+/** Rejects external linked-server mappings, including wildcard login mappings. */
+function securityBoundary() {
   return `IF EXISTS (
   SELECT 1 FROM sys.databases WHERE database_id = DB_ID()
     AND (is_trustworthy_on = 1 OR is_db_chaining_on = 1)
@@ -223,7 +223,7 @@ function securityBoundary(database) {
     AND value_in_use <> 0
 ) OR EXISTS (
   SELECT 1 FROM sys.linked_logins AS l
-  WHERE ${database === isolated ? "l.server_id <> 0 AND " : ""}l.local_principal_id IN (0, @login_id)
+  WHERE l.server_id <> 0 AND l.local_principal_id IN (0, @login_id)
 )
   THROW 51207, 'Review cross-database trust or remote access before enabling this login.', 1;`;
 }
@@ -267,7 +267,7 @@ ${database === isolated ? runtimeDiscoveryWarning + "\n" + writerDiscoveryWarnin
       loginLookup,
       disabledLogin,
       history,
-      securityBoundary(database),
+      securityBoundary(),
       configuredLogin(database),
       `IF DATABASE_PRINCIPAL_ID(N'ProductFlow_App') IS NOT NULL
    OR DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime') IS NOT NULL
@@ -303,7 +303,7 @@ END CATCH;`,
       ownerGuard(database),
       loginLookup,
       history,
-      securityBoundary(database),
+      securityBoundary(),
       configuredLogin(database),
       `DECLARE @user_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_App');
 DECLARE @role_id int = DATABASE_PRINCIPAL_ID(N'ProductFlow_Runtime');

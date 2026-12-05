@@ -27,6 +27,7 @@ import { readJwtConfiguration } from "@/server/config/jwt";
 import { readCurrentAccounts } from "./accounts";
 import { getAuthorizationRuntime } from "./authorization";
 import { provisioningPolicy } from "@/server/config/provisioning";
+import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
@@ -167,6 +168,7 @@ async function assembleLocalAuthentication() {
 
 /** Resolves the credential runtime only when both local authentication flags permit the request. */
 export async function getCredentialAuthentication(host: string | null) {
+  if (isolatedSqlSelected()) return null;
   if (!allowsDevelopmentAuthentication(host) || process.env.DEV_CREDENTIAL_AUTH_ENABLED !== "true")
     return null;
   const initialization = (processState.productFlowCredentialAuthentication ??=

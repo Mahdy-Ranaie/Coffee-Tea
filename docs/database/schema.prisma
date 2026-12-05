@@ -1,4 +1,8 @@
 // DB-001 and ADR-26 additive physical model. Deployment requires separate owner approval.
+generator client {
+  provider = "prisma-client-js"
+}
+
 datasource db {
   provider = "sqlserver"
 }

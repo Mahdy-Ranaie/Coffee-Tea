@@ -2,7 +2,7 @@
 
 ## A. Executive summary
 
-The local UC-007 implementation provides current action authorization, compatible multi-role assignments, protected role and permission administration, localized settings and authorization audit. The business and technical production status is partial pending approved SQL Server adapters, durable audit and production verification. [Project status](../PROJECT-STATUS.md)
+The isolated implementation reads current grants from SQL Server and uses guarded procedures for approved role, assignment and Super Admin changes with durable audit. The live isolated suite verified current grants and role creation. Permission-definition and retention maintenance remain deferred. Production verification and the final isolated acceptance rerun are pending. [DB-R06 status](../database/DATABASE-CLOSURE-001.md)
 
 All 46 approved local tasks are complete. The current inventory has 5 of 33 business use cases implemented (15.2%), 10 of 14 technical entries implemented and 4 partial, and 14 clean-code entries verified.
 

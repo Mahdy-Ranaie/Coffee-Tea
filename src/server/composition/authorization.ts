@@ -22,6 +22,7 @@ import {
 import { JsonOrderStore } from "@/infrastructure/persistence/repositories/json/order-store";
 import { orderDataRoot } from "@/server/config/order-data";
 import { provisioningPolicy } from "@/server/config/provisioning";
+import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Holds the shared synthetic grant store across Next.js route bundles in this process. */
@@ -34,12 +35,12 @@ const localState = globalThis as typeof globalThis & {
 async function initializeAuthorization() {
   const root = join(process.cwd(), "data", "mock");
   const orderStore = new JsonOrderStore(orderDataRoot(), root);
+  const types = new JsonAccountTypeRepository(root);
   const [{ accounts, availableRoles }, customers, historicalIds] = await Promise.all([
-    readAccountDirectory(root),
+    readAccountDirectory(root, types),
     orderStore.readSeedCustomers(),
     orderStore.readHistoricalDirectoryIds(),
   ]);
-  const types = new JsonAccountTypeRepository(root);
   const directory = new AuthorizationDirectory(types);
   const at = Date.now();
   const seed = createAuthorizationSeed(accounts, availableRoles, new Date(at).toISOString());
@@ -88,6 +89,6 @@ async function initializeAuthorization() {
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Resolves local-only authorization dependencies. Production has no synthetic fallback. */
 export async function getAuthorizationRuntime() {
-  if (!developmentAuthenticationEnabled()) return null;
+  if (!developmentAuthenticationEnabled() || isolatedSqlSelected()) return null;
   return (localState.productFlowAuthorization ??= initializeAuthorization());
 }

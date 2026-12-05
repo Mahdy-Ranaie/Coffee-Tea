@@ -19,7 +19,7 @@ export default async function CustomerPresentationPage({
   if (!customer.success) notFound();
   const [{ locale }, categories, preferences] = await Promise.all([
     getPreferences(),
-    createProductCatalogService().categories(),
+    createProductCatalogService().then((service) => service.categories()),
     getCatalogPreferences("presentation"),
   ]);
   return (

@@ -26,7 +26,7 @@ Choose Modern Blue, Classic Coffee or Classic Tea in the header. Content color a
 
 ### Local development sign-in
 
-Set `DEV_AUTH_ENABLED=true` and `DEV_CREDENTIAL_AUTH_ENABLED=true` in the ignored `.env.local`. Run `npm run auth:fixtures` and `npm run dev`. Type a mobile and password from `data/local/manual-login-accounts.json` at `/auth/login`. Use separate browser profiles to test independent sessions. [Manual authentication guide](docs/MANUAL-AUTHENTICATION-TESTING.md)
+Set `DEV_AUTH_ENABLED=true` and `DEV_CREDENTIAL_AUTH_ENABLED=true` in the ignored `.env.local`. Normal development uses the restricted SQL Server connection settings for `ProductFlow_Dev`. Sign in at `/auth/login` with an approved enrolled synthetic account. Use separate browser profiles to test independent sessions. The fixture generator and temporary credential inventory are for isolated test runs and approved bootstrap. [DATA-SYNC-001](docs/database/DATA-SYNC-001.md)
 
 The customer dashboard shows the signed-in customer's own profile and recent orders that reached confirmation, with final invoice numbers when available. The accountant can open the staff dashboard. Current grants govern order selling and management.
 
@@ -56,7 +56,7 @@ The synthetic pricing policy is in `data/mock/pricing-policy.json`. A customer-s
 
 Drafts and confirmation leave allocated quantities available. Completion rechecks current eligibility and deductions, then publishes FIFO movements and actual costs, the immutable final invoice snapshot, audit and status together. Final invoices are downloadable as JSON. Preliminary PDF, final PDF and secure review links are deferred behind the order documents interface. Customer acceptance is recorded on the seller's saved revision after external review.
 
-Immutable seed fixtures live under `data/mock`. Mutable generations live under the ignored `data/runtime/orders` directory and survive normal restarts. Use `PRODUCT_FLOW_ORDER_DATA_DIR` to select an isolated runtime directory for tests. Each published generation contains a full set of mutable collections so readers see a complete transaction. The development adapter retains prior generations.
+Immutable seed fixtures live under `data/mock`. Historical development order generations remain under the ignored `data/runtime/orders` archive. Normal application reads and writes go through SQL Server. Isolated fixture tests write to `.cache/fixture-orders` by default or use their own `PRODUCT_FLOW_ORDER_DATA_DIR`. Each test generation contains a full set of collections.
 
 ## Architecture and API
 
@@ -96,9 +96,9 @@ See the [project status report](docs/PROJECT-STATUS.md) for the inspected baseli
 
 The public catalog browses published fixtures and uses a placeholder where product images are missing. Milestone 03 provides local credential sign-in, sessions, dynamic RBAC and verified account onboarding. Production requires approved persistence, SMS delivery and deployment verification.
 
-SQL Server and Prisma are the approved future data stack. The database freeze applies until the owner explicitly approves the final design and execution. The [comment-only checkpoint](docs/migrations/drafts/0001_foundation_no_schema_changes.sql) records the foundation schema status.
+SQL Server and Prisma provide authoritative business persistence for the approved development workflows. DATABASE-CLOSURE-001 completed on December 5, 2026. Primary SQL Server mode requires explicit target and restricted connection settings and fails closed if they are unavailable. Future database changes retain their separate approval gates. [Database closure and recovery evidence](docs/database/DATABASE-CLOSURE-001.md)
 
-The confirmed development target is a new dedicated `ProductFlow_Dev` database on `c23018\MYSQL` (SQL Server 2022 Enterprise). [ADR-25](docs/database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md) allows SQL Server 2022 Developer and Enterprise in the approved development environment.
+The confirmed development target is `ProductFlow_Dev` on `c23018\MYSQL` (SQL Server 2022 Enterprise). [ADR-25](docs/database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md) allows SQL Server 2022 Developer and Enterprise in the approved development environment.
 
 Development accounts and roles reference protected STAFF or CUSTOMER classifications. The stable codes govern staff and order authorization. See the [authentication architecture](docs/architecture/AUTHENTICATION-AND-JWT.md) and [account type migration draft](docs/migrations/drafts/0008_account_types_reference_draft.sql).
 

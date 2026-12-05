@@ -18,6 +18,13 @@ import { readBoundedJson, validAuthenticationOrigin } from "@/server/authenticat
 import { createAuthenticationService } from "@/server/composition/authentication";
 import { getAuthorizationRuntime } from "@/server/composition/authorization";
 import { allowsDevelopmentAuthentication } from "@/server/config/authentication";
+import {
+  getGuardedAdministration,
+  getIsolatedAuthorization,
+} from "@/server/composition/application-authentication";
+import { authenticationCookies } from "@/server/authentication/cookies";
+import { isGuardedAdminAction } from "@/server/composition/guarded-administration";
+import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
 
 const statusCodes: Record<AuthorizationFailure, number> = {
   UNAUTHENTICATED: 401,
@@ -30,16 +37,11 @@ const statusCodes: Record<AuthorizationFailure, number> = {
 const headers = { "Cache-Control": "private, no-store" };
 
 /** Applies the local-only boundary and provides a redacted, private authorization response. */
-async function respond<T>(
-  request: NextRequest,
-  run: (runtime: NonNullable<Awaited<ReturnType<typeof getAuthorizationRuntime>>>) => Promise<T>,
-) {
+async function respond<T>(request: NextRequest, run: () => Promise<T>) {
   if (!allowsDevelopmentAuthentication(request.headers.get("host")))
     return new Response(null, { status: 404, headers });
   try {
-    const runtime = await getAuthorizationRuntime();
-    if (!runtime) throw new AuthorizationError("UNAVAILABLE");
-    return Response.json({ ok: true, data: await run(runtime) }, { headers });
+    return Response.json({ ok: true, data: await run() }, { headers });
   } catch (error) {
     const code = isAuthorizationError(error) ? error.code : "UNAVAILABLE";
     return Response.json({ ok: false, error: { code } }, { status: statusCodes[code], headers });
@@ -48,7 +50,12 @@ async function respond<T>(
 
 /** Returns a bounded independently authorized administration projection. */
 export function authorizationList(request: NextRequest, view: string) {
-  return respond(request, async ({ queries }) => {
+  return respond(request, async () => {
+    const runtime = await (isolatedSqlSelected()
+      ? getIsolatedAuthorization()
+      : getAuthorizationRuntime());
+    if (!runtime) throw new AuthorizationError("UNAVAILABLE");
+    const { queries } = runtime;
     if (!Object.hasOwn(authorizationViews, view)) throw new AuthorizationError("NOT_FOUND");
     const identity = await createAuthenticationService().getCurrentIdentity();
     const parsed = parseGridQuery(authorizationGridSchema, request.nextUrl.searchParams);
@@ -69,12 +76,23 @@ export function authorizationList(request: NextRequest, view: string) {
 
 /** Enforces exact origin, bounded JSON and server-owned dispatch for an audited mutation. */
 export function authorizationMutation(request: NextRequest, operation: string) {
-  return respond(request, async ({ administration }) => {
+  return respond(request, async () => {
     if (!Object.hasOwn(authorizationMutationSchemas, operation))
       throw new AuthorizationError("NOT_FOUND");
     if (!validAuthenticationOrigin(request)) throw new AuthorizationError("FORBIDDEN");
     const body = await readBoundedJson(request);
-    return administration.execute(
+    if (isolatedSqlSelected()) {
+      if (!isGuardedAdminAction(operation)) throw new AuthorizationError("FORBIDDEN");
+      const runtime = await getGuardedAdministration(request.headers.get("host"));
+      if (!runtime) throw new AuthorizationError("UNAVAILABLE");
+      const actor = await runtime.sessions.administrativeBinding(
+        request.cookies.get(authenticationCookies.access)?.value,
+      );
+      return runtime.guardedAdministration.execute(actor, operation, body);
+    }
+    const runtime = await getAuthorizationRuntime();
+    if (!runtime) throw new AuthorizationError("UNAVAILABLE");
+    return runtime.administration.execute(
       () => createAuthenticationService().getCurrentIdentity(),
       operation as AuthorizationMutation,
       body,

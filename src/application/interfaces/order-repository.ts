@@ -7,6 +7,7 @@ import type {
   OrderFilterOptions,
   OrderQuery,
   OrderRow,
+  OrderActor,
   ProductOption,
   ProductQuery,
 } from "@/application/dto/orders";
@@ -130,4 +131,24 @@ export interface IOrderTransactionRepository {
   state: OrderState;
   /** Looks up an order by ID in the working snapshot before ownership checks. */
   findOrder(id: string): OrderRecord | undefined;
+  /** Returns the next order sequence number within a locked SQL create transaction. */
+  nextOrderSequence?(): number;
+  /** Checks for a previously issued invoice within the same locked order. */
+  hasInvoice?(kind: OrderInvoice["kind"]): boolean;
+}
+
+/** Verified server context and target for one order Unit of Work. */
+export interface OrderWorkScope {
+  actor: OrderActor;
+  kind: "create" | "edit" | "command";
+  orderId: string;
+}
+
+/** Executes one existing order workflow against its transaction-owned state. */
+export interface IOrderUnitOfWork {
+  /** Resolves the actor and order scope before running and committing the callback. */
+  execute<T>(
+    work: (repositories: IOrderTransactionRepository) => Promise<T>,
+    scope: OrderWorkScope,
+  ): Promise<T>;
 }

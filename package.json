@@ -6,6 +6,9 @@
     "node": ">=22.13.0 <23"
   },
   "scripts": {
+    "db:generate": "node node_modules/prisma/build/index.js generate --schema docs/database/schema.prisma",
+    "postinstall": "node node_modules/prisma/build/index.js generate --schema docs/database/schema.prisma",
+    "test:db:isolated": "node --env-file-if-exists=.env.local node_modules/vitest/vitest.mjs run --config vitest.sql-server.config.mts",
     "auth:fixtures": "node scripts/generate-auth-fixtures.cjs",
     "auth:check-build": "node scripts/check-auth-build.cjs",
     "dev": "node scripts/dev.cjs",
@@ -28,6 +31,8 @@
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.3.0",
+    "@prisma/adapter-mssql": "7.8.0",
+    "@prisma/client": "7.8.0",
     "@radix-ui/react-alert-dialog": "^1.1.0",
     "@radix-ui/react-dialog": "^1.1.0",
     "@tanstack/react-query": "^5.108.4",
@@ -54,6 +59,7 @@
     "eslint-plugin-jsdoc": "^61.7.1",
     "istanbul-lib-instrument": "6.0.3",
     "prettier": "^3.10.1",
+    "prisma": "7.8.0",
     "tailwindcss": "^4.3.5",
     "typedoc": "^0.28.20",
     "typescript": "~5.9.3",

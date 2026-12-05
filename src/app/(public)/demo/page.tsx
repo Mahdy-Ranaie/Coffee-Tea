@@ -5,9 +5,12 @@ import { getMessages } from "@/lib/messages";
 import { createDemoItemService } from "@/server/composition/demo";
 import { getPreferences } from "@/server/composition/preferences";
 import { getShopTimeZone } from "@/server/config/shop";
+import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
+import { notFound } from "next/navigation";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 export default async function Demo() {
+  if (isolatedSqlSelected()) notFound();
   const [{ locale }, label] = await Promise.all([
     getPreferences(),
     createDemoItemService().getSampleLabel(),

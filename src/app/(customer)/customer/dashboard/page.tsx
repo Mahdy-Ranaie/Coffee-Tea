@@ -15,7 +15,7 @@ export default async function CustomerDashboard() {
     requireCustomerPageIdentity(),
     getPreferences(),
   ]);
-  const dashboard = await createCustomerDashboardRepository().readDashboard(customerId);
+  const dashboard = await (await createCustomerDashboardRepository()).readDashboard(customerId);
   if (!dashboard) notFound();
   const labels = getMessages(locale);
   const orderLabels = getOrderMessages(locale);

@@ -10,7 +10,7 @@ import {
   allowsDevelopmentAuthentication,
   developmentAuthenticationEnabled,
 } from "@/server/config/authentication";
-import { getCredentialAuthentication } from "./session-authentication";
+import { getApplicationAuthentication } from "./application-authentication";
 
 export { allowsDevelopmentAuthentication };
 
@@ -32,7 +32,7 @@ export function createAuthenticationService(): IAuthenticationService {
       if (!allowsDevelopmentAuthentication(host)) return null;
       const access = (await cookies()).get(authenticationCookies.access)?.value;
       if (!access) return null;
-      const runtime = await getCredentialAuthentication(host);
+      const runtime = await getApplicationAuthentication(host);
       return runtime ? runtime.sessions.resolve(access) : null;
     },
   };

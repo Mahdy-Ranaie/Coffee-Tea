@@ -10,8 +10,8 @@ export default async function CreateOrderPage() {
   const actor = await requireOrderPageActor("order.create", "order.editorOptions");
   const [{ locale }, { groups }, categories, catalogPreferences] = await Promise.all([
     getPreferences(),
-    createOrderService().editorFilters(actor),
-    createProductCatalogService().categories(),
+    createOrderService().then((service) => service.editorFilters(actor)),
+    createProductCatalogService().then((service) => service.categories()),
     getCatalogPreferences("selection"),
   ]);
   return (

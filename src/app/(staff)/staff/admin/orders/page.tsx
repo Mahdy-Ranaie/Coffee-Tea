@@ -10,7 +10,7 @@ export default async function AdminOrdersPage() {
   const actor = await requireOrderPageActor("order.manageList", "order.filterOptions");
   const [{ locale }, options] = await Promise.all([
     getPreferences(),
-    createOrderService().filterOptions(actor),
+    createOrderService().then((service) => service.filterOptions(actor)),
   ]);
   return (
     <section className="space-y-6">

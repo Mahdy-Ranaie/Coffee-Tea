@@ -15,6 +15,11 @@ export default defineConfig({
       url: baseURL,
       env: {
         NODE_ENV: "production",
+        PRODUCT_FLOW_FIXTURE_TESTS: "1",
+        PRODUCT_FLOW_PERSISTENCE: "",
+        PRODUCT_FLOW_DB_TARGET: "",
+        PRODUCT_FLOW_DB_RUNTIME_URL: "",
+        PRODUCT_FLOW_DB_GUARDED_WRITER_URL: "",
         DEV_AUTH_ENABLED: "true",
         DEV_CREDENTIAL_AUTH_ENABLED: "true",
       },
@@ -26,6 +31,11 @@ export default defineConfig({
       url: "http://127.0.0.1:3101",
       env: {
         NODE_ENV: "development",
+        PRODUCT_FLOW_FIXTURE_TESTS: "1",
+        PRODUCT_FLOW_PERSISTENCE: "",
+        PRODUCT_FLOW_DB_TARGET: "",
+        PRODUCT_FLOW_DB_RUNTIME_URL: "",
+        PRODUCT_FLOW_DB_GUARDED_WRITER_URL: "",
         DEV_AUTH_ENABLED: "true",
         // TODO: Fake Data - Replace with real authentication and SQL Server.
         DEV_CREDENTIAL_AUTH_ENABLED: "true",

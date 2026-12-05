@@ -10,12 +10,12 @@ import { orderPageRead, pageOrderId } from "@/server/orders/pages";
 export default async function EditOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const actor = await requireOrderPageActor("order.edit", "order.detail", "order.editorOptions");
   const id = pageOrderId((await params).id);
-  const service = createOrderService();
+  const service = await createOrderService();
   const [{ locale }, { groups }, initial, categories, catalogPreferences] = await Promise.all([
     getPreferences(),
     service.editorFilters(actor),
     orderPageRead(service.editorSelection(actor, id)),
-    createProductCatalogService().categories(),
+    createProductCatalogService().then((service) => service.categories()),
     getCatalogPreferences("selection"),
   ]);
   return (

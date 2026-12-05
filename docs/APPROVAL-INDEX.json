@@ -248,6 +248,54 @@
       "approvedOn": "2026-12-03",
       "specification": "docs/database/ssms/access/isolated/README.md",
       "scope": "Makes missing explicit database-discovery denial a warning only on the approved isolated development target. Retains actual access isolation and existing production requirements."
+    },
+    {
+      "id": "DATABASE-CLOSURE-001-APPLICATION-EXECUTION",
+      "approvedOn": "2026-12-03",
+      "specification": "docs/database/DATABASE-CLOSURE-001.md",
+      "scope": "Approves application-driven Prisma SQL Server integration and focused live read, write, transaction and isolation checks on the isolated database through the existing restricted identities. Defers comprehensive administrative verification and nonessential account hardening. Preserves authenticated TLS, approved permissions, data integrity, no temporary fallback at cutover and the separate primary database cutover gate."
+    },
+    {
+      "id": "DB-R06-F01-F02-ISOLATED-EXECUTION",
+      "approvedOn": "2026-12-03",
+      "specification": "docs/database/DB-R06-CORRECTIONS.md",
+      "scope": "Approves F01 credential bootstrap and F02 additive refresh correction in that order only on ProductFlow_Dev_ADR26_Isolated at c23018\\MYSQL. Requires both correction hashes, 13 existing hashes, redacted owner authentication, and verification of each outcome. Primary deployment and Git delivery require separate approval."
+    },
+    {
+      "id": "DB-R06-F02-ISOLATED-PRISMA-HISTORY",
+      "approvedOn": "2026-12-03",
+      "specification": "docs/database/DB-R06-CORRECTIONS.md",
+      "scope": "Approves Prisma history registration of the already applied F02 migration after verifying its identity, checksum and stored procedure on ProductFlow_Dev_ADR26_Isolated only. Does not authorize migration reapplication, primary database changes or Git delivery."
+    },
+    {
+      "id": "DB-R08-PRIMARY-EXECUTION",
+      "approvedOn": "2026-12-05",
+      "specification": "docs/database/DB-R07-ACCEPTANCE.md#db-r08-execution",
+      "scope": "Approves primary migration execution and reconciliation only on ProductFlow_Dev at c23018\\MYSQL, required restricted login and permission changes, the narrow local linked-server guard correction, controlled synthetic credential enrollment, SQL Server-only primary cutover, and verified backups with a separate non-overwriting restore rehearsal. Destructive restoration and Git operations require separate approval."
+    },
+    {
+      "id": "DATABASE-CLOSURE-001-FINAL-ACCEPTANCE",
+      "approvedOn": "2026-12-05",
+      "specification": "docs/database/DB-R07-ACCEPTANCE.md#owner-deployment-and-restricted-cutover-evidence",
+      "scope": "Records the owner-confirmed final backup verification and authorizes reopening normal primary SQL Server application writes and formal database closure on December 5, 2026. Deferred requirements and separate GitHub delivery approvals remain in force."
+    },
+    {
+      "id": "DATA-SYNC-001",
+      "approvedOn": "2026-12-05",
+      "specification": "docs/database/DATA-SYNC-001.md",
+      "scope": "Approves all 15 requirements for JSON inventory, primary SQL Server reconciliation, active runtime and preview verification, and the mandatory formal closure acceptance gate. Imports, schema changes, destructive actions and Git delivery require separate approval."
+    },
+    {
+      "id": "PERF-001-ACCEPTANCE",
+      "approvedOn": "2026-12-05",
+      "specification": "docs/TEST-STATUS.md#perf-001-development-reload-loop",
+      "scope": "Accepts resolution of the development reload loop and the recorded clean-browser and connection verification evidence."
+    },
+    {
+      "id": "DATA-SYNC-001-FINAL-ACCEPTANCE",
+      "approvedOn": "2026-12-05",
+      "specification": "docs/database/DATABASE-CLOSURE-001.md#formal-closure",
+      "scope": "Accepts all 15 DATA-SYNC-001 requirements and the current SQL Server values for customers 5 and 11. Preserves the four archived orders and their dependents as historical test snapshots. Completes DATABASE-CLOSURE-001 and confirms authorization for normal primary application writes. Accepts the unavailable Word page-level visual check. Git delivery requires separate approval."
     }
   ]
 }

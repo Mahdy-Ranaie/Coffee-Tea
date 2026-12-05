@@ -17,7 +17,9 @@ export default async function StaffDashboard() {
   const { user, actions } = await requireStaffPageIdentity("staff.dashboard");
   const [{ locale }, stats] = await Promise.all([
     getPreferences(),
-    actions.has("order.dashboard") ? createOrderService().dashboard({ ...user, actions }) : null,
+    actions.has("order.dashboard")
+      ? createOrderService().then((service) => service.dashboard({ ...user, actions }))
+      : null,
   ]);
   const labels = getOrderMessages(locale);
   const date = createJalaliDateFormatter(locale, getShopTimeZone());
