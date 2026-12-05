@@ -11,7 +11,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const id = pageOrderId((await params).id);
   const [{ locale }, initial] = await Promise.all([
     getPreferences(),
-    orderPageRead(createOrderService().detail(actor, id)),
+    orderPageRead(createOrderService().then((service) => service.detail(actor, id))),
   ]);
   return <OrderDetails initial={initial} locale={locale} timeZone={getShopTimeZone()} />;
 }

@@ -1,0 +1,148 @@
+import "server-only";
+
+import type { Prisma, PrismaClient } from "@prisma/client";
+import { z } from "zod";
+import type {
+  AuthorizationSnapshot,
+  IAuthorizationReader,
+} from "@/application/interfaces/authorization-repository";
+import { AccountStatus } from "@/domain/entities/account";
+
+const deltaSchema = z.object({
+  resourceId: z.int().positive().optional(),
+  reason: z.string().optional(),
+  before: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
+  after: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
+});
+
+/**
+ * Projects the current occurrence for each pair for the legacy read contract.
+ * The database retains every occurrence and active assignments take precedence.
+ */
+function currentAssignments<T extends { revokedAt: Date | null }>(
+  rows: readonly T[],
+  key: (row: T) => string,
+): T[] {
+  const current = new Map<string, T>();
+  for (const row of rows) {
+    const pair = key(row);
+    const prior = current.get(pair);
+    if (prior?.revokedAt === null && row.revokedAt === null) {
+      throw new Error("Duplicate active authorization assignment.");
+    }
+    if (prior === undefined || row.revokedAt === null) current.set(pair, row);
+  }
+  return [...current.values()];
+}
+
+/** Provides a consistent read-only snapshot for existing authorization services. */
+export class SqlServerAuthorizationReader implements IAuthorizationReader {
+  /**
+   * Receives the verified runtime Prisma client and original synthetic
+   * IDs used by the legacy read contract. The IDs do not authorize any action.
+   */
+  constructor(
+    private readonly client: Pick<PrismaClient, "$transaction">,
+    private readonly baselineAccountIds: ReadonlySet<number>,
+  ) {}
+
+  /** @inheritDoc */
+  read(): Promise<AuthorizationSnapshot> {
+    return this.client.$transaction((transaction) => this.readOnTransaction(transaction), {
+      isolationLevel: "Serializable",
+    });
+  }
+
+  /** Reads the current grant graph on an existing transaction. */
+  async readOnTransaction(transaction: Prisma.TransactionClient): Promise<AuthorizationSnapshot> {
+    const [accounts, roles, permissions, userRoles, rolePermissions, actions, audit] =
+      await Promise.all([
+        transaction.user.findMany({ orderBy: { id: "asc" } }),
+        transaction.role.findMany({ orderBy: { id: "asc" } }),
+        transaction.permission.findMany({ include: { typeRef: true }, orderBy: { id: "asc" } }),
+        transaction.userRole.findMany({ orderBy: [{ grantedAt: "desc" }, { id: "desc" }] }),
+        transaction.rolePermission.findMany({
+          orderBy: [{ grantedAt: "desc" }, { id: "desc" }],
+        }),
+        transaction.trustedAction.findMany({ orderBy: { id: "asc" } }),
+        transaction.authorizationAudit.findMany({ orderBy: { id: "asc" } }),
+      ]);
+    return {
+      accounts: accounts.map(
+        ({
+          id,
+          name,
+          mobile,
+          accountTypeId,
+          customerId,
+          isSuperAdmin,
+          status,
+          verifiedMobileAt,
+        }) => ({
+          id,
+          name,
+          mobile,
+          accountTypeId,
+          customerId: customerId ?? undefined,
+          isSuperAdmin,
+          status: z.enum(AccountStatus).parse(status),
+          origin: this.baselineAccountIds.has(id) ? "fixture" : "provisioned",
+          verifiedMobileAt: verifiedMobileAt?.getTime(),
+        }),
+      ),
+      roles: roles.map(({ id, code, label, description, accountTypeId, active }) => ({
+        id,
+        code,
+        label,
+        description,
+        accountTypeId,
+        isActive: active,
+      })),
+      permissions: permissions.map(({ id, code, label, description, active, typeRef }) => ({
+        id,
+        code,
+        label,
+        description,
+        isActive: active && typeRef.isActive,
+      })),
+      userRoles: currentAssignments(userRoles, ({ userId, roleId }) => `${userId}:${roleId}`).map(
+        ({ id, userId, roleId, grantedAt, revokedAt }) => ({
+          id,
+          userId,
+          roleId,
+          assignedAt: grantedAt.toISOString(),
+          revokedAt: revokedAt?.toISOString() ?? null,
+        }),
+      ),
+      rolePermissions: currentAssignments(
+        rolePermissions,
+        ({ roleId, permissionId }) => `${roleId}:${permissionId}`,
+      ).map(({ id, roleId, permissionId, grantedAt, revokedAt }) => ({
+        id,
+        roleId,
+        permissionId,
+        assignedAt: grantedAt.toISOString(),
+        revokedAt: revokedAt?.toISOString() ?? null,
+      })),
+      actions: actions.map(({ code, permissionId, active }) => ({
+        code,
+        permissionId,
+        isActive: active,
+      })),
+      audit: audit.map(({ id, actorId, targetId, actionCode, outcome, occurredAt, safeDelta }) => {
+        const delta = safeDelta === null ? {} : deltaSchema.parse(JSON.parse(safeDelta));
+        return {
+          id,
+          actorId,
+          resourceId: delta.resourceId ?? targetId,
+          action: actionCode,
+          at: occurredAt.toISOString(),
+          outcome: z.enum(["applied", "rejected"]).parse(outcome.toLowerCase()),
+          reason: delta.reason,
+          before: delta.before,
+          after: delta.after,
+        };
+      }),
+    };
+  }
+}

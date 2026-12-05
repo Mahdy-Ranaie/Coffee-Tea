@@ -55,7 +55,7 @@ export function orderShortages(
   catalog: OrderCatalog,
   allocations: SellerAllocation[],
   sellerId: number,
-  items: OrderLineSnapshot[],
+  items: readonly Pick<OrderLineSnapshot, "variantId" | "sku" | "baseQuantityMilli">[],
   at: string,
 ) {
   const required = new Map<number, { sku: string; baseUnit: string; quantity: bigint }>();
@@ -94,10 +94,10 @@ export function orderShortages(
  */
 export function deductFifo(
   catalog: OrderCatalog,
-  state: OrderState,
+  state: Pick<OrderState, "allocations" | "movements">,
   sellerId: number,
   orderId: string,
-  items: OrderLineSnapshot[],
+  items: readonly Pick<OrderLineSnapshot, "variantId" | "sku" | "baseQuantityMilli">[],
   at: string,
 ) {
   if (orderShortages(catalog, state.allocations, sellerId, items, at).length) {

@@ -2,7 +2,7 @@
 
 ## A. Executive summary
 
-Verified onboarding, account provisioning and limited lifecycle administration operate in enabled loopback development. UC-005 remains partial for production pending durable SQL Server transactions, the approved SMS provider and deployment verification. [Project status](../PROJECT-STATUS.md)
+Isolated SQL Server mode routes public registration, invited activation and account administration through guarded transactions. The live isolated suite verified staff provisioning, public activation and public registration with rollback. UC-005 remains partial for production pending the approved SMS provider and deployment verification. [DB-R06 status](../database/DATABASE-CLOSURE-001.md)
 
 All 48 approved development tasks are complete. The inventory records 5 of 33 business use cases implemented (15.2%). The technical index records 10 implemented and 5 partial entries, with 15 clean-code entries verified.
 
@@ -105,7 +105,7 @@ Prompt01 v0.0.4 records the approved UC-005 configuration. The implementation up
 - Public registration creates new customer records. Staff-assisted review is required for a matching legacy customer record. Multiple matches or an existing ownership claim block association.
 - Expired pending invitations can be renewed. Withdrawing a pending invitation preserves the identity and blocks reactivation of the never-verified record.
 - Credential sessions require the committed account status. Historical account and customer IDs referenced by persisted orders stay reserved across development restarts. FIXAUTH adds pending synthetic accounts that use the normal activation flow.
-- Accounts, credentials, invitation and audit changes live in one process. SQL Server design and execution, production SMS, retention, and live identity and deployment verification require their separate approvals.
+- The isolated guarded transactions persist account, credential, invitation and audit changes. Primary cutover, production SMS and retention require their separate approvals.
 
 ## H. Proposed GitHub delivery
 

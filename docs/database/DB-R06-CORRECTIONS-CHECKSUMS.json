@@ -1,0 +1,13 @@
+{
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "scripts/bootstrap-isolated-credentials.cjs",
+      "sha256": "c10eab30ee969a06b99f4967e9faeb5cb3649f4f6e8a95972d4d0d04f72e2122"
+    },
+    {
+      "path": "docs/database/migrations/20261203000100_db_r06_refresh_eligibility/migration.sql",
+      "sha256": "284006fe0e8e6835869651f6b3cbcbc1fa7db309bde3e057d7ab859aa5cff98a"
+    }
+  ]
+}

@@ -7,13 +7,13 @@ import { getAuthenticationMessages } from "@/features/authentication/messages";
 import { getProvisioningLabels } from "@/features/provisioning/messages";
 import { OnboardingForm } from "@/features/provisioning/onboarding-form";
 import { getPreferences } from "@/server/composition/preferences";
-import { getCredentialAuthentication } from "@/server/composition/session-authentication";
+import { getApplicationAuthentication } from "@/server/composition/application-authentication";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
 /** Resolves onboarding services only for the approved local credential environment. */
 export async function requireProvisioningRuntime() {
-  const runtime = await getCredentialAuthentication((await headers()).get("host"));
+  const runtime = await getApplicationAuthentication((await headers()).get("host"));
   if (!runtime) notFound();
   return runtime;
 }

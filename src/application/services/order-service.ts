@@ -20,8 +20,8 @@ import type {
   IOrderCatalogRepository,
   IOrderReadRepository,
   IOrderTransactionRepository,
+  IOrderUnitOfWork,
 } from "@/application/interfaces/order-repository";
-import type { IUnitOfWork } from "@/application/interfaces/unit-of-work";
 import {
   OrderPricingService,
   requireOrderCustomer,
@@ -200,7 +200,10 @@ function saveInvoice(
   at: string,
   finalOffer?: OrderInvoice["finalOffer"],
 ) {
-  if (tx.state.invoices.some((invoice) => invoice.orderId === order.id && invoice.kind === kind)) {
+  if (
+    tx.hasInvoice?.(kind) ||
+    tx.state.invoices.some((invoice) => invoice.orderId === order.id && invoice.kind === kind)
+  ) {
     throw new OrderError("CONFLICT");
   }
   tx.state.invoices.push({
@@ -225,7 +228,7 @@ export class OrderService {
   constructor(
     private readonly readers: (ownerId: number | null) => IOrderReadRepository,
     private readonly catalog: IOrderCatalogRepository,
-    private readonly unitOfWork: IUnitOfWork<IOrderTransactionRepository>,
+    private readonly unitOfWork: IOrderUnitOfWork,
     private readonly pricing: OrderPricingService,
     private readonly now: () => string,
   ) {}
@@ -337,34 +340,39 @@ export class OrderService {
     requireAction(actor, "order.create");
     const input = validate(orderDraftSchema, body);
     const id = crypto.randomUUID();
-    return this.unitOfWork.execute(async (tx) => {
-      const at = this.now();
-      const quote = this.pricing.quote(tx.catalog, tx.state.allocations, actor.id, input, at);
-      const customer = requireOrderCustomer(tx.catalog, input.customerId);
-      const order: OrderRecord = {
-        id,
-        number:
-          tx.catalog.policy.orderPrefix + "-" + String(tx.state.orders.length + 1).padStart(6, "0"),
-        creatorId: actor.id,
-        creatorName: actor.name,
-        status: "DRAFT",
-        revision: 1,
-        total: quote.totals.total,
-        customer: {
-          id: customer.id,
-          code: customer.code,
-          name: customer.name,
-          priceList: customer.priceList,
-        },
-        createdAt: at,
-        updatedAt: at,
-      };
-      saveRevision(tx, order, input, quote, at);
-      tx.state.orders.push(order);
-      logTransition(tx, order, actor, null, "", at);
-      audit(tx, order, actor, "order.create", at);
-      return order;
-    });
+    return this.unitOfWork.execute(
+      async (tx) => {
+        const at = this.now();
+        const quote = this.pricing.quote(tx.catalog, tx.state.allocations, actor.id, input, at);
+        const customer = requireOrderCustomer(tx.catalog, input.customerId);
+        const order: OrderRecord = {
+          id,
+          number:
+            tx.catalog.policy.orderPrefix +
+            "-" +
+            String(tx.nextOrderSequence?.() ?? tx.state.orders.length + 1).padStart(6, "0"),
+          creatorId: actor.id,
+          creatorName: actor.name,
+          status: "DRAFT",
+          revision: 1,
+          total: quote.totals.total,
+          customer: {
+            id: customer.id,
+            code: customer.code,
+            name: customer.name,
+            priceList: customer.priceList,
+          },
+          createdAt: at,
+          updatedAt: at,
+        };
+        saveRevision(tx, order, input, quote, at);
+        tx.state.orders.push(order);
+        logTransition(tx, order, actor, null, "", at);
+        audit(tx, order, actor, "order.create", at);
+        return order;
+      },
+      { actor, kind: "create", orderId: id },
+    );
   }
 
   /**
@@ -374,24 +382,27 @@ export class OrderService {
   edit(actor: OrderActor, id: string, body: unknown) {
     requireAction(actor, "order.edit");
     const input = validate(orderEditSchema, body);
-    return this.unitOfWork.execute(async (tx) => {
-      const order = tx.findOrder(id);
-      if (!order || !ownsOrder(actor, order)) throw new OrderError("NOT_FOUND");
-      if (!canEdit(actor, order) || order.revision !== input.revision)
-        throw new OrderError("CONFLICT");
-      const at = this.now();
-      const quote = this.pricing.quote(
-        tx.catalog,
-        tx.state.allocations,
-        order.creatorId,
-        input.draft,
-        at,
-      );
-      order.revision++;
-      saveRevision(tx, order, input.draft, quote, at);
-      audit(tx, order, actor, "order.edit", at);
-      return order;
-    });
+    return this.unitOfWork.execute(
+      async (tx) => {
+        const order = tx.findOrder(id);
+        if (!order || !ownsOrder(actor, order)) throw new OrderError("NOT_FOUND");
+        if (!canEdit(actor, order) || order.revision !== input.revision)
+          throw new OrderError("CONFLICT");
+        const at = this.now();
+        const quote = this.pricing.quote(
+          tx.catalog,
+          tx.state.allocations,
+          order.creatorId,
+          input.draft,
+          at,
+        );
+        order.revision++;
+        saveRevision(tx, order, input.draft, quote, at);
+        audit(tx, order, actor, "order.edit", at);
+        return order;
+      },
+      { actor, kind: "edit", orderId: id },
+    );
   }
 
   /**
@@ -406,30 +417,33 @@ export class OrderService {
     const command = validate(orderCommandSchema, body);
     if (!canUseOrderAction(actor, `order.${command.action}`))
       return Promise.reject(new OrderError("FORBIDDEN"));
-    return this.unitOfWork.execute(async (tx) => {
-      const order = tx.findOrder(id);
-      if (!order || (!ownsOrder(actor, order) && !canManageOrders(actor)))
-        throw new OrderError("NOT_FOUND");
-      if (
-        (command.action === "accept" || command.action === "submit") &&
-        !ownsOrder(actor, order)
-      ) {
-        throw new OrderError("FORBIDDEN");
-      }
-      if (order.revision !== command.revision) throw new OrderError("CONFLICT");
-      const current = requireCurrentRevision(tx, order);
-      if (command.action === "submit" && order.status === "DRAFT" && !current.acceptance) {
-        throw new OrderError("ACCEPTANCE_REQUIRED");
-      }
-      if (!availableActions(actor, order, !!current.acceptance).includes(command.action)) {
-        throw new OrderError("CONFLICT");
-      }
-      const at = this.now();
-      this.applyCommand(tx, order, current, actor, command, at);
-      order.updatedAt = at;
-      audit(tx, order, actor, "order." + command.action, at);
-      return order;
-    });
+    return this.unitOfWork.execute(
+      async (tx) => {
+        const order = tx.findOrder(id);
+        if (!order || (!ownsOrder(actor, order) && !canManageOrders(actor)))
+          throw new OrderError("NOT_FOUND");
+        if (
+          (command.action === "accept" || command.action === "submit") &&
+          !ownsOrder(actor, order)
+        ) {
+          throw new OrderError("FORBIDDEN");
+        }
+        if (order.revision !== command.revision) throw new OrderError("CONFLICT");
+        const current = requireCurrentRevision(tx, order);
+        if (command.action === "submit" && order.status === "DRAFT" && !current.acceptance) {
+          throw new OrderError("ACCEPTANCE_REQUIRED");
+        }
+        if (!availableActions(actor, order, !!current.acceptance).includes(command.action)) {
+          throw new OrderError("CONFLICT");
+        }
+        const at = this.now();
+        this.applyCommand(tx, order, current, actor, command, at);
+        order.updatedAt = at;
+        audit(tx, order, actor, "order." + command.action, at);
+        return order;
+      },
+      { actor, kind: "command", orderId: id },
+    );
   }
 
   /** Records acceptance separately from status changes. Confirmation rechecks stock and snapshots an invoice. Completion deducts FIFO stock and persists final totals in the same transaction. */

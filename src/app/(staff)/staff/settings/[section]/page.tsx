@@ -13,6 +13,9 @@ import { requireStaffPageIdentity } from "@/server/authorization/staff";
 import { getAuthorizationRuntime } from "@/server/composition/authorization";
 import { getPreferences } from "@/server/composition/preferences";
 import { getShopTimeZone } from "@/server/config/shop";
+import { getIsolatedAuthorization } from "@/server/composition/application-authentication";
+import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
+import { isGuardedAdminAction } from "@/server/composition/guarded-administration";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Opens the requested staff settings section after its independent current authorization check. */
@@ -26,13 +29,14 @@ export default async function SettingsPage({
   const { section } = await params;
   if (!isAuthorizationSection(section)) notFound();
   const { actions } = await requireStaffPageIdentity(authorizationSections[section]);
+  const sql = isolatedSqlSelected();
   const mutations = (Object.keys(authorizationMutationSchemas) as AuthorizationMutation[]).filter(
-    (action) => actions.has(action),
+    (action) => actions.has(action) && (!sql || isGuardedAdminAction(action)),
   );
   const [{ locale }, query, runtime] = await Promise.all([
     getPreferences(),
     searchParams,
-    getAuthorizationRuntime(),
+    sql ? getIsolatedAuthorization() : getAuthorizationRuntime(),
   ]);
   if (!runtime) notFound();
   const types = section === "roles" && actions.has("role.create") ? await runtime.types.list() : [];

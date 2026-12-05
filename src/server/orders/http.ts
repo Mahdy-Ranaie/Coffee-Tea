@@ -9,6 +9,7 @@ import { getAuthorizationRuntime } from "@/server/composition/authorization";
 import { isAuthorizationError } from "@/application/services/authorization-service";
 import { readBoundedJson } from "@/server/authentication/http";
 import { createOrderService } from "@/server/composition/orders";
+import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
 import type { ApiResult } from "@/types/api";
 import type { ZodObject, ZodRawShape } from "zod";
 
@@ -31,10 +32,13 @@ function response<T>(data: ApiResult<T>, status = 200) {
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Resolves a staff actor, invokes the use case and maps domain errors to private uncached responses. */
 export async function orderResponse<T>(
-  operation: (actor: OrderActor, service: ReturnType<typeof createOrderService>) => Promise<T>,
+  operation: (
+    actor: OrderActor,
+    service: Awaited<ReturnType<typeof createOrderService>>,
+  ) => Promise<T>,
 ) {
   return businessResponse(async () =>
-    operation(await requireOrderApiActor(), createOrderService()),
+    operation(await requireOrderApiActor(), await createOrderService()),
   );
 }
 
@@ -43,17 +47,19 @@ export async function orderMutationResponse<T>(
   request: Request,
   operation: (
     actor: OrderActor,
-    service: ReturnType<typeof createOrderService>,
+    service: Awaited<ReturnType<typeof createOrderService>>,
     body: unknown,
   ) => Promise<T>,
   status = 200,
 ) {
   return businessResponse(async () => {
+    const body = await orderBody(request);
+    if (isolatedSqlSelected())
+      return operation(await requireOrderApiActor(), await createOrderService(), body);
     const runtime = await getAuthorizationRuntime();
     if (!runtime) throw new OrderError("UNAUTHENTICATED");
-    const body = await orderBody(request);
     return runtime.repository.withStableRead(async () =>
-      operation(await requireOrderApiActor(), createOrderService(), body),
+      operation(await requireOrderApiActor(), await createOrderService(), body),
     );
   }, status);
 }

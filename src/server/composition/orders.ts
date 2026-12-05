@@ -13,6 +13,17 @@ import { JsonUnitOfWork } from "@/infrastructure/persistence/unit-of-work/json-u
 import { getAuthorizationRuntime } from "@/server/composition/authorization";
 import { getShopTimeZone } from "@/server/config/shop";
 import { orderDataRoot } from "@/server/config/order-data";
+import type { PrismaClient } from "@prisma/client";
+import { SqlServerOrderCatalog } from "@/infrastructure/persistence/repositories/sql-server/order-catalog";
+import { SqlServerOrderReader } from "@/infrastructure/persistence/repositories/sql-server/order-reader";
+import { SqlOrderUnitOfWork } from "@/infrastructure/persistence/unit-of-work/sql-order-unit-of-work";
+import { AuthorizationDirectory } from "@/application/services/authorization-directory";
+import { AuthorizationService } from "@/application/services/authorization-service";
+import { SqlServerAccountTypeRepository } from "@/infrastructure/persistence/repositories/sql-server/account-type-repository";
+import { SqlServerAuthorizationReader } from "@/infrastructure/persistence/repositories/sql-server/authorization-reader";
+import { SqlServerCustomerDashboardRepository } from "@/infrastructure/persistence/repositories/sql-server/customer-dashboard-repository";
+import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
+import { getIsolatedRuntimeSql } from "./isolated-sql-server";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Opens the order snapshot store shared by staff writes and customer reads. */
@@ -27,18 +38,39 @@ function nowUtc() {
   return new Date().toISOString();
 }
 
-// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
-/** Binds all catalog audiences to the shared product and order catalog adapter. */
-export function createProductCatalogService() {
-  return new ProductCatalogService(
-    new JsonOrderCatalogRepository(createOrderStore(), nowUtc),
-    process.env.PUBLIC_CATALOG_PRICE_LIST ?? "retail",
+/**
+ * Composes order routes from the verified runtime client. Callers must use
+ * the SQL-backed authentication and authorization context for route cutover.
+ */
+export function createSqlOrderService(client: PrismaClient) {
+  const reader = new SqlServerAuthorizationReader(client, new Set());
+  const directory = new AuthorizationDirectory(new SqlServerAccountTypeRepository(client));
+  const authorization = new AuthorizationService(reader, directory);
+  return new OrderService(
+    (ownerId) =>
+      new SqlServerOrderReader(client, ownerId, getShopTimeZone(), () =>
+        authorization.eligibleAccounts("order.create"),
+      ),
+    new SqlServerOrderCatalog(client, nowUtc),
+    new SqlOrderUnitOfWork(client),
+    new OrderPricingService(),
+    nowUtc,
   );
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+/** Binds all catalog audiences to the shared product and order catalog adapter. */
+export async function createProductCatalogService() {
+  const repository = isolatedSqlSelected()
+    ? new SqlServerOrderCatalog(await getIsolatedRuntimeSql(), nowUtc)
+    : new JsonOrderCatalogRepository(createOrderStore(), nowUtc);
+  return new ProductCatalogService(repository, process.env.PUBLIC_CATALOG_PRICE_LIST ?? "retail");
+}
+
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Binds order ports to a shared runtime snapshot store and the configured shop clock. */
-export function createOrderService() {
+export async function createOrderService() {
+  if (isolatedSqlSelected()) return createSqlOrderService(await getIsolatedRuntimeSql());
   const store = createOrderStore();
   const timeZone = getShopTimeZone();
   const readSellers = async () => {
@@ -57,7 +89,9 @@ export function createOrderService() {
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Binds the customer dashboard read port to the current local order snapshots. */
-export function createCustomerDashboardRepository() {
+export async function createCustomerDashboardRepository() {
+  if (isolatedSqlSelected())
+    return new SqlServerCustomerDashboardRepository(await getIsolatedRuntimeSql());
   return new JsonCustomerDashboardRepository(createOrderStore());
 }
 

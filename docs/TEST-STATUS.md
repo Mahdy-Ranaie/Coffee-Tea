@@ -2,6 +2,22 @@
 
 This checkpoint preserves the prior comprehensive run and adds focused evidence for the current [approved test index](TEST-INDEX.json).
 
+## PERF-001 development reload loop
+
+The owner accepted PERF-001 as resolved on December 5, 2026. The measurements below are the accepted verification record.
+
+Clean Chromium reproduced 97 homepage document requests in 15 seconds, including 96 initiated by the Next.js HMR client. Its initiators pointed to the Turbopack restart and Next.js reload handlers. The browser received repeated HMR build and reload messages, and the server logged repeated compilation. The only recurring file write observed during the loop was Next.js's optional development log. Restricting Tailwind sources during diagnosis did not stop the loop. Disabling the Next.js MCP development integration stopped its file logger and the loop. A temporary CSS edit still applied in the browser through HMR without a document reload.
+
+After initial loads settled, the homepage and catalog each passed 60 idle seconds with zero document reloads, build events or API requests under Turbopack, Webpack and the production control. The Webpack homepage had one reload during initial route warm-up. Both development servers returned primary SQL Server catalog data, and the production control used the fixture configuration to compare navigation behavior. Both restricted Prisma identities passed read-only certificate-validated TCP checks and reused their SQL sessions. The guarded writer rejected an unbound session and the protected HTTP route rejected anonymous requests. All 28 focused authentication, authorization and SQL target tests passed. Positive live sign-in evidence was reused from DB-R08 because a new login would write to the database.
+
+## DATABASE-CLOSURE-001 final acceptance
+
+The owner accepted DATA-SYNC-001 and formally closed DATABASE-CLOSURE-001 on December 5, 2026. The owner accepted the Word rendering limitation. The Prompt05 v0.0.16 generator check passed, and page-level visual verification was unavailable.
+
+On December 5, 2026, four live primary SQL Server tests passed across restricted access, guarded authentication and provisioning, and transactional order and inventory behavior. Primary HTTP workflows and browser area checks passed for regular Admin, protected Super Admin, Seller, Accountant and Customer. Staff and customer SQL sessions survived an application restart. Explicit primary mode failed closed with mismatched database settings. The owner verified the final checksummed backup before normal writes reopened, and a post-reopen catalog request returned HTTP 200. All 60 QA-002 scenarios and their recorded evidence levels are preserved. [DB-R08 evidence](database/DB-R07-ACCEPTANCE.md#owner-deployment-and-restricted-cutover-evidence)
+
+The DATA-SYNC-001 checkpoint added a read-only primary SQL catalog and customer grid test and a clean-browser comparison of two public catalog pages. A second read-only primary test covered the account directory, delegated roles and all seven authorization views. The full in-scope seed reconciliation matched 413 rows. The owner excluded the four historical orders and their dependents. [DATA-SYNC-001 checkpoint](database/DATA-SYNC-001.md)
+
 ## Focused update for OPT-001 and authentication navigation
 
 - 23 Vitest integration cases passed across synthetic authentication, account provisioning and dynamic authorization.

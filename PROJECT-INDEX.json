@@ -5,7 +5,7 @@
     "prompt02": "0.0.1",
     "prompt03": "0.0.4",
     "prompt04": "0.0.1",
-    "prompt05": "0.0.15"
+    "prompt05": "0.0.16"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -62,7 +62,7 @@
       "module": "accounts",
       "status": {
         "implementation": "implemented",
-        "persistence": "synthetic-json",
+        "persistence": "sql-server-isolated-reference-read; synthetic account and role fixtures retained",
         "documentation": "documented"
       },
       "cleanCode": {
@@ -73,7 +73,8 @@
           "2026-11-30. Reviewed active compatible assignments over current fixture IDs and the shared account directory. See docs/use-cases/UC-007-dynamic-rbac.md.",
           "2026-11-30. Verified stable fixture IDs and protected type references with one account lifecycle status. See docs/use-cases/UC-005-account-provisioning.md.",
           "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
-          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references."
+          "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references.",
+          "2026-12-03. Live isolated Prisma read verified the protected account classification IDs and codes before wiring the SQL Server reader into isolated application composition."
         ]
       },
       "requirements": {
@@ -85,7 +86,9 @@
         "src/server/composition/accounts.ts",
         "src/application/services/account-access.ts",
         "src/domain/entities/account.ts",
-        "src/infrastructure/persistence/repositories/json/account-repositories.ts"
+        "src/infrastructure/persistence/repositories/json/account-repositories.ts",
+        "src/infrastructure/persistence/repositories/sql-server/account-type-repository.ts",
+        "src/server/composition/authorization.ts"
       ],
       "documents": [
         "docs/architecture/AUTHENTICATION-AND-JWT.md",
@@ -93,7 +96,8 @@
       ],
       "tests": [
         "tests/unit/account-classification.test.ts",
-        "tests/integration/synthetic-authentication.test.ts"
+        "tests/integration/synthetic-authentication.test.ts",
+        "tests/live/isolated-sql-server.test.ts"
       ]
     },
     {
@@ -683,7 +687,7 @@
       "module": "catalog",
       "status": {
         "implementation": "implemented",
-        "persistence": "synthetic-json-and-browser-cookies",
+        "persistence": "sql-server-and-browser-cookies",
         "documentation": "documented"
       },
       "cleanCode": {
@@ -693,7 +697,8 @@
         "evidence": [
           "2026-11-30. Verified dynamic seller catalog decisions, customer-safe presentation, bounded grid behavior and public field projections. See docs/use-cases/UC-007-dynamic-rbac.md.",
           "2026-11-30. Verified public and staff catalog regressions through the customer and order composition update. See docs/use-cases/UC-005-account-provisioning.md.",
-          "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md."
+          "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
+          "2026-12-05. Live restricted Prisma and browser paging verified the SQL catalog projection. See docs/database/DATA-SYNC-001.md."
         ]
       },
       "requirements": {
@@ -724,13 +729,20 @@
         "src/features/catalog/catalog-controls.tsx",
         "src/features/catalog/catalog-views.tsx",
         "src/features/catalog/messages.ts",
-        "src/lib/catalog-preferences.ts"
+        "src/lib/catalog-preferences.ts",
+        "src/infrastructure/persistence/repositories/sql-server/catalog-page.ts",
+        "src/infrastructure/persistence/repositories/sql-server/order-catalog.ts"
       ],
-      "documents": ["docs/use-cases/UC-004-product-catalog.md", "docs/MEDIA-FILES.md"],
+      "documents": [
+        "docs/use-cases/UC-004-product-catalog.md",
+        "docs/MEDIA-FILES.md",
+        "docs/database/DATA-SYNC-001.md"
+      ],
       "tests": [
         "tests/e2e/product-catalog.spec.ts",
         "tests/integration/product-catalog.test.ts",
-        "tests/unit/domain-value-contracts.test.ts"
+        "tests/unit/domain-value-contracts.test.ts",
+        "tests/live/isolated-sql-server.test.ts"
       ]
     },
     {
@@ -821,6 +833,39 @@
         "scripts/qa-instrument-source.cjs",
         "scripts/qa-capture.cjs",
         "scripts/run-qa-coverage.cjs",
+        "src/infrastructure/persistence/guarded-receipt-repository.ts",
+        "src/infrastructure/persistence/guarded-password-sign-in.ts",
+        "src/infrastructure/persistence/guarded-provision-account.ts",
+        "src/infrastructure/persistence/guarded-rotate-refresh.ts",
+        "src/infrastructure/authentication/guarded-request-digests.ts",
+        "src/infrastructure/authentication/recovery-browser-binding.ts",
+        "src/infrastructure/persistence/guarded-revoke-session.ts",
+        "src/infrastructure/persistence/guarded-session-repository.ts",
+        "src/infrastructure/persistence/guarded-transaction.ts",
+        "src/infrastructure/persistence/repositories/sql-server/account-type-repository.ts",
+        "src/infrastructure/persistence/repositories/sql-server/customer-dashboard-repository.ts",
+        "src/infrastructure/persistence/repositories/sql-server/authorization-reader.ts",
+        "src/infrastructure/persistence/repositories/sql-server/authorization-page.ts",
+        "src/infrastructure/persistence/repositories/sql-server/provisioning-page.ts",
+        "src/infrastructure/persistence/repositories/sql-server/grid-search.ts",
+        "src/infrastructure/persistence/repositories/sql-server/order-pricing-context.ts",
+        "src/infrastructure/persistence/repositories/sql-server/order-allocations.ts",
+        "src/infrastructure/persistence/repositories/sql-server/order-draft-writes.ts",
+        "src/infrastructure/persistence/repositories/sql-server/order-command-writes.ts",
+        "src/infrastructure/persistence/repositories/sql-server/order-snapshots.ts",
+        "src/infrastructure/persistence/repositories/sql-server/order-reader.ts",
+        "src/infrastructure/persistence/repositories/sql-server/order-catalog.ts",
+        "src/infrastructure/persistence/repositories/generic/order-catalog-reader.ts",
+        "src/infrastructure/persistence/unit-of-work/sql-order-unit-of-work.ts",
+        "scripts/bootstrap-isolated-credentials.cjs",
+        "scripts/bootstrap-primary-credentials.cjs",
+        "scripts/continue-db-r08.ps1",
+        "scripts/finish-db-r08.ps1",
+        "src/server/composition/isolated-sql-server.ts",
+        "src/server/composition/guarded-credentials.ts",
+        "src/server/composition/application-authentication.ts",
+        "src/server/composition/guarded-administration.ts",
+        "src/server/config/isolated-sql-server.ts",
         "tests/e2e/qa-test.ts"
       ],
       "documents": [
@@ -838,6 +883,9 @@
         "docs/database/ADR-26-GUARDED-WRITES.md",
         "docs/database/ADR-26-DB-ACCESS-003-FIX.md",
         "docs/database/DATABASE-CLOSURE-001.md",
+        "docs/database/DB-R06-CORRECTIONS.md",
+        "docs/database/DB-R06-CORRECTIONS-CHECKSUMS.json",
+        "docs/database/DB-R07-ACCEPTANCE.md",
         "docs/database/ssms/guarded/README.md",
         "docs/migrations/drafts/DB-ACCESS-002-ADDITIVE-DESIGN.md"
       ],
@@ -848,6 +896,16 @@
         "scripts/prepare-db001-execution.test.cjs",
         "scripts/prepare-db-access.test.cjs",
         "scripts/check-adr26-package.test.cjs",
+        "scripts/db-r06-corrections.test.cjs",
+        "tests/unit/sql-order-allocations.test.ts",
+        "tests/unit/guarded-receipt-repository.test.ts",
+        "tests/unit/guarded-password-sign-in.test.ts",
+        "tests/unit/guarded-rotate-refresh.test.ts",
+        "tests/unit/guarded-request-digests.test.ts",
+        "tests/unit/recovery-browser-binding.test.ts",
+        "tests/unit/guarded-session-repository.test.ts",
+        "tests/live/isolated-sql-server.test.ts",
+        "tests/unit/isolated-sql-server-config.test.ts",
         "scripts/development-efficiency.test.cjs",
         "tests/unit/qa-build-config.test.ts"
       ]
@@ -855,6 +913,16 @@
   ],
   "databaseSynchronization": {
     "requirement": "SYNC-001",
+    "closureAcceptance": {
+      "id": "DATA-SYNC-001",
+      "parent": "DATABASE-CLOSURE-001",
+      "specification": "docs/database/DATA-SYNC-001.md",
+      "approval": "APPROVED",
+      "verification": "VERIFIED",
+      "status": "COMPLETED",
+      "completedOn": "2026-12-05",
+      "ownerAcceptance": "DATA-SYNC-001-FINAL-ACCEPTANCE"
+    },
     "records": [
       {
         "id": "ADR-01",

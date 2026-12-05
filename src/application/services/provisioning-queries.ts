@@ -19,6 +19,20 @@ export type ProvisioningGrid = (
   query: AccountQuery,
 ) => Promise<GridPage<AccountAdminRow>>;
 
+/** Reads only the requested account page after checking the supplied current authorities. */
+export type ProvisioningPageReader = (
+  query: AccountQuery,
+  authorize: (
+    snapshot: Awaited<ReturnType<IProvisioningReader["readProvisioningDirectory"]>>,
+  ) => Promise<void>,
+  projectRows: (
+    snapshot: Awaited<ReturnType<IProvisioningReader["readProvisioningDirectory"]>>,
+  ) => Promise<AccountAdminRow[]>,
+) => Promise<GridPage<AccountAdminRow>>;
+
+/** Applies the list query to staff roles that already passed the service delegation policy. */
+export type StaffRolePageReader = ProvisioningGrid;
+
 /** Independently authorizes account reading, detail access and delegable staff role selection. */
 export class ProvisioningQueries {
   constructor(
@@ -27,10 +41,24 @@ export class ProvisioningQueries {
     private readonly types: IAccountTypeRepository,
     private readonly grid: ProvisioningGrid,
     private readonly clock: () => number,
+    private readonly pageReader?: ProvisioningPageReader,
+    private readonly rolePageReader?: StaffRolePageReader,
   ) {}
 
   /** Searches and pages account projections after verifying the executable list action. */
   async list(identity: AuthenticatedIdentity | null, query: AccountQuery) {
+    if (this.pageReader) {
+      if (!identity) throw new AuthorizationError("UNAUTHENTICATED");
+      return this.pageReader(
+        query,
+        async ({ authorization }) => {
+          const actor = await this.authorization.resolve(identity, authorization);
+          requireAuthorizationAction(actor, "staff.enter");
+          requireAuthorizationAction(actor, "account.list");
+        },
+        async (snapshot) => this.projectAccounts(snapshot, await this.activeTypes()),
+      );
+    }
     return this.grid(await this.accounts(identity, "account.list"), query);
   }
 
@@ -66,12 +94,20 @@ export class ProvisioningQueries {
         },
       ];
     });
-    return this.grid(rows, query);
+    return (this.rolePageReader ?? this.grid)(rows, query);
   }
 
   /** Projects administrative rows and current role summaries without returning a mobile or credential. */
   private async accounts(identity: AuthenticatedIdentity | null, action: AuthorizationAction) {
     const { snapshot, types } = await this.context(identity, action);
+    return this.projectAccounts(snapshot, types);
+  }
+
+  /** Applies the existing safe account projection to one committed directory snapshot. */
+  private projectAccounts(
+    snapshot: Awaited<ReturnType<IProvisioningReader["readProvisioningDirectory"]>>,
+    types: ReadonlyMap<number, AccountType>,
+  ) {
     const { accounts, roles, userRoles } = snapshot.authorization;
     const at = this.clock();
     return accounts.flatMap(
@@ -114,13 +150,15 @@ export class ProvisioningQueries {
     const actor = await this.authorization.resolve(identity, snapshot.authorization);
     requireAuthorizationAction(actor, "staff.enter");
     requireAuthorizationAction(actor, action);
-    const references = await this.types.list();
-    return {
-      snapshot,
-      actor,
-      types: new Map(
-        references.filter(({ isActive }) => isActive).map(({ id, code }) => [id, code]),
-      ),
-    };
+    return { snapshot, actor, types: await this.activeTypes() };
+  }
+
+  /** Resolves active classification codes for safe account and delegation projections. */
+  private async activeTypes() {
+    return new Map(
+      (await this.types.list())
+        .filter(({ isActive }) => isActive)
+        .map(({ id, code }) => [id, code]),
+    );
   }
 }

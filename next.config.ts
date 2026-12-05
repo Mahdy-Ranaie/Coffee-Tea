@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
     },
   }),
   output: process.env.PRODUCT_FLOW_STANDALONE === "1" ? "standalone" : undefined,
+  serverExternalPackages: ["@prisma/adapter-mssql"],
+  // Next's development log writes feed back into HMR invalidation on this Windows workspace.
+  experimental: { mcpServer: false },
   poweredByHeader: false,
   outputFileTracingExcludes: {
     "/*": [

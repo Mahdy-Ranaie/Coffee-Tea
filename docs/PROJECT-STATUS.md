@@ -5,10 +5,10 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `36a00449aa27d7c3ea941f4c5bf0c6c3785ad4db`. This report includes the current working-tree inventory and documentation.
-- Report generation date 2026-12-03.
+- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `2aaef0cf7ae03336d01e58b5642e6b4dfe8931a9`. This report includes the current working-tree inventory and documentation.
+- Report generation date 2026-12-05.
 - Technical index schema 2. Business inventory schema 1.
-- Canonical prompt versions `prompt01` v0.0.13, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.15.
+- Canonical prompt versions `prompt01` v0.0.13, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.16.
 
 ## Business implementation
 
@@ -112,11 +112,11 @@ Resolved refactors 2.
 
 ## Persistence and production readiness
 
-Business persistence statuses `NONE` 1, `BROWSER_COOKIES` 1, `DEFERRED` 19, `SYNTHETIC_JSON_AND_BROWSER_COOKIES` 1, `SYNTHETIC_JSON_AND_MEMORY` 3, `SYNTHETIC_JSON` 1, `SYNTHETIC_JSON_SNAPSHOTS` 7.
+Business persistence statuses `NONE` 1, `BROWSER_COOKIES` 1, `DEFERRED` 19, `SQL_SERVER` 8, `SYNTHETIC_JSON` 1, `SYNTHETIC_JSON_SNAPSHOTS` 3.
 
 Business verification evidence `LOCAL_CHECKS_RECORDED` 7, `NO_EVIDENCE` 18, `PARTIAL_EVIDENCE` 8.
 
-The inventory records 0 SQL Server-backed use cases.
+The inventory records 8 SQL Server-backed use cases.
 
 The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapters and migration drafts. The database freeze applies to all milestones. Production readiness depends on verified authorized persistence and the relevant production checks.
 
@@ -128,6 +128,8 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 - **ADR-25**. Reused 11 passing focused Node tests. Both SQL generators and all seven SHA-256 checks passed. Git baseline comparison verified exact guard-only changes in the migration, all five target guards, unchanged physical definitions and fixtures, prior ADR and SYNC-001 records, and all 60 QA-002 scenarios.
 - **Master prompts**. The repository generator check passed. ZIP and OOXML validation confirmed the versions and ADR-25 text in both updated DOCX files.
 - **Runtime baseline**. Reused the ADR-25 application baseline. Isolated offline npm ci with 481 packages, formatting, ESLint, TypeScript, 168 Vitest tests, QA inventory validation for 120 references, the inward dependency check, the standalone production build, fixture isolation and 30 Chrome Playwright tests passed.
+- **DB-R08 consolidated pre-commit**. The production build, TypeScript, repository ESLint, scoped Prettier, project documentation and canonical Word synchronization passed. Offline clean dependency install validated the lockfile with lifecycle scripts skipped. The reopened primary-only loopback catalog returned HTTP 200 after the SQL Server adapter was externalized in Next.js. Reused the primary live workflow, HTTP and browser acceptance, 60 scenario records and 15 approved hashes.
+- **DATA-SYNC-001 final acceptance**. Reused 47 focused offline tests, two read-only primary Prisma tests, browser catalog parity, the production build, TypeScript, ESLint and measured PERF-001 results. The owner accepted the completed data reconciliation and the unavailable Prompt05 page-level Word check.
 
 ## GitHub findings
 
@@ -145,12 +147,13 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Changes since the previous report
 
-Previous report ADR-26 additive migration pre-commit review.
+Previous report DATA-SYNC-001 reconciliation and acceptance verification.
 
+- DATABASE-CLOSURE-001 completed on December 5, 2026. DB-R01 through DB-R08 completed and the owner accepted all 15 DATA-SYNC-001 requirements. All 413 approved seed rows match. The owner accepted the current SQL values for customers 5 and 11 and retained the four historical test orders and dependents. Normal primary SQL Server application writes are authorized. PERF-001 acceptance and measured evidence are preserved. See docs/database/DATA-SYNC-001.md.
 - Synchronized to develop at 3a0c71f after PR #17 merged.
 - Recorded the verified isolated restore and blocked DB-R04 migration attempt, and prepared the DB-R05 and DB-R06 offline handoffs.
 - Updated the ADR-26 and DB-ACCESS-001 owner connection checks, additive checksum manifest, Prompt01 and Prompt05, and the matching Word copies.
-- DB-R04 isolated history reconciliation completed. Consolidated the SQL Server-only scope and isolated DB-R05 discovery warning.
+- DB-R06 and DB-R07 completed under the focused isolated SQL Server criteria. The owner verified F02 history, all three migration checksums and up-to-date Prisma 7.8.0 status. The owner authorized DB-R08 primary execution. The owner verified the primary recovery checkpoint and separate restore rehearsal. The owner completed primary mapping, ADR-26, synthetic enrollment, F02, migration history and guarded grants. Both restricted primary Prisma connections, primary SQL-only workflow checks and Admin menu UAT passed. The owner verified the final checksummed backup on December 5, 2026. Normal application writes reopened on ProductFlow_Dev. Formal database closure acceptance now includes DATA-SYNC-001. GitHub delivery remains pending.
 
 ## Recommended implementation sequence
 
@@ -170,15 +173,14 @@ This order is a proposal. The master prompts govern approved requirements. Depen
 ## Dependencies, decisions and blockers
 
 - Local automated QA-001 verification passed. Manual owner acceptance and separate GitHub delivery approval remain pending.
-- SQL Server and Prisma remain the approved future stack. Database creation, connections, schema changes, migration and seed execution require owner approval of design and execution.
-- The owner reported successful EXEC-08 execution, initial Prisma migration reconciliation, final backup verification and administrator password rotation. The isolated DB-R04 restore passed baseline checks. Additive deployment remains blocked pending an eligible owner session. Live procedure verification and adapter integration remain pending.
-- New account, customer, invitation and credential changes are process-local. Development order snapshots retain their history. Production needs approved shared persistence, SMS, audit retention and verified integration.
+- SQL Server and Prisma are authoritative for approved development business workflows. Future database changes retain their separate execution gates.
+- The owner reported successful EXEC-08 execution, initial Prisma migration reconciliation, final backup verification and administrator password rotation. The isolated deployment and focused guarded workflow acceptance passed. Final UAT and Improvement Session items remain open.
+- Primary guarded persistence covers account, customer, invitation and credential changes. Order revisions and history reside in SQL Server. Production SMS, retention and deployment remain separate.
 - UC-005 is scoped to minimum account and customer ownership requirements. Full customer administration remains UC-015. Production database execution and live provider verification require separate approval.
-- Synthetic workflows use development identities, JSON, in-memory adapters or browser preferences. Production readiness requires approved persistence, live authentication, current authorization and relevant production verification.
+- Retained fixtures and synthetic adapters serve development test configurations. Active primary SQL Server mode fails closed. Production verification remains a separate milestone.
 - Confirm pricing, tax and rounding for real use, returns and charge treatment, loyalty rules, reliability thresholds, SMS, storage and job providers, and deployment choices under Prompt01 section 8.
 - Catalog placeholders cover missing images. Existing local media files were outside the reviewed tracked baseline. Confirm owner provenance and register assets under the media policy before use.
-- The Word copies match the canonical Markdown generator. Page-level visual verification of the revised Prompt01 and Prompt05 copies is unavailable because the bundled renderer lacks pdf2image. The owner accepted this limitation for the current delivery. The owner accepted the rendering limitation for the earlier local commit on 2026-12-02.
-- DB-R05 live acceptance remains pending. Word page-level rendering for the consolidated update is unavailable with the local renderer. The owner accepted this limitation for the consolidated DB-R05 commit.
+- All five Word copies match the canonical Markdown generator. The owner accepted that page-level visual verification of the current Prompt05 v0.0.16 copy was unavailable because the renderer could not import pdf2image.
 
 - `UC-017` Reliability thresholds require an owner decision under Prompt01 section 8.
 - `UC-024` Return treatment and the linked loyalty rules require owner approval.

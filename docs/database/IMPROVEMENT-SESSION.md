@@ -15,3 +15,7 @@ The active database scope prioritizes SQL Server relational repositories, Prisma
 ## Production database account hardening
 
 Defer explicit `VIEW ANY DATABASE` denial enforcement and production-specific database account hardening under the existing DB-R05 and ACCESS-02 through ACCESS-08 traceability. Complete the hardening and verify the explicit denial before any production deployment. The isolated development warning applies only to a missing explicit discovery denial. Least privilege, actual cross-database isolation, certificate-validated application TCP and mandatory integrity checks remain DB-R05 acceptance gates. [Isolated verification gates](ssms/access/isolated/README.md#execution-order-after-approval)
+
+## Comprehensive isolated permission diagnostics
+
+Defer comprehensive administrative verification under DB-R05 and ACCESS-08, including redesign of the consolidated diagnostic. The owner reported SQL Server error 15590 because the diagnostic used cookie-based impersonation inside dynamic batches. That diagnostic could not establish effective permissions. Pre-cutover differences against the phase 06 matrix were expected. Use actual restricted application connections and focused integration tests for isolated development acceptance. Keep approved grants, protected writes, actual business database isolation, migration integrity and certificate-validated application connections mandatory. Production requirements still apply. [Application-driven verification](DATABASE-CLOSURE-001.md#application-driven-isolated-verification)

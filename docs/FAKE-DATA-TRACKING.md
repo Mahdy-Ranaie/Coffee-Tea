@@ -26,6 +26,10 @@ The [foundation checkpoint](migrations/drafts/0001_foundation_no_schema_changes.
 
 ## Final database integration
 
+DB-R08 enrolled the approved synthetic hashes and verified primary SQL Server-only application workflows. The local application explicitly targets the primary database. Normal writes reopened on December 5, 2026 after owner verification of the final backup. SQL Server is authoritative for active application business persistence. Retained fixture providers are tracked for test and deferred use. The approved hash enrollment reads `data/local/synthetic-password-hashes.json` through [the primary bootstrap](../scripts/bootstrap-primary-credentials.cjs). The SQL Server path remains independent of temporary JSON business persistence. Keep existing fixture markers until their verification and retirement gates pass.
+
+The owner accepted DATA-SYNC-001 on December 5, 2026. All 413 seed rows matched after Unicode-safe comparison, and the owner accepted the current SQL values for customers 5 and 11. The four archived orders and dependents remain historical test snapshots outside active reconciliation. Fixture tests use a separate workspace. [Inventory and reconciliation](database/DATA-SYNC-001.md)
+
 1. Search the complete project for `TODO: Fake Data` and review each hit against this inventory, including registered fixture locations.
 2. Replace temporary persistence providers with Prisma repositories backed by SQL Server. Preserve service interfaces and dependency injection contracts. Execute migrations only with explicit owner authorization.
 3. Verify the affected business workflows against SQL Server and record the result in the inventory.
@@ -47,6 +51,7 @@ The QA-001 regression cases use synthetic inputs in `tests/unit/domain-value-con
 
 - **Seeds**. `data/mock/account-types.json`, `data/mock/users.json` and `data/mock/roles.json` preserve the existing IDs. `src/infrastructure/persistence/repositories/in-memory/authorization-seed.ts` projects the initial assignments, permission definitions and protected mappings.
 - **Runtime**. `src/server/composition/authorization.ts`, `src/server/composition/accounts.ts`, `src/infrastructure/persistence/repositories/in-memory/authorization-repository.ts` and `authorization-grid.ts` bind process-memory writes, audit and server-paged reads. The staff settings page, `src/features/authorization/` and the versioned authorization route consume this local provider.
+- **Isolated SQL Server replacement**. With `PRODUCT_FLOW_PERSISTENCE=sqlserver`, authentication, registration, activation, account and role administration, customer reads, catalog, pricing, orders, revisions, invoices and inventory use the restricted SQL Server repositories or guarded procedures. The application surfaces connection failures and disables the fixture-only demo routes in this mode. Test fixtures and temporary adapters for other configurations remain tracked. The local OTP mailbox is a delivery adapter. Challenge and proof state are stored in SQL Server.
 - **Test fixtures**. `tests/unit/authorization-registry.test.ts`, `tests/integration/dynamic-authorization.test.ts` and `tests/e2e/dynamic-authorization.spec.ts` exercise isolated synthetic authorization. The updated order, catalog and classification tests retain their synthetic actors and data.
 - **Replacement**. Implement `IAuthorizationReader`, transaction repositories and `IAuthorizationUnitOfWork` with approved Prisma adapters. Preserve role and assignment histories and share the protected account directory with authentication. See [dynamic RBAC draft](migrations/drafts/0010_dynamic_rbac_draft.sql). Status `FAKE`.
 

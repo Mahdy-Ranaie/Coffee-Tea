@@ -1,6 +1,6 @@
 # UC-006 Authentication and session lifecycle
 
-UC-006 remains `PARTIAL`. The credential workflows operate in explicitly enabled loopback development. Production requires the approved SQL Server design and execution, a production SMS provider, secure key provisioning and production verification.
+UC-006 remains `PARTIAL` for production. The credential workflows use guarded SQL Server persistence in enabled isolated development. Prior live checks verified password and OTP sign-in, recovery, refresh rotation and refresh-only logout. F02 is applied and history reconciliation is pending. Production requires its approved cutover, an SMS provider, secure key provisioning and production verification. [DB-R06 status](../database/DATABASE-CLOSURE-001.md)
 
 The development implementation merged into `develop` in [PR #6](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/6). UC-007 uses the verified session and shares the current classified account directory. [Dynamic authorization](UC-007-dynamic-rbac.md)
 
