@@ -1,8 +1,34 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { executions } = require("../docs/DEVELOPMENT-REPORT-INDEX.json");
-const { render, validate, synchronizationStatus } = require("./development-efficiency.cjs");
+const {
+  render,
+  validate,
+  synchronizationStatus,
+  approvalSpecificationExists,
+} = require("./development-efficiency.cjs");
 const { databaseSynchronization } = require("../PROJECT-INDEX.json");
+
+const closurePath = "docs/database/DATABASE-CLOSURE-001.md";
+
+test("accepts a plain approval file path", () => {
+  assert.equal(approvalSpecificationExists(closurePath), true);
+});
+
+test("accepts a Markdown approval section reference", () => {
+  assert.equal(approvalSpecificationExists(closurePath + "#formal-closure"), true);
+});
+
+test("rejects a missing approval specification file", () => {
+  assert.equal(approvalSpecificationExists("docs/missing-specification.md"), false);
+  assert.equal(approvalSpecificationExists("docs/missing-specification.md#formal-closure"), false);
+});
+
+test("rejects invalid approval section references", () => {
+  assert.equal(approvalSpecificationExists(closurePath + "#unknown-section"), false);
+  assert.equal(approvalSpecificationExists(closurePath + "#"), false);
+  assert.equal(approvalSpecificationExists("PROJECT-INDEX.json#formal-closure"), false);
+});
 
 test("tracks all approved database decisions and rejects unverified completion", () => {
   const inventory = structuredClone(databaseSynchronization);

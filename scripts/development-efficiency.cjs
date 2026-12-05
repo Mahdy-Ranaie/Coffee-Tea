@@ -1,5 +1,5 @@
-const { readFileSync, writeFileSync, existsSync } = require("node:fs");
-const { join } = require("node:path");
+const { readFileSync, writeFileSync, existsSync, statSync } = require("node:fs");
+const { join, relative, isAbsolute, sep } = require("node:path");
 const { approvals } = require("../docs/APPROVAL-INDEX.json");
 const { executions } = require("../docs/DEVELOPMENT-REPORT-INDEX.json");
 const { entries: technical, databaseSynchronization } = require("../PROJECT-INDEX.json");
@@ -100,6 +100,52 @@ function synchronizationStatus({ requirement, records }) {
   return results;
 }
 
+/** Checks a repository file reference and, for Markdown fragments, its heading anchor. */
+function approvalSpecificationExists(specification) {
+  const [file, fragment, extra] = specification.split("#");
+  if (!file || extra !== undefined || isAbsolute(file)) return false;
+  const path = join(root, file);
+  const location = relative(root, path);
+  if (location === ".." || location.startsWith(".." + sep)) return false;
+  if (!statSync(path, { throwIfNoEntry: false })?.isFile()) return false;
+  if (fragment === undefined) return true;
+  if (!fragment || !/\.md$/i.test(file)) return false;
+
+  const anchors = new Set();
+  let fence;
+  for (const line of readFileSync(path, "utf8").split(/\r?\n/)) {
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence) {
+      if (
+        marker &&
+        marker[1][0] === fence[0] &&
+        marker[1].length >= fence.length &&
+        !marker[2].trim()
+      ) {
+        fence = undefined;
+      }
+      continue;
+    }
+    if (marker) {
+      fence = marker[1];
+      continue;
+    }
+    const heading = /^ {0,3}#{1,6}[ \t]+(.+)$/.exec(line);
+    if (!heading) continue;
+    const slug = heading[1]
+      .replace(/\s+#+\s*$/, "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\s-]/gu, "")
+      .replace(/ /g, "-");
+    let anchor = slug;
+    for (let suffix = 1; anchors.has(anchor); suffix++) anchor = slug + "-" + suffix;
+    if (anchor === fragment) return true;
+    anchors.add(anchor);
+  }
+  return false;
+}
+
 /** Validates approvals, earlier execution links, inventory references and measured telemetry. */
 function validate(records) {
   const approvalIds = new Set(approvals.map(({ id }) => id));
@@ -110,7 +156,7 @@ function validate(records) {
   );
   if (
     approvalIds.size !== approvals.length ||
-    approvals.some(({ specification }) => !existsSync(join(root, specification))) ||
+    approvals.some(({ specification }) => !approvalSpecificationExists(specification)) ||
     tasks?.map(({ id }) => id).join() !== expected.join() ||
     tasks.some(({ title, evidence }) => !title || !evidence)
   )
@@ -232,7 +278,7 @@ function render(records) {
   return lines.join("\n");
 }
 
-module.exports = { render, validate, synchronizationStatus };
+module.exports = { render, validate, synchronizationStatus, approvalSpecificationExists };
 
 if (require.main === module) {
   const report = render(executions);
