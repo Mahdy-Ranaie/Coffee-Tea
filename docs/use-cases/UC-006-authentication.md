@@ -1,5 +1,9 @@
 # UC-006 Authentication and session lifecycle
 
+### Account lifecycle extension
+
+ACC-EXT-D03 and ACC-EXT-D07 retain required mobile as the authentication identifier and require genuine mobile verification for mobile OTP sign-in and recovery. Assisted staff may use password sign-in only while otherwise eligible. Preserve public OTP onboarding, session revocation and purpose-specific verification. The UC-005 specification records the proposed GWP-012?015 changes, pending assisted-reactivation decision and manual acceptance. Existing UC-006 evidence retains its original scope. [UC-005 account lifecycle specification](UC-005-account-provisioning.md#account-lifecycle-and-validation-implementation-specification)
+
 UC-006 remains `PARTIAL` for production. The credential workflows use guarded SQL Server persistence in enabled isolated development. Prior live checks verified password and OTP sign-in, recovery, refresh rotation and refresh-only logout. F02 is applied and history reconciliation is pending. Production requires its approved cutover, an SMS provider, secure key provisioning and production verification. [DB-R06 status](../database/DATABASE-CLOSURE-001.md)
 
 The development implementation merged into `develop` in [PR #6](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/6). UC-007 uses the verified session and shares the current classified account directory. [Dynamic authorization](UC-007-dynamic-rbac.md)

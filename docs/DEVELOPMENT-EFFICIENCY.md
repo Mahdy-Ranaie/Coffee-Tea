@@ -4,8 +4,8 @@ Generated from the development report and approval indexes.
 
 ## Database synchronization
 
-- 0/26 decisions have all applicable layers implemented and verified.
-- Pending layers by decision: ADR-01 (10), ADR-02 (10), ADR-03 (10), ADR-04 (17), ADR-05 (17), ADR-06 (17), ADR-07 (13), ADR-08 (15), ADR-09 (15), ADR-10 (17), ADR-11 (17), ADR-12 (3), ADR-13 (3), ADR-14 (10), ADR-15 (10), ADR-16 (14), ADR-17 (10), ADR-18 (10), ADR-19 (10), ADR-20 (9), ADR-21 (17), ADR-22 (15), ADR-23 (14), ADR-24 (17), ADR-25 (1), ADR-26 (8).
+- 1/26 decisions have all applicable layers implemented and verified.
+- Pending layers by decision: ADR-01 (8), ADR-02 (7), ADR-03 (10), ADR-04 (17), ADR-05 (17), ADR-06 (17), ADR-07 (3), ADR-08 (15), ADR-09 (15), ADR-10 (17), ADR-11 (17), ADR-12 (1), ADR-13 (2), ADR-14 (7), ADR-15 (10), ADR-16 (14), ADR-17 (10), ADR-18 (8), ADR-19 (10), ADR-20 (9), ADR-21 (17), ADR-22 (15), ADR-23 (14), ADR-24 (17), ADR-26 (5).
 - Layer status, baseline evidence and deferred actions are recorded in [the project index](../PROJECT-INDEX.json).
 - Pending milestones: DB-002, QA-002, NAV-001, PROFILE-001, RBAC-002, UC-008, UC-009.
 

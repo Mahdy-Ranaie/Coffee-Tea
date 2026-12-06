@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import type { OrderCommandName, OrderDetail as Detail } from "@/application/dto/orders";
 import { orderCommandSchema } from "@/application/validation/orders";
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
-import { Button, buttonStyles } from "@/components/ui/button";
+import { Button, buttonStyles, type ActionVariant } from "@/components/ui/button";
 import type { OrderRecord } from "@/domain/entities/order";
 import { createJalaliDateFormatter } from "@/lib/dates";
 import type { Locale } from "@/lib/preferences";
@@ -15,6 +15,16 @@ import { getOrderMessages, type OrderMessages } from "./messages";
 import { orderErrorMessage, orderFetch, orderListKey, orderMutation, ordersApi } from "./order-api";
 import { DiscountField, PricingSummary, zeroDiscount } from "./pricing-fields";
 import { OrderProgress, OrderStatusHistory } from "./progress";
+
+const commandVariants = {
+  accept: "positive",
+  submit: "update",
+  confirm: "positive",
+  process: "update",
+  ready: "update",
+  complete: "update",
+  cancel: "remove",
+} satisfies Record<OrderCommandName, ActionVariant>;
 
 function commandLabel(command: OrderCommandName, labels: OrderMessages) {
   return command === "confirm" ? labels.confirmOrder : labels[command];
@@ -92,12 +102,12 @@ export function OrderDetails({
         </div>
         <div className="flex flex-wrap gap-2">
           {canEdit && (
-            <Link className={buttonStyles("outline")} href={"/staff/orders/" + id + "/edit"}>
+            <Link className={buttonStyles("update")} href={"/staff/orders/" + id + "/edit"}>
               {labels.edit}
             </Link>
           )}
           {invoice && (
-            <a className={buttonStyles("outline")} href={ordersApi + "/" + id + "/invoice"}>
+            <a className={buttonStyles("neutral")} href={ordersApi + "/" + id + "/invoice"}>
               {labels.download}
             </a>
           )}
@@ -184,7 +194,7 @@ export function OrderDetails({
             {actions.map((command) => (
               <Button
                 key={command}
-                variant={command === "cancel" ? "destructive" : "outline"}
+                variant={commandVariants[command]}
                 onClick={(event) => {
                   if ((command === "accept" || command === "cancel") && !reason.trim()) {
                     setError(labels.invalid);
@@ -220,7 +230,7 @@ export function OrderDetails({
         confirmLabel={labels.confirm}
         pendingLabel={labels.saving}
         errorMessage={error || labels.failed}
-        destructive={action === "cancel"}
+        confirmVariant={action ? commandVariants[action] : "neutral"}
       />
     </section>
   );

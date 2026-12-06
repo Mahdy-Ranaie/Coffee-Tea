@@ -1,10 +1,11 @@
 import "server-only";
+import { accountExtensionsEnabled } from "@/server/config/account-extensions";
 
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import type { ProvisioningPurpose } from "@/application/interfaces/account-provisioning-repository";
 import { activationSchema, registrationSchema } from "@/application/validation/provisioning";
 import { AuthorizationError } from "@/application/services/authorization-service";
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import type {
   AuthenticatedIdentity,
   AuthenticationContext,
@@ -520,6 +521,9 @@ export class GuardedCredentials {
       purpose === "registration" ? registrationSchema.safeParse(input) : undefined;
     const recipient = registration ?? activationSchema.safeParse(input);
     if (!recipient.success) throw new AuthorizationError("INVALID_INPUT");
+    const email = registration?.success ? registration.data.email : undefined;
+    if (email !== undefined && !accountExtensionsEnabled())
+      throw new AuthorizationError("UNAVAILABLE");
     const browserContext = browserCookie.safeParse(context.challengeId?.split("."));
     const [claim, signature, trailing] = context.token?.split(".") ?? [];
     if (
@@ -570,6 +574,7 @@ export class GuardedCredentials {
           mobile: proof.mobile,
           passwordHash,
           name: registration?.success ? registration.data.name : null,
+          ...(email === undefined ? {} : { email }),
         },
       );
       const rows = registration?.success
@@ -577,7 +582,7 @@ export class GuardedCredentials {
         DECLARE @request_id uniqueidentifier = CONVERT(uniqueidentifier, ${request.requestId});
         DECLARE @issued_at datetime2(7) = CONVERT(datetime2(7), ${request.issuedAtUtc}, 126);
         EXEC guarded.RegisterCustomer @request_id,@issued_at,${request.bindingDigest},${request.requestDigest},${request.keyVersion},
-          ${registration.data.name},${proof.mobile},${reference},${tokenDigest},${browser},${passwordHash};
+          ${registration.data.name},${proof.mobile},${reference},${tokenDigest},${browser},${passwordHash}${email === undefined ? Prisma.empty : Prisma.sql`,${email}`};
       `
         : await transaction.$queryRaw`
         DECLARE @request_id uniqueidentifier = CONVERT(uniqueidentifier, ${request.requestId});

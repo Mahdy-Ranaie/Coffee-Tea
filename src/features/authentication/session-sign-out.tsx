@@ -12,10 +12,11 @@ export function SessionSignOut({ labels }: { labels: AuthenticationMessages }) {
   const button = useRef<HTMLButtonElement>(null);
   return (
     <div className="mb-4 flex justify-end">
-      <Button ref={button} type="button" variant="outline" onClick={() => setOpen(true)}>
+      <Button ref={button} type="button" variant="neutral" onClick={() => setOpen(true)}>
         {labels.signOut}
       </Button>
       <ConfirmDialog
+        confirmVariant="neutral"
         open={open}
         onOpenChange={setOpen}
         returnFocus={button}

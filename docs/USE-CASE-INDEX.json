@@ -69,7 +69,9 @@
       "priority": "P2",
       "dependencies": ["UC-004"],
       "implementations": ["uc-004-product-catalog", "public-customer-experience"],
-      "remainingWork": ["Implement /catalog/[id] and verify its public field projection."],
+      "remainingWork": [
+        "Implement /catalog/[id] and verify its public field projection. Track the owner-media gallery with UC-010 and the pending multilingual description contract separately from display titles."
+      ],
       "blockers": []
     },
     {
@@ -95,7 +97,8 @@
       "documents": [
         "docs/use-cases/UC-004-product-catalog.md",
         "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
-        "docs/database/DATA-SYNC-001.md"
+        "docs/database/DATA-SYNC-001.md",
+        "docs/database/MULTILINGUAL-001.md"
       ],
       "remainingWork": ["Register supplied images through UC-010."],
       "blockers": [],
@@ -127,11 +130,13 @@
         "account-classification"
       ],
       "remainingWork": [
-        "Verify the primary deployment after its separate approval.",
+        "Retain the verified primary onboarding and lifecycle evidence.",
+        "Review the offline ACC-EXT and ACC-D01 package for isolated execution, then verify email behavior, purpose-specific mobile authentication, pending restoration and the independent NAV-001 assignments.",
+        "Keep assisted activation closed until secure recipient handoff and private password setup are approved. Resolve later assisted reactivation separately.",
         "Integrate approved production SMS and verify onboarding, account lifecycle, authorization and concurrency in the deployment environment."
       ],
       "blockers": [
-        "Production completion requires owner-approved SQL Server design and execution and verified production authentication and SMS dependencies."
+        "Production completion requires deployment approval and verified production authentication and SMS dependencies."
       ],
       "documents": [
         "docs/use-cases/UC-005-account-provisioning.md",
@@ -167,11 +172,12 @@
         "account-classification"
       ],
       "remainingWork": [
-        "Verify primary authentication and migration history after separate cutover approval.",
+        "Retain verified primary deployment, guarded authentication and migration-history evidence. Own-password change remains UAT-012.",
+        "Apply verified-mobile OTP and recovery gates before UC-005 assisted activation can be exposed.",
         "Select and approve a production SMS provider and delivery reliability policy, production key provisioning and a trusted request-source strategy."
       ],
       "blockers": [
-        "Owner approval of the SMS provider and the database design and execution are required for live completion."
+        "Production completion requires owner-approved SMS, key provisioning, request-source policy and deployment."
       ],
       "verificationEvidence": "Prior isolated tests passed password and OTP sign-in, session resolution, rotation, refresh-only logout and rollback-only recovery. F02 independently verified revocation on lost eligibility. The original local workflow also has 12 scoped integration tests and three browser tests.",
       "persistenceDetails": "The isolated guarded SQL Server adapters store credentials, sessions, challenge and rate state, and audit records. The loopback OTP mailbox handles delivery only.",
@@ -212,11 +218,13 @@
         "public-customer-experience"
       ],
       "remainingWork": [
-        "Complete final Admin menu and assignment UAT. Privileged registry and retention maintenance require separate approval.",
-        "Verify current grants, cross-process transactions, last Super Admin protection and production authentication integration in the approved environment."
+        "Primary Admin menu and assignment UAT passed for the existing roles. Persisted NAV-001 administration and RBAC-002 registry management remain separate. Privileged maintenance remains gated.",
+        "Review the assisted activation permission and approved Admin role mappings with UC-005. Implement NAV-TYPE-D01 typed rendering with NAV-001.",
+        "Complete owner acceptance of the RBAC-002 assignment pages under ASN-UAT-01–10 and the retained ASN-21–27 checks.",
+        "Retain focused primary grant, guarded transaction and last Super Admin evidence, with the remaining concurrency and production checks recorded under QA-002."
       ],
       "blockers": [
-        "Production implementation requires explicit owner approval of the database design and execution and the live UC-006 identity dependencies."
+        "Production verification requires the UC-006 production identity dependencies and separate deployment approval."
       ],
       "verificationEvidence": "The original 11 unit and integration tests and two browser tests covered current grants, delegation, flag protection, audited assignments, settings and revocation. The isolated suite verified current grants and guarded role creation. Focused isolated administration acceptance passed. Final Admin menu and assignment review remains in UAT.",
       "persistenceDetails": "Isolated SQL Server supplies current grants and mappings. Approved role, assignment and Super Admin writes use guarded procedures with transactional audit.",
@@ -225,7 +233,8 @@
         "docs/TEST-STATUS.md",
         "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
         "docs/database/ADR-26-GUARDED-WRITES.md",
-        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md"
+        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md",
+        "docs/database/MULTILINGUAL-001.md"
       ]
     },
     {
@@ -249,7 +258,7 @@
       "dependencies": ["UC-007"],
       "implementations": ["uc-004-product-catalog"],
       "remainingWork": [
-        "Implement confirmed management workflows and validate SKU, unit conversions and archival constraints. Fixtures already represent catalog data."
+        "Implement authorized create and edit forms for products, categories, variants and units, including approved attributes and compatible units. Support bilingual display titles on applicable fields. Verify SKU, conversion, archive and restore constraints. Current SQL Server catalog reads are verified under UC-004."
       ],
       "blockers": []
     },
@@ -273,7 +282,7 @@
       "dependencies": ["UC-007", "UC-008"],
       "implementations": ["seller-orders", "uc-004-product-catalog"],
       "remainingWork": [
-        "Implement authorized configuration and approve trade, rounding and tax policies for real use. The local pricing engine consumes fixture policy."
+        "Implement authorized price-list, product price, offer, discount, tax and charge management forms, with bilingual display titles on applicable fields. Existing SQL Server pricing is consumed by quotes. Confirm trade, rounding and tax rules for production configuration."
       ],
       "blockers": [
         "Confirm the real-use pricing and tax policy under Prompt01 before production use."
@@ -376,7 +385,7 @@
       "dependencies": ["UC-007", "UC-012"],
       "implementations": ["seller-orders", "repository-unit-of-work"],
       "remainingWork": [
-        "Implement both sides of transfers atomically. Stock allocation fixtures support existing seller sales."
+        "Implement both sides of transfers atomically. Existing seller sales consume SQL Server allocations and FIFO movements."
       ],
       "blockers": []
     },
@@ -424,7 +433,7 @@
       "dependencies": ["UC-007"],
       "implementations": ["public-customer-experience", "seller-orders"],
       "remainingWork": [
-        "Implement authorized profile changes, duplicate merge with history and soft deletion. Existing workflows consume customer fixtures.",
+        "Implement authorized create and edit forms for customer records, contacts, addresses, groups and notes. Support bilingual display titles on eligible fields under the approved title contract, preserving personal names. Implement duplicate merge with history and soft deletion. Existing SQL Server customer selection and ownership reads remain available.",
         "Build full profile administration over the minimum customer record created or associated by UC-005."
       ],
       "blockers": []
@@ -442,7 +451,7 @@
       },
       "status": {
         "implementation": "PARTIAL",
-        "persistence": "SYNTHETIC_JSON",
+        "persistence": "SQL_SERVER",
         "verification": "PARTIAL_EVIDENCE"
       },
       "priority": "P2",
@@ -558,7 +567,7 @@
       "dependencies": ["UC-007", "UC-013", "UC-019"],
       "implementations": ["seller-orders", "repository-unit-of-work", "dynamic-authorization"],
       "remainingWork": [
-        "Integrate action-level dynamic grants and atomic loyalty posting with FIFO, audit and the invoice. Production stock and transaction verification still applies."
+        "Retain verified guarded authorization, FIFO, audit and invoice transaction evidence. Add loyalty posting when UC-028 is approved and verify the resulting transaction."
       ],
       "blockers": [],
       "persistenceDetails": "The existing isolated fulfillment path uses one SQL Server transaction for order state, FIFO allocations and movements, invoice and audit.",
@@ -585,7 +594,7 @@
       "dependencies": ["UC-020"],
       "implementations": ["order-documents", "seller-orders", "dynamic-authorization"],
       "remainingWork": [
-        "Complete production invoice numbering and after-commit PDF generation, localized fonts, job status, retry, storage and authorized customer access. Local snapshots use a fixture-configured prefix."
+        "Complete production invoice numbering and after-commit PDF generation, localized fonts, job status, retry, storage and authorized customer access. The current invoice snapshot is SQL Server-backed."
       ],
       "blockers": [
         "Owner selection of job and storage providers is required for production PDF delivery."
@@ -671,17 +680,17 @@
     {
       "id": "UC-025",
       "title": "View the signed-in customer's own profile",
-      "description": "Read the customer's own profile through an ownership-checked dashboard.",
+      "description": "View the authenticated account profile and, for eligible customers, the linked customer name and code.",
       "module": "Customer portal",
       "milestone": "06",
-      "actors": ["Customer"],
+      "actors": ["Staff", "Customer"],
       "requirements": {
         "prompt01": [6],
         "prompt03": [3, 6]
       },
       "status": {
         "implementation": "IMPLEMENTED",
-        "persistence": "SYNTHETIC_JSON_SNAPSHOTS",
+        "persistence": "SQL_SERVER",
         "verification": "LOCAL_CHECKS_RECORDED"
       },
       "priority": "P2",
@@ -692,10 +701,15 @@
         "dynamic-authorization",
         "account-provisioning"
       ],
-      "remainingWork": ["Connect the approved live identity and persistent profile providers."],
+      "remainingWork": ["Verify signed-in profile rendering and record owner acceptance."],
       "blockers": [],
-      "verificationEvidence": "Browser coverage checks the customer's own profile and independent development identities. Current credential-based regression evidence and pending criteria are tracked in docs/TEST-STATUS.md.",
-      "documents": ["docs/TEST-STATUS.md", "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md"]
+      "verificationEvidence": "Focused request boundary tests, restricted primary Prisma comparisons and anonymous Chromium checks passed. Signed-in browser UAT remains pending.",
+      "documents": [
+        "docs/TEST-STATUS.md",
+        "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
+        "docs/use-cases/UC-025-own-profile.md",
+        "docs/database/MULTILINGUAL-001.md"
+      ]
     },
     {
       "id": "UC-026",
@@ -710,7 +724,7 @@
       },
       "status": {
         "implementation": "PARTIAL",
-        "persistence": "SYNTHETIC_JSON_SNAPSHOTS",
+        "persistence": "SQL_SERVER",
         "verification": "PARTIAL_EVIDENCE"
       },
       "priority": "P2",
@@ -836,18 +850,22 @@
       },
       "status": {
         "implementation": "PARTIAL",
-        "persistence": "SYNTHETIC_JSON_SNAPSHOTS",
+        "persistence": "SQL_SERVER",
         "verification": "PARTIAL_EVIDENCE"
       },
       "priority": "P3",
       "dependencies": ["UC-007", "UC-012", "UC-014", "UC-020"],
       "implementations": ["seller-orders", "shared-presentation", "dynamic-authorization"],
       "remainingWork": [
+        "Implement DASHBOARD-001 with NAV-001 and RBAC-002 using the existing own-order report reads and independently authorized role assignments.",
         "Implement configurable KPIs, filters, comparisons and the remaining report families, including customer club and debt data as their workflows mature."
       ],
       "blockers": [],
       "verificationEvidence": "Browser coverage exercises the current staff order-status dashboard and linked order filters. Broader reports remain unverified.",
-      "documents": ["docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md"]
+      "documents": [
+        "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
+        "docs/use-cases/UC-031-dashboard-items.md"
+      ]
     },
     {
       "id": "UC-032",

@@ -36,7 +36,7 @@ export default async function Demo() {
           <p className="mt-3 text-muted-foreground">{demoDescription}</p>
         </div>
         <Modal
-          trigger={<Button variant="outline">{demoDetails}</Button>}
+          trigger={<Button variant="neutral">{demoDetails}</Button>}
           title={demoDetails}
           description={demoDetailsDescription}
           closeLabel={close}

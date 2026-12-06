@@ -3,6 +3,7 @@ import { parseGridQuery } from "@/application/validation/grid-query";
 import {
   accountAdminGridSchema,
   activationSchema,
+  contactEmailSchema,
   provisioningAdminSchemas,
   registrationSchema,
 } from "@/application/validation/provisioning";
@@ -81,5 +82,26 @@ describe("account provisioning contracts", () => {
       "filter.passwordHash=hidden",
     ])
       expect(parseGridQuery(accountAdminGridSchema, new URLSearchParams(params)).ok).toBe(false);
+  });
+
+  it("preserves email local-part case, canonicalizes the domain and distinguishes omission from clearing", () => {
+    expect(contactEmailSchema.parse("  Mixed.Case@EXAMPLE.COM  ")).toBe("Mixed.Case@example.com");
+    expect(contactEmailSchema.parse("  ")).toBeNull();
+    expect(contactEmailSchema.parse(undefined)).toBeUndefined();
+    expect(contactEmailSchema.safeParse("bad@").success).toBe(false);
+    expect(contactEmailSchema.safeParse("a".repeat(252) + "@example.com").success).toBe(false);
+    expect(
+      provisioningAdminSchemas["account.update"].parse({ id: 1, name: "Fixture" }),
+    ).not.toHaveProperty("email");
+    expect(
+      provisioningAdminSchemas["account.update"].parse({ id: 1, name: "Fixture", email: null }),
+    ).toHaveProperty("email", null);
+  });
+
+  it("rejects administrator-supplied password and mobile-verification evidence", () => {
+    const schema = provisioningAdminSchemas["account.authorizeAssistedActivation"];
+    expect(schema.parse({ id: 1 })).toEqual({ id: 1 });
+    expect(schema.safeParse({ id: 1, password: credential.password }).success).toBe(false);
+    expect(schema.safeParse({ id: 1, verifiedMobileAt: 1 }).success).toBe(false);
   });
 });

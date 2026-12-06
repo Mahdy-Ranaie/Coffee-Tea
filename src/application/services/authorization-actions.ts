@@ -54,7 +54,15 @@ export const authorizationActions = Object.freeze({
   "account.deactivate": ["accounts.deactivate", staff],
   "account.reactivate": ["accounts.reactivate", staff],
   "account.renewInvitation": ["accounts.renewInvitation", staff],
+  "account.restorePendingActivation": ["accounts.reactivate", staff],
+  "account.authorizeAssistedActivation": ["accounts.activateAssisted", staff],
 } as const);
+
+/** Account extension mappings can be absent on the pre-deployment database. */
+export const additiveAccountActions: ReadonlySet<AuthorizationAction> = new Set([
+  "account.restorePendingActivation",
+  "account.authorizeAssistedActivation",
+]);
 
 /** An executable action identifier selected by trusted server or application code. */
 export type AuthorizationAction = keyof typeof authorizationActions;

@@ -11,6 +11,7 @@ import type {
 import { AccountType } from "@/domain/entities/account";
 import {
   authorizationActions,
+  additiveAccountActions,
   isAuthorizationAction,
   registeredActions,
   superAdminAction,
@@ -67,7 +68,10 @@ export function hasValidActionMappings(snapshot: AuthorizationSnapshot): boolean
     new Set(permissions.map(({ id }) => id)).size !== permissions.length ||
     new Set(permissions.map(({ code }) => code)).size !== permissions.length ||
     new Set(actions.map(({ code }) => code)).size !== actions.length ||
-    actions.length !== registeredActions().length
+    registeredActions().some(
+      (action) =>
+        !additiveAccountActions.has(action) && !actions.some(({ code }) => code === action),
+    )
   )
     return false;
   return actions.every(

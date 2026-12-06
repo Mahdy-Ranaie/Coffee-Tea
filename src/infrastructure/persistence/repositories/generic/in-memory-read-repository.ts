@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { IReadRepository } from "@/application/interfaces/repository";
+import { normalizeBusinessText } from "@/lib/business-text.mjs";
 import type { GridFilters, GridRequest } from "@/types/data-grid";
 
 /** Supplies module-specific search fields, filters and deterministic sorting to the shared reader. */
@@ -16,7 +17,7 @@ export type ListPolicy<TEntity, TQuery extends GridRequest<string, GridFilters>>
 };
 
 function normalizeSearch(value: string) {
-  return value.normalize("NFC").toLowerCase();
+  return normalizeBusinessText(value.normalize("NFC"));
 }
 
 /** Applies the existing bounded query to ephemeral projections from any authoritative source. */

@@ -11,6 +11,7 @@ import { getProvisioningLabels } from "@/features/provisioning/messages";
 import { getMessages } from "@/lib/messages";
 import { requireStaffPageIdentity } from "@/server/authorization/staff";
 import { getPreferences } from "@/server/composition/preferences";
+import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
@@ -30,6 +31,11 @@ export default async function StaffLayout({ children }: { children: ReactNode })
         aria-label={messages.staff}
         className="mb-7 flex flex-wrap gap-x-5 gap-y-2 border-b border-border/60 pb-3 text-sm font-semibold"
       >
+        {isolatedSqlSelected() && (
+          <Link className="hover:underline" href="/account/profile" prefetch={false}>
+            {messages.myProfile}
+          </Link>
+        )}
         {identity.actions.has("staff.dashboard") && (
           <Link className="hover:underline" href="/staff/dashboard">
             {labels.dashboard}

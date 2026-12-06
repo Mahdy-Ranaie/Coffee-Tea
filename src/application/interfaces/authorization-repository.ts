@@ -1,4 +1,5 @@
 import type { DirectoryAccount } from "@/domain/entities/account";
+import type { Locale } from "@/lib/preferences";
 import type {
   ActionMapping,
   AuthorizationAudit,
@@ -22,8 +23,8 @@ export type AuthorizationSnapshot = Readonly<{
 
 /** Read port for a detached, internally consistent authorization snapshot. */
 export interface IAuthorizationReader {
-  /** Loads a snapshot that stays stable while evaluating one operation. */
-  read(): Promise<AuthorizationSnapshot>;
+  /** Loads a consistent snapshot and includes permission titles only when migrated reads are enabled. */
+  read(permissionTitleLocale?: Locale): Promise<AuthorizationSnapshot>;
 }
 
 /** Transaction-bound mutation port for authorization relations and protected audit. */

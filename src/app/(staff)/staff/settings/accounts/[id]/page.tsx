@@ -11,6 +11,11 @@ import { requireStaffPageIdentity } from "@/server/authorization/staff";
 import { getPreferences } from "@/server/composition/preferences";
 import { getShopTimeZone } from "@/server/config/shop";
 import { requireProvisioningRuntime } from "@/server/provisioning/pages";
+import {
+  readAccountExtension,
+  showsAssistedActivation,
+} from "@/server/provisioning/account-extension-reads";
+import { accountExtensionsEnabled } from "@/server/config/account-extensions";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Loads the current limited account projection only after independent detail authorization. */
@@ -35,13 +40,24 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
       ? "account.provisionStaff"
       : "account.provisionCustomer";
   const renewable = Boolean(account.invitationExpired && identity.actions.has(invitationAction));
+  const [extension, assistedActionVisible] = await Promise.all([
+    readAccountExtension(id.data),
+    account.classification === AccountType.STAFF &&
+    account.status === "PENDING_ACTIVATION" &&
+    !account.isSuperAdmin &&
+    account.id !== identity.user.id
+      ? showsAssistedActivation(identity)
+      : false,
+  ]);
   return (
     <AccountDetailForm
-      account={account}
+      account={{ ...account, ...extension }}
       locale={locale}
       timeZone={getShopTimeZone()}
       actions={actions}
       renewable={renewable}
+      extensionEnabled={accountExtensionsEnabled()}
+      assistedActionVisible={assistedActionVisible}
     />
   );
 }

@@ -12,7 +12,10 @@ export type CatalogFilters = {
 };
 
 /** Shared bounded request for public browsing, seller selection and customer presentation. */
-export type CatalogQuery = GridRequest<ProductSort, CatalogFilters>;
+export type CatalogQuery = GridRequest<ProductSort, CatalogFilters> & {
+  /** Original text for bilingual title matching, before legacy SKU digit conversion. */
+  titleSearch?: string;
+};
 
 /** A category reference with a stable code and an optional parent code. */
 export type CatalogCategory = { code: string; label: string; parent?: string };

@@ -45,7 +45,7 @@ export default async function StaffDashboard() {
           </p>
         </div>
         {actions.has("order.create") && (
-          <Link href="/staff/orders/create" className={buttonStyles()}>
+          <Link href="/staff/orders/create" className={buttonStyles("positive")}>
             {labels.create}
           </Link>
         )}
@@ -101,7 +101,7 @@ export default async function StaffDashboard() {
           </section>
         </>
       ) : actions.has("order.manageList") ? (
-        <Link href="/staff/admin/orders" className={buttonStyles()}>
+        <Link href="/staff/admin/orders" className={buttonStyles("neutral")}>
           {labels.adminOrders}
         </Link>
       ) : (

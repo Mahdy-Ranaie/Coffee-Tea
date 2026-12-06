@@ -2,6 +2,18 @@
 
 This checkpoint preserves the prior comprehensive run and adds focused evidence for the current [approved test index](TEST-INDEX.json).
 
+## ACC-EXT and ACC-D01
+
+Thirty focused offline tests passed for provisioning, semantic controls, the authorization registry and account lifecycle extension contracts. SQL Server 2022 ScriptDom parsed all 16 draft batches. Browser and live SQL acceptance are pending. The six account and validation checks and three NAV-TYPE checks retain their original IDs. [Implementation evidence](use-cases/UC-005-account-provisioning.md#offline-implementation-and-isolated-deployment-package)
+
+## MULTILINGUAL-001 mapping and role writes
+
+Focused offline checks verified the 132 mapping entries against the frozen seed evidence, strict UTF-8 round-trip, normalization, role request compatibility and the two-procedure package checksum. SQL Server 2022 ScriptDom parsed the guarded package. Live role writes, receipt replay and audit checks require separate approval. The fourth migration still awaits the isolated recovery prerequisites. [Mapping and contract](database/MULTILINGUAL-DATA-001.md)
+
+## PROFILE-001
+
+Seven focused unit tests and one restricted read-only primary Prisma test passed. The Prisma test verified exact staff and customer field projections and rejected mismatched identity associations. Clean Chromium verified the anonymous and invalid-token redirects and document direction in all three locales. Scoped ESLint, TypeScript, documentation and development-efficiency checks passed. Signed-in profile browser checks and owner acceptance remain open. [Profile evidence and UAT](use-cases/UC-025-own-profile.md)
+
 ## PERF-001 development reload loop
 
 The owner accepted PERF-001 as resolved on December 5, 2026. The measurements below are the accepted verification record.

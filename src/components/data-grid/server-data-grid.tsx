@@ -8,6 +8,7 @@
 import { useQuery, type QueryKey } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { RowActionMenu, type GridRowAction } from "./row-action-menu";
 import { gridSearch, gridSearchMaxLength } from "@/application/validation/grid-query";
 import {
   gridPageSizes,
@@ -46,7 +47,8 @@ type GridLabels = Record<
   | "empty"
   | "error"
   | "total"
-  | "page",
+  | "page"
+  | "actions",
   string
 >;
 
@@ -68,6 +70,10 @@ type GridProps<Row, SortField extends string, Filters extends GridFilters> = {
   columns: readonly Column<Row, SortField>[];
   filters: readonly Filter<Filters>[];
   rowKey: (row: Row) => string | number;
+  /** Receives only actions already permitted by the feature for this row. */
+  rowActions?: (row: Row) => readonly GridRowAction[];
+  /** Identifies the row in its action trigger's accessible name. Defaults to the grid row key. */
+  rowActionSubject?: (row: Row) => string;
   queryKey: QueryKey;
   initialRequest: GridRequest<SortField, Filters>;
   refetchInterval?: number;
@@ -101,6 +107,8 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
   columns,
   filters,
   rowKey,
+  rowActions,
+  rowActionSubject,
   queryKey,
   initialRequest,
   refetchInterval,
@@ -259,7 +267,7 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
             </label>
           </>
         )}
-        <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>
+        <Button variant="recover" disabled={query.isFetching} onClick={() => void query.refetch()}>
           {labels.refresh}
         </Button>
       </div>
@@ -321,13 +329,18 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
                     </th>
                   );
                 })}
+                {rowActions && (
+                  <th scope="col" className="w-16 px-4 py-2">
+                    {labels.actions}
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
               {query.isPending || query.isError || !data?.items.length ? (
                 <tr>
                   <td
-                    colSpan={columns.length}
+                    colSpan={columns.length + Number(!!rowActions)}
                     className="px-4 py-8 text-center text-muted-foreground"
                   >
                     <p role={query.isError ? "alert" : "status"}>
@@ -347,6 +360,14 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
                         {column.cell(row)}
                       </td>
                     ))}
+                    {rowActions && (
+                      <td className={cellClassName}>
+                        <RowActionMenu
+                          label={`${labels.actions} · ${rowActionSubject?.(row) ?? rowKey(row)}`}
+                          actions={rowActions(row)}
+                        />
+                      </td>
+                    )}
                   </tr>
                 ))
               )}

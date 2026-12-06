@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { AreaLayout } from "@/components/layouts/area-layout";
 import { SessionSignOut } from "@/features/authentication/session-sign-out";
 import { getAuthenticationMessages } from "@/features/authentication/messages";
 import { requireCustomerPageIdentity } from "@/server/authorization/customer";
 import { getPreferences } from "@/server/composition/preferences";
+import { getMessages } from "@/lib/messages";
+import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
@@ -13,6 +16,13 @@ export default async function CustomerLayout({ children }: { children: ReactNode
   return (
     <AreaLayout area="customer">
       <SessionSignOut labels={getAuthenticationMessages(locale)} />
+      {isolatedSqlSelected() && (
+        <nav aria-label={getMessages(locale).customer} className="mb-7 text-sm font-semibold">
+          <Link className="hover:underline" href="/account/profile" prefetch={false}>
+            {getMessages(locale).myProfile}
+          </Link>
+        </nav>
+      )}
       {children}
     </AreaLayout>
   );

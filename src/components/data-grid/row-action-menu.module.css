@@ -1,0 +1,11 @@
+@supports (position-area: block-end span-inline-start) {
+  .menu {
+    inset: auto;
+    margin: 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
+}

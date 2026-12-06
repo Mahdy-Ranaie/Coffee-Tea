@@ -192,6 +192,7 @@ test("keeps the draft after failure and saves once without reloading or resettin
 
   await save.click();
   await expect(dialog.getByRole("alert")).toHaveText("Could not save the sample name. Try again.");
+  await expect(page.locator('input[name="label"]')).toHaveValue("Session Blend");
   await save.click();
   try {
     const saving = dialog.getByRole("button", { name: "Saving…" });
@@ -203,13 +204,13 @@ test("keeps the draft after failure and saves once without reloading or resettin
     releaseSave();
   }
   await expect(dialog).toHaveCount(0);
-  await expect(input).toHaveValue("Session Blend");
+  await expect(input).toHaveValue("session blend");
   expect(actionRequests).toBe(2);
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
   await expect(page.getByRole("combobox", { name: "Category" })).toHaveValue("coffee");
   await expect(page.getByText("Page 2 of 7")).toBeVisible();
   await page.getByRole("button", { name: "Previous" }).click();
-  await expect(page.getByRole("cell", { name: "Session Blend" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "session blend" })).toBeVisible();
 });
 
 test("serves the real REST route with a bounded page and typed request errors", async ({

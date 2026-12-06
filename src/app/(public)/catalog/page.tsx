@@ -21,11 +21,11 @@ export default async function Catalog() {
     <section className="space-y-6">
       <h1 className="text-4xl font-semibold">{labels.catalog}</h1>
       <div className="flex flex-wrap gap-3">
-        <Link href="/customer/dashboard" className={buttonStyles()}>
+        <Link href="/customer/dashboard" className={buttonStyles("neutral")}>
           {labels.customer}
         </Link>
         {!isolatedSqlSelected() && (
-          <Link href="/demo" className={buttonStyles("outline")}>
+          <Link href="/demo" className={buttonStyles("neutral")}>
             {labels.demo}
           </Link>
         )}

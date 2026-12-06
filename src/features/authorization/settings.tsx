@@ -3,18 +3,21 @@
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import type { ZodIssue } from "zod";
 import type { AuthorizationFilters, AuthorizationRow } from "@/application/dto/authorization";
 import {
   authorizationMutationSchemas,
   type AuthorizationMutation,
 } from "@/application/validation/authorization";
+import type { GridRowAction } from "@/components/data-grid/row-action-menu";
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
-import { Button } from "@/components/ui/button";
+import type { ActionVariant } from "@/components/ui/button";
 import type { AccountTypeReference } from "@/domain/entities/account";
 import type { Locale } from "@/lib/preferences";
 import { authorizationQueryKey, changeAuthorization } from "./client";
-import { AssignmentForm, DefinitionForm, type ReviewChange } from "./forms";
+import { AssignmentTabs, type AssignmentTab } from "./assignment-tabs";
+import { DefinitionForm, type ReviewChange } from "./forms";
 import { AuthorizationGrid } from "./grid";
 import { getAuthorizationLabels, type AuthorizationLabels } from "./messages";
 import type { AuthorizationSection } from "./navigation";
@@ -23,9 +26,24 @@ import type { AuthorizationSection } from "./navigation";
 export type SettingsAccess = {
   mutations: AuthorizationMutation[];
   sections: AuthorizationSection[];
+  roleTitleEditing?: boolean;
 };
 
+const authorizationVariants = {
+  "role.create": "positive",
+  "role.update": "update",
+  "role.deactivate": "remove",
+  "permission.create": "positive",
+  "permission.update": "update",
+  "permission.deactivate": "remove",
+  "assignment.userRoleGrant": "positive",
+  "assignment.userRoleRevoke": "remove",
+  "assignment.rolePermissionGrant": "positive",
+  "assignment.rolePermissionRevoke": "remove",
+} satisfies Record<Exclude<AuthorizationMutation, "account.superAdminUpdate">, ActionVariant>;
+
 type PendingChange = {
+  variant: ActionVariant;
   action: AuthorizationMutation;
   body: unknown;
   title: string;
@@ -41,6 +59,9 @@ export function AuthorizationSettings({
   locale,
   timeZone,
   filters,
+  roleDetails,
+  invalidRoleSelection,
+  assignmentTab,
 }: {
   section: AuthorizationSection;
   access: SettingsAccess;
@@ -48,6 +69,9 @@ export function AuthorizationSettings({
   locale: Locale;
   timeZone: string;
   filters: Partial<AuthorizationFilters>;
+  roleDetails?: ReactNode;
+  invalidRoleSelection?: boolean;
+  assignmentTab: AssignmentTab;
 }) {
   const labels = getAuthorizationLabels(locale);
   const queryClient = useQueryClient();
@@ -64,21 +88,78 @@ export function AuthorizationSettings({
   const review: ReviewChange = (action, body, origin, title) => {
     const parsed = authorizationMutationSchemas[action].safeParse(body);
     if (!parsed.success) {
-      setFeedback(labels.invalid);
-      origin.focus();
-      return;
+      const issue = parsed.error.issues[0];
+      setFeedback("");
+      const field = issue?.path[0];
+      const input =
+        typeof field === "string" ? origin.closest("form")?.elements.namedItem(field) : null;
+      (input instanceof HTMLElement ? input : origin).focus();
+      return {
+        field: input instanceof HTMLElement && typeof field === "string" ? field : undefined,
+        message: validationMessage(action, issue, labels),
+      };
     }
     trigger.current = origin;
     setFeedback("");
     setDialogError("");
-    setPending({ action, body: parsed.data, title, target: changeTarget(parsed.data, labels) });
+    const variant =
+      action === "account.superAdminUpdate"
+        ? "value" in parsed.data && parsed.data.value
+          ? "positive"
+          : "remove"
+        : authorizationVariants[action];
+    setPending({
+      action,
+      variant,
+      body: parsed.data,
+      title,
+      target: changeTarget(parsed.data, labels),
+    });
   };
+
+  /** Routes a menu choice through the same review and confirmation as the corresponding form. */
+  function confirmedRowAction(
+    action: AuthorizationMutation,
+    body: unknown,
+    label: string,
+    variant: ActionVariant,
+  ): GridRowAction {
+    return {
+      id: action,
+      label,
+      variant,
+      onSelect: (origin) => {
+        const correction = review(action, body, origin, label);
+        if (correction) setFeedback(correction.message);
+      },
+    };
+  }
 
   /** Applies a confirmed change and refreshes authorization data while preserving local form and grid state. */
   async function confirm() {
     if (!pending) return;
     try {
       await changeAuthorization(pending.action, pending.body);
+      if (pending.action === "role.update") {
+        const saved = authorizationMutationSchemas["role.update"].parse(pending.body);
+        setEditing((row) => {
+          if (!row || row.id !== saved.id) return row;
+          const titles = row.roleTitles;
+          return {
+            ...row,
+            label: saved.label,
+            description: saved.description,
+            ...(titles
+              ? {
+                  roleTitles: {
+                    titleFa: saved.titleFa === undefined ? titles.titleFa : saved.titleFa,
+                    titleEn: saved.titleEn === undefined ? titles.titleEn : saved.titleEn,
+                  },
+                }
+              : {}),
+          };
+        });
+      }
       await queryClient.invalidateQueries({ queryKey: authorizationQueryKey });
       router.refresh();
       setFeedback(labels.saved);
@@ -109,7 +190,14 @@ export function AuthorizationSettings({
       {kind && (
         <>
           {can(`${kind}.create`) && (
-            <DefinitionForm kind={kind} types={types} labels={labels} review={review} />
+            <DefinitionForm
+              kind={kind}
+              types={types}
+              labels={labels}
+              locale={locale}
+              review={review}
+              roleTitleEditing={access.roleTitleEditing}
+            />
           )}
           {editing && can(`${kind}.update`) && (
             <DefinitionForm
@@ -118,135 +206,56 @@ export function AuthorizationSettings({
               row={editing}
               types={types}
               labels={labels}
+              locale={locale}
               review={review}
+              roleTitleEditing={access.roleTitleEditing}
               close={() => setEditing(undefined)}
             />
           )}
           <AuthorizationGrid
             {...grid}
             view={kind === "role" ? "roles" : "permissions"}
-            controls={(row) => (
-              <div className="flex flex-wrap gap-2">
-                {can(`${kind}.update`) && (
-                  <Button variant="outline" onClick={() => setEditing(row)}>
-                    {labels.edit}
-                  </Button>
-                )}
-                {row.isActive && can(`${kind}.deactivate`) && (
-                  <Button
-                    variant="outline"
-                    onClick={(event) =>
-                      review(
-                        `${kind}.deactivate`,
-                        { id: row.id },
-                        event.currentTarget,
-                        labels.deactivate,
-                      )
-                    }
-                  >
-                    {labels.deactivate}
-                  </Button>
-                )}
-                {access.sections.includes("assignments") && (
-                  <Link
-                    className="self-center underline"
-                    href={`/staff/settings/assignments?${kind}=${row.id}`}
-                  >
-                    {labels.rolePermissions}
-                  </Link>
-                )}
-              </div>
-            )}
+            rowActions={(row) => {
+              const actions: GridRowAction[] = [];
+              if (can(`${kind}.update`))
+                actions.push({
+                  id: "edit",
+                  variant: "update",
+                  label: labels.edit,
+                  onSelect: () => setEditing(row),
+                });
+              if (row.isActive && can(`${kind}.deactivate`))
+                actions.push(
+                  confirmedRowAction(
+                    `${kind}.deactivate`,
+                    { id: row.id },
+                    labels.deactivate,
+                    "remove",
+                  ),
+                );
+              if (access.sections.includes("assignments"))
+                actions.push({
+                  id: "role-permissions",
+                  variant: "neutral",
+                  label: labels.rolePermissions,
+                  href: `/staff/settings/assignments?${kind}=${row.id}`,
+                });
+              return actions;
+            }}
           />
         </>
       )}
-      {section === "assignments" && (
-        <>
-          {can("assignment.userRoleGrant") && (
-            <AssignmentForm kind="role" labels={labels} review={review} />
-          )}
-          {can("assignment.rolePermissionGrant") && (
-            <AssignmentForm kind="permission" labels={labels} review={review} />
-          )}
-          <h2 className="text-lg font-semibold">{labels.accounts}</h2>
-          <AuthorizationGrid
-            {...grid}
-            view="accounts"
-            controls={
-              can("account.superAdminUpdate")
-                ? (row) =>
-                    row.classification === "STAFF" &&
-                    row.isActive && (
-                      <Button
-                        variant="outline"
-                        onClick={(event) =>
-                          review(
-                            "account.superAdminUpdate",
-                            { userId: row.id, value: !row.isSuperAdmin },
-                            event.currentTarget,
-                            row.isSuperAdmin ? labels.disableSuperAdmin : labels.enableSuperAdmin,
-                          )
-                        }
-                      >
-                        {row.isSuperAdmin ? labels.disableSuperAdmin : labels.enableSuperAdmin}
-                      </Button>
-                    )
-                : undefined
-            }
-          />
-          <h2 className="text-lg font-semibold">{labels.userRoles}</h2>
-          <AuthorizationGrid
-            {...grid}
-            view="user-roles"
-            filters={{ role: filters.role }}
-            controls={
-              can("assignment.userRoleRevoke")
-                ? (row) =>
-                    row.revokedAt === null && (
-                      <Button
-                        variant="outline"
-                        onClick={(event) =>
-                          review(
-                            "assignment.userRoleRevoke",
-                            { userId: row.userId, roleId: row.roleId },
-                            event.currentTarget,
-                            labels.revoke,
-                          )
-                        }
-                      >
-                        {labels.revoke}
-                      </Button>
-                    )
-                : undefined
-            }
-          />
-          <h2 className="text-lg font-semibold">{labels.rolePermissions}</h2>
-          <AuthorizationGrid
-            {...grid}
-            view="role-permissions"
-            filters={filters}
-            controls={
-              can("assignment.rolePermissionRevoke")
-                ? (row) =>
-                    row.revokedAt === null && (
-                      <Button
-                        variant="outline"
-                        onClick={(event) =>
-                          review(
-                            "assignment.rolePermissionRevoke",
-                            { roleId: row.roleId, permissionId: row.permissionId },
-                            event.currentTarget,
-                            labels.revoke,
-                          )
-                        }
-                      >
-                        {labels.revoke}
-                      </Button>
-                    )
-                : undefined
-            }
-          />
-        </>
+      {roleDetails}
+      {section === "assignments" && !invalidRoleSelection && (
+        <AssignmentTabs
+          locale={locale}
+          timeZone={timeZone}
+          filters={filters}
+          tab={assignmentTab}
+          canListRoles={access.sections.includes("roles")}
+          can={can}
+          createAction={confirmedRowAction}
+        />
       )}
       {section === "actions" && (
         <>
@@ -268,18 +277,43 @@ export function AuthorizationSettings({
         confirmLabel={labels.confirm}
         pendingLabel={labels.confirming}
         errorMessage={dialogError || labels.failed}
-        destructive={pending?.action.endsWith("deactivate") || pending?.action.endsWith("Revoke")}
+        confirmVariant={pending?.variant ?? "neutral"}
       />
     </section>
   );
 }
 
+/** Turns a schema issue into a field-specific correction without echoing the submitted value. */
+function validationMessage(
+  action: AuthorizationMutation,
+  issue: ZodIssue | undefined,
+  labels: AuthorizationLabels,
+) {
+  const field = issue?.path[0];
+  if (field === "code" && issue?.code === "invalid_format") {
+    return action === "role.create" ? labels.invalidRoleCode : labels.invalidPermissionCode;
+  }
+  if (
+    field === "code" ||
+    field === "label" ||
+    field === "description" ||
+    field === "titleFa" ||
+    field === "titleEn"
+  ) {
+    if (issue?.code === "too_big")
+      return labels[field] + " — " + labels.maxLength.replace("{max}", String(issue.maximum));
+    if (field === "label" && issue?.code === "too_small")
+      return labels[field] + " — " + labels.requiredValue;
+  }
+  return labels.invalid;
+}
+
 /** Identifies the affected records in the confirmation without including private account data. */
 function changeTarget(body: Record<string, unknown>, labels: AuthorizationLabels) {
-  const fields = ["code", "id", "userId", "roleId", "permissionId"] as const;
+  const fields = ["code", "id", "userId", "roleId", "permissionId", "titleFa", "titleEn"] as const;
   return fields
     .filter((key) => Object.hasOwn(body, key))
-    .map((key) => labels[key] + " " + String(body[key]))
+    .map((key) => labels[key] + " " + (body[key] === null ? labels.clearTitle : String(body[key])))
     .join(" · ");
 }
 

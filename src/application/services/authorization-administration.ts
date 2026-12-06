@@ -78,6 +78,8 @@ function parse<Operation extends AuthorizationMutation>(
 ): AuthorizationMutationInput<Operation> {
   const result = authorizationMutationSchemas[operation].safeParse(body);
   if (!result.success) throw new AuthorizationError("INVALID_INPUT");
+  if ("titleFa" in result.data || "titleEn" in result.data || "expectedTitles" in result.data)
+    throw new AuthorizationError("INVALID_INPUT");
   return result.data as AuthorizationMutationInput<Operation>;
 }
 

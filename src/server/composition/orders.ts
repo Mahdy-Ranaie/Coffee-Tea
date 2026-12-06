@@ -1,5 +1,8 @@
 import "server-only";
 
+import { getLocalizedTitleLocale } from "./preferences";
+import type { Locale } from "@/lib/preferences";
+
 import { OrderService } from "@/application/services/order-service";
 import { OrderPricingService } from "@/application/services/order-pricing-service";
 import { ProductCatalogService } from "@/application/services/product-catalog-service";
@@ -42,7 +45,7 @@ function nowUtc() {
  * Composes order routes from the verified runtime client. Callers must use
  * the SQL-backed authentication and authorization context for route cutover.
  */
-export function createSqlOrderService(client: PrismaClient) {
+export function createSqlOrderService(client: PrismaClient, locale?: Locale) {
   const reader = new SqlServerAuthorizationReader(client, new Set());
   const directory = new AuthorizationDirectory(new SqlServerAccountTypeRepository(client));
   const authorization = new AuthorizationService(reader, directory);
@@ -51,7 +54,7 @@ export function createSqlOrderService(client: PrismaClient) {
       new SqlServerOrderReader(client, ownerId, getShopTimeZone(), () =>
         authorization.eligibleAccounts("order.create"),
       ),
-    new SqlServerOrderCatalog(client, nowUtc),
+    new SqlServerOrderCatalog(client, nowUtc, locale),
     new SqlOrderUnitOfWork(client),
     new OrderPricingService(),
     nowUtc,
@@ -62,7 +65,11 @@ export function createSqlOrderService(client: PrismaClient) {
 /** Binds all catalog audiences to the shared product and order catalog adapter. */
 export async function createProductCatalogService() {
   const repository = isolatedSqlSelected()
-    ? new SqlServerOrderCatalog(await getIsolatedRuntimeSql(), nowUtc)
+    ? new SqlServerOrderCatalog(
+        await getIsolatedRuntimeSql(),
+        nowUtc,
+        await getLocalizedTitleLocale(),
+      )
     : new JsonOrderCatalogRepository(createOrderStore(), nowUtc);
   return new ProductCatalogService(repository, process.env.PUBLIC_CATALOG_PRICE_LIST ?? "retail");
 }
@@ -70,7 +77,8 @@ export async function createProductCatalogService() {
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Binds order ports to a shared runtime snapshot store and the configured shop clock. */
 export async function createOrderService() {
-  if (isolatedSqlSelected()) return createSqlOrderService(await getIsolatedRuntimeSql());
+  if (isolatedSqlSelected())
+    return createSqlOrderService(await getIsolatedRuntimeSql(), await getLocalizedTitleLocale());
   const store = createOrderStore();
   const timeZone = getShopTimeZone();
   const readSellers = async () => {

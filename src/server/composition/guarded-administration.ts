@@ -15,6 +15,7 @@ import {
   provisioningAdminSchemas,
   type ProvisioningAdminAction,
 } from "@/application/validation/provisioning";
+import { normalizeBusinessText } from "@/lib/business-text.mjs";
 import {
   digestGuardedRequest,
   type GuardedCanonicalValue,
@@ -22,10 +23,13 @@ import {
 import type { GuardedReceiptRequest } from "@/infrastructure/persistence/guarded-receipt-repository";
 import type { GuardedSessionBinding } from "@/infrastructure/persistence/guarded-session-repository";
 import type { GuardedCredentialsDependencies } from "./guarded-credentials";
+import { localizedRoleWritesEnabled } from "./preferences";
+import { accountExtensionsEnabled } from "@/server/config/account-extensions";
 
 /** Approved application-owned administration operations. Permission definitions are owner-maintained. */
 export type GuardedAdminAction =
-  Exclude<AuthorizationMutation, `permission.${string}`> | ProvisioningAdminAction;
+  | Exclude<AuthorizationMutation, `permission.${string}`>
+  | Exclude<ProvisioningAdminAction, "account.authorizeAssistedActivation">;
 
 const procedures = {
   "account.provisionStaff": [1, Prisma.sql`guarded.ProvisionStaff`],
@@ -34,6 +38,7 @@ const procedures = {
   "account.renewInvitation": [6, Prisma.sql`guarded.RenewInvitation`],
   "account.deactivate": [7, Prisma.sql`guarded.DeactivateAccount`],
   "account.reactivate": [8, Prisma.sql`guarded.ReactivateAccount`],
+  "account.restorePendingActivation": [26, Prisma.sql`guarded.RestorePendingActivation`],
   "role.create": [18, Prisma.sql`guarded.CreateRole`],
   "role.update": [19, Prisma.sql`guarded.EditRoleMetadata`],
   "role.deactivate": [20, Prisma.sql`guarded.DeactivateRole`],
@@ -68,6 +73,13 @@ const resultSchema = z.union([
 ]);
 const serializable = { isolationLevel: "Serializable", timeout: 10000 } as const;
 type AdminValue = Extract<GuardedCanonicalValue, string | number | boolean | bigint | null>;
+
+/** Preserves the legacy procedure arguments and receipt shape when email is omitted. */
+function emailArguments(email: string | null | undefined, edit = false): AdminValue[] {
+  if (email === undefined) return [];
+  if (!accountExtensionsEnabled()) throw new AuthorizationError("UNAVAILABLE");
+  return edit ? [true, email] : [email];
+}
 
 /** Validates the existing HTTP input contract without retaining caller-controlled extras. */
 function input<T>(schema: z.ZodType<T>, body: unknown): T {
@@ -161,15 +173,30 @@ export class GuardedAdministration {
     switch (action) {
       case "account.provisionStaff": {
         const data = input(provisioningAdminSchemas[action], body);
-        return [data.name, data.mobile, JSON.stringify(data.roleIds)];
+        return [
+          data.name,
+          data.mobile,
+          JSON.stringify(data.roleIds),
+          ...emailArguments(data.email),
+        ];
       }
       case "account.provisionCustomer": {
         const data = input(provisioningAdminSchemas[action], body);
-        return [data.name, data.mobile, data.existingCustomerId ?? null];
+        return [
+          data.name,
+          data.mobile,
+          data.existingCustomerId ?? null,
+          ...emailArguments(data.email),
+        ];
       }
       case "account.update": {
         const data = input(provisioningAdminSchemas[action], body);
-        return [data.id, await this.version(data.id), data.name];
+        return [
+          data.id,
+          await this.version(data.id),
+          data.name,
+          ...emailArguments(data.email, true),
+        ];
       }
       case "account.renewInvitation": {
         const { id } = input(provisioningAdminSchemas[action], body);
@@ -180,26 +207,37 @@ export class GuardedAdministration {
         return [id, await this.version(id), invitation?.revision ?? null];
       }
       case "account.deactivate":
+      case "account.restorePendingActivation":
       case "account.reactivate": {
+        if (action === "account.restorePendingActivation" && !accountExtensionsEnabled())
+          throw new AuthorizationError("UNAVAILABLE");
         const { id } = input(provisioningAdminSchemas[action], body);
         return [id, await this.version(id)];
       }
       case "role.create": {
         const data = input(authorizationMutationSchemas[action], body);
+        const titles = data.titleFa !== undefined || data.titleEn !== undefined;
+        if (titles && !localizedRoleWritesEnabled()) throw new AuthorizationError("INVALID_INPUT");
         return [
           data.code,
           data.accountTypeId,
           data.label,
-          data.label.normalize("NFC").toLowerCase(),
+          normalizeBusinessText(data.label.normalize("NFC")),
           data.description,
+          ...(titles ? [data.titleFa ?? null, data.titleEn ?? null] : []),
         ];
       }
       case "role.update":
       case "role.deactivate": {
         const { id } = input(authorizationMutationSchemas[action], body);
-        const prior = await this.runtime.role.findUnique({ where: { id } });
+        const prior = await this.runtime.role.findUnique({
+          where: { id },
+          select: { active: true, label: true, normalizedName: true, description: true },
+        });
         if (action === "role.deactivate") return [id, prior?.active ?? null];
         const data = input(authorizationMutationSchemas[action], body);
+        if (data.expectedTitles && !localizedRoleWritesEnabled())
+          throw new AuthorizationError("INVALID_INPUT");
         return [
           id,
           prior?.active ?? null,
@@ -207,8 +245,18 @@ export class GuardedAdministration {
           prior?.normalizedName ?? null,
           prior?.description ?? null,
           data.label,
-          data.label.normalize("NFC").toLowerCase(),
+          normalizeBusinessText(data.label.normalize("NFC")),
           data.description,
+          ...(data.expectedTitles
+            ? [
+                data.titleFa !== undefined,
+                data.titleFa ?? null,
+                data.expectedTitles.titleFa,
+                data.titleEn !== undefined,
+                data.titleEn ?? null,
+                data.expectedTitles.titleEn,
+              ]
+            : []),
         ];
       }
       case "assignment.userRoleGrant":

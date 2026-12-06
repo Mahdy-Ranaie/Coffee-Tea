@@ -3,6 +3,9 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import type { IOrderCatalogRepository } from "@/application/interfaces/order-repository";
+import { resolveLocalizedTitle } from "@/lib/localized-title";
+import type { Locale } from "@/lib/preferences";
+import { selectLocalizedTitleFields } from "./localized-title";
 
 const money = z.string().regex(/^\d+$/);
 /** Shape stored in the pricing policy and copied into immutable revisions. */
@@ -33,35 +36,59 @@ export async function readSqlOrderPricingContext(
     | "allocation"
     | "pricingPolicy"
   >,
-  scope?: { variantIds: number[]; customerId?: number; sellerId?: number },
+  scope?: { variantIds: number[]; customerId?: number; sellerId?: number; locale?: Locale },
 ): ReturnType<IOrderCatalogRepository["readPricingContext"]> {
   const variantIds = scope ? { in: scope.variantIds } : undefined;
+  const locale = scope?.locale;
+  const titles = selectLocalizedTitleFields(locale);
   const [customers, products, variants, units, prices, batches, allocations, policies] =
     await Promise.all([
       scope && scope.customerId === undefined
         ? Promise.resolve([])
         : transaction.customer.findMany({
             where: { id: scope?.customerId },
-            include: { priceListRef: true },
+            include: { priceListRef: { select: { code: true } } },
             orderBy: { id: "asc" },
           }),
       transaction.product.findMany({
         where: variantIds ? { variant_productRef: { some: { id: variantIds } } } : undefined,
-        include: { categoryRef: true },
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          active: true,
+          published: true,
+          mediaKey: true,
+          ...titles,
+          categoryRef: { select: { code: true, label: true, ...titles } },
+        },
         orderBy: { id: "asc" },
       }),
       transaction.variant.findMany({
         where: { id: variantIds },
-        include: {
-          baseUnitRef: true,
-          variantUnit_variantRef: { include: { unitRef: true }, orderBy: { id: "asc" } },
+        select: {
+          id: true,
+          productId: true,
+          name: true,
+          sku: true,
+          barcode: true,
+          active: true,
+          ...titles,
+          baseUnitRef: { select: { code: true } },
+          variantUnit_variantRef: {
+            select: { baseFactor: true, unitRef: { select: { code: true } } },
+            orderBy: { id: "asc" },
+          },
         },
         orderBy: { id: "asc" },
       }),
-      transaction.unit.findMany({ orderBy: { id: "asc" } }),
+      transaction.unit.findMany({
+        select: { code: true, label: true, maxDecimals: true, ...titles },
+        orderBy: { id: "asc" },
+      }),
       transaction.productPrice.findMany({
         where: { variantId: variantIds },
-        include: { priceListRef: true, unitRef: true },
+        include: { priceListRef: { select: { code: true } }, unitRef: { select: { code: true } } },
         orderBy: { id: "asc" },
       }),
       transaction.batch.findMany({
@@ -112,22 +139,34 @@ export async function readSqlOrderPricingContext(
         }),
       ),
       products: products.map(
-        ({ id, name, description, active, published, mediaKey, categoryRef }) => ({
+        ({ id, name, description, active, published, mediaKey, categoryRef, ...title }) => ({
           id,
-          name,
+          name: locale ? resolveLocalizedTitle(locale, title, name) : name,
           description,
           active,
           published,
           thumbnail: mediaKey ?? undefined,
-          category: categoryRef.label,
+          category: locale
+            ? resolveLocalizedTitle(locale, categoryRef, categoryRef.label)
+            : categoryRef.label,
           categoryCode: categoryRef.code,
         }),
       ),
       variants: variants.map(
-        ({ id, productId, name, sku, barcode, active, baseUnitRef, variantUnit_variantRef }) => ({
+        ({
           id,
           productId,
           name,
+          sku,
+          barcode,
+          active,
+          baseUnitRef,
+          variantUnit_variantRef,
+          ...title
+        }) => ({
+          id,
+          productId,
+          name: locale ? resolveLocalizedTitle(locale, title, name) : name,
           sku,
           barcode: barcode ?? undefined,
           active,
@@ -138,7 +177,11 @@ export async function readSqlOrderPricingContext(
           })),
         }),
       ),
-      units: units.map(({ code, label, maxDecimals }) => ({ id: code, label, maxDecimals })),
+      units: units.map(({ code, label, maxDecimals, ...title }) => ({
+        id: code,
+        label: locale ? resolveLocalizedTitle(locale, title, label) : label,
+        maxDecimals,
+      })),
       prices: prices.map(({ variantId, unitRef, priceListRef, customerId, amount }) => ({
         variantId,
         unitId: unitRef.code,

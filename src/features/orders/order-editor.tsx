@@ -271,7 +271,7 @@ export function OrderEditor({ locale, groups, categories, catalogPreferences, in
                         </p>
                       </div>
                       <Button
-                        variant="outline"
+                        variant="remove"
                         onClick={() =>
                           setLines((current) => current.filter((item) => item.key !== line.key))
                         }
@@ -363,11 +363,12 @@ export function OrderEditor({ locale, groups, categories, catalogPreferences, in
                 </p>
               ))}
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" disabled={calculating} onClick={() => void calculate()}>
+                <Button variant="neutral" disabled={calculating} onClick={() => void calculate()}>
                   {calculating ? labels.calculating : labels.preview}
                 </Button>
                 <Button
                   ref={saveButton}
+                  variant="update"
                   disabled={!currentQuote || calculating}
                   onClick={() => setConfirmation(parseDraft())}
                 >
@@ -387,6 +388,7 @@ export function OrderEditor({ locale, groups, categories, catalogPreferences, in
         </p>
       )}
       <ConfirmDialog
+        confirmVariant="update"
         open={confirmation !== null}
         onOpenChange={(open) => {
           if (!open) setConfirmation(null);

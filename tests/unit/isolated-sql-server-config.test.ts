@@ -8,6 +8,7 @@ const fixture =
 afterEach(() => vi.unstubAllEnvs());
 beforeEach(() => {
   vi.stubEnv("PRODUCT_FLOW_DB_TARGET", "ProductFlow_Dev_ADR26_Isolated");
+  vi.stubEnv("PRODUCT_FLOW_ML001_ISOLATED_ACCESS", undefined);
 });
 
 describe("isolated SQL Server configuration", () => {
@@ -83,6 +84,29 @@ describe("isolated SQL Server configuration", () => {
       password: "test;a=b",
       options: { instanceName: "MYSQL", encrypt: true, trustServerCertificate: false },
     });
+  });
+
+  it("uses one temporary login and URL for both isolated application dependencies", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const appVariable = "PRODUCT_FLOW_DB_APP_URL";
+    const temporary = fixture.replace("ProductFlow_App", "ProductFlow_ML001_Runtime");
+    vi.stubEnv(appVariable, temporary);
+    vi.stubEnv(variable, undefined);
+    vi.stubEnv("PRODUCT_FLOW_DB_GUARDED_WRITER_URL", undefined);
+    expect(() => readIsolatedSqlConfig("runtime")).toThrow(variable);
+    vi.stubEnv("PRODUCT_FLOW_ML001_ISOLATED_ACCESS", "1");
+    expect(readIsolatedSqlConfig("runtime")).toMatchObject({
+      user: "ProductFlow_ML001_Runtime",
+      options: { encrypt: true, trustServerCertificate: false },
+    });
+    expect(readIsolatedSqlConfig("guardedWriter")).toEqual(readIsolatedSqlConfig("runtime"));
+    vi.stubEnv(appVariable, temporary.replace("ML001_Runtime", "ML001_GuardedWriter"));
+    expect(() => readIsolatedSqlConfig("guardedWriter")).toThrow(appVariable);
+    vi.stubEnv("PRODUCT_FLOW_DB_TARGET", "ProductFlow_Dev");
+    expect(() => readIsolatedSqlConfig("runtime")).toThrow("requires isolated");
+    vi.stubEnv("PRODUCT_FLOW_DB_TARGET", "ProductFlow_Dev_ADR26_Isolated");
+    vi.stubEnv("NODE_ENV", "production");
+    expect(() => readIsolatedSqlConfig("runtime")).toThrow("requires isolated");
   });
 
   it.each([

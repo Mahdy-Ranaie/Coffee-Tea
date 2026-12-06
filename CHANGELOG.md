@@ -2,6 +2,12 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Add the read-only PROFILE-001 route, localized navigation and server-side field and identity isolation. Preserve the four pending owner acceptance checks.
+- Add bilingual title contracts, SQL Server catalog search and display, and guarded role-form support. Preserve the isolated rehearsal evidence and the separate primary rollout gate.
+- Apply STRING-NORM-001 and the shared UI-GRID-001, UI-BUTTON-001 and UI-FORM-001 policies. Improve Role Details, independent assignment tabs and account-form feedback using existing authorization and confirmation paths.
+- Prepare offline ACC-EXT and ACC-D01 account lifecycle changes. Preserve the pinned deployment draft and defer ACC-DB-EXEC-01 under DB-SIMPLIFY-001. Keep Activate Without OTP disabled.
+- Register the NAV-001 and DASHBOARD-001 impact and roadmap in existing records. Synchronize canonical master prompts and retain actual manual acceptance statuses.
+
 - Complete DATABASE-CLOSURE-001 on December 5, 2026. Use SQL Server and Prisma for the approved authentication, administration, catalog, customer and order workflows on `ProductFlow_Dev`. Record the guarded migrations, restricted access, focused acceptance, verified recovery and final backups, and fail-closed cutover. Retain the original QA-002 scenarios and deferred Improvement Session work.
 
 - Close DATA-SYNC-001 with all 15 requirements accepted. Record the 413 matching seed rows, preserve the four historical test orders, and use SQL Server grid queries for catalog, customer selection and administration. Resolve PERF-001 and retain its measured reload verification.

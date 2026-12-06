@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import type { ActionVariant } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
 import {
   provisioningAdminSchemas,
@@ -10,6 +11,18 @@ import {
 } from "@/application/validation/provisioning";
 import { changeAccount, provisioningGridKey } from "./client";
 import type { ProvisioningLabels } from "./messages";
+
+/** Shared appearance of account lifecycle controls and their confirmations. */
+export const accountActionVariants = {
+  "account.provisionStaff": "positive",
+  "account.provisionCustomer": "positive",
+  "account.update": "update",
+  "account.deactivate": "remove",
+  "account.reactivate": "positive",
+  "account.renewInvitation": "recover",
+  "account.restorePendingActivation": "recover",
+  "account.authorizeAssistedActivation": "positive",
+} satisfies Record<ProvisioningAdminAction, ActionVariant>;
 
 /** Coordinates confirmed writes and targeted query refresh without discarding form state. */
 export function useAccountChange(labels: ProvisioningLabels, pendingLabel: string) {
@@ -24,6 +37,7 @@ export function useAccountChange(labels: ProvisioningLabels, pendingLabel: strin
   }>();
   const [feedback, setFeedback] = useState("");
   const [failure, setFailure] = useState("");
+  const [emailInvalid, setEmailInvalid] = useState(false);
 
   /** Reviews validated inputs and keeps their exact values until after confirmation. */
   function review(
@@ -34,7 +48,15 @@ export function useAccountChange(labels: ProvisioningLabels, pendingLabel: strin
     origin: HTMLElement,
   ) {
     const parsed = provisioningAdminSchemas[action].safeParse(body);
+    setEmailInvalid(false);
     if (!parsed.success) {
+      if (parsed.error.issues[0]?.path[0] === "email") {
+        setEmailInvalid(true);
+        setFeedback("");
+        const field = origin.closest("form")?.elements.namedItem("email");
+        if (field instanceof HTMLElement) field.focus();
+        return;
+      }
       setFeedback(labels.invalid);
       return;
     }
@@ -57,7 +79,7 @@ export function useAccountChange(labels: ProvisioningLabels, pendingLabel: strin
       confirmLabel={labels.apply}
       pendingLabel={pendingLabel}
       errorMessage={failure || labels.failure}
-      destructive={change?.action === "account.deactivate"}
+      confirmVariant={change ? accountActionVariants[change.action] : "neutral"}
       onConfirm={async () => {
         if (!change) return;
         try {
@@ -79,5 +101,5 @@ export function useAccountChange(labels: ProvisioningLabels, pendingLabel: strin
       }}
     />
   );
-  return { review, feedback, dialog };
+  return { review, feedback, dialog, emailInvalid };
 }

@@ -1575,6 +1575,11 @@
       "criticality": "standard",
       "tests": [
         {
+          "path": "tests/unit/business-text.test.ts",
+          "executable": "applies field rules after normalization and returns the original field guidance",
+          "level": "contract"
+        },
+        {
           "path": "tests/unit/account-classification.test.ts",
           "executable": "resolves stable account",
           "level": "contract"
@@ -1785,6 +1790,7 @@
       "technicalEntries": ["public-customer-experience"],
       "category": "Business implementations",
       "criticality": "security",
+      "evidenceNote": "Preserve the recorded QA-001 outcome. Dedicated SQL profile read and anonymous browser evidence is recorded under QA2-40. Signed-in profile rendering and owner acceptance remain pending.",
       "tests": [
         {
           "path": "tests/e2e/staff-development.spec.ts",

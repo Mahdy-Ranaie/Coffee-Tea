@@ -1,6 +1,6 @@
 # Product Flow
 
-Product Flow is a single-shop retail and wholesale management application for coffee and tea. Milestone 01 establishes the application shell and a working synthetic-data demo.
+Product Flow is a single-shop retail and wholesale management application for coffee and tea. Approved business workflows use SQL Server. The demo and browser test fixtures remain isolated from normal business persistence.
 
 ## Run locally
 
@@ -15,12 +15,13 @@ Open http://localhost:3000. To override the Jalali display time zone, copy `.env
 
 Choose Modern Blue, Classic Coffee or Classic Tea in the header. Content color and Light, Dark or System display mode persist in separate cookies. Modern Blue and System are the defaults.
 
-| Route                 | Foundation behavior                                                  |
+| Route                 | Application behavior                                                 |
 | --------------------- | -------------------------------------------------------------------- |
 | `/`                   | Separate Customer and Staff entry choices                            |
-| `/catalog`            | Public multi-view catalog with synthetic products and selling prices |
+| `/catalog`            | Public multi-view catalog with persisted products and selling prices |
 | `/demo`               | Sample grid, modal and confirmed label edit                          |
 | `/auth/login`         | Development selector and opt-in credential flow                      |
+| `/account/profile`    | Shared, read-only profile for the current staff or customer account  |
 | `/customer/dashboard` | Read-only profile, recent visible orders and invoice summaries       |
 | `/staff/dashboard`    | Staff dashboard with gated local development access                  |
 
@@ -34,11 +35,11 @@ The customer dashboard shows the signed-in customer's own profile and recent ord
 
 Use the synthetic mobile numbers from the generated inventory with the one-time-code or recovery form. Read the latest message for that purpose in `data/runtime/auth-otp/local/`. Set `DEV_AUTH_MAILBOX` to choose another local mailbox name. Keep both local directories private.
 
-Recovery replaces the stored password during that process and revokes all sessions for the account. Restart reloads initial fixture credentials and clears local sessions. [Authentication architecture](docs/architecture/AUTHENTICATION-AND-JWT.md)
+Recovery replaces the stored password and revokes all sessions for that account. The SQL Server path persists credential and session state across application restarts. The isolated fixture harness may reset its own state. [Authentication architecture](docs/architecture/AUTHENTICATION-AND-JWT.md)
 
 ### Local access settings
 
-Sign in as Development Admin and open **Access settings**. Use Roles and Permissions for definitions, Assignments for compatible account and role grants, Action registry for read-only mappings, and Authorization audit to review changes. Authorized sections and controls appear according to current grants. Review the IDs in the settings grids before assigning a role or permission. Changes apply to active sessions on their next protected operation. Settings changes and audit records reset on a server restart. [Authorization architecture](docs/architecture/AUTHORIZATION.md)
+Sign in using an authorized test administrator and open **Access settings**. Use Roles and Permissions to review definitions, and Assignments to manage compatible account and permission links where authorized. Role Permissions and Account Roles have independent tabs. Their row menus reuse semantic actions and confirmation dialogs. Current grants govern access to the settings grids and audit. Guarded SQL Server assignment changes and audit survive restarts. [Authorization architecture](docs/architecture/AUTHORIZATION.md)
 
 ### Local registration and account provisioning
 
@@ -94,9 +95,11 @@ See the [project status report](docs/PROJECT-STATUS.md) for the inspected baseli
 
 ## Status and specifications
 
-The public catalog browses published fixtures and uses a placeholder where product images are missing. Milestone 03 provides local credential sign-in, sessions, dynamic RBAC and verified account onboarding. Production requires approved persistence, SMS delivery and deployment verification.
+The public catalog uses a placeholder where product images are missing. Bilingual reads and title writes remain subject to the reviewed MULTILINGUAL-001 rollout. PROFILE-001 provides read-only self-service and awaits signed-in owner acceptance. UI-FORM-001 standardizes form presentation, with manual checks still pending. [Multilingual rollout](docs/database/MULTILINGUAL-001.md) · [Profile acceptance](docs/use-cases/UC-025-own-profile.md#manual-acceptance-checklist)
 
 SQL Server and Prisma provide authoritative business persistence for the approved development workflows. DATABASE-CLOSURE-001 completed on December 5, 2026. Primary SQL Server mode requires explicit target and restricted connection settings and fails closed if they are unavailable. Future database changes retain their separate approval gates. [Database closure and recovery evidence](docs/database/DATABASE-CLOSURE-001.md)
+
+DB-SIMPLIFY-001 preserves one restricted application login and shared Prisma pool for the approved rollout. ACC-DB-EXEC-01 remains deferred until a current isolated recovery checkpoint and direct owner session are available. Activate Without OTP remains disabled pending the credential-establishment decision. [Execution checkpoint](docs/use-cases/UC-005-account-provisioning.md#isolated-rehearsal-checkpoint)
 
 The confirmed development target is `ProductFlow_Dev` on `c23018\MYSQL` (SQL Server 2022 Enterprise). [ADR-25](docs/database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md) allows SQL Server 2022 Developer and Enterprise in the approved development environment.
 

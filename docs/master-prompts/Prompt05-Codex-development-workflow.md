@@ -1,12 +1,14 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.16 | 2026-12-05 | Relational persistence and business-data reconciliation
+Product Flow | Specification v0.0.26 | 2026-12-06 | Incremental application delivery and database execution gates
 
 ## 1. Agent contract
 
 Read AGENTS.md and use `PROJECT-INDEX.json` as the primary navigation and status reference before edits. Identify the relevant service, module or use case and retrieve the applicable requirements and supporting documentation. Approved master prompts remain canonical for business requirements.
 
 Apply the latest approved lifecycle, architecture, security, documentation, source identification and verification requirements and the clean-code standard as first-party code is written or changed. This applies to application code, tests, scripts, validators, report generators and development tooling. Before declaring completion, review the affected code, correct scoped violations, maintain comments, tracking tags and applicable fake-data markers, and run the required quality and regression checks. Update affected index entries with actual evidence. Leave verification incomplete and record the blocker when a required check fails or cannot run.
+
+Apply STRING-NORM-001 to affected business-input paths during every implementation and refactoring activity. Section 3 defines the application boundary and the required checks.
 
 Prioritize services under implementation, refactoring, testing or review. Read finalized service contracts when dependencies require them. Retrieve complete finalized implementations when necessary to investigate behavior, verify compatibility or make an approved change. Treat finalized status as a work status and evaluate defects on their evidence. Preserve contract compatibility and reopen finalized work when approved requirements affect it. Avoid repeatedly analyzing unrelated files.
 
@@ -27,6 +29,18 @@ Resolve local browser identities through the regular credential and session serv
 ## 3. Forms and rendering standards
 
 One reusable ConfirmDialog for all create/update/delete mutations and consequential state changes, including soft delete; confirm with accessible modal before POST/PATCH/DELETE/Server Action, cancel without side effects, disable duplicate submission, keep form values on failure. Use appropriate reusable modal components. Validate required fields, type, format, min/max length, numeric ranges, precision and business constraints in Zod on server and client where appropriate. Explicit DB field lengths and schema-compatible limits; server enforces authorization, uniqueness and constraints independently. Return consistent typed success/error responses and localized field errors. Do not reload the entire page after mutation; targeted query invalidation/cache updates and selective route revalidation. Isolate component state, avoid unnecessary parent/child renders, use stable keys and props, memoize only when profiling supports it. Use route chunking and dynamic import for expensive optional components; use image variants, server pagination and bounded requests.
+
+### STRING-NORM-001 — Mandatory implementation and refactoring rule
+
+At the application boundary, normalize applicable text with the shared Unicode lowercase and trim function, then run field and business validation before passing typed values to repositories. This applies to forms, REST, Server Actions, direct service calls, create, update, and import intake. Preserve the field's own required, optional, length, format and blank-value rules. Use actionable, localized correction guidance (BUG-003).
+
+Apply the same normalization to search, free-text filters and comparable uniqueness keys. Reuse the shared helper and verify normalized values at the repository boundary. Preserve the approved exact-value exceptions, Persian and Arabic spelling, and trusted snapshots. Keep search-only folding within bilingual title search. Validate pinned imports for canonical new values without rewriting the approved source or its original business values.
+
+Record focused regression evidence and numbered manual acceptance under the existing UAT-CHECKLIST-001 gate. Cover the affected entry points, normalization before validation, field guidance, and applicable exceptions. [Approved policy and field exceptions](../architecture/STRING-NORM-001.md#input-and-persistence-contract)
+
+Apply UI-VAL-D01 and BUG-003 globally using the shared validation schemas, field-error codes, red error styling and existing confirmation components. Show actionable localized messages on both client and server failures, associate the message with the field, and move focus to the error summary or first invalid field as appropriate. Keep credentials and proofs out of feedback. Verify validation with keyboard, screen reader and RTL/LTR flows using the existing UAT checklist.
+
+Apply UI-FORM-001 in all new and changed business forms using the permanent-label, 40px and 44px sizing, 8px radius, responsive spacing and accessible feedback rules in Prompt02. Adopt existing forms incrementally, starting with ACC-EXT. Preserve server-first rendering, existing validation, authorization and confirmation. Prefer CSS-only visual behavior. Minimize client JavaScript and unnecessary rerendering, and use existing shared components and dependencies. Keep selector search and pagination server-side. Verify affected rendering performance and bundle impact with focused evidence, and track manual acceptance separately. Apply UI-BUTTON-001, UI-GRID-001 and BUG-003 at their shared boundaries.
 
 ## 4. Verification and delivery
 
@@ -56,6 +70,8 @@ Only the isolated DB-R05 development package may treat a missing explicit databa
 
 Use the [database closure record](../database/DATABASE-CLOSURE-001.md) for DB-R01 through DB-R08. Continue through related tasks within each authorized milestone and consolidate documentation and DOCX synchronization at DB-R03. Stop at required approval gates or when security, integrity, unavailable dependencies or irreversible operations prevent further work. Track implementation, verification and delivery separately and report actual results at milestone boundaries.
 
+DB-SIMPLIFY-001 closes discretionary database engineering and prioritizes application functionality. Use one restricted application login, one password, one server-only connection string and one shared Prisma pool under the approved ADR-26 rollout. Keep guarded procedures, RBAC, transaction and audit invariants, certificate-validated TCP, business database isolation and recovery requirements. When a database execution gate blocks deployment, preserve the reviewed package, approval and evidence and continue independent application work in roadmap order. Revisit deployment at the consolidated delivery gate or when an essential business dependency requires it. Complete dependent database changes in one authorized sequence using the approved packages. Reuse passing evidence, run only essential affected checks, and consolidate required owner execution and approval in one handoff. Keep primary and destructive operations within their existing approval boundaries. Defer nonessential tooling, diagnostic and infrastructure improvements. [ADR-26](../database/ADR-26-GUARDED-WRITES.md) · [Current execution sequence](../database/MULTILINGUAL-DATA-001.md#db-simplify-001-completion)
+
 Require meaningful TSDoc or JSDoc summaries using `/** ... */` for interfaces and their methods, entities, enums, DTOs, services, repositories, Unit of Work contracts and implementations, and important utility and business logic. Use parameter, return, exception, remarks, example, cross-reference and type-parameter tags where they clarify the actual contract. Document constraints, authorization, transaction scope, retries, rollback and other relevant effects. Update comments as behavior changes and use `@inheritDoc` for complete shared contracts. Pay particular attention to pricing and discounts, FIFO, ownership, role checks, transitions, JSON persistence, hierarchy rules and authentication. Run documentation linting and `npm run docs:code:check` as quality gates.
 
 Use Vitest for unit and integration tests and Playwright for browser tests. Test Zod limits, confirmation, cancellation, failure recovery, mutation without a full-page reload, responsive RTL/LTR, themes and keyboard interactions. Add tests for role changes, object ownership, login, FIFO and other business rules as those modules are introduced.
@@ -63,6 +79,8 @@ Use Vitest for unit and integration tests and Playwright for browser tests. Test
 Run focused tests during ordinary development and comprehensive applicable regression at milestone and consolidated delivery gates. QA-001 defines approved scenarios and centralized tracking in `docs/TEST-INDEX.json`. Generate `docs/TEST-STATUS.md` from actual results. Code coverage measurement is optional and informational. When measured, include applicable first-party executable source and report global, per-module and security-critical coverage. Add tests for meaningful behavior, including domain, authentication, authorization and ownership, and avoid repeated test generation solely to increase percentages. Require passing evidence for 100% of applicable security acceptance criteria and traceable verification for 100% of implemented technical entries.
 
 Record implementation, persistence and verification independently. Invalidate affected verification evidence after relevant changes. Correct scoped defects, add regression assertions where needed and record actual retest results. Track production-dependent and manual owner verification separately. Block the milestone gate when mandatory local evidence is missing or its checks fail.
+
+For each applicable implementation milestone, add a numbered manual acceptance checklist to its existing specification or verification record. Assign a stable milestone-scoped ID to each item and state an observable expected result. Record each item as `NOT RUN`, `PASS`, `FAIL`, `BLOCKED` or `NOT APPLICABLE`, with a brief reason for any blocked or inapplicable item. Keep manual observations separate from automated evidence. Reuse unchanged passing items, correct failures and retest only affected functionality. Mark the milestone accepted only after all mandatory applicable items pass and the owner explicitly confirms acceptance. Keep the checklist focused on acceptance criteria and retain IDs and outcomes in the existing records.
 
 Master prompt synchronization is a mandatory pre-commit quality gate for every branch. During active development, record approved requirement changes when applicable and keep source documentation, tracking and TODO: Fake Data markers current. Consolidate broader documentation synchronization and DOCX regeneration at the gate. Source-code changes alone do not require master prompt edits or version increments.
 
@@ -82,13 +100,21 @@ Review of a migration draft leaves SQL Server access and migration execution sub
 
 The refactored foundation adds typed repository ports, in-memory adapters, Unit of Work, explicit composition and an isolated RS256 implementation. Milestone 03 owns production authentication endpoints and session persistence.
 
+Schedule DASHBOARD-001 with NAV-001. Reuse the approved role-menu assignment path where supported, apply RBAC-002 delegation rules, and verify the existing staff report items under UC-031 before expanding the inventory. Preserve the existing database approval boundaries. [DASHBOARD-001](../use-cases/UC-031-dashboard-items.md)
+
+Under NAV-TYPE-D01, resolve Role–Menu presentation through the existing protected MenuType relationships and approved source bindings. Apply compatible-role union, revocation and deduplication before rendering. Keep action, report and ownership checks independently enforced. [NAV-001 role-menu matrix](../database/ROLE-MENU-MATRIX.md)
+
 ## 6. ServerDataGrid contract
 
 Use one typed client component for application tables. Requests contain `page`, `pageSize`, `search`, `filters`, `sortBy` and `sortOrder`. The response contains `items`, `total`, `page`, `pageSize` and `totalPages`. REST query filters use `filter.<field>` and only declared fields and values are accepted. Default size choices are 10, 25, 50 and 100. Validate bounds and reject unsupported or repeated values.
 
-The server validates input, enforces authorization when available, applies search, applies all filters, counts filtered records, sorts with a stable secondary key, and paginates in that order. Requests beyond the final page return an empty items array and the actual filtered count. Zero results yield zero totalPages. Production data stays in the repository and only the requested page goes to the browser. Obsolete client fetches can be canceled and relevant queries are refreshed after a successful mutation.
+The server normalizes applicable search and free-text filter values under STRING-NORM-001, validates input, enforces authorization when available, applies search, applies all filters, counts filtered records, sorts with a stable secondary key, and paginates in that order. Requests beyond the final page return an empty items array and the actual filtered count. Zero results yield zero totalPages. Production data stays in the repository and only the requested page goes to the browser. Obsolete client fetches can be canceled and relevant queries are refreshed after a successful mutation.
 
 The synthetic example exposes `GET /api/v1/demo/items`. Successful results use `{ ok: true, data }` and errors use `{ ok: false, error: { code, fields? } }`. Use stable validation codes for localizable form errors and keep unexpected error details off the wire.
+
+Apply UI-GRID-001 during every affected implementation and refactor. Use the shared ServerDataGrid three-dot row action menu with localized names and only the authorized actions applicable to the row. Preserve server authorization, confirmation, focus restoration and grid query state. In Roles, project the independent Persian and English title cells from the existing authorized read data without changing sort or fallback contracts. Verify affected behavior and record manual checks under UAT-CHECKLIST-001. Apply STRING-NORM-001 and BUG-003 at existing form and service boundaries. [UI-GRID-001](../architecture/UI-GRID-001.md)
+
+Apply UI-BUTTON-001 to all existing and future business actions. Assign the shared semantic variant by action intent and reuse it for Button, three-dot menu entries and confirmation where applicable. Use the Prompt02 palette and shared theme tokens. Preserve authorization and confirmation requirements. Check labels, icon and border inheritance, contrast, keyboard focus, disabled and pending states, RTL/LTR, and BUG-003 error feedback. Record focused automated evidence and separate numbered manual results under UAT-CHECKLIST-001. [UI-BUTTON-001](../architecture/UI-GRID-001.md#ui-button-001-semantic-action-colors)
 
 ## 7. Repositories and Unit of Work
 
@@ -124,7 +150,7 @@ Apply this standard to all new and modified first-party code across the project.
 1. Read AGENTS.md and `PROJECT-INDEX.json`. Identify affected workflows through `docs/USE-CASE-INDEX.json` and use both indexes to locate applicable approved prompt sections and supporting documents.
 2. Determine the affected files, modules, services, classes, components, methods and direct dependencies. Retrieve the relevant contracts and implementations. Read finalized dependency contracts as needed and retrieve complete finalized implementations when investigation, compatibility or the requested change requires them.
 3. Search the affected source scope for `@refactor` and `@techDebt`. Evaluate their relevance to the current task. Keep unrelated debt and verified implementations outside that scope.
-4. Implement the request under section 9. Review modified code, reuse existing implementations and refactor existing code or directly affected dependencies where the evidence justifies it.
+4. Implement the request under section 9. Apply STRING-NORM-001 to affected input paths under section 3. Review modified code, reuse existing implementations and refactor existing code or directly affected dependencies where the evidence justifies it.
 5. Maintain source documentation, tracking tags, affected business and technical index entries and mandatory fake-data markers. Review and update related tests, then run applicable quality and regression checks. Record actual results, update verification status and continue to the next task.
 
 | File or area                              | Action                                                                                        |

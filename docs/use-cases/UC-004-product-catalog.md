@@ -18,6 +18,8 @@ The catalog uses a reusable placeholder icon until the owner supplies the listed
 
 The public and presentation versions of Quick Sell are read-only. Catalog UI labels are available in Persian, Arabic and English. The supplied synthetic product and category names and descriptions are English business data.
 
+The staff order editor uses the shared row action menu to select a customer and add a variant in the catalog Data Grid layout. Quick Sell retains its inline controls. [UI-GRID-001 and owner checklist](../architecture/UI-GRID-001.md)
+
 ## Consolidated documentation
 
 The [business use-case inventory](../USE-CASE-INDEX.json) records this workflow as UC-004 and links to its technical implementations. The [project status report](../PROJECT-STATUS.md) records progress and evidence. Review the approved SQL Server design before introducing catalog persistence or running migrations.

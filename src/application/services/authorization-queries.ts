@@ -3,6 +3,8 @@ import type {
   AuthorizationQuery,
   AuthorizationRow,
   AuthorizationView,
+  SelectedRoleDetails,
+  ScopedAssignmentView,
 } from "@/application/dto/authorization";
 import type { IAccountTypeRepository } from "@/application/interfaces/account-type-repository";
 import type {
@@ -21,6 +23,8 @@ import {
   requireAuthorizationAction,
   type AuthorizationService,
 } from "./authorization-service";
+import type { Locale } from "@/lib/preferences";
+import { assignmentRows } from "./assignment-rows";
 
 /** Maps an independent administration read endpoint to an executable protected action. */
 export const authorizationViews: Readonly<Record<AuthorizationView, AuthorizationAction>> = {
@@ -45,6 +49,7 @@ export type AuthorizationPageReader = (
   query: AuthorizationQuery,
   authorize: (snapshot: AuthorizationSnapshot) => Promise<void>,
   projectRows: (snapshot: AuthorizationSnapshot) => Promise<AuthorizationRow[]>,
+  assignedOnly?: boolean,
 ) => Promise<GridPage<AuthorizationRow>>;
 
 /** Resolves safe read projections with independent permission checks on one current snapshot. */
@@ -65,6 +70,7 @@ export class AuthorizationQueries {
     identity: AuthenticatedIdentity | null,
     view: AuthorizationView,
     query: AuthorizationQuery,
+    assignedOnly = false,
   ) {
     if (!identity) throw new AuthorizationError("UNAUTHENTICATED");
     const authorize = async (snapshot: AuthorizationSnapshot) => {
@@ -77,10 +83,77 @@ export class AuthorizationQueries {
       const types = new Map(refs.map(({ id, code }) => [id, code]));
       return project(view, snapshot, types);
     };
-    if (this.pageReader) return this.pageReader(view, query, authorize, projectRows);
+    if (this.pageReader) return this.pageReader(view, query, authorize, projectRows, assignedOnly);
     const snapshot = await this.reader.read();
     await authorize(snapshot);
-    return this.grid(await projectRows(snapshot), query);
+    const rows = await projectRows(snapshot);
+    return this.grid(
+      assignedOnly ? rows.filter(({ revokedAt }) => revokedAt === null) : rows,
+      query,
+    );
+  }
+
+  /**
+   * Reads one exact role and only the assignment counts the current identity may see.
+   * @throws AuthorizationError when role access is denied or the selected role is missing.
+   */
+  async roleDetails(identity: AuthenticatedIdentity, roleId: string): Promise<SelectedRoleDetails> {
+    const query: AuthorizationQuery = {
+      page: 1,
+      pageSize: 10,
+      sortBy: "id",
+      sortOrder: "asc",
+      search: "",
+      filters: { role: roleId },
+    };
+    const {
+      items: [role],
+    } = await this.list(identity, "roles", query);
+    if (!role) throw new AuthorizationError("NOT_FOUND");
+    const count = async (view: "user-roles" | "role-permissions") => {
+      try {
+        return (await this.list(identity, view, query, true)).total;
+      } catch (error) {
+        if (error instanceof AuthorizationError && error.code === "FORBIDDEN") return null;
+        throw error;
+      }
+    };
+    const [accountCount, permissionCount] = await Promise.all([
+      count("user-roles"),
+      count("role-permissions"),
+    ]);
+    return { role, permissionCount, accountCount };
+  }
+
+  /**
+   * Pages the active tab's safe projection for one exact role. The existing guarded mutations
+   * independently recheck permissions and record audit at execution.
+   */
+  async scopedAssignments(
+    identity: AuthenticatedIdentity | null,
+    view: ScopedAssignmentView,
+    query: AuthorizationQuery,
+    locale?: Locale,
+  ) {
+    if (!identity) throw new AuthorizationError("UNAUTHENTICATED");
+    const roleId = query.filters.role;
+    if (!roleId || Number(roleId) > 2_147_483_647) throw new AuthorizationError("INVALID_INPUT");
+    const permissions = view === "permission-assignments";
+    const snapshot = await this.reader.read(permissions ? locale : undefined);
+    const actor = await this.authorization.resolve(identity, snapshot);
+    requireAuthorizationAction(actor, "staff.enter");
+    requireAuthorizationAction(
+      actor,
+      permissions ? "assignment.rolePermissionList" : "assignment.accountList",
+    );
+    const role = snapshot.roles.find(({ id }) => String(id) === roleId);
+    if (!role) throw new AuthorizationError("NOT_FOUND");
+    const refs = await this.types.list();
+    const type = refs.find(
+      ({ id, isActive, isSystem }) => id === role.accountTypeId && isActive && isSystem,
+    )?.code;
+    if (!type) throw new AuthorizationError("UNAVAILABLE");
+    return this.grid(assignmentRows(view, snapshot, actor, role, type, locale), query);
   }
 }
 
@@ -96,7 +169,11 @@ function project(
   const permissionById = new Map(permissions.map((permission) => [permission.id, permission]));
   switch (view) {
     case "roles":
-      return roles.map((role) => ({ ...role, classification: types.get(role.accountTypeId) }));
+      return roles.map((role) => ({
+        ...role,
+        roleId: role.id,
+        classification: types.get(role.accountTypeId),
+      }));
     case "permissions":
       return permissions.map((permission) => ({ ...permission }));
     case "accounts":

@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "canonicalPromptVersions": {
-    "prompt01": "0.0.13",
-    "prompt02": "0.0.1",
+    "prompt01": "0.0.19",
+    "prompt02": "0.0.7",
     "prompt03": "0.0.4",
     "prompt04": "0.0.1",
-    "prompt05": "0.0.16"
+    "prompt05": "0.0.26"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -29,6 +29,92 @@
     "useCaseInventory": "docs/USE-CASE-INDEX.json",
     "statusReport": "docs/PROJECT-STATUS.md",
     "statusEvidence": "docs/PROJECT-STATUS-EVIDENCE.json"
+  },
+  "businessStringNormalization": {
+    "id": "STRING-NORM-001",
+    "specification": "docs/architecture/STRING-NORM-001.md",
+    "policyStatus": "PERMANENT_MANDATORY",
+    "promptSections": {
+      "prompt01": [2],
+      "prompt02": [2],
+      "prompt05": [1, 3, 6, 10]
+    },
+    "implementation": "IMPLEMENTED",
+    "automatedVerification": "105 focused unit and integration tests passed on 2026-12-06. See the specification for evidence and scope.",
+    "manualAcceptance": "NOT RUN"
+  },
+  "accountLifecycleAssessment": {
+    "requirements": [
+      "ACC-EXT-01",
+      "ACC-EXT-02",
+      "ACC-EXT-03",
+      "ACC-EXT-04",
+      "ACC-EXT-05",
+      "ACC-EXT-06",
+      "ACC-EXT-07",
+      "UI-VAL-01",
+      "UI-VAL-02",
+      "NAV-TYPE-01",
+      "NAV-TYPE-02",
+      "NAV-TYPE-03"
+    ],
+    "decisions": [
+      "ACC-EXT-D01",
+      "ACC-EXT-D02",
+      "ACC-EXT-D03",
+      "ACC-EXT-D04",
+      "ACC-EXT-D05",
+      "ACC-EXT-D06",
+      "ACC-EXT-D07",
+      "ACC-EXT-D08",
+      "UI-VAL-D01",
+      "NAV-TYPE-D01",
+      "ACC-D01"
+    ],
+    "specification": "docs/use-cases/UC-005-account-provisioning.md#account-lifecycle-and-validation-implementation-specification",
+    "status": "OFFLINE_PARTIAL_ASSISTED_ENROLLMENT_BLOCKED",
+    "manualAcceptance": "NOT RUN"
+  },
+  "dataGridPolicy": {
+    "id": "UI-GRID-001",
+    "specification": "docs/architecture/UI-GRID-001.md",
+    "policyStatus": "PERMANENT_MANDATORY",
+    "promptSections": { "prompt02": [5], "prompt05": [6] },
+    "implementation": "IMPLEMENTED",
+    "automatedVerification": "34 focused unit and integration tests and five Chrome fixture scenarios passed on 2026-12-06. See the specification for evidence and scope.",
+    "manualAcceptance": "NOT RUN"
+  },
+  "semanticButtonPolicy": {
+    "id": "UI-BUTTON-001",
+    "specification": "docs/architecture/UI-GRID-001.md#ui-button-001-semantic-action-colors",
+    "policyStatus": "PERMANENT_MANDATORY",
+    "promptSections": { "prompt02": [2], "prompt05": [6] },
+    "implementation": "IMPLEMENTED",
+    "automatedVerification": "Seven focused rendering and theme-contrast tests passed on 2026-12-06.",
+    "manualAcceptance": "NOT RUN"
+  },
+  "businessFormPolicy": {
+    "id": "UI-FORM-001",
+    "specification": "docs/master-prompts/Prompt02-Reference-design.md#ui-form-001-mandatory-business-form-design",
+    "policyStatus": "PERMANENT_MANDATORY",
+    "promptSections": { "prompt02": [2], "prompt05": [3] },
+    "implementation": "INCREMENTAL_ACC_EXT_FIRST",
+    "manualAcceptance": "NOT RUN"
+  },
+  "dashboardItems": {
+    "id": "DASHBOARD-001",
+    "specification": "docs/use-cases/UC-031-dashboard-items.md",
+    "scheduledWith": "NAV-001",
+    "authorization": "RBAC-002",
+    "useCase": "UC-031",
+    "implementation": "PLANNED",
+    "manualAcceptance": "NOT RUN"
+  },
+  "authorizationArchitectureAssessment": {
+    "requirements": "ARCH-R01–14",
+    "specification": "docs/database/ADR-24-TYPE-CLASSIFICATION.md#architectural-impact-crosswalk",
+    "records": ["docs/database/ROLE-MENU-MATRIX.md", "docs/use-cases/UC-031-dashboard-items.md"],
+    "status": "AWAITING_OWNER_APPROVAL"
   },
   "cleanCodeBaseline": {
     "standardVersion": "0.0.2",
@@ -62,7 +148,7 @@
       "module": "accounts",
       "status": {
         "implementation": "implemented",
-        "persistence": "sql-server-isolated-reference-read; synthetic account and role fixtures retained",
+        "persistence": "sql-server; isolated fixtures retained",
         "documentation": "documented"
       },
       "cleanCode": {
@@ -106,7 +192,7 @@
       "module": "staff-authentication",
       "status": {
         "implementation": "implemented",
-        "persistence": "synthetic-in-memory-and-json",
+        "persistence": "sql-server; isolated fixtures retained",
         "documentation": "documented"
       },
       "cleanCode": {
@@ -159,7 +245,7 @@
       "module": "session-authentication",
       "status": {
         "implementation": "partial",
-        "persistence": "synthetic-in-memory-and-json",
+        "persistence": "sql-server; isolated fixtures retained",
         "documentation": "documented"
       },
       "cleanCode": {
@@ -236,7 +322,7 @@
       "module": "authorization",
       "status": {
         "implementation": "partial",
-        "persistence": "synthetic-in-memory-and-json",
+        "persistence": "sql-server; isolated fixtures retained",
         "documentation": "documented"
       },
       "cleanCode": {
@@ -274,6 +360,7 @@
         "src/application/services/authorization-delegation.ts",
         "src/application/services/authorization-administration.ts",
         "src/application/services/authorization-changes.ts",
+        "src/application/services/assignment-rows.ts",
         "src/application/services/authorization-queries.ts",
         "src/application/validation/authorization.ts",
         "src/infrastructure/persistence/repositories/in-memory/authorization-grid.ts",
@@ -292,7 +379,8 @@
         "docs/migrations/drafts/0010_dynamic_rbac_draft.sql",
         "docs/FAKE-DATA-TRACKING.md",
         "docs/database/ADR-26-GUARDED-WRITES.md",
-        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md"
+        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md",
+        "docs/database/MULTILINGUAL-001.md"
       ],
       "tests": [
         "tests/unit/authorization-registry.test.ts",
@@ -308,7 +396,7 @@
       "module": "account-provisioning",
       "status": {
         "implementation": "partial",
-        "persistence": "synthetic-in-memory-and-json",
+        "persistence": "sql-server; isolated fixtures retained",
         "documentation": "documented"
       },
       "cleanCode": {
@@ -367,7 +455,8 @@
         "docs/FAKE-DATA-TRACKING.md",
         "docs/MANUAL-AUTHENTICATION-TESTING.md",
         "docs/database/ADR-26-GUARDED-WRITES.md",
-        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md"
+        "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md",
+        "docs/database/MULTILINGUAL-001.md"
       ],
       "tests": [
         "tests/unit/provisioning-contracts.test.ts",
@@ -386,18 +475,22 @@
       "module": "orders",
       "status": {
         "implementation": "implemented",
-        "persistence": "synthetic-json-snapshots",
+        "persistence": "sql-server; isolated fixtures retained",
         "documentation": "documented"
       },
       "cleanCode": {
-        "status": "VERIFIED",
+        "status": "NEEDS_REVIEW",
         "standardVersion": "0.0.2",
         "openRefactors": [],
+        "limitations": [
+          "Authenticated order-editor rendering remains pending. Clean Chrome verified the unauthenticated login redirect."
+        ],
         "evidence": [
           "2026-11-30. Verified individual operation grants, seller boundaries, acceptance, confirmation, allocation and FIFO completion. See docs/use-cases/UC-007-dynamic-rbac.md.",
           "2026-11-30. Verified order, inventory and pricing regressions with the shared customer projection and preserved references. See docs/use-cases/UC-005-account-provisioning.md.",
           "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
-          "2026-11-30. Reverified workflow transition, quantity, allocation eligibility and price boundaries. See docs/TEST-STATUS.md."
+          "2026-11-30. Reverified workflow transition, quantity, allocation eligibility and price boundaries. See docs/TEST-STATUS.md.",
+          "2026-12-06. Verified both Prisma selection modes offline, the editor's legacy categories, groups and pricing reads on primary SQL Server, and its login redirect in clean Chrome. See docs/database/MULTILINGUAL-001.md."
         ]
       },
       "requirements": {
@@ -436,6 +529,7 @@
         "src/domain/services/order-arithmetic.ts",
         "src/features/orders",
         "src/lib/decimal-text.ts",
+        "src/infrastructure/persistence/repositories/sql-server/order-pricing-context.ts",
         "src/server/authorization/orders.ts",
         "src/server/orders"
       ],
@@ -446,7 +540,8 @@
         "tests/unit/domain-value-contracts.test.ts",
         "tests/integration/repository-contracts.test.ts",
         "tests/integration/order-http-contracts.test.ts",
-        "tests/integration/client-transport.test.ts"
+        "tests/integration/client-transport.test.ts",
+        "tests/unit/order-catalog-projection.test.ts"
       ]
     },
     {
@@ -455,7 +550,7 @@
       "module": "order-documents",
       "status": {
         "implementation": "partial",
-        "persistence": "synthetic-json-snapshots",
+        "persistence": "sql-server; document delivery pending",
         "documentation": "partial"
       },
       "cleanCode": {
@@ -483,7 +578,7 @@
       "module": "persistence",
       "status": {
         "implementation": "implemented",
-        "persistence": "synthetic-adapters",
+        "persistence": "sql-server; isolated test adapters retained",
         "documentation": "documented"
       },
       "cleanCode": {
@@ -546,8 +641,12 @@
       "contracts": ["src/types/data-grid.ts"],
       "sourcePaths": [
         "src/components/data-grid/server-data-grid.tsx",
+        "src/components/data-grid/row-action-menu.tsx",
+        "src/components/data-grid/row-action-menu.module.css",
         "src/application/validation/grid-query.ts",
+        "src/application/validation/business-text.ts",
         "src/application/validation/errors.ts",
+        "src/lib/business-text.mjs",
         "src/lib/data-grid-url.ts",
         "src/types/api.ts"
       ],
@@ -555,8 +654,10 @@
         "tests/unit/in-memory-repository.test.ts",
         "tests/e2e/foundation.spec.ts",
         "tests/e2e/administration-states.spec.ts",
+        "tests/e2e/dynamic-authorization.spec.ts",
         "tests/unit/domain-value-contracts.test.ts"
-      ]
+      ],
+      "documents": ["docs/architecture/UI-GRID-001.md"]
     },
     {
       "id": "demo-catalog",
@@ -638,11 +739,11 @@
       "module": "customer-experience",
       "status": {
         "implementation": "partial",
-        "persistence": "synthetic-json-snapshots",
+        "persistence": "sql-server; isolated fixtures remain available for the dashboard test harness",
         "documentation": "partial"
       },
       "cleanCode": {
-        "status": "VERIFIED",
+        "status": "NEEDS_REVIEW",
         "standardVersion": "0.0.2",
         "openRefactors": [],
         "evidence": [
@@ -650,7 +751,8 @@
           "2026-11-30. Verified owned customer registration profile and negative ownership cases across read paths. See docs/use-cases/UC-005-account-provisioning.md.",
           "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
           "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references.",
-          "2026-12-01. Focused integration evidence covers accepted pending orders, hidden drafts, cancellation and ownership. See DB-001 design."
+          "2026-12-01. Focused integration evidence covers accepted pending orders, hidden drafts, cancellation and ownership. See DB-001 design.",
+          "2026-12-06. PROFILE-001 verified the request boundary and read-only primary Prisma projections. Signed-in browser UAT is pending."
         ]
       },
       "requirements": {
@@ -669,17 +771,32 @@
         "src/app/(customer)/customer/dashboard/page.tsx",
         "src/infrastructure/persistence/repositories/json/customer-dashboard-repository.ts",
         "src/app/(customer)/layout.tsx",
-        "src/server/authorization/customer.ts"
+        "src/server/authorization/customer.ts",
+        "src/app/(account)/account/profile/page.tsx",
+        "src/app/(staff)/layout.tsx",
+        "src/server/composition/profile.ts",
+        "src/infrastructure/persistence/repositories/sql-server/profile-repository.ts",
+        "src/lib/messages.ts"
       ],
-      "documents": ["README.md"],
+      "documents": [
+        "README.md",
+        "docs/use-cases/UC-025-own-profile.md",
+        "docs/database/MULTILINGUAL-001.md"
+      ],
       "tests": [
         "tests/e2e/foundation.spec.ts",
         "tests/e2e/staff-development.spec.ts",
         "tests/integration/repository-contracts.test.ts",
         "tests/integration/order-workflow.test.ts",
-        "tests/e2e/db-001-navigation.spec.ts"
+        "tests/e2e/db-001-navigation.spec.ts",
+        "tests/unit/profile.test.ts",
+        "tests/live/isolated-sql-server.test.ts",
+        "tests/e2e/profile.spec.ts"
       ],
-      "contracts": ["src/application/interfaces/customer-dashboard-repository.ts"]
+      "contracts": [
+        "src/application/interfaces/customer-dashboard-repository.ts",
+        "src/application/interfaces/profile-repository.ts"
+      ]
     },
     {
       "id": "uc-004-product-catalog",
@@ -691,14 +808,18 @@
         "documentation": "documented"
       },
       "cleanCode": {
-        "status": "VERIFIED",
+        "status": "NEEDS_REVIEW",
         "standardVersion": "0.0.2",
         "openRefactors": [],
+        "limitations": [
+          "Both schemas passed read-only SQL compatibility probes. Title-enabled application acceptance with the restricted isolated runtime identity remains pending."
+        ],
         "evidence": [
           "2026-11-30. Verified dynamic seller catalog decisions, customer-safe presentation, bounded grid behavior and public field projections. See docs/use-cases/UC-007-dynamic-rbac.md.",
           "2026-11-30. Verified public and staff catalog regressions through the customer and order composition update. See docs/use-cases/UC-005-account-provisioning.md.",
           "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
-          "2026-12-05. Live restricted Prisma and browser paging verified the SQL catalog projection. See docs/database/DATA-SYNC-001.md."
+          "2026-12-05. Live restricted Prisma and browser paging verified the SQL catalog projection. See docs/database/DATA-SYNC-001.md.",
+          "2026-12-06. Shared the conditional title selection, verified generated client metadata and both query modes offline, checked both live schemas over encrypted TCP, and rendered the primary catalog in clean Chrome with titles disabled. See docs/database/MULTILINGUAL-001.md."
         ]
       },
       "requirements": {
@@ -731,17 +852,22 @@
         "src/features/catalog/messages.ts",
         "src/lib/catalog-preferences.ts",
         "src/infrastructure/persistence/repositories/sql-server/catalog-page.ts",
+        "src/infrastructure/persistence/repositories/sql-server/localized-title.ts",
         "src/infrastructure/persistence/repositories/sql-server/order-catalog.ts"
       ],
       "documents": [
         "docs/use-cases/UC-004-product-catalog.md",
         "docs/MEDIA-FILES.md",
-        "docs/database/DATA-SYNC-001.md"
+        "docs/database/DATA-SYNC-001.md",
+        "docs/database/MULTILINGUAL-001.md"
       ],
       "tests": [
         "tests/e2e/product-catalog.spec.ts",
         "tests/integration/product-catalog.test.ts",
         "tests/unit/domain-value-contracts.test.ts",
+        "tests/unit/multilingual-query-projection.test.ts",
+        "tests/unit/multilingual-migration.test.ts",
+        "tests/unit/order-catalog-projection.test.ts",
         "tests/live/isolated-sql-server.test.ts"
       ]
     },
@@ -876,6 +1002,7 @@
         "docs/QA-001-COMPREHENSIVE-VERIFICATION.md",
         "docs/TEST-INDEX.json",
         "docs/TEST-STATUS.md",
+        "docs/architecture/STRING-NORM-001.md",
         "docs/database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md",
         "docs/database/ssms/DB-EXEC-001-OWNER-CHECKLIST.md",
         "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
@@ -933,8 +1060,9 @@
         "next": "Map persistence and serialization without changing business IDs. Verify on an authorized SQL Server instance.",
         "layers": {
           "database": {
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "DB-R04 and DB-R08 verified the approved isolated and primary targets."
           },
           "domain": {
             "implementation": "DEFERRED",
@@ -997,8 +1125,9 @@
             "verification": "NOT_APPLICABLE"
           },
           "ownerAcceptance": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "DATABASE-CLOSURE-001 owner acceptance completed on December 5, 2026."
           }
         },
         "requirements": [
@@ -1019,8 +1148,9 @@
               "ownerAcceptance"
             ],
             "dependsOn": ["Final physical schema approval", "Separate database execution approval"],
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Approved isolated and primary development targets were configured and verified during DATABASE-CLOSURE-001."
           },
           {
             "id": "ADR-01-02",
@@ -1028,8 +1158,9 @@
             "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
             "layers": ["tests", "ownerAcceptance"],
             "dependsOn": ["DB-002"],
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "DB-R07 and DB-R08 completed under focused acceptance. The 60 QA-002 records retain their individual outcomes. See docs/database/DB-R07-ACCEPTANCE.md."
           },
           {
             "id": "DB-ACCESS-001",
@@ -1041,9 +1172,9 @@
               "DB-FIX-001",
               "Separate runtime provisioning and enablement approval"
             ],
-            "implementation": "PARTIAL",
-            "verification": "PENDING",
-            "evidence": "Five focused offline checks passed for the corrected access scripts. Live provisioning, guarded operations, and effective permission verification remain pending. See docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md."
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Five focused offline checks passed for the corrected access scripts. DB-R05 was accepted and DB-R08 verified restricted primary connections, grants, withdrawals and unrelated database isolation. See docs/database/DB-R07-ACCEPTANCE.md."
           }
         ]
       },
@@ -1056,16 +1187,18 @@
         "next": "Map persistence and serialization without changing business IDs. Verify on an authorized SQL Server instance.",
         "layers": {
           "database": {
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "DB-R06 through DB-R08 verified approved SQL Server adapter operation."
           },
           "domain": {
             "implementation": "DEFERRED",
             "verification": "PENDING"
           },
           "repositories": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "DB-R08 exercised SQL-backed order revisions, acceptance, invoice, FIFO and rollback through the transaction-scoped Unit of Work."
           },
           "services": {
             "implementation": "DEFERRED",
@@ -1120,8 +1253,9 @@
             "verification": "NOT_APPLICABLE"
           },
           "ownerAcceptance": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "The owner accepted the SQL Server-only cutover and DATA-SYNC-001."
           }
         },
         "requirements": [
@@ -1632,35 +1766,41 @@
         "design": "docs/database/DB-001-DESIGN.md",
         "technical": ["public-customer-experience", "session-authentication"],
         "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
-        "next": "Implement and verify shared profile and customer-only projection.",
+        "next": "Run signed-in staff and customer browser UAT and record owner acceptance under QA2-40.",
         "layers": {
           "database": {
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Focused request boundary tests and primary read-only Prisma verification. See docs/use-cases/UC-025-own-profile.md."
           },
           "domain": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Focused request boundary tests and primary read-only Prisma verification. See docs/use-cases/UC-025-own-profile.md."
           },
           "repositories": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Focused request boundary tests and primary read-only Prisma verification. See docs/use-cases/UC-025-own-profile.md."
           },
           "services": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Focused request boundary tests and primary read-only Prisma verification. See docs/use-cases/UC-025-own-profile.md."
           },
           "dto": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Focused request boundary tests and primary read-only Prisma verification. See docs/use-cases/UC-025-own-profile.md."
           },
           "api": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
           },
           "validation": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Focused request boundary tests and primary read-only Prisma verification. See docs/use-cases/UC-025-own-profile.md."
           },
           "forms": {
             "implementation": "NOT_APPLICABLE",
@@ -1675,24 +1815,26 @@
             "verification": "NOT_APPLICABLE"
           },
           "navigation": {
-            "implementation": "DEFERRED",
+            "implementation": "IMPLEMENTED",
             "verification": "PENDING"
           },
           "permissions": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Focused request boundary tests and primary read-only Prisma verification. See docs/use-cases/UC-025-own-profile.md."
           },
           "localization": {
-            "implementation": "DEFERRED",
+            "implementation": "IMPLEMENTED",
             "verification": "PENDING"
           },
           "tests": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Focused request boundary tests and primary read-only Prisma verification. See docs/use-cases/UC-025-own-profile.md."
           },
           "serverActions": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "NOT_APPLICABLE",
+            "verification": "NOT_APPLICABLE"
           },
           "actionControls": {
             "implementation": "NOT_APPLICABLE",
@@ -1714,17 +1856,15 @@
               "repositories",
               "services",
               "dto",
-              "api",
               "validation",
               "navigation",
               "permissions",
               "localization",
               "tests",
-              "serverActions",
               "ownerAcceptance"
             ],
             "dependsOn": ["DB-002"],
-            "implementation": "DEFERRED",
+            "implementation": "IMPLEMENTED",
             "verification": "PENDING"
           },
           {
@@ -1733,7 +1873,7 @@
             "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
             "layers": ["tests", "ownerAcceptance"],
             "dependsOn": ["PROFILE-001"],
-            "implementation": "DEFERRED",
+            "implementation": "PARTIAL",
             "verification": "PENDING"
           }
         ]
@@ -2207,8 +2347,9 @@
         "next": "Obtain separate physical and execution approvals, then verify the approved SQL Server scenarios.",
         "layers": {
           "database": {
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "DB-R07 verified the deployed isolated schema and reconciled migration histories."
           },
           "domain": {
             "implementation": "NOT_APPLICABLE",
@@ -2271,8 +2412,9 @@
             "verification": "NOT_APPLICABLE"
           },
           "ownerAcceptance": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "The owner accepted focused QA-002 closure. All 60 scenarios retain their individual results."
           }
         },
         "requirements": [
@@ -2309,8 +2451,9 @@
         "next": "Obtain separate physical and execution approvals, then verify the approved SQL Server scenarios.",
         "layers": {
           "database": {
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Approved DB-001 physical design, isolated rehearsal and primary database execution completed."
           },
           "domain": {
             "implementation": "NOT_APPLICABLE",
@@ -2361,8 +2504,9 @@
             "verification": "NOT_APPLICABLE"
           },
           "tests": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "All three original migration hashes, physical counts and primary backup evidence were verified."
           },
           "serverActions": {
             "implementation": "NOT_APPLICABLE",
@@ -2373,8 +2517,9 @@
             "verification": "NOT_APPLICABLE"
           },
           "ownerAcceptance": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Owner accepted the approved development scope in DATABASE-CLOSURE-001."
           }
         },
         "requirements": [
@@ -2402,17 +2547,19 @@
             "impact": "Generated first SQL Server migration and clean fixture bootstrap. Verify on the isolated approved instance before adapter integration.",
             "layers": ["database", "tests"],
             "dependsOn": ["DB-SCHEMA-001", "Separate database execution approval"],
-            "implementation": "PARTIAL",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Initial migration, physical verification and 413 baseline records accepted in database closure. See docs/database/DATABASE-CLOSURE-001.md."
           },
           {
             "id": "DB-EXEC-001",
             "milestone": "DB-002",
-            "impact": "Offline execution checks, frozen byte checksums and operator runbook prepared. Database execution and history reconciliation remain pending.",
+            "impact": "Offline execution checks, frozen byte checksums and operator runbook prepared. Approved owner execution and history reconciliation completed.",
             "layers": ["database", "tests"],
             "dependsOn": ["DB-SQL-001", "Separate database execution approval"],
-            "implementation": "PARTIAL",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Owner executed the approved initial SQL and reconciled Prisma history. Later DB-R08 checks retained its verified checksum."
           }
         ]
       },
@@ -2425,16 +2572,18 @@
         "next": "Map persistence and serialization without changing business IDs. Verify on an authorized SQL Server instance.",
         "layers": {
           "database": {
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Prisma 7.8.0 and approved restricted SQL Server adapter connections passed DB-R08 in the supported runtime."
           },
           "domain": {
             "implementation": "DEFERRED",
             "verification": "PENDING"
           },
           "repositories": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Both restricted Prisma connections passed focused application integration."
           },
           "services": {
             "implementation": "DEFERRED",
@@ -2489,8 +2638,9 @@
             "verification": "NOT_APPLICABLE"
           },
           "ownerAcceptance": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "SQL Server and Prisma cutover approved and accepted under DB-R08."
           }
         },
         "requirements": [
@@ -2878,8 +3028,9 @@
         "next": "Map persistence and serialization without changing business IDs. Verify on an authorized SQL Server instance.",
         "layers": {
           "database": {
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Verified the original 413 seed rows and the separately approved enrollment of 13 synthetic credentials with 13 audit events."
           },
           "domain": {
             "implementation": "DEFERRED",
@@ -2942,8 +3093,9 @@
             "verification": "NOT_APPLICABLE"
           },
           "ownerAcceptance": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Owner accepted fixture preservation and synthetic enrollment under DB-R08 and DATA-SYNC-001."
           }
         },
         "requirements": [
@@ -3823,8 +3975,9 @@
         "next": "Obtain separate execution approval before verifying the target guards and baseline against SQL Server.",
         "layers": {
           "database": {
-            "implementation": "PARTIAL",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "The five edition and instance guards passed focused checks and owner SQL Server execution."
           },
           "domain": {
             "implementation": "NOT_APPLICABLE",
@@ -3911,7 +4064,8 @@
             "layers": ["database", "tests"],
             "dependsOn": ["EDITION-01"],
             "implementation": "IMPLEMENTED",
-            "verification": "PENDING"
+            "verification": "VERIFIED",
+            "evidence": "Approved SQL Server 2022 edition compatibility passed focused checks and owner execution. See docs/database/ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md."
           },
           {
             "id": "EDITION-03",
@@ -3920,7 +4074,8 @@
             "layers": ["database", "tests"],
             "dependsOn": ["EDITION-02"],
             "implementation": "IMPLEMENTED",
-            "verification": "PENDING"
+            "verification": "VERIFIED",
+            "evidence": "All five entry-point guards and all seven frozen checksums verified under ADR-25."
           },
           {
             "id": "EDITION-04",
@@ -3948,8 +4103,9 @@
             "impact": "Verify offline now and retain SQL Server runtime verification as a separate step.",
             "layers": ["database", "tests"],
             "dependsOn": ["EDITION-03", "Separate database execution approval"],
-            "implementation": "PARTIAL",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Focused offline validation passed and the approved SQL Server instance completed live execution under DB-EXEC-001."
           }
         ]
       },
@@ -3968,8 +4124,9 @@
         "next": "Obtain separate isolated deployment approval. Verify permissions, transactions and reconciliation before adapters and live acceptance.",
         "layers": {
           "database": {
-            "implementation": "PARTIAL",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "The approved additive migration and F02 are deployed with 42 tables, 73 foreign keys and 25 guarded entry points."
           },
           "domain": {
             "implementation": "NOT_APPLICABLE",
@@ -4012,8 +4169,9 @@
             "verification": "NOT_APPLICABLE"
           },
           "permissions": {
-            "implementation": "PARTIAL",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "DB-R08 verified 25 individual grants, 39 withdrawals, separate users and unrelated business database denial."
           },
           "localization": {
             "implementation": "NOT_APPLICABLE",
@@ -4032,8 +4190,9 @@
             "verification": "NOT_APPLICABLE"
           },
           "ownerAcceptance": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "The approved ADR-26 development execution passed DB-R04 through DB-R08 acceptance."
           }
         },
         "requirements": [
@@ -4047,8 +4206,9 @@
               "DB-ACCESS-001-CORRECTIONS",
               "DB-R04 isolated verification and applicable downstream gates"
             ],
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "DB-R08 verified both restricted identities, 25 individual grants, 39 withdrawals and denial of unrelated business databases."
           },
           {
             "id": "GUARD-02",
@@ -4060,8 +4220,9 @@
               "DB-ACCESS-001-CORRECTIONS",
               "DB-R04 isolated verification and applicable downstream gates"
             ],
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "PENDING",
+            "evidence": "Verified actor, proof and replay probes retain the QA-002 outcomes and remaining limits."
           },
           {
             "id": "GUARD-03",
@@ -4073,8 +4234,9 @@
               "DB-ACCESS-001-CORRECTIONS",
               "DB-R04 isolated verification and applicable downstream gates"
             ],
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "PENDING",
+            "evidence": "Protected escalation probes passed. Full delegation ceilings retain partial evidence under QA2-28."
           },
           {
             "id": "GUARD-04",
@@ -4086,8 +4248,9 @@
               "DB-ACCESS-001-CORRECTIONS",
               "DB-R04 isolated verification and applicable downstream gates"
             ],
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "PENDING",
+            "evidence": "Last Super Admin refusal and rollback passed. The two-owner race remains partial under QA2-29."
           },
           {
             "id": "GUARD-05",
@@ -4099,8 +4262,9 @@
               "DB-ACCESS-001-CORRECTIONS",
               "DB-R04 isolated verification and applicable downstream gates"
             ],
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Guarded proofs, SQL credential flows, recovery replay denial and F02 revocation passed applicable focused probes in QA-002."
           },
           {
             "id": "GUARD-06",
@@ -4112,8 +4276,9 @@
               "DB-ACCESS-001-CORRECTIONS",
               "DB-R04 isolated verification and applicable downstream gates"
             ],
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "PENDING",
+            "evidence": "Transaction, locking and receipt behavior is deployed. QA2-54 records receipt evidence and the QA-002 record retains the concurrency limitations."
           },
           {
             "id": "GUARD-07",
@@ -4125,8 +4290,9 @@
               "DB-ACCESS-001-CORRECTIONS",
               "DB-R04 isolated verification and applicable downstream gates"
             ],
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "PENDING",
+            "evidence": "Atomic audit and rejection probes passed. Retain the individual QA-002 verification outcomes."
           },
           {
             "id": "GUARD-08",
@@ -4138,8 +4304,9 @@
               "DB-ACCESS-001-CORRECTIONS",
               "DB-R04 isolated verification and applicable downstream gates"
             ],
-            "implementation": "DESIGN_ONLY",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "PENDING",
+            "evidence": "The 90-day rotation policy is approved and maintenance principals remain dormant. Operational rotation verification remains open."
           },
           {
             "id": "GUARD-F12",
@@ -4147,8 +4314,9 @@
             "impact": "Bind recovery grants to their originating challenge and browser, and retire unbound legacy grants at cutover.",
             "layers": ["database", "repositories", "services", "tests"],
             "dependsOn": ["DB-R04 isolated verification", "DB-R06 trusted server adapters"],
-            "implementation": "PARTIAL",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "DB-R04 verified recovery binding columns and zero legacy retirements. QA2-14 and QA2-52 capture binding and replay evidence."
           },
           {
             "id": "GUARD-F13",
@@ -4156,8 +4324,9 @@
             "impact": "Preserve refresh-only logout of the bound session and token family.",
             "layers": ["repositories", "services", "tests"],
             "dependsOn": ["DB-R04 isolated verification", "DB-R06 trusted server adapters"],
-            "implementation": "PARTIAL",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Refresh-only logout and its bound session and token family passed focused SQL acceptance."
           },
           {
             "id": "GUARD-F14",
@@ -4165,11 +4334,23 @@
             "impact": "Use the authoritative GUARD findings and decisions crosswalk in design and cutover checks.",
             "layers": ["database", "permissions", "tests", "ownerAcceptance"],
             "dependsOn": ["DB-R05 effective permission verification", "DB-R08 cutover"],
-            "implementation": "PARTIAL",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "The authoritative crosswalk and downstream cutover checks were used for DB-R05 and DB-R08."
           }
         ]
       }
-    ]
+    ],
+    "multilingualTitles": {
+      "id": "MULTILINGUAL-001",
+      "specification": "docs/database/MULTILINGUAL-001.md",
+      "migration": "20261206000100_multilingual_titles",
+      "verification": "APPLICATION_FOCUSED_TESTS_AND_ISOLATED_READS_PASSED",
+      "deployment": "ISOLATED_SCHEMA_AND_TITLE_POPULATION_APPLIED",
+      "blocker": "ML-EXEC-03 completed with audit 2010. The isolated application credential is needed for post-change authenticated browser and live guarded form acceptance. Backup verification, temporary access closure and primary deployment remain separately tracked.",
+      "dataPreparation": "docs/database/MULTILINGUAL-DATA-001.md",
+      "guardedWritePackage": "docs/database/ssms/multilingual-role-writes/README.md",
+      "guardedWriteDeployment": "ISOLATED_SIGNATURES_CONFIRMED_BY_POPULATION_GATE"
+    }
   }
 }

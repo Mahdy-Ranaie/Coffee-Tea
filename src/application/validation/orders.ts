@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { customerSorts, orderCommands, orderSorts, productSorts } from "@/application/dto/orders";
 import { gridQueryFields } from "@/application/validation/grid-query";
+import { businessText } from "@/application/validation/business-text";
 import { orderStatuses } from "@/domain/entities/order";
 import { asciiDigits } from "@/lib/decimal-text";
 
@@ -53,14 +54,14 @@ export const orderDraftSchema = z.strictObject({
     .max(orderDraftLimits.maxLines),
   orderDiscount: discountSchema,
   useCustomerOffer: z.boolean(),
-  notes: z.string().trim().max(orderDraftLimits.maxNoteLength),
+  notes: businessText.pipe(z.string().max(orderDraftLimits.maxNoteLength)),
 });
 export const orderEditSchema = z.strictObject({ revision: identifier, draft: orderDraftSchema });
 export const orderCommandSchema = z
   .strictObject({
     action: z.enum(orderCommands),
     revision: identifier,
-    note: z.string().trim().max(500),
+    note: businessText.pipe(z.string().max(500)),
     finalOffer: discountSchema.optional(),
   })
   .superRefine(({ action, note, finalOffer }, ctx) => {
@@ -98,12 +99,13 @@ export const customerGridSchema = z.strictObject({
   kind: z.literal("customers"),
   sortBy: z.enum(customerSorts).default("name"),
   "filter.type": z.enum(["individual", "business"]).optional(),
-  "filter.group": filterText.optional(),
+  "filter.group": businessText.pipe(z.string().min(1).max(60)).optional(),
 });
 export const productGridSchema = z.strictObject({
   ...gridQueryFields,
   kind: z.literal("products"),
   customerId: filterId.transform(Number),
   sortBy: z.enum(productSorts).default("name"),
+  // The selector accepts either an exact category code or a legacy display label.
   "filter.category": filterText.optional(),
 });

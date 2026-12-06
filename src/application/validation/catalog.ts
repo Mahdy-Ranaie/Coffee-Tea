@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { CatalogQuery } from "@/application/dto/catalog";
 import { productSorts } from "@/application/dto/orders";
+import { businessText } from "./business-text";
 import { gridQueryFields } from "./grid-query";
 import { asciiDigits } from "@/lib/decimal-text";
 
@@ -17,7 +18,7 @@ const filters = {
     .regex(/^[a-z0-9-]{1,60}$/)
     .optional(),
   "filter.categoryScope": z.enum(["direct", "descendants"]).optional(),
-  "filter.variant": z.string().trim().min(1).max(80).optional(),
+  "filter.variant": businessText.pipe(z.string().min(1).max(80)).optional(),
   "filter.availability": z.enum(["available", "unavailable"]).optional(),
   "filter.minPrice": amount.optional(),
   "filter.maxPrice": amount.optional(),
@@ -50,6 +51,7 @@ export function toCatalogQuery(input: z.output<typeof publicCatalogSchema>): Cat
     page: input.page,
     pageSize: input.pageSize,
     search: asciiDigits(input.search),
+    titleSearch: input.search,
     sortBy: input.sortBy,
     sortOrder: input.sortOrder,
     filters: {

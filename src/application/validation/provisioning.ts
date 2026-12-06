@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AccountStatus, AccountType } from "@/domain/entities/account";
 import { authenticationMobileSchema, resetPasswordSchema } from "./authentication";
+import { businessText } from "./business-text";
 import { gridQueryFields } from "./grid-query";
 
 export const accountIdSchema = z
@@ -9,8 +10,20 @@ export const accountIdSchema = z
   .transform(Number)
   .pipe(z.number().int().positive());
 const id = z.number().int().positive();
-const name = z.string().trim().min(1).max(100);
+const name = businessText.pipe(z.string().min(1).max(100));
 const mobile = authenticationMobileSchema;
+/** Normalizes contact email without changing the mailbox local-part. Blank values clear the field. */
+export const contactEmailSchema = z
+  .string()
+  .trim()
+  .transform((value) => {
+    if (!value) return null;
+    const split = value.lastIndexOf("@") + 1;
+    return value.slice(0, split) + value.slice(split).toLowerCase();
+  })
+  .pipe(z.email().max(254).nullable())
+  .nullable()
+  .optional();
 const credential = {
   mobile,
   password: resetPasswordSchema.shape.password,
@@ -23,7 +36,7 @@ const matchesPassword = (input: { password: string; confirmation: string }) =>
 
 /** Public registration accepts only the verified mobile, required display name and first password. */
 export const registrationSchema = z
-  .strictObject({ ...credential, name })
+  .strictObject({ ...credential, name, email: contactEmailSchema })
   .refine(matchesPassword, { path: ["confirmation"] });
 
 /** Activation accepts only the intended verified mobile and recipient-owned first password. */
@@ -36,17 +49,25 @@ export const provisioningAdminSchemas = {
   "account.provisionStaff": z.strictObject({
     name,
     mobile,
+    email: contactEmailSchema,
     roleIds: z
       .array(id)
       .min(1)
       .max(20)
       .refine((roles) => new Set(roles).size === roles.length),
   }),
-  "account.provisionCustomer": z.strictObject({ name, mobile, existingCustomerId: id.optional() }),
-  "account.update": z.strictObject({ id, name }),
+  "account.provisionCustomer": z.strictObject({
+    name,
+    mobile,
+    email: contactEmailSchema,
+    existingCustomerId: id.optional(),
+  }),
+  "account.update": z.strictObject({ id, name, email: contactEmailSchema }),
   "account.deactivate": z.strictObject({ id }),
   "account.reactivate": z.strictObject({ id }),
   "account.renewInvitation": z.strictObject({ id }),
+  "account.restorePendingActivation": z.strictObject({ id }),
+  "account.authorizeAssistedActivation": z.strictObject({ id }),
 } as const;
 
 /** Admin mutation name selected from the executable server registry. */

@@ -37,6 +37,7 @@ test("tracks all approved database decisions and rejects unverified completion",
   assert.ok(decisions.some(({ id }) => id === "ADR-25"));
   assert.ok(decisions.some(({ id }) => id === "ADR-26"));
   inventory.records[0].layers.database.verification = "VERIFIED";
+  delete inventory.records[0].layers.database.evidence;
   assert.throws(() => synchronizationStatus(inventory), /Invalid synchronization status/);
   assert.throws(
     () => synchronizationStatus({ ...databaseSynchronization, records: [] }),

@@ -7,6 +7,8 @@ import type {
   IAuthorizationReader,
 } from "@/application/interfaces/authorization-repository";
 import { AccountStatus } from "@/domain/entities/account";
+import type { Locale } from "@/lib/preferences";
+import { selectLocalizedTitleFields } from "./localized-title";
 
 const deltaSchema = z.object({
   resourceId: z.int().positive().optional(),
@@ -47,24 +49,66 @@ export class SqlServerAuthorizationReader implements IAuthorizationReader {
   ) {}
 
   /** @inheritDoc */
-  read(): Promise<AuthorizationSnapshot> {
-    return this.client.$transaction((transaction) => this.readOnTransaction(transaction), {
-      isolationLevel: "Serializable",
-    });
+  read(permissionTitleLocale?: Locale): Promise<AuthorizationSnapshot> {
+    return this.client.$transaction(
+      (transaction) => this.readOnTransaction(transaction, permissionTitleLocale),
+      {
+        isolationLevel: "Serializable",
+      },
+    );
   }
 
   /** Reads the current grant graph on an existing transaction. */
-  async readOnTransaction(transaction: Prisma.TransactionClient): Promise<AuthorizationSnapshot> {
+  async readOnTransaction(
+    transaction: Prisma.TransactionClient,
+    permissionTitleLocale?: Locale,
+  ): Promise<AuthorizationSnapshot> {
     const [accounts, roles, permissions, userRoles, rolePermissions, actions, audit] =
       await Promise.all([
-        transaction.user.findMany({ orderBy: { id: "asc" } }),
-        transaction.role.findMany({ orderBy: { id: "asc" } }),
-        transaction.permission.findMany({ include: { typeRef: true }, orderBy: { id: "asc" } }),
+        transaction.user.findMany({
+          orderBy: { id: "asc" },
+          select: {
+            id: true,
+            name: true,
+            mobile: true,
+            customerId: true,
+            accountTypeId: true,
+            status: true,
+            verifiedMobileAt: true,
+            isSuperAdmin: true,
+          },
+        }),
+        transaction.role.findMany({
+          select: {
+            id: true,
+            code: true,
+            label: true,
+            description: true,
+            accountTypeId: true,
+            active: true,
+          },
+          orderBy: { id: "asc" },
+        }),
+        transaction.permission.findMany({
+          select: {
+            id: true,
+            code: true,
+            label: true,
+            description: true,
+            active: true,
+            typeRef: { select: { isActive: true, code: true } },
+            ...selectLocalizedTitleFields(permissionTitleLocale),
+          },
+          orderBy: { id: "asc" },
+        }),
         transaction.userRole.findMany({ orderBy: [{ grantedAt: "desc" }, { id: "desc" }] }),
         transaction.rolePermission.findMany({
           orderBy: [{ grantedAt: "desc" }, { id: "desc" }],
         }),
-        transaction.trustedAction.findMany({ orderBy: { id: "asc" } }),
+        transaction.trustedAction.findMany({
+          select: { code: true, permissionId: true, active: true },
+          orderBy: { id: "asc" },
+        }),
         transaction.authorizationAudit.findMany({ orderBy: { id: "asc" } }),
       ]);
     return {
@@ -98,13 +142,17 @@ export class SqlServerAuthorizationReader implements IAuthorizationReader {
         accountTypeId,
         isActive: active,
       })),
-      permissions: permissions.map(({ id, code, label, description, active, typeRef }) => ({
-        id,
-        code,
-        label,
-        description,
-        isActive: active && typeRef.isActive,
-      })),
+      permissions: permissions.map(
+        ({ id, code, label, description, active, typeRef, ...titles }) => ({
+          id,
+          code,
+          label,
+          description,
+          isActive: active && typeRef.isActive,
+          typeCode: typeRef.code,
+          ...(permissionTitleLocale ? { titles } : {}),
+        }),
+      ),
       userRoles: currentAssignments(userRoles, ({ userId, roleId }) => `${userId}:${roleId}`).map(
         ({ id, userId, roleId, grantedAt, revokedAt }) => ({
           id,

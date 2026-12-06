@@ -8,7 +8,7 @@
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useRef, useState, type RefObject } from "react";
 import { dialogContent, dialogOverlay } from "@/components/dialogs/modal";
-import { Button } from "@/components/ui/button";
+import { Button, type ActionVariant } from "@/components/ui/button";
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -21,7 +21,7 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   pendingLabel: string;
   errorMessage: string;
-  destructive?: boolean;
+  confirmVariant: ActionVariant;
 };
 
 /**
@@ -40,7 +40,7 @@ export function ConfirmDialog({
   confirmLabel,
   pendingLabel,
   errorMessage,
-  destructive,
+  confirmVariant,
 }: ConfirmDialogProps) {
   const locked = useRef(false);
   const [pending, setPending] = useState(false);
@@ -100,15 +100,11 @@ export function ConfirmDialog({
           )}
           <div className="mt-5 flex flex-wrap justify-end gap-2">
             <AlertDialog.Cancel asChild>
-              <Button variant="outline" aria-disabled={pending}>
+              <Button variant="neutral" aria-disabled={pending}>
                 {cancelLabel}
               </Button>
             </AlertDialog.Cancel>
-            <Button
-              variant={destructive ? "destructive" : "primary"}
-              aria-disabled={pending}
-              onClick={confirm}
-            >
+            <Button variant={confirmVariant} aria-disabled={pending} onClick={confirm}>
               {pending ? pendingLabel : confirmLabel}
             </Button>
           </div>

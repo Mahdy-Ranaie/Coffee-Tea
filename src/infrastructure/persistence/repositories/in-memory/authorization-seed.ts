@@ -10,6 +10,7 @@ import {
   type Role,
   type User,
 } from "@/domain/entities/account";
+import classification from "../../../../../docs/database/TYPE-CLASSIFICATION-SEED.json";
 
 /** Supports existing isolated User doubles and the canonical lifecycle-aware identity fixtures. */
 export type AuthorizationSeedAccount = User &
@@ -66,12 +67,14 @@ export function createAuthorizationSeed(
   const roles = existingRoles.map((role) => ({ ...role, label: role.code, description: "" }));
   const actionCodes = registeredActions();
   const codes = [...new Set(actionCodes.map((action) => authorizationActions[action][0]))];
+  const permissionTypes = new Map(classification.permissions.map(({ code, type }) => [code, type]));
   const permissions = codes.map((code, index) => ({
     id: index + 1,
     code,
     label: code,
     description: "",
     isActive: true,
+    typeCode: permissionTypes.get(code),
   }));
   const permissionIds = new Map(permissions.map(({ id, code }) => [code, id]));
   function permissionId(code: RequiredPermission) {

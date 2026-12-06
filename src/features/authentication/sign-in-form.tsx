@@ -233,7 +233,7 @@ export function SignInForm({ labels, renew }: { labels: AuthenticationMessages; 
             <>
               <Button
                 type="button"
-                variant="outline"
+                variant="recover"
                 disabled={pending || resendSeconds > 0}
                 onClick={() => void submit(mode + "-request", { mobile })}
               >
@@ -243,7 +243,7 @@ export function SignInForm({ labels, renew }: { labels: AuthenticationMessages; 
               </Button>
               <Button
                 type="button"
-                variant="outline"
+                variant="neutral"
                 disabled={pending}
                 onClick={() => chooseMode(mode)}
               >
@@ -269,6 +269,7 @@ export function SignInForm({ labels, renew }: { labels: AuthenticationMessages; 
         </p>
       )}
       <ConfirmDialog
+        confirmVariant="recover"
         open={confirmReset}
         onOpenChange={setConfirmReset}
         returnFocus={submitButton}

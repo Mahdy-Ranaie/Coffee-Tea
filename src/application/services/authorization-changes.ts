@@ -2,9 +2,10 @@ import type {
   AuthorizationSnapshot,
   IAuthorizationTransaction,
 } from "@/application/interfaces/authorization-repository";
-import type { AuthorizationAuditState } from "@/domain/entities/authorization";
+import type { AuthorizationAuditState, Permission } from "@/domain/entities/authorization";
 import { AccountStatus, AccountType, defaultCustomerRoleCode } from "@/domain/entities/account";
 import type { AuthorizationMutationInput } from "@/application/validation/authorization";
+import { normalizeBusinessText } from "@/lib/business-text.mjs";
 import { authorizationActions } from "./authorization-actions";
 import { AuthorizationDelegation } from "./authorization-delegation";
 import type { AuthorizationDirectory } from "./authorization-directory";
@@ -35,8 +36,20 @@ function nextId(records: readonly { id: number }[]) {
 
 /** Treats immutable identity codes case-insensitively for uniqueness. */
 function requireNewCode(records: readonly { code: string }[], code: string) {
-  if (records.some((item) => item.code.toLowerCase() === code.toLowerCase()))
+  const key = normalizeBusinessText(code);
+  if (records.some((item) => normalizeBusinessText(item.code) === key))
     throw new AuthorizationError("CONFLICT");
+}
+
+/** Keeps the permission audit shape independent of read-only classification and title metadata. */
+function permissionAuditState({
+  id,
+  code,
+  label,
+  description,
+  isActive,
+}: Permission): AuthorizationAuditState {
+  return { id, code, label, description, isActive };
 }
 
 /** Defines administration changes against one authorized transaction. */
@@ -59,7 +72,15 @@ export class AuthorizationChanges {
     requireNewCode(this.snapshot.roles, input.code);
     if (!(await this.directory.activeType(input.accountTypeId)))
       throw new AuthorizationError("INVALID_INPUT");
-    const role = { ...input, id: nextId(this.snapshot.roles), isActive: true };
+    const { code, label, description, accountTypeId } = input;
+    const role = {
+      code,
+      label,
+      description,
+      accountTypeId,
+      id: nextId(this.snapshot.roles),
+      isActive: true,
+    };
     this.tx.saveRole(role);
     return { resourceId: role.id, after: role };
   }
@@ -73,7 +94,10 @@ export class AuthorizationChanges {
     this.delegation.requireRole(role.id, true);
     if (!("label" in input) && role.code === defaultCustomerRoleCode)
       throw new AuthorizationError("CONFLICT");
-    const after = "label" in input ? { ...role, ...input } : { ...role, isActive: false };
+    const after =
+      "label" in input
+        ? { ...role, label: input.label, description: input.description }
+        : { ...role, isActive: false };
     if (after.isActive === false && role.isActive === false && !("label" in input))
       throw new AuthorizationError("CONFLICT");
     this.tx.saveRole(after);
@@ -110,7 +134,11 @@ export class AuthorizationChanges {
     }
     const after = updating ? { ...permission, ...input } : { ...permission, isActive: false };
     this.tx.savePermission(after);
-    return { resourceId: permission.id, before: permission, after };
+    return {
+      resourceId: permission.id,
+      before: permissionAuditState(permission),
+      after: permissionAuditState(after),
+    };
   }
 
   /** Applies a unique compatible assignment or revokes its current occurrence. */

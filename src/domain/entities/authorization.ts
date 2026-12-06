@@ -1,4 +1,5 @@
 import type { Role, User } from "./account";
+import type { LocalizedTitles } from "@/lib/localized-title";
 
 /** Stable permission identity with editable display metadata and retained inactive history. */
 export type Permission = {
@@ -7,6 +8,8 @@ export type Permission = {
   readonly label: string;
   readonly description: string;
   readonly isActive: boolean;
+  readonly typeCode?: string;
+  readonly titles?: LocalizedTitles;
 };
 
 /** Existing account-compatible role with editable display metadata. */

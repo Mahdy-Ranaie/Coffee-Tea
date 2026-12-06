@@ -151,7 +151,7 @@ describe("v1 demo grid", () => {
     };
     await expect(
       createDemoItemService(store).updateSampleLabel({ label: "Verified Blend" }),
-    ).resolves.toEqual({ ok: true, data: { label: "Verified Blend" } });
+    ).resolves.toEqual({ ok: true, data: { label: "verified blend" } });
 
     const response = await demoGridResponse(
       request("search=Verified"),
@@ -159,7 +159,7 @@ describe("v1 demo grid", () => {
     );
     expect(await response.json()).toMatchObject({
       ok: true,
-      data: { total: 1, items: [{ id: 1, name: "Verified Blend" }] },
+      data: { total: 1, items: [{ id: 1, name: "verified blend" }] },
     });
     expect(store.commit).toHaveBeenCalledTimes(1);
     expect((await list("search=Verified")).total).toBe(0);

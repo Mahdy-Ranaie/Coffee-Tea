@@ -1,0 +1,18 @@
+{
+  "migration": "20261206000100_multilingual_titles",
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "docs/database/migrations/20261206000100_multilingual_titles/migration.sql",
+      "sha256": "773d3b203df58cd6971ad2701c666cc9f44eb741c1595c4bab1606e3d409291d"
+    },
+    {
+      "path": "docs/database/ssms/multilingual/01-deploy-isolated.sql",
+      "sha256": "b42145e7647fe304c21dc31be23a0a1af18d5a34cd6d1693a5ea35692faeb208"
+    },
+    {
+      "path": "docs/database/ssms/multilingual/02-verify-isolated.sql",
+      "sha256": "93bb84cab5f867a034d33fb1c072fda58f2d13a190876a363622df8648226f1b"
+    }
+  ]
+}

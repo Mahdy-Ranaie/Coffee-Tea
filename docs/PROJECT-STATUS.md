@@ -5,10 +5,10 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `feature/uc-005-account-provisioning` from `develop` at `2aaef0cf7ae03336d01e58b5642e6b4dfe8931a9`. This report includes the current working-tree inventory and documentation.
-- Report generation date 2026-12-05.
+- Inspected branch `feature/consolidated-application-delivery` from `develop` at `5ed646e62319d07cf957d12252775b14c5eab136`. This report includes the current working-tree inventory and documentation.
+- Report generation date 2026-12-07.
 - Technical index schema 2. Business inventory schema 1.
-- Canonical prompt versions `prompt01` v0.0.13, `prompt02` v0.0.1, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.16.
+- Canonical prompt versions `prompt01` v0.0.19, `prompt02` v0.0.7, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.26.
 
 ## Business implementation
 
@@ -82,18 +82,18 @@ Proposed priorities use P1 for prerequisites or near-term workflow completion, P
 
 ## Milestone progress
 
-| Milestone                  | Implemented | Partial | Planned | In progress | Blocked | Current evidence                                                                                                                                                                      |
-| -------------------------- | ----------- | ------- | ------- | ----------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 01 Foundation              | 0           | 0       | 0       | 0           | 0       | Baseline delivered with synthetic data, localized shells, shared grid and confirmation, repository contracts, Docker configuration and CI.                                            |
-| 02 Initial UI              | 2           | 0       | 0       | 0           | 0       | Localized area entry, theme controls and core accessible layouts are present. Planned feature screens will extend this shared UI.                                                     |
-| 03 Authentication and RBAC | 0           | 3       | 0       | 0           | 0       | Credential sign-in, sessions, dynamic RBAC and verified account onboarding operate locally. Approved SQL Server persistence, SMS delivery and production verification remain pending. |
-| 04 Products and media      | 1           | 1       | 3       | 0           | 0       | The synthetic multi-view catalog is available. Product administration, pricing configuration and the media pipeline remain open.                                                      |
-| 05 Purchases and inventory | 0           | 0       | 4       | 0           | 0       | The seller order slice consumes synthetic inventory and records FIFO deductions. Purchases, goods receipts, stock transfers and inventory administration remain planned.              |
-| 06 Customers               | 1           | 1       | 1       | 0           | 1       | A read-only profile and seller credit-warning behavior are available with fixtures. Customer management, balances and reliability remain open.                                        |
-| 07 Orders                  | 1           | 4       | 2       | 0           | 1       | Seller drafts, recorded acceptance, administrative transitions, FIFO and final invoice JSON are available locally. PDF, secure links, later amendments and returns remain open.       |
-| 08 Customer Club           | 0           | 0       | 2       | 0           | 1       | Membership, rewards, point postings and the customer club portal are pending.                                                                                                         |
-| 09 Reports and dashboard   | 0           | 1       | 2       | 0           | 1       | The local staff dashboard links order counts to filters. The broader dashboards, reports, expenses and exports remain open.                                                           |
-| 10 Hardening               | 0           | 0       | 0       | 0           | 0       | Foundation checks already run in CI. Full application performance, accessibility, security and deployment verification belong to the hardening milestone.                             |
+| Milestone                  | Implemented | Partial | Planned | In progress | Blocked | Current evidence                                                                                                                                                                                         |
+| -------------------------- | ----------- | ------- | ------- | ----------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 01 Foundation              | 0           | 0       | 0       | 0           | 0       | Baseline delivered with synthetic data, localized shells, shared grid and confirmation, repository contracts, Docker configuration and CI.                                                               |
+| 02 Initial UI              | 2           | 0       | 0       | 0           | 0       | Localized area entry, theme controls and core accessible layouts are present. Planned feature screens will extend this shared UI.                                                                        |
+| 03 Authentication and RBAC | 0           | 3       | 0       | 0           | 0       | Primary guarded SQL Server sign-in, sessions, RBAC and account onboarding passed focused acceptance. Production SMS, key provisioning and deployed verification remain separate.                         |
+| 04 Products and media      | 1           | 1       | 3       | 0           | 0       | The SQL Server-backed catalog is verified. Product and pricing management forms, product details and the media pipeline remain open.                                                                     |
+| 05 Purchases and inventory | 0           | 0       | 4       | 0           | 0       | The seller order slice consumes SQL Server inventory and records FIFO deductions. Purchasing, receiving, transfers and inventory administration remain planned.                                          |
+| 06 Customers               | 1           | 1       | 1       | 0           | 1       | Read-only profile and credit warning reads use SQL Server. Signed-in profile acceptance, customer management, balance maintenance and reliability remain open.                                           |
+| 07 Orders                  | 1           | 4       | 2       | 0           | 1       | Seller drafts, acceptance, administrative transitions, FIFO and invoice snapshots use SQL Server. PDF, secure links, later amendments and returns remain open. ORD-UI-01 through ORD-UI-07 are deferred. |
+| 08 Customer Club           | 0           | 0       | 2       | 0           | 1       | Membership, rewards, point postings and the customer club portal are pending.                                                                                                                            |
+| 09 Reports and dashboard   | 0           | 1       | 2       | 0           | 1       | The local staff dashboard links order counts to filters. The broader dashboards, reports, expenses and exports remain open.                                                                              |
+| 10 Hardening               | 0           | 0       | 0       | 0           | 0       | Foundation checks already run in CI. Full application performance, accessibility, security and deployment verification belong to the hardening milestone.                                                |
 
 Counts use each workflow's primary milestone. Foundation and hardening also have engineering deliverables that fall outside the business inventory.
 
@@ -101,7 +101,7 @@ Counts use each workflow's primary milestone. Foundation and hardening also have
 
 The technical index registers 15 entries. Implementation statuses `implemented` 10, `partial` 5.
 
-Clean-code statuses `VERIFIED` 15. The initial review uses standard `0.0.2`. See the [technical index](../PROJECT-INDEX.json) for per-entry evidence.
+Clean-code statuses `VERIFIED` 12, `NEEDS_REVIEW` 3. The initial review uses standard `0.0.2`. See the [technical index](../PROJECT-INDEX.json) for per-entry evidence.
 
 Open refactors 0.
 
@@ -112,11 +112,11 @@ Resolved refactors 2.
 
 ## Persistence and production readiness
 
-Business persistence statuses `NONE` 1, `BROWSER_COOKIES` 1, `DEFERRED` 19, `SQL_SERVER` 8, `SYNTHETIC_JSON` 1, `SYNTHETIC_JSON_SNAPSHOTS` 3.
+Business persistence statuses `NONE` 1, `BROWSER_COOKIES` 1, `DEFERRED` 19, `SQL_SERVER` 12.
 
 Business verification evidence `LOCAL_CHECKS_RECORDED` 7, `NO_EVIDENCE` 18, `PARTIAL_EVIDENCE` 8.
 
-The inventory records 8 SQL Server-backed use cases.
+The inventory records 12 SQL Server-backed use cases.
 
 The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapters and migration drafts. The database freeze applies to all milestones. Production readiness depends on verified authorized persistence and the relevant production checks.
 
@@ -149,6 +149,20 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 Previous report DATA-SYNC-001 reconciliation and acceptance verification.
 
+- Consolidated delivery moved to feature/consolidated-application-delivery at the verified origin/develop base. The branch switch preserved all 173 preexisting working-tree entries byte-for-byte, including six excluded catalog images. The delivery remains unstaged.
+- The consolidated browser gate failed in the clean fixture snapshot. Saved reports show an obsolete mixed-case assertion after a normalized demo save and additional sign-in or navigation timeouts. Master prompt DOCX copies matched their Markdown and passed OOXML structure checks. Page-level rendering was unavailable. No manual acceptance status was advanced.
+- Focused delivery follow-up on December 7 passed all 253 offline tests, 17 tooling tests, ESLint, TypeScript and TypeDoc. The demo browser test verifies mixed case after a failed save and lowercase after success. The staff lifecycle test selects the normalized role label. Previously affected scenarios passed independently with one worker, then Playwright reported all 32 cases passing in the full one-worker fixture regression. The preceding run's sign-in timeouts were not reproduced.
+- On December 7 the owner accepted unavailable DOCX page-level visual verification as a one-time exception for the consolidated application delivery. Markdown synchronization and OOXML structure checks passed. Visual verification is recorded as unavailable. Future deliveries retain their normal verification requirements.
+- Reviewed Create Account email visibility. Optional contact email exists in the form source and is intentionally omitted while the account extension flag is unset and ACC-DB-EXEC-01 is deferred. The local route redirected anonymous access to sign-in. Signed-in owner acceptance remains pending.
+- Registered DASHBOARD-001 under NAV-001, RBAC-002 and UC-031. The nine existing staff report items are inventoried and scheduled with NAV-001. Implementation and owner acceptance remain pending.
+- DB-SIMPLIFY-001 closed discretionary database engineering. The owner verified isolated Prisma status and the restricted single-pool access check, then completed guarded role procedure deployment and title population. Signed-in application acceptance and primary rollout remain separate. See docs/database/MULTILINGUAL-DATA-001.md.
+- The owner superseded the ADR-26 dual application connection requirement. The single-login development rollout begins in the isolated database. Existing primary deployment, data and permissions remain in force. ML-EXEC-01 is complete and the isolated owner access batch precedes ML-EXEC-02 and ML-EXEC-03.
+- The owner retained the sequence MULTILINGUAL-001 → PROFILE-001 acceptance → NAV-001 → RBAC-002 → UC-008 → UC-009 → UC-015 → remaining business workflows. DB-SIMPLIFY-001 now directs independent application work to proceed while blocked deployments wait for the consolidated delivery gate or an essential dependency. Deployment-dependent functionality retains its gates. All applicable future management forms require bilingual title support.
+- ACC-DB-EXEC-01 is deferred under DB-SIMPLIFY-001. The pinned package, approvals and preflight evidence remain available. Direct owner authentication and a verified recovery checkpoint for the current isolated baseline remain mandatory before execution.
+- Reconciled the outstanding work against recorded implementation and acceptance. The repository snapshot is the prior recorded inspection. No new Git inspection, application test or database operation ran during reconciliation.
+- PROFILE-001 shipped its local read-only implementation. Ownership, field allowlists and primary SQL projections passed focused checks. Signed-in browser UAT and owner acceptance remain pending.
+- MULTILINGUAL-001 isolated schema and all four history checksums were verified. Owner population evidence records 132 rows, 264 title values and audit 2010. The confirmed single-pool connection remained isolated from other business databases. Manual title-enabled acceptance and primary rollout remain open.
+- Recorded the ORD-UI-01 through ORD-UI-07 deferral and identified missing management forms under UC-008, UC-009 and UC-015. See docs/database/IMPROVEMENT-SESSION.md and docs/USE-CASE-INDEX.json.
 - DATABASE-CLOSURE-001 completed on December 5, 2026. DB-R01 through DB-R08 completed and the owner accepted all 15 DATA-SYNC-001 requirements. All 413 approved seed rows match. The owner accepted the current SQL values for customers 5 and 11 and retained the four historical test orders and dependents. Normal primary SQL Server application writes are authorized. PERF-001 acceptance and measured evidence are preserved. See docs/database/DATA-SYNC-001.md.
 - Synchronized to develop at 3a0c71f after PR #17 merged.
 - Recorded the verified isolated restore and blocked DB-R04 migration attempt, and prepared the DB-R05 and DB-R06 offline handoffs.
@@ -159,19 +173,22 @@ Previous report DATA-SYNC-001 reconciliation and acceptance verification.
 
 This order is a proposal. The master prompts govern approved requirements. Dependencies in the inventory describe workflow prerequisites. Existing local slices can use synthetic substitutes during the freeze.
 
-1. `UC-015` **Maintain customer profiles, groups and notes**. Resume local use-case work after the QA-001 verification and delivery gates. Extend the minimum ownership relationship established by UC-005.
-2. `UC-005` **Register customer accounts and provision staff accounts**. Approve durable provisioning and credential transactions, the production SMS provider and deployed registration and lifecycle verification.
-3. `UC-006` **Sign in, recover access and manage an authenticated session**. Approve persistent authentication design and execution, select production SMS and validate trusted key and request-source provisioning before production activation.
-4. `UC-007` **Manage roles and authorize protected actions**. Approve the SQL Server authorization design and execution, registry synchronization, audit retention and production verification after live identity is available.
-5. `UC-008` **Maintain products, categories, variants and units**. Build catalog management before management of prices, owner media and inventory.
-6. `UC-009` **Configure price lists, offers, discounts, taxes and charges**. Confirm real-use pricing and tax policy before production configuration. Reuse the existing seller pricing contracts.
-7. `UC-011` **Maintain suppliers and record purchase orders**. Start the purchase, receipt and stock allocation sequence before expanding seller inventory and production fulfillment.
-8. `UC-018` **Create, quote and revise customer order drafts**. Complete authorized order creation once customer maintenance, pricing and allocations are in place.
-9. `UC-020` **Review, fulfill and cancel orders**. Finish authorization and transactional fulfillment alongside UC-028 once allocation and loyalty rules are ready.
-10. `UC-021` **Create and deliver final invoice documents**. Complete invoice delivery and address the storage and job-provider decisions for PDFs. Plan secure draft links separately under UC-022.
+1. `UC-025` **View the signed-in customer's own profile**. Complete the four PROFILE-001 signed-in checks using existing classification labels. Verify title-enabled classification separately with MULTILINGUAL-001. Follow with NAV-001 and RBAC-002 before management form implementation.
+2. `UC-031` **Inspect authorized dashboards and operational reports**. Implement DASHBOARD-001 with NAV-001 and RBAC-002. Reuse the existing seller-owned order report and keep additional report families in their existing roadmap.
+3. `UC-008` **Maintain products, categories, variants and units**. After NAV-001 and RBAC-002, build bilingual catalog management before management of prices, owner media and inventory.
+4. `UC-009` **Configure price lists, offers, discounts, taxes and charges**. Follow UC-008 with bilingual pricing management where applicable. Confirm real-use pricing and tax policy and reuse seller pricing contracts.
+5. `UC-015` **Maintain customer profiles, groups and notes**. Follow UC-009 with authorized customer, contacts, addresses, groups and notes management over the existing UC-005 ownership and SQL Server read paths. Apply bilingual titles to eligible display fields.
+6. `UC-005` **Register customer accounts and provision staff accounts**. Resolve assisted reactivation and secure recipient handoff, then review the minimal account package and preserve separate database authorization. Reuse accepted provisioning evidence and retain the production SMS dependency.
+7. `UC-006` **Sign in, recover access and manage an authenticated session**. Plan purpose-specific verified-mobile gates before UC-005 assisted activation. Retain the production SMS, trusted key and request-source dependencies.
+8. `UC-007` **Manage roles and authorize protected actions**. Keep accepted primary Admin assignment evidence. Review assisted activation delegation with UC-005 and deliver typed role-menu rendering with NAV-001. Retain separately gated registry synchronization, retention and production verification.
+9. `UC-011` **Maintain suppliers and record purchase orders**. Start the purchase, receipt and stock allocation sequence before expanding seller inventory and production fulfillment.
+10. `UC-018` **Create, quote and revise customer order drafts**. Complete authorized order creation once customer maintenance, pricing and allocations are in place.
+11. `UC-020` **Review, fulfill and cancel orders**. Reuse primary authorization and fulfillment acceptance. Coordinate remaining loyalty postings once UC-028 is approved.
+12. `UC-021` **Create and deliver final invoice documents**. Complete invoice delivery and address the storage and job-provider decisions for PDFs. Plan secure draft links separately under UC-022.
 
 ## Dependencies, decisions and blockers
 
+- The report template's database-freeze wording refers to the historical design phase. DATABASE-CLOSURE-001 is complete and normal primary SQL Server writes were reopened on December 5, 2026. Future physical changes and production deployment retain their separate approval gates.
 - Local automated QA-001 verification passed. Manual owner acceptance and separate GitHub delivery approval remain pending.
 - SQL Server and Prisma are authoritative for approved development business workflows. Future database changes retain their separate execution gates.
 - The owner reported successful EXEC-08 execution, initial Prisma migration reconciliation, final backup verification and administrator password rotation. The isolated deployment and focused guarded workflow acceptance passed. Final UAT and Improvement Session items remain open.

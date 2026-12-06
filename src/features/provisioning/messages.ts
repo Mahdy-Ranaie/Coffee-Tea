@@ -1,6 +1,33 @@
 import type { Locale } from "@/lib/preferences";
 
 const labels = {
+  lifecycleActions: ["Account lifecycle actions", "اقدامات چرخه حساب", "إجراءات دورة حياة الحساب"],
+  email: [
+    "Contact email (optional)",
+    "ایمیل تماس (اختیاری)",
+    "البريد الإلكتروني للتواصل (اختياري)",
+  ],
+  emailInvalid: [
+    "Enter a valid email address up to 254 characters, or leave it blank.",
+    "یک ایمیل معتبر با حداکثر ۲۵۴ نویسه وارد کنید یا آن را خالی بگذارید.",
+    "أدخل بريدًا إلكترونيًا صالحًا لا يتجاوز 254 حرفًا أو اتركه فارغًا.",
+  ],
+  updateDetails: ["Update account details", "به‌روزرسانی جزئیات حساب", "تحديث تفاصيل الحساب"],
+  restore: [
+    "Restore pending activation",
+    "بازگردانی به انتظار فعال‌سازی",
+    "إعادة الحساب إلى انتظار التفعيل",
+  ],
+  assisted: [
+    "Activate without OTP",
+    "فعال‌سازی بدون رمز یک‌بارمصرف",
+    "التفعيل بدون رمز لمرة واحدة",
+  ],
+  assistedBlocked: [
+    "Private password enrollment is not available yet.",
+    "تعیین خصوصی گذرواژه هنوز در دسترس نیست.",
+    "إعداد كلمة المرور بشكل خاص غير متاح بعد.",
+  ],
   registration: ["Create customer account", "ایجاد حساب مشتری", "إنشاء حساب عميل"],
   activation: ["Activate account", "فعال‌سازی حساب", "تفعيل الحساب"],
   accounts: ["Accounts", "حساب‌ها", "الحسابات"],

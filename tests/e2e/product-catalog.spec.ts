@@ -119,7 +119,9 @@ test("keeps the seller identity and draft while presenting a server-safe catalog
   test.setTimeout(90_000);
   await signInWithFixture(page, "Seller A");
   await page.goto(developmentURL + "/staff/orders/create");
-  await page.getByRole("button", { name: "Select C-1001" }).click();
+  const customer = page.getByRole("row").filter({ hasText: "C-1001" });
+  await customer.getByRole("button", { name: "Actions · C-1001" }).click();
+  await customer.getByRole("button", { name: "Select", exact: true }).click();
   const catalog = page.getByRole("region", { name: "Product catalog" });
   await page.getByRole("combobox", { name: "Layout", exact: true }).selectOption("quick-sell");
   const item = catalog.getByRole("listitem").filter({ hasText: "CF-HOUSE-M" });

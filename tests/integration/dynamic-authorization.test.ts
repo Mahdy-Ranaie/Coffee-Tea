@@ -28,6 +28,94 @@ const query: AuthorizationQuery = {
   sortOrder: "asc",
 };
 
+it("combines assignment states with scoped search, filters, and compatible account selection", async () => {
+  const f = await fixture();
+  const identity = f.identity(1);
+  const roleId = await f.role("Assignable");
+  const role = String(roleId);
+  const permissionId = f.permissionId("authorization.audit.view");
+  const permissions = (filters: AuthorizationQuery["filters"] = {}) =>
+    f.queries.scopedAssignments(identity, "permission-assignments", {
+      ...query,
+      search: " AuThOrIzAtIoN.AuDiT ",
+      filters: { ...filters, role },
+    });
+  const accounts = (assignment: "assigned" | "unassigned") =>
+    f.queries.scopedAssignments(identity, "account-assignments", {
+      ...query,
+      filters: { role, assignment },
+    });
+  await expect(
+    permissions({ module: "audit", permissionType: "READ", assignment: "unassigned" }),
+  ).resolves.toMatchObject({
+    total: 1,
+    items: [{ id: permissionId, roleId, assigned: false, canChangeAssignment: true }],
+  });
+  await expect(permissions({ permissionType: "DELETE" })).resolves.toMatchObject({ total: 0 });
+  await expect(permissions({ module: "orders" })).resolves.toMatchObject({ total: 0 });
+  const compatible = await accounts("unassigned");
+  expect(compatible.items.every((item) => item.classification === "STAFF")).toBe(true);
+  expect(
+    compatible.items.some(({ id, canChangeAssignment }) => id === 6 && canChangeAssignment),
+  ).toBe(true);
+  expect(compatible.items.every((item) => !("mobile" in item))).toBe(true);
+  await f.grant(roleId, "authorization.audit.view");
+  await f.run("assignment.userRoleGrant", { userId: 6, roleId });
+  await expect(accounts("assigned")).resolves.toMatchObject({
+    total: 1,
+    items: [{ userId: 6, assigned: true }],
+  });
+  await expect(permissions()).resolves.toMatchObject({
+    total: 1,
+    items: [{ id: permissionId, assigned: true }],
+  });
+  await f.run("assignment.rolePermissionRevoke", { roleId, permissionId });
+  await expect(permissions({ assignment: "assigned" })).resolves.toMatchObject({ total: 0 });
+  await expect(permissions({ assignment: "unassigned" })).resolves.toMatchObject({ total: 1 });
+  await expect(
+    f.queries.scopedAssignments(f.identity(6), "permission-assignments", {
+      ...query,
+      filters: { role },
+    }),
+  ).rejects.toMatchObject({ code: "FORBIDDEN" });
+});
+
+it("reads exact selected roles and refreshes non-revoked assignment counts with separate grants", async () => {
+  const f = await fixture();
+  const admin = f.identity(1);
+  const roleId = await f.role("RoleDetails");
+  const role = String(roleId);
+  const permissionId = f.permissionId("authorization.audit.view");
+  await expect(f.queries.roleDetails(admin, role)).resolves.toMatchObject({
+    role: { id: roleId, code: "RoleDetails", label: "workflow tester" },
+    accountCount: 0,
+    permissionCount: 0,
+  });
+  await f.grant(roleId, "authorization.audit.view");
+  await f.run("assignment.userRoleGrant", { userId: 6, roleId });
+  await expect(f.queries.roleDetails(admin, role)).resolves.toMatchObject({
+    accountCount: 1,
+    permissionCount: 1,
+  });
+  await f.run("assignment.rolePermissionRevoke", { roleId, permissionId });
+  await f.run("assignment.userRoleRevoke", { userId: 6, roleId });
+  await expect(f.queries.roleDetails(admin, role)).resolves.toMatchObject({
+    accountCount: 0,
+    permissionCount: 0,
+  });
+  await expect(f.queries.roleDetails(admin, "99999")).rejects.toMatchObject({ code: "NOT_FOUND" });
+  await expect(f.queries.roleDetails(f.identity(6), role)).rejects.toMatchObject({
+    code: "FORBIDDEN",
+  });
+  const readerRole = await f.role("RoleDetailsReader");
+  await f.grant(readerRole, "roles.view");
+  await f.run("assignment.userRoleGrant", { userId: 6, roleId: readerRole });
+  await expect(f.queries.roleDetails(f.identity(6), role)).resolves.toMatchObject({
+    accountCount: null,
+    permissionCount: null,
+  });
+});
+
 /** Creates an isolated grant store and trusted projections of the existing fixture identities. */
 async function fixture() {
   const types = new JsonAccountTypeRepository(root);
@@ -147,7 +235,8 @@ describe("dynamic authorization over the transactional development store", () =>
     expect((await f.store.read()).permissions.find(({ id }) => id === permission.id)).toMatchObject(
       {
         code: "work.review",
-        label: "Review",
+        label: "review",
+        description: "updated",
         isActive: false,
       },
     );

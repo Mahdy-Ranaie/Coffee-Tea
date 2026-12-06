@@ -8,8 +8,10 @@ import { Button } from "@/components/ui/button";
 import { AccountStatus, AccountType } from "@/domain/entities/account";
 import { getAuthenticationMessages } from "@/features/authentication/messages";
 import type { Locale } from "@/lib/preferences";
-import { useAccountChange } from "./account-change";
+import { accountActionVariants, useAccountChange } from "./account-change";
 import { AccountGrid } from "./account-grid";
+import { ContactEmailField } from "./contact-email-field";
+import { RowActionMenu, type GridRowAction } from "@/components/data-grid/row-action-menu";
 import { getProvisioningLabels } from "./messages";
 
 /** Uses the invoking button to restore focus after a confirmed operation. */
@@ -25,22 +27,28 @@ export function ProvisionAccountForm({
   staff,
   customer,
   list,
+  extensionEnabled = false,
 }: {
   locale: Locale;
   staff: boolean;
   customer: boolean;
   list: boolean;
+  extensionEnabled?: boolean;
 }) {
   const labels = getProvisioningLabels(locale);
   const auth = getAuthenticationMessages(locale);
-  const { review, feedback, dialog } = useAccountChange(labels, auth.pending);
+  const { review, feedback, dialog, emailInvalid } = useAccountChange(labels, auth.pending);
   const [kind, setKind] = useState(staff ? AccountType.STAFF : AccountType.CUSTOMER);
   const [roleIds, setRoleIds] = useState<number[]>([]);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const name = fields.get("name");
-    const common = { name, mobile: fields.get("mobile") };
+    const common = {
+      name,
+      mobile: fields.get("mobile"),
+      ...(extensionEnabled ? { email: fields.get("email") } : {}),
+    };
     const existing = fields.get("existingCustomerId");
     const input =
       kind === AccountType.STAFF
@@ -65,11 +73,11 @@ export function ProvisionAccountForm({
       <form
         method="post"
         onSubmit={submit}
-        className="grid max-w-2xl gap-4 rounded-lg border border-border bg-card p-4"
+        className="business-form grid max-w-2xl gap-4 rounded-lg border border-border bg-card p-4 sm:p-6"
       >
         {staff && customer && (
-          <label className="grid gap-1">
-            {labels.classification}
+          <label className="business-field">
+            <span className="business-field-label">{labels.classification}</span>
             <select
               className="control"
               value={kind}
@@ -80,19 +88,32 @@ export function ProvisionAccountForm({
             </select>
           </label>
         )}
-        <label className="grid gap-1">
-          {labels.name}
+        <label className="business-field">
+          <span className="business-field-label">{labels.name}</span>
           <input name="name" className="control" required maxLength={100} />
         </label>
-        <label className="grid gap-1">
-          {auth.mobile}
+        <label className="business-field">
+          <span className="business-field-label">{auth.mobile}</span>
           <input name="mobile" type="tel" className="control" dir="ltr" required maxLength={40} />
         </label>
+        {extensionEnabled && <ContactEmailField labels={labels} invalid={emailInvalid} />}
         {kind === AccountType.CUSTOMER && (
-          <label className="grid gap-1">
-            {labels.existingCustomer}
-            <input name="existingCustomerId" type="number" min={1} step={1} className="control" />
-            <span className="text-sm text-muted-foreground">{labels.existingOptional}</span>
+          <label className="business-field">
+            <span id="provision-customer-id-label" className="business-field-label">
+              {labels.existingCustomer}
+            </span>
+            <input
+              name="existingCustomerId"
+              type="number"
+              min={1}
+              step={1}
+              className="control"
+              aria-labelledby="provision-customer-id-label"
+              aria-describedby="provision-customer-id-help"
+            />
+            <span id="provision-customer-id-help" className="text-sm text-muted-foreground">
+              {labels.existingOptional}
+            </span>
           </label>
         )}
         {kind === AccountType.STAFF && (
@@ -100,7 +121,7 @@ export function ProvisionAccountForm({
             {labels.selected} {roleIds.length}
           </p>
         )}
-        <Button type="submit" className="justify-self-start">
+        <Button type="submit" variant="positive" className="justify-self-start">
           {labels.review}
         </Button>
       </form>
@@ -140,19 +161,59 @@ export function AccountDetailForm({
   timeZone,
   actions,
   renewable,
+  extensionEnabled = false,
+  assistedActionVisible = false,
 }: {
   account: AccountAdminRow;
   locale: Locale;
   timeZone: string;
   actions: readonly ProvisioningAdminAction[];
   renewable: boolean;
+  extensionEnabled?: boolean;
+  assistedActionVisible?: boolean;
 }) {
   const labels = getProvisioningLabels(locale);
-  const { review, feedback, dialog } = useAccountChange(
+  const { review, feedback, dialog, emailInvalid } = useAccountChange(
     labels,
     getAuthenticationMessages(locale).pending,
   );
   const can = (action: ProvisioningAdminAction) => actions.includes(action);
+  const lifecycleActions: GridRowAction[] = [];
+  function offer(action: ProvisioningAdminAction, label: string, eligible: boolean) {
+    if (eligible && can(action))
+      lifecycleActions.push({
+        id: action,
+        label,
+        variant: accountActionVariants[action],
+        onSelect: (trigger) => review(action, { id: account.id }, label, account.label, trigger),
+      });
+  }
+  offer(
+    "account.deactivate",
+    labels.deactivate,
+    account.status !== AccountStatus.INACTIVE && !account.isSuperAdmin,
+  );
+  offer("account.reactivate", labels.reactivate, account.reactivationEligible === true);
+  offer("account.renewInvitation", labels.renew, renewable);
+  offer(
+    "account.restorePendingActivation",
+    labels.restore,
+    extensionEnabled &&
+      account.restoreEligible === true &&
+      can(
+        account.classification === AccountType.STAFF
+          ? "account.provisionStaff"
+          : "account.provisionCustomer",
+      ),
+  );
+  if (assistedActionVisible)
+    lifecycleActions.push({
+      id: "account.authorizeAssistedActivation",
+      label: labels.assisted,
+      variant: accountActionVariants["account.authorizeAssistedActivation"],
+      disabled: true,
+      reason: labels.assistedBlocked,
+    });
   const date = new Intl.DateTimeFormat(locale, {
     calendar: "persian",
     timeZone,
@@ -192,21 +253,22 @@ export function AccountDetailForm({
       {can("account.update") && (
         <form
           method="post"
-          className="flex flex-wrap items-end gap-3"
+          className="business-form grid max-w-2xl items-start gap-4 rounded-lg border border-border bg-card p-4 sm:grid-cols-2 sm:p-6"
           onSubmit={(event) => {
             event.preventDefault();
-            const name = new FormData(event.currentTarget).get("name");
+            const fields = new FormData(event.currentTarget);
+            const name = fields.get("name");
             review(
               "account.update",
-              { id: account.id, name },
-              labels.update,
+              { id: account.id, name, ...(extensionEnabled ? { email: fields.get("email") } : {}) },
+              extensionEnabled ? labels.updateDetails : labels.update,
               account.label,
               submitter(event),
             );
           }}
         >
-          <label className="grid gap-1">
-            {labels.name}
+          <label className="business-field">
+            <span className="business-field-label">{labels.name}</span>
             <input
               name="name"
               className="control"
@@ -215,60 +277,20 @@ export function AccountDetailForm({
               defaultValue={account.label}
             />
           </label>
-          <Button type="submit">{labels.update}</Button>
+          {extensionEnabled && (
+            <ContactEmailField labels={labels} email={account.email} invalid={emailInvalid} />
+          )}
+          <Button
+            type="submit"
+            className="justify-self-start sm:col-span-2"
+            variant={accountActionVariants["account.update"]}
+          >
+            {extensionEnabled ? labels.updateDetails : labels.update}
+          </Button>
         </form>
       )}
-      <div className="flex flex-wrap gap-2">
-        {can("account.deactivate") &&
-          account.status !== AccountStatus.INACTIVE &&
-          !account.isSuperAdmin && (
-            <Button
-              variant="outline"
-              onClick={(event) =>
-                review(
-                  "account.deactivate",
-                  { id: account.id },
-                  labels.deactivate,
-                  account.label,
-                  event.currentTarget,
-                )
-              }
-            >
-              {labels.deactivate}
-            </Button>
-          )}
-        {can("account.reactivate") && account.reactivationEligible && (
-          <Button
-            variant="outline"
-            onClick={(event) =>
-              review(
-                "account.reactivate",
-                { id: account.id },
-                labels.reactivate,
-                account.label,
-                event.currentTarget,
-              )
-            }
-          >
-            {labels.reactivate}
-          </Button>
-        )}
-        {can("account.renewInvitation") && renewable && (
-          <Button
-            variant="outline"
-            onClick={(event) =>
-              review(
-                "account.renewInvitation",
-                { id: account.id },
-                labels.renew,
-                account.label,
-                event.currentTarget,
-              )
-            }
-          >
-            {labels.renew}
-          </Button>
-        )}
+      <div className="flex flex-wrap items-center gap-2">
+        <RowActionMenu label={labels.lifecycleActions} actions={lifecycleActions} />
       </div>
       <p role="status" className="empty:hidden">
         {feedback}
