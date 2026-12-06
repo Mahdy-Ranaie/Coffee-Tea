@@ -29,6 +29,7 @@ import { readJwtConfiguration } from "@/server/config/jwt";
 import { GuardedCredentials } from "./guarded-credentials";
 import { GuardedAdministration } from "./guarded-administration";
 import { getIsolatedGuardedSql, getIsolatedRuntimeSql } from "./isolated-sql-server";
+import { getLocalizedTitleLocale } from "./preferences";
 import { getCredentialAuthentication } from "./session-authentication";
 
 const key = z.string().regex(/^[a-fA-F0-9]{64}$/);
@@ -62,7 +63,7 @@ export async function getIsolatedAuthorization() {
       types,
       service,
       authorizationGrid,
-      createSqlAuthorizationPage(client, reader),
+      createSqlAuthorizationPage(client, reader, getLocalizedTitleLocale),
     ),
   };
 }
@@ -109,8 +110,8 @@ export async function getIsolatedProvisioningQueries() {
     authority.types,
     provisioningGrid,
     Date.now,
-    createSqlProvisioningPage(client, readDirectory),
-    createSqlStaffRolePage(client),
+    createSqlProvisioningPage(client, readDirectory, getLocalizedTitleLocale),
+    createSqlStaffRolePage(client, getLocalizedTitleLocale),
   );
 }
 

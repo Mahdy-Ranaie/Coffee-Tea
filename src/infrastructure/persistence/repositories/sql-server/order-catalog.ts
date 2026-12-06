@@ -7,7 +7,11 @@ import type { CustomerQuery, ProductQuery } from "@/application/dto/orders";
 import { customerOption, OrderCatalogReader } from "../generic/order-catalog-reader";
 import { readSqlCatalogPage } from "./catalog-page";
 import { gridContains } from "./grid-search";
+import { selectLocalizedTitleFields } from "./localized-title";
 import { readSqlOrderPricingContext } from "./order-pricing-context";
+import { normalizeBusinessText } from "@/lib/business-text.mjs";
+import { resolveLocalizedTitle } from "@/lib/localized-title";
+import type { Locale } from "@/lib/preferences";
 
 const customerType = z.enum(["individual", "business"]);
 const customerColumns = {
@@ -46,17 +50,23 @@ export class SqlServerOrderCatalog extends OrderCatalogReader {
   constructor(
     private readonly client: PrismaClient,
     private readonly clock: () => string,
+    private readonly locale?: Locale,
   ) {
     super(
       () => client.$transaction(readSqlOrderPricingContext, { isolationLevel: "Serializable" }),
       async () => {
         const categories = await client.category.findMany({
-          select: { code: true, label: true, parentRef: { select: { code: true } } },
+          select: {
+            code: true,
+            label: true,
+            ...selectLocalizedTitleFields(locale),
+            parentRef: { select: { code: true } },
+          },
           orderBy: { id: "asc" },
         });
-        return categories.map(({ code, label, parentRef }) => ({
+        return categories.map(({ code, label, parentRef, ...titles }) => ({
           code,
-          label,
+          label: locale ? resolveLocalizedTitle(locale, titles, label) : label,
           parent: parentRef?.code,
         }));
       },
@@ -70,7 +80,9 @@ export class SqlServerOrderCatalog extends OrderCatalogReader {
     const terms = [Prisma.sql`active = 1`];
     if (filters.type) terms.push(Prisma.sql`type = ${filters.type}`);
     if (filters.group) {
-      terms.push(Prisma.sql`[group] COLLATE Latin1_General_100_BIN2 = ${filters.group}`);
+      terms.push(
+        Prisma.sql`[group] COLLATE Latin1_General_100_CI_AS_SC = ${normalizeBusinessText(filters.group)}`,
+      );
     }
     if (search) {
       const pattern = gridContains(search);
@@ -122,6 +134,7 @@ export class SqlServerOrderCatalog extends OrderCatalogReader {
         const inputs = await readSqlOrderPricingContext(transaction, {
           ...context,
           variantIds,
+          locale: this.locale,
         });
         return this.productOptions(context, undefined, inputs, at);
       },
@@ -139,6 +152,13 @@ export class SqlServerOrderCatalog extends OrderCatalogReader {
     return this.findPage(context, query, false);
   }
 
+  /** Uses stable category codes in localized selectors and retains legacy labels before rollout. */
+  override async categories() {
+    if (!this.locale) return super.categories();
+    const categories = await this.catalogCategories();
+    return categories.map(({ code, label }) => ({ value: code, label }));
+  }
+
   /** Hydrates only the current SQL page using the existing unit price and stock projection. */
   private findPage(context: CatalogContext, query: CatalogQuery, legacyCategory: boolean) {
     const { page, pageSize } = query;
@@ -151,6 +171,7 @@ export class SqlServerOrderCatalog extends OrderCatalogReader {
           query,
           new Date(at),
           legacyCategory,
+          this.locale,
         );
         const items = ids.length ? await this.hydratePage(transaction, context, ids, at) : [];
         return { items, total, page, pageSize, totalPages: Math.ceil(total / pageSize) };
@@ -168,6 +189,7 @@ export class SqlServerOrderCatalog extends OrderCatalogReader {
   ) {
     const inputs = await readSqlOrderPricingContext(transaction, {
       variantIds: ids,
+      locale: this.locale,
       ...("customerId" in context ? context : {}),
     });
     const rows = await this.productOptions(context, undefined, inputs, at);

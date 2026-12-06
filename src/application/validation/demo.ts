@@ -2,6 +2,7 @@ import { z } from "zod";
 import { demoDefaultSort, demoSortFields } from "@/application/dto/demo";
 import { gridQueryFields } from "@/application/validation/grid-query";
 import { demoCategories, demoStatuses } from "@/domain/entities/demo-item";
+import { normalizeBusinessText } from "@/lib/business-text.mjs";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 export const demoGridQuery = z.strictObject({
@@ -14,8 +15,8 @@ export const demoGridQuery = z.strictObject({
 export const demoLabelSchema = z.strictObject({
   label: z
     .string({ error: "label_required" })
-    .trim()
-    .min(1, "label_required")
+    .transform(normalizeBusinessText)
+    .pipe(z.string().min(1, "label_required"))
     .pipe(
       z
         .string()

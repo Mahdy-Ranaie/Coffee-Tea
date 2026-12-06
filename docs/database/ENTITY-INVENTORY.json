@@ -255,5 +255,35 @@
       "migration": "docs/database/migrations/20261202000100_adr26_guarded_writes/migration.sql",
       "checksumManifest": "docs/database/ssms/guarded/ADR26-CHECKSUMS.json"
     }
+  },
+  "multilingualTitles": {
+    "migration": "20261206000100_multilingual_titles",
+    "deployment": "BLOCKED_ISOLATED_OWNER_PREFLIGHT",
+    "tables": [
+      "products",
+      "product_categories",
+      "product_variants",
+      "units",
+      "menus",
+      "trusted_actions",
+      "permissions",
+      "roles",
+      "account_types",
+      "menu_types",
+      "permission_types",
+      "price_lists"
+    ],
+    "columns": {
+      "title_fa": {
+        "type": "NVARCHAR(160)",
+        "nullable": true,
+        "prisma": "titleFa"
+      },
+      "title_en": {
+        "type": "NVARCHAR(160)",
+        "nullable": true,
+        "prisma": "titleEn"
+      }
+    }
   }
 }

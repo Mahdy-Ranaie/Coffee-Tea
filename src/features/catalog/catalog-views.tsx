@@ -131,7 +131,7 @@ export function CatalogAdd({
   if (!quick)
     return (
       <Button
-        variant="outline"
+        variant="positive"
         aria-label={labels.add + " " + item.sku}
         onClick={() => onAdd(item)}
       >
@@ -177,7 +177,7 @@ export function CatalogAdd({
           className="control w-24"
         />
       </label>
-      <Button type="submit" aria-label={labels.add + " " + item.sku}>
+      <Button type="submit" variant="positive" aria-label={labels.add + " " + item.sku}>
         {labels.add}
       </Button>
     </form>

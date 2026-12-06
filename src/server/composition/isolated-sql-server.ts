@@ -3,8 +3,8 @@ import "server-only";
 import { PrismaMssql } from "@prisma/adapter-mssql";
 import { PrismaClient } from "@prisma/client";
 import {
-  applicationSqlLogins,
   readIsolatedSqlConfig,
+  singleIsolatedSqlSelected,
   type ApplicationSqlIdentity,
 } from "../config/isolated-sql-server";
 
@@ -19,8 +19,9 @@ export function getIsolatedRuntimeSql(): Promise<PrismaClient> {
   }));
 }
 
-/** Reuses the verified Guarded Writer pool without falling back to the runtime identity. */
+/** Shares the isolated application pool after opt-in. The deployed primary keeps its existing pool. */
 export function getIsolatedGuardedSql(): Promise<PrismaClient> {
+  if (singleIsolatedSqlSelected()) return getIsolatedRuntimeSql();
   return (writerConnection ??= connectIsolatedSql("guardedWriter").catch((error: unknown) => {
     writerConnection = undefined;
     throw error;
@@ -75,13 +76,12 @@ export async function connectIsolatedSql(identity: ApplicationSqlIdentity): Prom
   }
 
   const [session] = rows;
-  const expectedLogin = applicationSqlLogins[identity].login;
   if (
     rows.length !== 1 ||
     session?.instance_ok !== 1 ||
     session.database_name !== config.database ||
-    session.login_name !== expectedLogin ||
-    session.user_name !== expectedLogin ||
+    session.login_name !== config.user ||
+    session.user_name !== config.user ||
     session.transport !== "TCP"
   ) {
     await client.$disconnect();

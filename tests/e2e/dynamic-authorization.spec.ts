@@ -38,25 +38,39 @@ test("manages and immediately revokes a grant in separate active browser session
     await applyChange(page);
     const roles = await (await page.request.get(api + "roles?search=" + code)).json();
     const roleId = roles.data.items[0].id;
-    const permissions = await (
-      await page.request.get(api + "permissions?search=authorization.audit.view")
-    ).json();
-    const permissionId = permissions.data.items[0].id;
-
-    await page.getByRole("link", { name: "Assignments", exact: true }).click();
-    const grantPermission = page
-      .locator("form")
-      .filter({ has: page.getByRole("heading", { name: "Assign permission", exact: true }) });
-    await grantPermission.getByLabel("Role ID").fill(String(roleId));
-    await grantPermission.getByLabel("Permission ID").fill(String(permissionId));
-    await grantPermission.getByRole("button", { name: "Review change" }).click();
+    const roleRow = page.getByRole("row").filter({ hasText: code });
+    await page.getByRole("searchbox", { name: "Search" }).fill(code);
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await roleRow.getByRole("button", { name: /^Actions · / }).click();
+    await roleRow.getByRole("link", { name: "Role permissions" }).click();
+    await expect(page).toHaveURL(new RegExp("assignments\\?role=" + roleId + "$"));
+    const tabs = page.getByRole("navigation", { name: "Assignments", exact: true });
+    await expect(tabs.getByRole("link", { name: "Role permissions" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const details = page.getByRole("region", { name: "Role details" });
+    await expect(details.getByText(code, { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Account roles" })).toHaveCount(0);
+    const permissions = page.getByRole("region", { name: "Role permissions", exact: true });
+    await page.getByRole("combobox", { name: "Module", exact: true }).selectOption("audit");
+    await page.getByRole("combobox", { name: "Permission type", exact: true }).selectOption("READ");
+    const permission = permissions.getByRole("row").filter({ hasText: "authorization.audit.view" });
+    await expect(permission.getByText("Unassigned", { exact: true })).toBeVisible();
+    await permission.getByRole("button", { name: /^Actions · / }).click();
+    await permission.getByRole("button", { name: "Assign permission", exact: true }).click();
     await applyChange(page);
-    const grantRole = page
-      .locator("form")
-      .filter({ has: page.getByRole("heading", { name: "Assign role", exact: true }) });
-    await grantRole.getByLabel("Account ID").fill("6");
-    await grantRole.getByLabel("Role ID").fill(String(roleId));
-    await grantRole.getByRole("button", { name: "Review change" }).click();
+    await expect(permission.getByText("Assigned", { exact: true })).toBeVisible();
+    await tabs.getByRole("link", { name: "Account roles" }).click();
+    await expect(permissions).toHaveCount(0);
+    await page.getByRole("searchbox", { name: "Search" }).fill("Development Accountant");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    const assigned = page
+      .getByRole("region", { name: "Account roles", exact: true })
+      .getByRole("row")
+      .filter({ has: page.getByRole("cell", { name: "6", exact: true }) });
+    await assigned.getByRole("button", { name: "Actions · 6", exact: true }).click();
+    await assigned.getByRole("button", { name: "Assign role", exact: true }).click();
     await applyChange(page);
 
     expect((await accountant.request.get(api + "audit")).ok()).toBe(true);
@@ -64,12 +78,10 @@ test("manages and immediately revokes a grant in separate active browser session
     await accountant.getByRole("link", { name: "Access settings" }).click();
     await expect(accountant.getByRole("heading", { name: "Authorization audit" })).toBeVisible();
     await expect(accountant.getByRole("link", { name: "Roles", exact: true })).toHaveCount(0);
-    await page
-      .getByRole("row")
-      .filter({ hasText: code })
-      .getByRole("button", { name: "Revoke" })
-      .click();
+    await assigned.getByRole("button", { name: /^Actions · / }).click();
+    await assigned.getByRole("button", { name: "Revoke", exact: true }).click();
     await applyChange(page);
+    await expect(assigned.getByText("Unassigned", { exact: true })).toBeVisible();
     expect((await accountant.request.get(api + "audit")).status()).toBe(403);
     await accountant.goto(developmentURL + "/staff/dashboard");
     await expect(accountant.getByRole("link", { name: "Access settings" })).toHaveCount(0);
@@ -151,7 +163,8 @@ test("creates and deactivates an unassigned permission through the administratio
   await page.getByLabel("Code", { exact: true }).fill("uppercase.invalid-code");
   await page.getByLabel("Display name").fill("QA permission");
   await page.getByRole("button", { name: "Review change" }).click();
-  await expect(page.getByText("Check the required values and formats.")).toBeVisible();
+  await expect(page.getByText(/Use a permission code such as orders.viewOwn/)).toBeVisible();
+  await expect(page.getByLabel("Code", { exact: true })).toBeFocused();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await page.getByLabel("Code", { exact: true }).fill(code);
   await page.getByRole("button", { name: "Review change" }).click();
@@ -161,6 +174,8 @@ test("creates and deactivates an unassigned permission through the administratio
   await page.getByRole("button", { name: "Search", exact: true }).click();
   const row = page.getByRole("row").filter({ hasText: code });
   await expect(row.getByText("Active", { exact: true })).toBeVisible();
+  const actions = row.getByRole("button", { name: "Actions · " + code, exact: true });
+  await actions.click();
   await row.getByRole("button", { name: "Edit", exact: true }).click();
   const edit = page
     .locator("form")
@@ -179,9 +194,72 @@ test("creates and deactivates an unassigned permission through the administratio
   await expect(edit.getByLabel("Display name")).toHaveValue("Updated permission");
   await edit.getByRole("button", { name: "Review change" }).click();
   await applyChange(page);
-  await expect(row.getByText("Updated permission")).toBeVisible();
+  await expect(row.getByText("updated permission", { exact: true })).toBeVisible();
   await edit.getByRole("button", { name: "Cancel" }).click();
+  await actions.focus();
+  await actions.press("Enter");
+  await actions.press("Tab");
+  await expect(row.getByRole("button", { name: "Edit", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(actions).toBeFocused();
+  await expect(row.getByRole("button", { name: "Deactivate", exact: true })).toHaveCount(0);
+  await actions.click();
+  await row.getByRole("button", { name: "Deactivate", exact: true }).click();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(actions).toBeFocused();
+  await expect(row.getByText("Active", { exact: true })).toBeVisible();
+  await actions.click();
   await row.getByRole("button", { name: "Deactivate", exact: true }).click();
   await applyChange(page);
   await expect(row.getByText("Inactive", { exact: true })).toBeVisible();
+  await actions.click();
+  await expect(row.getByRole("button", { name: "Deactivate", exact: true })).toHaveCount(0);
+});
+
+// TODO: Fake Data - Replace with SQL Server persistence using Prisma.
+test("displays independent role titles with direction and no fallback into an empty title", async ({
+  page,
+}) => {
+  await signInWithFixture(page, "Admin");
+  const items = [
+    {
+      id: 501,
+      code: "TitleFa",
+      label: "Legacy role",
+      displayLabel: "عنوان",
+      isActive: true,
+      roleTitles: { titleFa: "عنوان", titleEn: null },
+    },
+    {
+      id: 502,
+      code: "TitleEn",
+      label: "Second legacy role",
+      displayLabel: "english title",
+      isActive: true,
+      roleTitles: { titleFa: null, titleEn: "english title" },
+    },
+    { id: 503, code: "LegacyRole", label: "Legacy only", isActive: true },
+  ];
+  await page.route(
+    (url) => url.pathname === "/api/v1/staff/authorization/roles",
+    (route) =>
+      route.fulfill({
+        json: {
+          ok: true,
+          data: { items, total: items.length, page: 1, pageSize: 10, totalPages: 1 },
+        },
+      }),
+  );
+  await page.goto(developmentURL + "/staff/settings/roles");
+  await expect(page.getByRole("columnheader", { name: "Persian title" })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "English title" })).toBeVisible();
+  const fa = page.getByRole("row").filter({ hasText: "TitleFa" });
+  await expect(fa.locator('[lang="fa"][dir="rtl"]')).toHaveText("عنوان");
+  await expect(fa.locator('[lang="en"][dir="ltr"]')).toHaveText("—");
+  const en = page.getByRole("row").filter({ hasText: "TitleEn" });
+  await expect(en.locator('[lang="fa"][dir="rtl"]')).toHaveText("—");
+  await expect(en.locator('[lang="en"][dir="ltr"]')).toHaveText("english title");
+  const legacy = page.getByRole("row").filter({ hasText: "LegacyRole" });
+  await expect(legacy.getByRole("cell", { name: "Legacy only" })).toBeVisible();
+  await expect(legacy.locator("[lang]")).toHaveText(["—", "—"]);
 });

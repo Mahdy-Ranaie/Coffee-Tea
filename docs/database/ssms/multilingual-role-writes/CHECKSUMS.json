@@ -1,0 +1,9 @@
+{
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "docs/database/ssms/multilingual-role-writes/01-extend-role-writes-isolated.sql",
+      "sha256": "f1b68123bbb90b16b0617cf90db3a6a22283b71a1f95a6db7f042d6008334ae9"
+    }
+  ]
+}

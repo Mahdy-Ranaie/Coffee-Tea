@@ -18,7 +18,6 @@ import type { Locale } from "@/lib/preferences";
 import type { GridPage } from "@/types/data-grid";
 import { CatalogControls } from "./catalog-controls";
 import {
-  CatalogAdd,
   CatalogAvailability,
   CatalogImage,
   CatalogPrice,
@@ -63,7 +62,6 @@ function catalogColumns(
   locale: Locale,
   preferences: CatalogPreferences,
   audience: CatalogMode["audience"],
-  onAdd?: AddCatalogItem,
 ) {
   const labels = getCatalogMessages(locale);
   const { fields } = preferences;
@@ -131,15 +129,6 @@ function catalogColumns(
           },
         ]
       : []),
-    ...(onAdd
-      ? [
-          {
-            key: "add",
-            header: getOrderMessages(locale).add,
-            cell: (item: CatalogRow) => <CatalogAdd item={item} locale={locale} onAdd={onAdd} />,
-          },
-        ]
-      : []),
   ];
 }
 
@@ -204,6 +193,22 @@ export function ProductCatalog({
           sortOrder: initialPreferences.sortOrder,
         }}
         rowKey={(item) => item.id}
+        rowActionSubject={(item) => item.sku}
+        rowActions={
+          onAdd
+            ? (item) =>
+                "allocatedMilli" in item
+                  ? [
+                      {
+                        id: "add",
+                        variant: "positive",
+                        label: getOrderMessages(locale).add,
+                        onSelect: () => onAdd(item),
+                      },
+                    ]
+                  : []
+            : undefined
+        }
         fetchPage={fetchPage}
         searchDelay={300}
         refetchOnWindowFocus={false}
@@ -245,7 +250,7 @@ export function ProductCatalog({
                 <CatalogViews rows={rows} locale={locale} preferences={preferences} onAdd={onAdd} />
               )
         }
-        columns={catalogColumns(locale, preferences, audience, onAdd)}
+        columns={catalogColumns(locale, preferences, audience)}
       />
     </div>
   );

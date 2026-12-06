@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { gridPageSizes, sortOrders } from "@/types/data-grid";
 import { validationFields } from "@/application/validation/errors";
+import { businessText } from "./business-text";
 
 const positiveInteger = z
   .string()
@@ -8,7 +9,7 @@ const positiveInteger = z
   .transform(Number);
 
 export const gridSearchMaxLength = 100;
-export const gridSearch = z.string().trim().max(gridSearchMaxLength);
+export const gridSearch = businessText.pipe(z.string().max(gridSearchMaxLength));
 
 export const gridQueryFields = {
   page: positiveInteger.pipe(z.number().int().max(1_000_000)).default(1),

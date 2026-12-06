@@ -239,6 +239,7 @@ describe("verified account provisioning", () => {
     );
     const user = await f.accounts.byMobile(customerMobile);
     expect(user).toMatchObject({
+      name: "synthetic customer",
       accountType: AccountType.CUSTOMER,
       roles: ["Customer"],
       customerId: 101,

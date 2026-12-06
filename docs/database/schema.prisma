@@ -16,6 +16,9 @@ model AccountType {
   role_accountTypeRef Role[] @relation("Role_accountTypeRef")
   trustedAction_accountTypeRef TrustedAction[] @relation("TrustedAction_accountTypeRef")
   menu_accountTypeRef Menu[] @relation("Menu_accountTypeRef")
+  titleFa String? @db.NVarChar(160) @map("title_fa")
+  titleEn String? @db.NVarChar(160) @map("title_en")
+
   @@map("account_types")
 }
 
@@ -49,6 +52,8 @@ model User {
   mobile String @unique @db.NVarChar(16)
   status String @db.NVarChar(24)
   verifiedMobileAt DateTime? @db.DateTime2 @map("verified_mobile_at")
+  email String? @db.NVarChar(254)
+  activationMethod String? @db.NVarChar(8) @map("activation_method")
   isSuperAdmin Boolean @default(false) @map("is_super_admin")
   version BigInt @default(0)
   accountTypeRef AccountType @relation("User_accountTypeRef", fields: [accountTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -94,6 +99,9 @@ model Role {
   rolePermission_roleRef RolePermission[] @relation("RolePermission_roleRef")
   roleMenu_roleRef RoleMenu[] @relation("RoleMenu_roleRef")
   @@index([accountTypeId])
+  titleFa String? @db.NVarChar(160) @map("title_fa")
+  titleEn String? @db.NVarChar(160) @map("title_en")
+
   @@map("roles")
 }
 
@@ -104,6 +112,9 @@ model PermissionType {
   description String? @db.NVarChar(400)
   isActive Boolean @default(true) @map("is_active")
   entries Permission[]
+  titleFa String? @db.NVarChar(160) @map("title_fa")
+  titleEn String? @db.NVarChar(160) @map("title_en")
+
   @@map("permission_types")
 }
 
@@ -119,6 +130,9 @@ model Permission {
   rolePermission_permissionRef RolePermission[] @relation("RolePermission_permissionRef")
   trustedAction_permissionRef TrustedAction[] @relation("TrustedAction_permissionRef")
   @@index([permissionTypeId])
+  titleFa String? @db.NVarChar(160) @map("title_fa")
+  titleEn String? @db.NVarChar(160) @map("title_en")
+
   @@map("permissions")
 }
 
@@ -175,6 +189,9 @@ model TrustedAction {
   menu_actionRef Menu[] @relation("Menu_actionRef")
   @@index([permissionId])
   @@index([accountTypeId])
+  titleFa String? @db.NVarChar(160) @map("title_fa")
+  titleEn String? @db.NVarChar(160) @map("title_en")
+
   @@map("trusted_actions")
 }
 
@@ -198,6 +215,9 @@ model MenuType {
   description String? @db.NVarChar(400)
   isActive Boolean @default(true) @map("is_active")
   entries Menu[]
+  titleFa String? @db.NVarChar(160) @map("title_fa")
+  titleEn String? @db.NVarChar(160) @map("title_en")
+
   @@map("menu_types")
 }
 
@@ -226,6 +246,9 @@ model Menu {
   @@index([accountTypeId])
   @@index([actionId])
   @@index([menuTypeId])
+  titleFa String? @db.NVarChar(160) @map("title_fa")
+  titleEn String? @db.NVarChar(160) @map("title_en")
+
   @@map("menus")
 }
 
@@ -442,6 +465,9 @@ model Category {
   category_parentRef Category[] @relation("Category_parentRef")
   product_categoryRef Product[] @relation("Product_categoryRef")
   @@index([parentId])
+  titleFa String? @db.NVarChar(160) @map("title_fa")
+  titleEn String? @db.NVarChar(160) @map("title_en")
+
   @@map("product_categories")
 }
 
@@ -457,6 +483,9 @@ model Product {
   variant_productRef Variant[] @relation("Variant_productRef")
   orderItem_productRef OrderItem[] @relation("OrderItem_productRef")
   @@index([categoryId])
+  titleFa String? @db.NVarChar(160) @map("title_fa")
+  titleEn String? @db.NVarChar(160) @map("title_en")
+
   @@map("products")
 }
 
@@ -469,6 +498,9 @@ model Unit {
   variantUnit_unitRef VariantUnit[] @relation("VariantUnit_unitRef")
   productPrice_unitRef ProductPrice[] @relation("ProductPrice_unitRef")
   orderItem_unitRef OrderItem[] @relation("OrderItem_unitRef")
+  titleFa String? @db.NVarChar(160) @map("title_fa")
+  titleEn String? @db.NVarChar(160) @map("title_en")
+
   @@map("units")
 }
 
@@ -489,6 +521,9 @@ model Variant {
   movement_variantRef Movement[] @relation("Movement_variantRef")
   @@index([productId])
   @@index([baseUnitId])
+  titleFa String? @db.NVarChar(160) @map("title_fa")
+  titleEn String? @db.NVarChar(160) @map("title_en")
+
   @@map("product_variants")
 }
 
@@ -511,6 +546,9 @@ model PriceList {
   code String @unique @db.NVarChar(60)
   customer_priceListRef Customer[] @relation("Customer_priceListRef")
   productPrice_priceListRef ProductPrice[] @relation("ProductPrice_priceListRef")
+  titleFa String? @db.NVarChar(160) @map("title_fa")
+  titleEn String? @db.NVarChar(160) @map("title_en")
+
   @@map("price_lists")
 }
 

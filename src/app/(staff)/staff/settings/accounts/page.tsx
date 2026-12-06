@@ -20,7 +20,7 @@ export default async function AccountsPage() {
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold">{labels.accounts}</h1>
         {(actions.has("account.provisionStaff") || actions.has("account.provisionCustomer")) && (
-          <Link href="/staff/settings/accounts/create" className={buttonStyles()}>
+          <Link href="/staff/settings/accounts/create" className={buttonStyles("positive")}>
             {labels.provision}
           </Link>
         )}

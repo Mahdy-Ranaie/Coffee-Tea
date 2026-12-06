@@ -3,6 +3,7 @@ import { ProvisionAccountForm } from "@/features/provisioning/admin-forms";
 import { requireStaffPageIdentity } from "@/server/authorization/staff";
 import { getPreferences } from "@/server/composition/preferences";
 import { requireProvisioningRuntime } from "@/server/provisioning/pages";
+import { accountExtensionsEnabled } from "@/server/config/account-extensions";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 /** Opens provisioning for the classifications covered by the actor's current grants. */
@@ -21,6 +22,7 @@ export default async function ProvisionPage() {
       staff={staff}
       customer={customer}
       list={actions.has("account.list")}
+      extensionEnabled={accountExtensionsEnabled()}
     />
   );
 }

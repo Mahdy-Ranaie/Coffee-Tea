@@ -8,7 +8,6 @@ import type {
   FilterChoice,
 } from "@/application/dto/orders";
 import { ServerDataGrid } from "@/components/data-grid/server-data-grid";
-import { Button } from "@/components/ui/button";
 import { gridSearchParams } from "@/lib/data-grid-url";
 import { getMessages } from "@/lib/messages";
 import type { Locale } from "@/lib/preferences";
@@ -49,6 +48,10 @@ export function CustomerSelector({
         filters: {},
       }}
       rowKey={(item) => item.id}
+      rowActionSubject={(item) => item.code}
+      rowActions={(item) => [
+        { id: "select", variant: "neutral", label: labels.select, onSelect: () => onSelect(item) },
+      ]}
       fetchPage={fetchPage}
       filters={[
         {
@@ -88,19 +91,6 @@ export function CustomerSelector({
           key: "offer",
           header: labels.customerOffer,
           cell: (item) => (item.offerBps ? item.offerBps / 100 + "%" : "—"),
-        },
-        {
-          key: "select",
-          header: labels.select,
-          cell: (item) => (
-            <Button
-              variant="outline"
-              aria-label={labels.select + " " + item.code}
-              onClick={() => onSelect(item)}
-            >
-              {labels.select}
-            </Button>
-          ),
         },
       ]}
     />

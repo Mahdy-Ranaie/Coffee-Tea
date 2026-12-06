@@ -85,6 +85,21 @@ describe("executable action registry", () => {
     });
   });
 
+  it("preserves baseline authorization before account extension mappings exist", async () => {
+    const actions = seed.actions.filter(
+      ({ code }) =>
+        code !== "account.authorizeAssistedActivation" &&
+        code !== "account.restorePendingActivation",
+    );
+    const baseline = { ...seed, actions };
+    expect(hasValidActionMappings(baseline)).toBe(true);
+    const service = new AuthorizationService({ read: async () => baseline }, directory);
+    await expect(service.require(identity, "account.reactivate")).resolves.toBeDefined();
+    await expect(
+      service.require(identity, "account.restorePendingActivation"),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
   it("uses current account role links and flags instead of stale identity roles", async () => {
     const accounts = seed.accounts.map((account) => ({ ...account, isSuperAdmin: false }));
     const service = new AuthorizationService(

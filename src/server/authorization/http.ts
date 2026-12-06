@@ -10,6 +10,7 @@ import {
 } from "@/application/services/authorization-service";
 import {
   authorizationGridSchema,
+  scopedAssignmentGridSchema,
   authorizationMutationSchemas,
   type AuthorizationMutation,
 } from "@/application/validation/authorization";
@@ -25,6 +26,7 @@ import {
 import { authenticationCookies } from "@/server/authentication/cookies";
 import { isGuardedAdminAction } from "@/server/composition/guarded-administration";
 import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
+import { getLocalizedTitleLocale } from "@/server/composition/preferences";
 
 const statusCodes: Record<AuthorizationFailure, number> = {
   UNAUTHENTICATED: 401,
@@ -56,8 +58,39 @@ export function authorizationList(request: NextRequest, view: string) {
       : getAuthorizationRuntime());
     if (!runtime) throw new AuthorizationError("UNAVAILABLE");
     const { queries } = runtime;
-    if (!Object.hasOwn(authorizationViews, view)) throw new AuthorizationError("NOT_FOUND");
+    const scoped = view === "permission-assignments" || view === "account-assignments";
+    if (!scoped && !Object.hasOwn(authorizationViews, view))
+      throw new AuthorizationError("NOT_FOUND");
     const identity = await createAuthenticationService().getCurrentIdentity();
+    if (scoped) {
+      const parsed = parseGridQuery(scopedAssignmentGridSchema, request.nextUrl.searchParams);
+      if (!parsed.ok) throw new AuthorizationError("INVALID_INPUT");
+      const {
+        "filter.status": status,
+        "filter.classification": classification,
+        "filter.role": role,
+        "filter.permission": permission,
+        "filter.assignment": assignment,
+        "filter.module": module,
+        "filter.permissionType": permissionType,
+        ...page
+      } = parsed.data;
+      if (view === "account-assignments" && (module || permissionType || permission))
+        throw new AuthorizationError("INVALID_INPUT");
+      const locale =
+        isolatedSqlSelected() && view === "permission-assignments"
+          ? await getLocalizedTitleLocale()
+          : undefined;
+      return queries.scopedAssignments(
+        identity,
+        view,
+        {
+          ...page,
+          filters: { status, classification, role, permission, assignment, module, permissionType },
+        },
+        locale,
+      );
+    }
     const parsed = parseGridQuery(authorizationGridSchema, request.nextUrl.searchParams);
     if (!parsed.ok) throw new AuthorizationError("INVALID_INPUT");
     const {
@@ -67,10 +100,11 @@ export function authorizationList(request: NextRequest, view: string) {
       "filter.permission": permission,
       ...query
     } = parsed.data;
-    return queries.list(identity, view as AuthorizationView, {
+    const selection = {
       ...query,
       filters: { status, classification, role, permission },
-    });
+    };
+    return queries.list(identity, view as AuthorizationView, selection);
   });
 }
 

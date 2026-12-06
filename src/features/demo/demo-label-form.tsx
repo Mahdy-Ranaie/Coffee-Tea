@@ -78,7 +78,7 @@ export function DemoLabelForm({ labels, initialLabel, gridKey }: Props) {
               }}
             />
           </label>
-          <Button type="submit" variant="outline" ref={reviewButton}>
+          <Button type="submit" variant="update" ref={reviewButton}>
             {labels.review}
           </Button>
         </div>
@@ -94,6 +94,7 @@ export function DemoLabelForm({ labels, initialLabel, gridKey }: Props) {
         )}
       </form>
       <ConfirmDialog
+        confirmVariant="update"
         open={draft !== null}
         onOpenChange={(open) => {
           if (!open) setDraft(null);

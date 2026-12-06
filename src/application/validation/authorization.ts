@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { businessText } from "./business-text";
 import { gridQueryFields } from "./grid-query";
+import { localizedTitleFields, storedLocalizedTitlesSchema } from "./localized-titles";
 
 const id = z.number().int().positive();
 const metadata = {
-  label: z.string().trim().min(1).max(100),
-  description: z.string().trim().max(400),
+  label: businessText.pipe(z.string().min(1).max(100)),
+  description: businessText.pipe(z.string().max(400)),
 };
 const permissionCode = z
   .string()
@@ -19,8 +21,23 @@ const roleCode = z
 
 /** Request bodies keyed by the trusted administrative operation selected by the server. */
 export const authorizationMutationSchemas = {
-  "role.create": z.strictObject({ code: roleCode, accountTypeId: id, ...metadata }),
-  "role.update": z.strictObject({ id, ...metadata }),
+  "role.create": z.strictObject({
+    code: roleCode,
+    accountTypeId: id,
+    ...metadata,
+    ...localizedTitleFields,
+  }),
+  "role.update": z
+    .strictObject({
+      id,
+      ...metadata,
+      ...localizedTitleFields,
+      expectedTitles: storedLocalizedTitlesSchema.optional(),
+    })
+    .refine(
+      ({ titleFa, titleEn, expectedTitles }) =>
+        (titleFa !== undefined || titleEn !== undefined) === (expectedTitles !== undefined),
+    ),
   "role.deactivate": z.strictObject({ id }),
   "permission.create": z.strictObject({ code: permissionCode, ...metadata }),
   "permission.update": z.strictObject({ id, ...metadata }),
@@ -33,6 +50,26 @@ export const authorizationMutationSchemas = {
 } as const;
 
 export const authorizationSorts = ["code", "label", "status", "classification", "id"] as const;
+export const assignmentModules = [
+  "accounts",
+  "rbac",
+  "audit",
+  "catalog",
+  "customer",
+  "staff",
+  "orders",
+  "other",
+] as const;
+export const assignmentPermissionTypes = [
+  "READ",
+  "CREATE",
+  "UPDATE",
+  "DELETE",
+  "EXECUTE",
+  "EXPORT",
+  "APPROVE",
+  "unclassified",
+] as const;
 
 /** Bounded shared grid query with explicit filters and stable sort fields. */
 export const authorizationGridSchema = z.strictObject({
@@ -48,6 +85,13 @@ export const authorizationGridSchema = z.strictObject({
     .string()
     .regex(/^[1-9][0-9]{0,14}$/)
     .optional(),
+});
+
+/** Role-scoped assignment filters keep link state distinct from record activity. */
+export const scopedAssignmentGridSchema = authorizationGridSchema.extend({
+  "filter.assignment": z.enum(["assigned", "unassigned"]).optional(),
+  "filter.module": z.enum(assignmentModules).optional(),
+  "filter.permissionType": z.enum(assignmentPermissionTypes).optional(),
 });
 
 /** Name of an implemented mutation schema. */

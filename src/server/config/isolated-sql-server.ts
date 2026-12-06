@@ -14,6 +14,21 @@ export const applicationSqlLogins = {
 /** Name of a restricted application connection. */
 export type ApplicationSqlIdentity = keyof typeof applicationSqlLogins;
 
+const isolatedApplicationUrl = "PRODUCT_FLOW_DB_APP_URL";
+const isolatedApplicationLogin = "ProductFlow_ML001_Runtime";
+
+/** Selects the single application pool only for the explicitly enabled isolated rehearsal. */
+export function singleIsolatedSqlSelected() {
+  if (process.env.PRODUCT_FLOW_ML001_ISOLATED_ACCESS !== "1") return false;
+  if (
+    process.env.PRODUCT_FLOW_DB_TARGET !== isolatedSqlDatabase ||
+    process.env.NODE_ENV !== "development"
+  ) {
+    throw new Error("ML-ACCESS-01 requires isolated SQL Server development mode.");
+  }
+  return true;
+}
+
 /** The database authorized for DB-R05 and DB-R06 application integration. */
 export const isolatedSqlDatabase = "ProductFlow_Dev_ADR26_Isolated";
 
@@ -37,6 +52,7 @@ export function isolatedSqlSelected() {
   const explicitSql =
     Boolean(process.env.PRODUCT_FLOW_DB_TARGET) ||
     process.env.PRODUCT_FLOW_PERSISTENCE === "sqlserver" ||
+    Boolean(process.env[isolatedApplicationUrl]) ||
     Object.values(applicationSqlLogins).some(({ variable }) => Boolean(process.env[variable]));
   const fixtureHarness =
     process.env.VITEST === "true" || process.env.PRODUCT_FLOW_FIXTURE_TESTS === "1";
@@ -109,8 +125,10 @@ function parseApplicationUrl(value: string) {
  * Throws sanitized errors so invalid settings cannot disclose a connection string.
  */
 export function readIsolatedSqlConfig(identity: ApplicationSqlIdentity) {
-  const { variable, login } = applicationSqlLogins[identity];
   const database = configuredSqlDatabase();
+  const { variable, login } = singleIsolatedSqlSelected()
+    ? { variable: isolatedApplicationUrl, login: isolatedApplicationLogin }
+    : applicationSqlLogins[identity];
   const value = process.env[variable];
   if (!value) throw new Error(`Missing server setting ${variable}.`);
 

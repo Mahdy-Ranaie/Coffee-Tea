@@ -103,7 +103,7 @@ test("registers a verified customer and requires normal sign-in before showing t
   await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
   await signIn(page, number, password);
   await expect(page).toHaveURL(/\/customer\/dashboard$/);
-  await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: name.toLowerCase(), exact: true })).toBeVisible();
   await expect(page.getByText("C-1001", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Manage accounts" })).toHaveCount(0);
   const administrator = await browser.newContext();
@@ -161,7 +161,7 @@ test("provisions, activates, deactivates and reactivates staff in separate brows
     await expect(page).toHaveURL(/\/staff\/settings\/accounts\/create$/);
     await page.getByLabel("Display name").fill(name);
     await page.getByLabel("Mobile number").fill(number);
-    await page.getByRole("checkbox", { name: role, exact: true }).check();
+    await page.getByRole("checkbox", { name: role.toLowerCase(), exact: true }).check();
     await page.getByRole("button", { name: "Review change" }).click();
     await confirm(page);
     await expect(page.getByText("Change applied.")).toBeVisible();
@@ -169,9 +169,9 @@ test("provisions, activates, deactivates and reactivates staff in separate brows
     await expect(page.getByRole("link", { name: "Development Admin", exact: true })).toBeVisible();
     await page.getByRole("searchbox", { name: "Search" }).fill(name);
     await page.getByRole("button", { name: "Search", exact: true }).click();
-    const row = page.getByRole("row").filter({ hasText: name });
+    const row = page.getByRole("row").filter({ hasText: name.toLowerCase() });
     await expect(row.getByText("Pending activation")).toBeVisible();
-    await row.getByRole("link", { name }).click();
+    await row.getByRole("link", { name: name.toLowerCase(), exact: true }).click();
     await expect(page.getByText("Invitation expires")).toBeVisible();
 
     await recipient.addCookies([{ name: "pf-locale", value: "en", url: developmentURL }]);
@@ -200,6 +200,7 @@ test("provisions, activates, deactivates and reactivates staff in separate brows
     expect((await secondUser.request.get(authorizationApi + "audit")).status()).toBe(403);
 
     await page.reload();
+    await page.getByRole("button", { name: "Account lifecycle actions" }).click();
     await page.getByRole("button", { name: "Deactivate account", exact: true }).click();
     await confirm(page);
     await expect(page.getByText("Inactive", { exact: true })).toBeVisible();
@@ -218,6 +219,7 @@ test("provisions, activates, deactivates and reactivates staff in separate brows
         expect.arrayContaining([expect.objectContaining({ code: action, label: "applied" })]),
       );
     }
+    await page.getByRole("button", { name: "Account lifecycle actions" }).click();
     await page.getByRole("button", { name: "Reactivate account", exact: true }).click();
     await confirm(page);
     await expect(page.getByText("Active", { exact: true })).toBeVisible();

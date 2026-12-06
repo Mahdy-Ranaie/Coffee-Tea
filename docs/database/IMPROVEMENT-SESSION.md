@@ -19,3 +19,23 @@ Defer explicit `VIEW ANY DATABASE` denial enforcement and production-specific da
 ## Comprehensive isolated permission diagnostics
 
 Defer comprehensive administrative verification under DB-R05 and ACCESS-08, including redesign of the consolidated diagnostic. The owner reported SQL Server error 15590 because the diagnostic used cookie-based impersonation inside dynamic batches. That diagnostic could not establish effective permissions. Pre-cutover differences against the phase 06 matrix were expected. Use actual restricted application connections and focused integration tests for isolated development acceptance. Keep approved grants, protected writes, actual business database isolation, migration integrity and certificate-validated application connections mandatory. Production requirements still apply. [Application-driven verification](DATABASE-CLOSURE-001.md#application-driven-isolated-verification)
+
+## Database connection-level privilege separation
+
+The owner deferred separate application database credentials, pools and connection-level runtime versus guarded execution privilege separation. The approved application uses one credential carrying the existing runtime and individually granted guarded procedure permissions. Any later separation requires owner approval and preserves the existing guarded verifier, transaction and audit invariants. [ADR-26](ADR-26-GUARDED-WRITES.md#execution-and-transaction-boundary)
+
+## Database delivery tooling
+
+DB-SIMPLIFY-001 defers further ML-ACCESS-01 PowerShell wrapper development, automation for temporary identity lifecycle, repeated administrative diagnostics, and optional verification infrastructure. Preserve the existing tooling and evidence for reference. Continue using existing SQLCMD and application acceptance checks for the approved release. Mandatory security, recovery, audit and data-integrity checks stay in the active release scope.
+
+## Deferred order interface work
+
+The following requirements remain deferred under the existing order workflow. Reopening requires owner approval. [Order use cases](../USE-CASE-INDEX.json)
+
+- `ORD-UI-01` — Display product and variant separately.
+- `ORD-UI-02` — Display SKU separately.
+- `ORD-UI-03` — Display an explicitly labelled unit price.
+- `ORD-UI-04` — Update displayed unit price when the selected unit changes using existing pricing rules.
+- `ORD-UI-05` — Display the calculated line subtotal.
+- `ORD-UI-06` — Support localized product, variant and unit titles.
+- `ORD-UI-07` — Preserve existing pricing, discount and authorization rules.

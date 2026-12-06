@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { exportPKCS8, exportSPKI, generateKeyPair } from "jose";
+import { Prisma } from "@prisma/client";
 import { expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { AccountType } from "@/domain/entities/account";
@@ -32,7 +33,11 @@ import { persistSqlOrderCommand } from "@/infrastructure/persistence/repositorie
 import { SqlOrderUnitOfWork } from "@/infrastructure/persistence/unit-of-work/sql-order-unit-of-work";
 import { readSqlOrderSnapshot } from "@/infrastructure/persistence/repositories/sql-server/order-snapshots";
 import type { OrderRecord, OrderRevision } from "@/domain/entities/order";
-import { connectIsolatedSql } from "@/server/composition/isolated-sql-server";
+import {
+  connectIsolatedSql,
+  getIsolatedGuardedSql,
+  getIsolatedRuntimeSql,
+} from "@/server/composition/isolated-sql-server";
 import {
   getIsolatedAuthorization,
   getIsolatedProvisioningQueries,
@@ -46,12 +51,252 @@ import { handleAuthenticationRequest } from "@/server/authentication/http";
 import { SqlServerOrderCatalog } from "@/infrastructure/persistence/repositories/sql-server/order-catalog";
 import { ProductCatalogService } from "@/application/services/product-catalog-service";
 import type { CatalogQuery } from "@/application/dto/catalog";
+import { SqlServerProfileRepository } from "@/infrastructure/persistence/repositories/sql-server/profile-repository";
+
+it("reads allowlisted personal profiles and denies mismatched associations without writes", async () => {
+  const client = await connectIsolatedSql("runtime");
+  try {
+    const repository = new SqlServerProfileRepository(client);
+    const [staff, first, second] = await Promise.all([
+      client.user.findUniqueOrThrow({ where: { id: 1 }, select: { name: true, mobile: true } }),
+      client.customer.findUniqueOrThrow({ where: { id: 1 }, select: { name: true, code: true } }),
+      client.customer.findUniqueOrThrow({ where: { id: 2 }, select: { name: true, code: true } }),
+    ]);
+    await expect(repository.readOwnProfile(1, AccountType.STAFF, null)).resolves.toEqual({
+      name: staff.name,
+      verifiedMobile: staff.mobile,
+      accountType: AccountType.STAFF,
+      customer: null,
+    });
+    for (const [accountId, customerId, customer] of [
+      [4, 1, first],
+      [5, 2, second],
+    ] as const) {
+      const { name, mobile } = await client.user.findUniqueOrThrow({
+        where: { id: accountId },
+        select: { name: true, mobile: true },
+      });
+      await expect(
+        repository.readOwnProfile(accountId, AccountType.CUSTOMER, customerId),
+      ).resolves.toEqual({
+        name,
+        verifiedMobile: mobile,
+        accountType: AccountType.CUSTOMER,
+        customer,
+      });
+    }
+    await expect(repository.readOwnProfile(4, AccountType.CUSTOMER, 2)).resolves.toBeNull();
+    await expect(repository.readOwnProfile(4, AccountType.STAFF, null)).resolves.toBeNull();
+    await expect(repository.readOwnProfile(1007, AccountType.STAFF, null)).resolves.toBeNull();
+    await expect(repository.readOwnProfile(1010, AccountType.CUSTOMER, 1003)).resolves.toBeNull();
+  } finally {
+    await client.$disconnect();
+  }
+});
+
+it.skipIf(process.env.PRODUCT_FLOW_ML001_ISOLATED_ACCESS !== "1")(
+  "verifies ML-EXEC-02 role compatibility and atomic title audit",
+  async () => {
+    expect(process.env.PRODUCT_FLOW_ML001_ISOLATED_ACCESS).toBe("1");
+    expect(process.env.PRODUCT_FLOW_DB_TARGET).toBe("ProductFlow_Dev_ADR26_Isolated");
+    const inventory = JSON.parse(readFileSync("data/local/manual-login-accounts.json", "utf8")) as {
+      accounts: { id: number; mobile: string; password: string }[];
+    };
+    const staff = inventory.accounts.find(({ id }) => id === 1001);
+    if (!staff?.password)
+      throw new Error("Missing the approved isolated synthetic staff credential.");
+    const runtime = await connectIsolatedSql("runtime");
+    const writer = runtime;
+    try {
+      const keys = await generateKeyPair("RS256", { extractable: true });
+      const jwt = await loadJoseJwtTokenService({
+        issuer: "product-flow-ml001-probe",
+        audience: "product-flow-ml001-probe",
+        activeKeyId: "ml001-probe",
+        ttlSeconds: 900,
+        privateKey: await exportPKCS8(keys.privateKey),
+        publicKey: await exportSPKI(keys.publicKey),
+        previousPublicKeys: {},
+      });
+      const secrets = createAuthenticationSecrets(randomBytes(32));
+      const key = randomBytes(32);
+      const directory = new AuthorizationDirectory(new SqlServerAccountTypeRepository(runtime));
+      const reader = new SqlServerAuthorizationReader(runtime, new Set([staff.id]));
+      const credentials = new GuardedCredentials({
+        writer,
+        secrets,
+        jwt,
+        receiptKey: key,
+        receiptKeyVersion: 1,
+        dummyPasswordHash: await secrets.hashPassword(secrets.opaqueToken()),
+        findAccount: async (id) =>
+          (await directory.classify(await reader.read())).find((user) => user.id === id),
+      });
+      const signedIn = await credentials.loginWithPassword(
+        { mobile: staff.mobile, password: staff.password },
+        { source: "isolated-ml001-probe" },
+      );
+      if (!signedIn.ok)
+        throw new Error("Could not establish the isolated synthetic staff session.");
+      try {
+        const actor = await credentials.administrativeBinding(signedIn.accessToken);
+        if (!actor) throw new Error("Could not verify the isolated staff session binding.");
+        const rollback = new Error("Intentional ML-EXEC-02 probe rollback.");
+        const roleIds: number[] = [];
+        const audit = (role: number) => runtime.$queryRaw<
+          { action: string; title: string | null }[]
+        >`
+        SELECT action_code AS action, JSON_VALUE(CASE WHEN ISJSON(safe_delta)=1 THEN safe_delta END,N'$.after.titleEn') AS title
+        FROM dbo.authorization_audit WITH (NOLOCK)
+        WHERE TRY_CONVERT(int,JSON_VALUE(CASE WHEN ISJSON(safe_delta)=1 THEN safe_delta END,N'$.resourceId'))=${role}
+          AND action_code IN(N'role.create',N'role.update')
+        ORDER BY id;
+      `;
+        await expect(
+          writer.$transaction(
+            async (transaction) => {
+              const [clock] = await transaction.$queryRaw<{ utc: string }[]>`
+          SELECT CONVERT(varchar(27),SYSUTCDATETIME(),126) AS utc;
+        `;
+              const suffix = randomUUID().replaceAll("-", "");
+              const code = "MLProbe" + suffix;
+              type Arg = string | number | boolean | null;
+              const result = (
+                procedure: Prisma.Sql,
+                args: Arg[],
+                envelope: ReturnType<typeof digestGuardedRequest>,
+              ) =>
+                transaction.$queryRaw<
+                  { outcome: number; reason: string; resource_id?: number; reconciled?: boolean }[]
+                >`
+            DECLARE @request_id uniqueidentifier=CONVERT(uniqueidentifier,${envelope.requestId});
+            DECLARE @issued_at datetime2(7)=CONVERT(datetime2(7),${envelope.issuedAtUtc},126);
+            EXEC ${procedure} @request_id,@issued_at,${envelope.bindingDigest},${envelope.requestDigest},
+              ${envelope.keyVersion},${actor.accountId},${actor.sessionReference},${Prisma.join(args)};
+          `;
+              const envelope = (id: 18 | 19, action: string, args: Arg[]) =>
+                digestGuardedRequest(
+                  key,
+                  {
+                    requestId: randomUUID(),
+                    issuedAtUtc: clock.utc,
+                    procedureId: id,
+                    keyVersion: 1,
+                  },
+                  { ...actor },
+                  { action, args },
+                );
+              const create = Prisma.sql`guarded.CreateRole`;
+              const edit = Prisma.sql`guarded.EditRoleMetadata`;
+              const legacy: Arg[] = [
+                code + "Legacy",
+                101,
+                code + "Legacy",
+                (code + "Legacy").toLowerCase(),
+                "",
+              ];
+              const [legacyRole] = await result(
+                create,
+                legacy,
+                envelope(18, "role.create", legacy),
+              );
+              expect(legacyRole).toMatchObject({ outcome: 1, reason: "OK" });
+              if (!legacyRole.resource_id)
+                throw new Error("Legacy role probe did not return an ID.");
+              roleIds.push(legacyRole.resource_id);
+              const legacyUpdate: Arg[] = [
+                legacyRole.resource_id,
+                true,
+                legacy[2],
+                legacy[3],
+                "",
+                legacy[2],
+                legacy[3],
+                "",
+              ];
+              const [legacyEdit] = await result(
+                edit,
+                legacyUpdate,
+                envelope(19, "role.update", legacyUpdate),
+              );
+              expect(legacyEdit).toMatchObject({ outcome: 1, reason: "OK" });
+              const localized: Arg[] = [
+                code,
+                101,
+                code,
+                code.toLowerCase(),
+                "",
+                "\u0646\u0642\u0634",
+                "probe title",
+              ];
+              const request = envelope(18, "role.create", localized);
+              const [created] = await result(create, localized, request);
+              expect(created).toMatchObject({ outcome: 1, reason: "OK" });
+              if (!created.resource_id)
+                throw new Error("Localized role probe did not return an ID.");
+              roleIds.push(created.resource_id);
+              await expect(result(create, localized, request)).resolves.toMatchObject([
+                { outcome: 1, reconciled: true, resource_id: created.resource_id },
+              ]);
+              const cleared: Arg[] = [
+                created.resource_id,
+                true,
+                code,
+                code.toLowerCase(),
+                "",
+                code,
+                code.toLowerCase(),
+                "",
+                false,
+                null,
+                localized[5],
+                true,
+                null,
+                localized[6],
+              ];
+              await expect(
+                result(edit, cleared, envelope(19, "role.update", cleared)),
+              ).resolves.toMatchObject([{ outcome: 1 }]);
+              await expect(
+                result(edit, cleared, envelope(19, "role.update", cleared)),
+              ).resolves.toMatchObject([{ outcome: 3, reason: "CONFLICT" }]);
+              await expect(audit(created.resource_id)).resolves.toEqual([
+                { action: "role.create", title: "probe title" },
+                { action: "role.update", title: null },
+              ]);
+              throw rollback;
+            },
+            { isolationLevel: "Serializable", timeout: 15000 },
+          ),
+        ).rejects.toBe(rollback);
+        for (const id of roleIds) {
+          await expect(
+            runtime.role.findUnique({ where: { id }, select: { id: true } }),
+          ).resolves.toBeNull();
+          await expect(audit(id)).resolves.toEqual([]);
+        }
+      } finally {
+        await credentials.revoke(undefined, signedIn.refreshToken);
+      }
+    } finally {
+      await runtime.$disconnect();
+    }
+  },
+);
 
 it("queries catalog and customer pages in SQL Server without business writes", async () => {
   const client = await connectIsolatedSql("runtime");
   try {
     const repository = new SqlServerOrderCatalog(client, () => "2026-11-28T12:00:00.000Z");
+    await expect(repository.catalogCategories()).resolves.toEqual(
+      expect.arrayContaining([expect.objectContaining({ code: "tea", label: expect.any(String) })]),
+    );
     const service = new ProductCatalogService(repository, "retail");
+    await expect(service.categories()).resolves.toEqual(
+      expect.arrayContaining([expect.objectContaining({ code: "tea" })]),
+    );
+    await expect(repository.categories()).resolves.not.toHaveLength(0);
+    await expect(repository.customerGroups()).resolves.not.toHaveLength(0);
     const query: CatalogQuery = {
       page: 1,
       pageSize: 10,
@@ -200,6 +445,7 @@ it("queries administration pages and enforces the existing authority without bus
 
 const primary = process.env.PRODUCT_FLOW_DB_TARGET === "ProductFlow_Dev";
 const target = primary ? "primary" : "isolated";
+const singleLogin = process.env.PRODUCT_FLOW_ML001_ISOLATED_ACCESS === "1";
 const unauthorizedDatabases = [
   ...new Set([
     primary ? "ProductFlow_Dev_ADR26_Isolated" : "ProductFlow_Dev",
@@ -277,6 +523,50 @@ const runtimeWithdrawals = Array.from(
     .flatMap((permission) =>
       (columns?.split(", ") ?? [null]).map((column) => ({ object, column, permission })),
     ),
+);
+
+it.skipIf(!singleLogin)(
+  "verifies the isolated single SQL Server application pool and effective permissions",
+  async () => {
+    expect(process.env.PRODUCT_FLOW_DB_TARGET).toBe("ProductFlow_Dev_ADR26_Isolated");
+    const client = await getIsolatedRuntimeSql();
+    expect(await getIsolatedGuardedSql()).toBe(client);
+    const visible = await client.$queryRaw<{ name: string }[]>`
+    SELECT name FROM sys.databases WHERE database_id > 4 AND database_id <> DB_ID();
+  `;
+    const databases = new Set([...unauthorizedDatabases, ...visible.map(({ name }) => name)]);
+    for (const database of databases) {
+      const [access] = await client.$queryRaw<{ allowed: number | null }[]>`
+      SELECT HAS_DBACCESS(${database}) AS allowed;
+    `;
+      expect(access?.allowed, `Access to ${database}`).toBe(0);
+    }
+    expect(new Set(procedureNames).size).toBe(25);
+    const granted = await client.$queryRaw<{ name: string }[]>`
+    SELECT value AS name FROM OPENJSON(${JSON.stringify(procedureNames)})
+    WHERE HAS_PERMS_BY_NAME(value,N'OBJECT',N'EXECUTE')=1;
+  `;
+    expect(granted.map(({ name }) => name).sort()).toEqual([...procedureNames].sort());
+    expect(runtimeWithdrawals).toHaveLength(39);
+    const retained = await client.$queryRaw<{ object: string; permission: string }[]>`
+    SELECT [object], permission FROM OPENJSON(${JSON.stringify(runtimeWithdrawals)})
+    WITH ([object] nvarchar(257), [column] sysname, permission sysname)
+    WHERE CASE WHEN [column] IS NULL THEN HAS_PERMS_BY_NAME([object],N'OBJECT',permission)
+               ELSE HAS_PERMS_BY_NAME([object],N'OBJECT',permission,[column],N'COLUMN') END = 1;
+  `;
+    expect(retained).toEqual([]);
+    const [rights] = await client.$queryRaw<Record<string, number | null>[]>`
+    SELECT HAS_PERMS_BY_NAME(N'guarded',N'SCHEMA',N'EXECUTE') AS schemaExecute,
+           HAS_PERMS_BY_NAME(N'dbo._prisma_migrations',N'OBJECT',N'SELECT') AS migrationHistory,
+           HAS_PERMS_BY_NAME(N'dbo.guarded_operation_receipts',N'OBJECT',N'UPDATE') AS receiptUpdate,
+           HAS_PERMS_BY_NAME(N'dbo.roles',N'OBJECT',N'UPDATE',N'title_fa',N'COLUMN') AS roleTitleUpdate,
+           HAS_PERMS_BY_NAME(DB_NAME(),N'DATABASE',N'ALTER') AS databaseAlter;
+  `;
+    expect(rights).toBeDefined();
+    expect(Object.values(rights).some((allowed) => allowed === 1)).toBe(false);
+    const catalog = new SqlServerOrderCatalog(client, () => new Date().toISOString(), "fa");
+    await expect(catalog.catalogCategories()).resolves.not.toHaveLength(0);
+  },
 );
 
 it("signs in with password and OTP, rotates refresh and revokes through SQL Server", async () => {
@@ -616,7 +906,7 @@ it("signs in with password and OTP, rotates refresh and revokes through SQL Serv
   }
 });
 
-it.each(["runtime", "guardedWriter"] as const)(
+it.skipIf(singleLogin).each(["runtime", "guardedWriter"] as const)(
   `verifies ${target} SQL Server privileges over a real %s connection`,
   async (identity) => {
     const client = await connectIsolatedSql(identity);

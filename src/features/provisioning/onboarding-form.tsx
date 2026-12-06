@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { authenticationFeedback } from "@/features/authentication/client";
 import type { AuthenticationMessages } from "@/features/authentication/messages";
 import { onboardingStep } from "./client";
+import { ContactEmailField } from "./contact-email-field";
 import type { ProvisioningLabels } from "./messages";
 import { useFormReady } from "@/lib/use-form-ready";
 
@@ -20,10 +21,12 @@ export function OnboardingForm({
   purpose,
   labels,
   authentication,
+  extensionEnabled = false,
 }: {
   purpose: ProvisioningPurpose;
   labels: ProvisioningLabels;
   authentication: AuthenticationMessages;
+  extensionEnabled?: boolean;
 }) {
   const ready = useFormReady();
   const [step, setStep] = useState<"request" | "verify" | "complete">("request");
@@ -34,6 +37,7 @@ export function OnboardingForm({
   const [confirm, setConfirm] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [emailInvalid, setEmailInvalid] = useState(false);
   const locked = useRef(false);
   const form = useRef<HTMLFormElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -107,9 +111,21 @@ export function OnboardingForm({
     const value = { mobile, password, confirmation };
     const parsed =
       purpose === "registration"
-        ? registrationSchema.safeParse({ ...value, name: fields.get("name") })
+        ? registrationSchema.safeParse({
+            ...value,
+            name: fields.get("name"),
+            ...(extensionEnabled ? { email: fields.get("email") } : {}),
+          })
         : activationSchema.safeParse(value);
+    setEmailInvalid(false);
     if (parsed.success) return parsed.data;
+    if (parsed.error.issues[0]?.path[0] === "email") {
+      setEmailInvalid(true);
+      setError("");
+      const field = form.current?.elements.namedItem("email");
+      if (field instanceof HTMLElement) field.focus();
+      return undefined;
+    }
     setError(password !== confirmation ? labels.passwordMismatch : authentication.invalid);
     return undefined;
   }
@@ -120,13 +136,13 @@ export function OnboardingForm({
       <form
         ref={form}
         method="post"
-        className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:p-6"
+        className="business-form business-form-comfortable grid gap-4 rounded-lg border border-border bg-card p-4 sm:p-6"
         onSubmit={submit}
         aria-busy={pending}
       >
         {step === "request" && (
-          <label className="grid gap-1">
-            {authentication.mobile}
+          <label className="business-field">
+            <span className="business-field-label">{authentication.mobile}</span>
             <input
               name="mobile"
               type="tel"
@@ -141,8 +157,8 @@ export function OnboardingForm({
           </label>
         )}
         {step === "verify" && (
-          <label className="grid gap-1">
-            {authentication.code}
+          <label className="business-field">
+            <span className="business-field-label">{authentication.code}</span>
             <input
               name="otp"
               dir="ltr"
@@ -158,8 +174,8 @@ export function OnboardingForm({
         {step === "complete" && (
           <>
             {purpose === "registration" && (
-              <label className="grid gap-1">
-                {labels.name}
+              <label className="business-field">
+                <span className="business-field-label">{labels.name}</span>
                 <input
                   name="name"
                   className="control"
@@ -169,29 +185,40 @@ export function OnboardingForm({
                 />
               </label>
             )}
+            {extensionEnabled && purpose === "registration" && (
+              <ContactEmailField labels={labels} invalid={emailInvalid} />
+            )}
             {[
               ["password", authentication.newPassword],
               ["confirmation", labels.confirmation],
             ].map(([name, label]) => (
-              <label key={name} className="grid gap-1">
-                {label}
+              <label key={name} className="business-field">
+                <span className="business-field-label">{label}</span>
                 <input
                   name={name}
                   type="password"
                   dir="ltr"
                   className="control"
                   autoComplete="new-password"
+                  aria-describedby="onboarding-password-help"
                   required
                   minLength={authenticationInputLimits.passwordMin}
                   maxLength={authenticationInputLimits.passwordMax}
                 />
               </label>
             ))}
-            <p className="text-sm text-muted-foreground">{authentication.passwordHint}</p>
+            <p id="onboarding-password-help" className="text-sm text-muted-foreground">
+              {authentication.passwordHint}
+            </p>
           </>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button ref={trigger} type="submit" disabled={!ready || pending}>
+          <Button
+            variant={step === "complete" ? "positive" : "primary"}
+            ref={trigger}
+            type="submit"
+            disabled={!ready || pending}
+          >
             {pending
               ? authentication.pending
               : step === "request"
@@ -203,7 +230,7 @@ export function OnboardingForm({
           {step === "verify" && (
             <Button
               type="button"
-              variant="outline"
+              variant="recover"
               disabled={pending || seconds > 0}
               onClick={() => void send("request", { mobile })}
             >
@@ -215,7 +242,7 @@ export function OnboardingForm({
           {step !== "request" && (
             <Button
               type="button"
-              variant="outline"
+              variant="neutral"
               disabled={pending}
               onClick={() => {
                 setStep("request");
@@ -240,6 +267,7 @@ export function OnboardingForm({
         {authentication.signIn}
       </Link>
       <ConfirmDialog
+        confirmVariant="positive"
         open={confirm}
         onOpenChange={setConfirm}
         returnFocus={trigger}

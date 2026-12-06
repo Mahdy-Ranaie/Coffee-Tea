@@ -39,9 +39,14 @@ test("creates, reviews and completes a persisted order and refreshes another ses
     await page.getByRole("link", { name: "Create Customer Order" }).click();
     await expect(page).toHaveURL(/\/staff\/orders\/create$/, routeReady);
     const timeOrigin = await page.evaluate(() => performance.timeOrigin);
-    await page.getByRole("button", { name: "Select C-1001" }).click();
+    const customerRow = page.getByRole("row").filter({ hasText: "C-1001" });
+    await customerRow.getByRole("button", { name: "Actions · C-1001" }).click();
+    await customerRow.getByRole("button", { name: "Select", exact: true }).click();
     await expect(page.getByText("Credit limit exceeded", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Add CF-HOUSE-M", exact: true }).click();
+    await page.getByRole("combobox", { name: "Layout", exact: true }).selectOption("data-grid");
+    const productRow = page.getByRole("row").filter({ hasText: "CF-HOUSE-M" });
+    await productRow.getByRole("button", { name: "Actions · CF-HOUSE-M" }).click();
+    await productRow.getByRole("button", { name: "Add", exact: true }).click();
     await page.getByRole("textbox", { name: "Quantity", exact: true }).fill("1.25");
     await page.getByRole("button", { name: "Calculate order total" }).click();
     await expect(page.getByText("IRR", { exact: false }).last()).toBeVisible();

@@ -296,6 +296,174 @@
       "approvedOn": "2026-12-05",
       "specification": "docs/database/DATABASE-CLOSURE-001.md#formal-closure",
       "scope": "Accepts all 15 DATA-SYNC-001 requirements and the current SQL Server values for customers 5 and 11. Preserves the four archived orders and their dependents as historical test snapshots. Completes DATABASE-CLOSURE-001 and confirms authorization for normal primary application writes. Accepts the unavailable Word page-level visual check. Git delivery requires separate approval."
+    },
+    {
+      "id": "MULTILINGUAL-001",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/database/MULTILINGUAL-001.md",
+      "scope": "Approves additive physical design and offline implementation for 12 tables. ML-D01 specifies fixed locale collations and Persian-first default relevance. ML-D02 specifies search normalization and normalization of new title inputs. ML-D03 keeps existing grants and prepares title-write contracts and a separate data mapping package. The revised ML-D04 sequence awaits explicit approval. Live execution, history reconciliation, persisted menu access and write changes remain separately gated."
+    },
+    {
+      "id": "MULTILINGUAL-001-ISOLATED-REHEARSAL",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/database/MULTILINGUAL-001.md#isolated-rehearsal-checkpoint",
+      "scope": "Approves revised ML-D01 through ML-D04 and isolated schema rehearsal only. Primary deployment, title population, permission changes and guarded procedure deployment remain separately gated."
+    },
+    {
+      "id": "MULTILINGUAL-001-ROLE-WRITE-DESIGN",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/database/ssms/multilingual-role-writes/README.md",
+      "scope": "Approves offline ML-W01 through ML-W04 implementation and reviewed translation corrections subject to product meaning verification. Title population, live guarded deployment, permission changes and primary deployment remain separately gated."
+    },
+    {
+      "id": "PROFILE-001",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-025-own-profile.md",
+      "scope": "Approves the shared read-only profile, server-side ownership isolation, Prisma projection, localized staff and customer navigation, and focused verification. Signed-in owner acceptance and UAT-012 remain separate."
+    },
+    {
+      "id": "ML-EXEC-01",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/database/MULTILINGUAL-DATA-001.md#isolated-execution-approvals",
+      "scope": "Approves isolated fourth migration history registration and status verification. The owner registered the migration, and all four history checksums matched. Owner Prisma status remains pending."
+    },
+    {
+      "id": "ML-EXEC-02",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/database/MULTILINGUAL-DATA-001.md#isolated-execution-approvals",
+      "scope": "Approves the pinned isolated GWP-018/019 deployment and focused acceptance after ML-EXEC-01 passes."
+    },
+    {
+      "id": "ML-EXEC-03",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/database/MULTILINGUAL-DATA-001.md#isolated-execution-approvals",
+      "scope": "Approves isolated owner population of the pinned 132-row mapping after ML-EXEC-02 passes, with atomic matching, title-only updates, and audit."
+    },
+    {
+      "id": "ML-ACCESS-01",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/database/MULTILINGUAL-DATA-001.md#ml-access-01-isolated-access-window",
+      "scope": "The original approval covered two temporary isolated application identities. The owner superseded dual connections with one application login, password and connection string. The isolated runtime login uses the existing runtime and guarded executor roles with certificate-validated TCP and verified cross-database isolation. The primary identities and their isolated denials remain in force. Primary rollout retains separate approval."
+    },
+    {
+      "id": "DB-SIMPLIFY-001",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/database/MULTILINGUAL-DATA-001.md#db-simplify-001-completion",
+      "scope": "Approves the single application SQL Server login and pool policy, direct completion of already authorized isolated work, reuse of passing evidence, and deferral of nonessential database engineering. Primary deployment and destructive operations retain separate approval."
+    },
+    {
+      "id": "STRING-NORM-001",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/architecture/STRING-NORM-001.md",
+      "scope": "Permanent mandatory policy for applicable business inputs in all current and future modules, including implementation and refactoring. Canonical requirements are in Prompt01 section 2, Prompt02 section 2, and Prompt05 sections 1, 3, 6 and 10. Normalize on the server before field validation, preserve approved exact-value exceptions and existing field rules, and record focused verification and manual acceptance separately. Owner manual acceptance of the initial implementation remains pending."
+    },
+    {
+      "id": "UI-GRID-001",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/architecture/UI-GRID-001.md",
+      "scope": "Approves independent Persian and English Roles grid title columns and the mandatory shared three-dot row action menu in Prompt02 section 5 and Prompt05 section 6. Preserve current authorization, confirmations, localization and grid functionality. Owner manual acceptance remains pending."
+    },
+    {
+      "id": "UI-BUTTON-001",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/architecture/UI-GRID-001.md#ui-button-001-semantic-action-colors",
+      "scope": "Mandates shared semantic button and three-dot menu action colors for current and future business modules in Prompt02 section 2 and Prompt05 section 6. Preserves authorization, confirmation, accessibility and BUG-003 validation feedback. Owner manual acceptance remains pending."
+    },
+    {
+      "id": "UI-FORM-001",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/master-prompts/Prompt02-Reference-design.md#ui-form-001-mandatory-business-form-design",
+      "scope": "Mandates shared outlined, labeled and accessible business forms with 40px standard and 44px comfortable controls and 8px corners. Adopts incrementally from ACC-EXT, integrates UI-BUTTON-001, UI-GRID-001 and BUG-003, and preserves server-first rendering, CSS-only presentation where possible and server-side grid queries. Prompt05 section 3 requires focused rendering and bundle checks."
+    },
+    {
+      "id": "DASHBOARD-001",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-031-dashboard-items.md",
+      "scope": "Registers independently assignable, localized staff report widgets with explicit data scopes. Schedule with NAV-001, preserve RBAC-002 delegation and independent query authorization, and verify under UC-031. Current approval covers planning and registration."
+    },
+    {
+      "id": "ACC-EXT-D01",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#owner-approved-decisions",
+      "scope": "Add nullable email without uniqueness or indexing requirements."
+    },
+    {
+      "id": "ACC-EXT-D02",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#owner-approved-decisions",
+      "scope": "Preserve email local-part case and lowercase its domain as a STRING-NORM-001 exception."
+    },
+    {
+      "id": "ACC-EXT-D03",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#owner-approved-decisions",
+      "scope": "Keep mobile required and retain it as the existing authentication identifier."
+    },
+    {
+      "id": "ACC-EXT-D04",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#owner-approved-decisions",
+      "scope": "Support administrator-assisted activation for staff accounts without OTP."
+    },
+    {
+      "id": "ACC-EXT-D05",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#owner-approved-decisions",
+      "scope": "Require secure recipient identification and private password enrollment."
+    },
+    {
+      "id": "ACC-EXT-D06",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#owner-approved-decisions",
+      "scope": "Grant assisted activation authority to approved Admin roles and protected Super Admin accounts."
+    },
+    {
+      "id": "ACC-EXT-D07",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#owner-approved-decisions",
+      "scope": "Deny mobile OTP sign-in and recovery until mobile verification succeeds."
+    },
+    {
+      "id": "ACC-EXT-D08",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#owner-approved-decisions",
+      "scope": "Reconcile assisted-account reactivation with ACC-D01 before implementation."
+    },
+    {
+      "id": "UI-VAL-D01",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#owner-approved-decisions",
+      "scope": "Apply prominent red validation errors and actionable correction guidance globally."
+    },
+    {
+      "id": "NAV-TYPE-D01",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#owner-approved-decisions",
+      "scope": "Reuse existing MenuType relationships and integrate typed rendering with NAV-001."
+    },
+    {
+      "id": "ACC-D01",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#owner-approved-decisions",
+      "scope": "Authorized staff can restore a never-verified inactive account to PENDING_ACTIVATION and issue a new invitation. The recipient must complete verification before becoming active."
+    },
+    {
+      "id": "ACC-EXT-ISOLATED-REHEARSAL",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#isolated-rehearsal-checkpoint",
+      "scope": "Authorizes only the pinned account lifecycle draft on ProductFlow_Dev_ADR26_Isolated after the direct-owner, migration baseline and recovery checkpoints pass. Keep Activate Without OTP disabled. Primary deployment and creation of a new recovery checkpoint remain separately gated."
+    },
+    {
+      "id": "ACC-DB-EXEC-01",
+      "approvedOn": "2026-12-06",
+      "specification": "docs/use-cases/UC-005-account-provisioning.md#isolated-rehearsal-checkpoint",
+      "scope": "Confirms authorization for one deployment of the pinned 0016 draft and focused acceptance on ProductFlow_Dev_ADR26_Isolated only after the target, four migration hashes, qualifying direct owner session and existing recovery checkpoint are verified. Preserve the credential security gate for Activate Without OTP."
+    },
+    {
+      "id": "CONSOLIDATED-APPLICATION-DELIVERY-DOCX-EXCEPTION",
+      "approvedOn": "2026-12-07",
+      "specification": "docs/PROJECT-STATUS.md",
+      "scope": "Accepts unavailable DOCX page-level visual verification for the consolidated application delivery only. The canonical Markdown comparison and OOXML structural checks passed. Visual verification remains unavailable."
     }
   ]
 }

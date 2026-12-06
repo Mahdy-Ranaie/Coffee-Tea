@@ -19,6 +19,7 @@ import type {
 import type { IProductCatalogRepository } from "@/application/interfaces/product-catalog-repository";
 import { priceUnit, requireOrderCustomer } from "@/application/services/order-pricing-service";
 import { availableStock } from "@/application/services/order-stock";
+import { normalizeBusinessText } from "@/lib/business-text.mjs";
 import { pageProjectedRows } from "./in-memory-read-repository";
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
@@ -98,7 +99,8 @@ export class OrderCatalogReader implements IOrderCatalogRepository, IProductCata
         searchValues: (row) => [row.code, row.name, row.mobile, row.businessName ?? ""],
         matchesFilters: (row, filters) =>
           (!filters.type || filters.type === row.type) &&
-          (!filters.group || filters.group === row.group),
+          (!filters.group ||
+            normalizeBusinessText(filters.group) === normalizeBusinessText(row.group)),
         compare: (a, b, key) => compare(a[key], b[key]),
         compareTies: (a, b) => a.id - b.id,
       },
@@ -202,12 +204,14 @@ export class OrderCatalogReader implements IOrderCatalogRepository, IProductCata
     return pageProjectedRows<SellerCatalogItem, CatalogQuery>(rows, query, {
       searchValues: (row) => [row.name, row.variantName, row.sku, row.barcode ?? ""],
       matchesFilters: (row, filters) =>
-        (!category || (codes ? codes.has(row.categoryCode) : category === row.category)) &&
+        (!category ||
+          (codes
+            ? codes.has(row.categoryCode)
+            : normalizeBusinessText(category) === normalizeBusinessText(row.category))) &&
         (!filters.variant ||
-          row.variantName
-            .normalize("NFC")
-            .toLowerCase()
-            .includes(filters.variant.normalize("NFC").toLowerCase())) &&
+          normalizeBusinessText(row.variantName.normalize("NFC")).includes(
+            normalizeBusinessText(filters.variant.normalize("NFC")),
+          )) &&
         (!filters.availability || row.available === (filters.availability === "available")) &&
         withinPrice(row.units[0].price, filters.minPrice, filters.maxPrice),
       compare: (a, b, key) => compare(productColumns[key](a), productColumns[key](b)),

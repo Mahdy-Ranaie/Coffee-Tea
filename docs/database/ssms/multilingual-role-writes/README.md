@@ -1,0 +1,12 @@
+# ML-W01–ML-W04 guarded role writes
+
+The owner approved offline implementation. Live procedure changes remain separately gated. This package alters only GWP-018 and GWP-019. It keeps both object names, individual grants, procedure IDs, receipt schema, current result shape and legacy positional calls.
+
+- **ML-W01.** The existing role forms submit normalized, independently optional FA and EN fields through ConfirmDialog. The edit includes the unchanged values from the authorized grid snapshot as comparison values. A blank clears the specific title. The original form contract remains available with the feature disabled.
+- **ML-W02.** The trusted dispatcher adds bound title arguments only for new requests. The existing canonical digest includes those arguments. Edit flags distinguish omission from clearing, and exact expected values remain in the digest. Old calls keep their original argument lists, receipt identities and digest inputs.
+- **ML-W03.** GWP-019 checks expected values under the current role lock and authorization ceiling. Either title changing since the form was loaded produces the established conflict result. An omitted title remains as stored. Both procedures validate normalized lengths before writing and record title values in the existing safe audit delta within the same transaction.
+- **ML-W04.** The isolated deployment batch requires the approved target, direct owner session, all four verified migration history entries and both original signatures. The two alterations commit together. The separate release must verify legacy calls, title writes and clears, stale edits, receipt replay, audit atomicity and grants before enabling `PRODUCT_FLOW_MULTILINGUAL_ROLE_WRITES=1`. The read setting must also be enabled.
+
+After separate execution approval, keep writers quiesced, verify the package manifest and capture the two live definitions and grants. Use a fresh direct owner SSMS SQLCMD connection on the approved isolated target. Bind `MLW_approved_target` to `ProductFlow_Dev_ADR26_Isolated` with the existing read-only session context pattern before including the deployment batch. Compare the resulting definitions and grants before running the authorized isolated probes.
+
+On deployment error, close the dedicated connection and verify both definitions and transaction state before any retry. Application rollback disables the role-write setting while retaining the backward-compatible procedure signatures and stored titles. Reverting definitions or removing stored titles requires a separately approved recovery operation.

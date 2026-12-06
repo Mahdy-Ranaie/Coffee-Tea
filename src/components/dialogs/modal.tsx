@@ -32,7 +32,7 @@ export function Modal({ trigger, title, description, closeLabel, children }: Mod
           {children}
           <div className="mt-5 flex justify-end">
             <Dialog.Close asChild>
-              <Button variant="outline">{closeLabel}</Button>
+              <Button variant="neutral">{closeLabel}</Button>
             </Dialog.Close>
           </div>
         </Dialog.Content>

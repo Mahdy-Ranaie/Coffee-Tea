@@ -8,6 +8,7 @@ import { getProvisioningLabels } from "@/features/provisioning/messages";
 import { OnboardingForm } from "@/features/provisioning/onboarding-form";
 import { getPreferences } from "@/server/composition/preferences";
 import { getApplicationAuthentication } from "@/server/composition/application-authentication";
+import { accountExtensionsEnabled } from "@/server/config/account-extensions";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 // TODO: Fake Data - Replace with real authentication and SQL Server.
@@ -26,6 +27,7 @@ export async function OnboardingPage({ purpose }: { purpose: ProvisioningPurpose
       purpose={purpose}
       labels={getProvisioningLabels(locale)}
       authentication={getAuthenticationMessages(locale)}
+      extensionEnabled={accountExtensionsEnabled()}
     />
   );
 }

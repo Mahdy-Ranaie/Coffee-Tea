@@ -18,5 +18,7 @@ export type AccountAdminRow = {
   invitationExpiresAt?: number;
   invitationExpired?: boolean;
   reactivationEligible?: boolean;
+  email?: string | null;
+  restoreEligible?: boolean;
   isSuperAdmin: boolean;
 };

@@ -89,6 +89,8 @@ export class AccountProvisioning {
       purpose === "registration" ? registrationSchema.safeParse(body) : undefined;
     const parsed = registration ?? activationSchema.safeParse(body);
     if (!parsed.success) throw new AuthorizationError("INVALID_INPUT");
+    if (registration?.success && registration.data.email !== undefined)
+      throw new AuthorizationError("UNAVAILABLE");
     const { mobile, password } = parsed.data;
     const hashKey = this.secrets.tokenHash(proof.token);
     return this.repository.transact(this.clock(), async (tx) => {

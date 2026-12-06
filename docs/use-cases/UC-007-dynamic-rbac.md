@@ -1,5 +1,9 @@
 # UC-007 Dynamic RBAC and authorization
 
+### Delegated assisted activation
+
+ACC-EXT-D06 restricts assisted staff activation to approved Admin roles and protected Super Admin accounts. UC-005 proposes a dedicated trusted action and permission, plus existing staff provisioning and target-scope authority. Staff issuance and recipient proof redemption have separate authorization. Preserve protected accounts, delegated limits, audit and role assignment history. Registry deployments and role grant changes require separate authorization. [UC-005 account lifecycle specification](UC-005-account-provisioning.md#account-lifecycle-and-validation-implementation-specification)
+
 ## A. Executive summary
 
 The isolated implementation reads current grants from SQL Server and uses guarded procedures for approved role, assignment and Super Admin changes with durable audit. The live isolated suite verified current grants and role creation. Permission-definition and retention maintenance remain deferred. Production verification and the final isolated acceptance rerun are pending. [DB-R06 status](../database/DATABASE-CLOSURE-001.md)
@@ -69,6 +73,8 @@ FIXAUTH exercises these permissions after ordinary credential sign-in. QA-001 ad
 - Modified current account and authentication composition, the development authentication reader and session-aware staff and customer guards. The credential and token contracts, configured UC-006 lifetimes and approved identity IDs are preserved.
 - Replaced hardcoded ordinary role checks in the staff, customer, order, invoice, catalog and seller-filter paths. Reused the account classifier, protected reference repository, order pricing and FIFO, customer projections, shared grid and confirmation components and Unit of Work.
 - Reopened scoped technical entries where behavior or documentation changed. The initial clean-code review and unrelated entries retain the established evidence. The affected scope has no open or resolved `@refactor` IDs from this task.
+- The Roles grid shows independent Persian and English title columns. Roles, permissions and assignments use the shared row action menu with their existing grants and confirmations. [UI-GRID-001 and owner checklist](../architecture/UI-GRID-001.md)
+- Role permissions opens the selected role in the dedicated Role Permissions tab. Role Permissions and Account Roles each use one searchable grid for assigned and unassigned entries. Read-only role details and authorized counts refresh after confirmed changes. [RBAC-002 ASN-01–27](../database/ADR-24-TYPE-CLASSIFICATION.md#asn-acceptance-checklist)
 
 ## D. Authorization security
 

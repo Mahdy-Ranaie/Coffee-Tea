@@ -30,6 +30,10 @@ import {
 import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
 import { allowsDevelopmentAuthentication } from "@/server/config/authentication";
 import { isGuardedAdminAction } from "@/server/composition/guarded-administration";
+import { getStaffIdentity } from "@/server/authorization/staff";
+import { accountExtensionsEnabled } from "@/server/config/account-extensions";
+import { authorizeAssistedActivation } from "@/application/services/assisted-activation";
+import { readAccountExtension } from "./account-extension-reads";
 
 const status = {
   UNAUTHENTICATED: 401,
@@ -131,7 +135,8 @@ export async function accountRead(request: NextRequest, operation: string) {
       const id = accountIdSchema.safeParse(values[0]);
       if (values.length !== 1 || [...params.keys()].length !== 1 || !id.success)
         return failure("INVALID_INPUT");
-      return success(await provisioningQueries.detail(identity, id.data));
+      const account = await provisioningQueries.detail(identity, id.data);
+      return success({ ...account, ...(await readAccountExtension(id.data)) });
     }
     if (operation !== "list" && operation !== "roles") return failure("NOT_FOUND");
     const parsed = parseGridQuery(accountAdminGridSchema, params);
@@ -161,6 +166,7 @@ export async function accountRead(request: NextRequest, operation: string) {
 
 /** Dispatches a guarded account mutation, reloading the verified identity inside the transaction. */
 export function accountWrite(request: NextRequest, operation: string) {
+  if (operation === "account.authorizeAssistedActivation") return writeAssistedActivation(request);
   if (isolatedSqlSelected()) return writeIsolatedAccount(request, operation);
   return respond(request, async ({ provisioningAdmin }) => {
     if (!Object.hasOwn(provisioningAdminSchemas, operation))
@@ -174,6 +180,25 @@ export function accountWrite(request: NextRequest, operation: string) {
       ),
     );
   });
+}
+
+/** Selects the dedicated trusted action and keeps recipient enrollment closed. */
+async function writeAssistedActivation(request: NextRequest) {
+  if (!accountExtensionsEnabled()) return failure("UNAVAILABLE");
+  if (!validAuthenticationOrigin(request)) return failure("FORBIDDEN");
+  try {
+    const identity = await getStaffIdentity();
+    if (!identity) return failure("UNAUTHENTICATED");
+    const input = provisioningAdminSchemas["account.authorizeAssistedActivation"].safeParse(
+      await readBoundedJson(request),
+    );
+    if (!input.success) return failure("INVALID_INPUT");
+    return await authorizeAssistedActivation(identity, async () =>
+      (await getIsolatedProvisioningQueries()).detail(identity, input.data.id),
+    );
+  } catch (error) {
+    return failure(isAuthorizationError(error) ? error.code : "UNAVAILABLE");
+  }
 }
 
 /** Dispatches the approved account mutations through the restricted Guarded Writer. */

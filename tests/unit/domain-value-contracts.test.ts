@@ -138,7 +138,7 @@ describe("production value boundaries over synthetic test inputs", () => {
     expect(
       authorizationMutationSchemas["permission.create"].parse({ ...metadata, code: "order.qaView" })
         .label,
-    ).toBe("Workflow");
+    ).toBe("workflow");
     for (const code of ["order", "Order.view", "order..view", "order.view-value"])
       expect(
         authorizationMutationSchemas["permission.create"].safeParse({ ...metadata, code }).success,

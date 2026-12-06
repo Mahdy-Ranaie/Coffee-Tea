@@ -49,6 +49,7 @@ function inspect(schema) {
  */
 function initialSchema(schema) {
   return schema
+    .replace(/^  title(?:Fa|En) String\? @db\.NVarChar\(160\) @map\("title_(?:fa|en)"\)\r?\n/gm, "")
     .replace(/^model GuardedOperationReceipt \{\r?\n[\s\S]*?^\}\r?\n/gm, "")
     .replace(
       /^(model RecoveryGrant \{\r?\n)([\s\S]*?)(^\})/gm,

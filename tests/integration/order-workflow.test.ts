@@ -165,7 +165,7 @@ describe("seller customer order workflow", () => {
     const businesses = await service.customers(seller, {
       ...baseQuery,
       sortBy: "group",
-      filters: { type: "business", group: "Wholesale" },
+      filters: { type: "business", group: "wHOLESALE" },
     });
     expect(businesses.items).toEqual(expect.arrayContaining([expect.objectContaining({ id: 1 })]));
     expect(
@@ -175,7 +175,7 @@ describe("seller customer order workflow", () => {
       ...baseQuery,
       search: "62000000100",
       sortBy: "sku",
-      filters: { category: "Coffee" },
+      filters: { category: "cOFFEE" },
     });
     expect(products.items).toEqual([
       expect.objectContaining({ id: 101, sku: "CF-HOUSE-M", allocatedMilli: "4000000" }),
@@ -340,8 +340,9 @@ describe("seller customer order workflow", () => {
   it(
     "requires current acceptance, records transitions and finalizes FIFO and invoice atomically",
     async () => {
-      const order = await service.create(seller, draft());
+      const order = await service.create(seller, { ...draft(), notes: " DELIVERY note " });
       const initial = await store.readState();
+      expect(initial.state.revisions[0].notes).toBe("delivery note");
       await expect(command(administrator, order.id, "confirm")).rejects.toMatchObject({
         code: "CONFLICT",
       });
@@ -350,6 +351,9 @@ describe("seller customer order workflow", () => {
       });
       expect(await store.readState()).toEqual(initial);
       await command(seller, order.id, "accept");
+      expect((await service.detail(seller, order.id)).acceptance?.note).toBe(
+        "recorded for order workflow testing.",
+      );
       await service.edit(seller, order.id, { revision: 1, draft: draft("1.5") });
       const edited = await service.detail(seller, order.id);
       expect(edited.acceptance).toBeNull();

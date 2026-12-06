@@ -1,17 +1,22 @@
 "use client";
 
-import type { ReactNode } from "react";
 import type {
   AuthorizationFilters,
   AuthorizationQuery,
   AuthorizationRow,
-  AuthorizationView,
+  AuthorizationGridView,
 } from "@/application/dto/authorization";
+import type { GridRowAction } from "@/components/data-grid/row-action-menu";
+import {
+  assignmentModules,
+  assignmentPermissionTypes,
+} from "@/application/validation/authorization";
 import { ServerDataGrid } from "@/components/data-grid/server-data-grid";
+import { localizedTitleKeys } from "@/lib/localized-title";
 import { getMessages } from "@/lib/messages";
 import type { Locale } from "@/lib/preferences";
 import { authorizationQueryKey, fetchAuthorizationPage } from "./client";
-import { getAuthorizationLabels } from "./messages";
+import { assignmentModuleLabels, assignmentTypeLabels, getAuthorizationLabels } from "./messages";
 
 const viewLabels = {
   roles: "roles",
@@ -19,6 +24,8 @@ const viewLabels = {
   accounts: "accounts",
   "user-roles": "userRoles",
   "role-permissions": "rolePermissions",
+  "permission-assignments": "rolePermissions",
+  "account-assignments": "accountRoles",
   actions: "actions",
   audit: "audit",
 } as const;
@@ -30,18 +37,24 @@ export function AuthorizationGrid({
   locale,
   timeZone,
   filters,
-  controls,
+  rowActions,
+  fixedRole,
 }: {
-  view: AuthorizationView;
+  view: AuthorizationGridView;
   locale: Locale;
   timeZone: string;
   filters?: Partial<AuthorizationFilters>;
-  controls?: (row: AuthorizationRow) => ReactNode;
+  rowActions?: (row: AuthorizationRow) => readonly GridRowAction[];
+  fixedRole?: string;
 }) {
   const labels = getAuthorizationLabels(locale);
   const gridLabels = getMessages(locale).grid;
   const title = labels[viewLabels[view]];
   const audit = view === "audit";
+  const assignments = view === "user-roles" || view === "role-permissions";
+  const scoped = view === "permission-assignments" || view === "account-assignments";
+  const permissionTab = view === "permission-assignments";
+  const permissionDirectory = view === "permissions" || permissionTab;
   const date = new Intl.DateTimeFormat(locale, {
     calendar: "persian",
     timeZone,
@@ -73,25 +86,37 @@ export function AuthorizationGrid({
             sortBy: "label" as const,
             cell: (row: AuthorizationRow) => (
               <div>
-                {row.label}
+                <bdi>{row.displayLabel ?? row.label}</bdi>
                 {row.description && <p className="text-muted-foreground">{row.description}</p>}
               </div>
             ),
           },
         ]
       : []),
-    ...(!audit && view !== "permissions"
+    ...(view === "roles"
+      ? localizedTitleKeys.map((key) => ({
+          key,
+          header: labels[key],
+          cell: (row: AuthorizationRow) => (
+            <bdi lang={key === "titleFa" ? "fa" : "en"} dir={key === "titleFa" ? "rtl" : "ltr"}>
+              {row.roleTitles?.[key] || "—"}
+            </bdi>
+          ),
+        }))
+      : []),
+    ...(!audit && !permissionDirectory
       ? [
           {
             key: "classification",
             header: labels.classification,
             sortBy: "classification" as const,
-            cell: ({ classification }: AuthorizationRow) =>
-              classification === "STAFF"
+            cell: ({ classification, classificationTitle }: AuthorizationRow) =>
+              classificationTitle ??
+              (classification === "STAFF"
                 ? labels.staff
                 : classification === "CUSTOMER"
                   ? labels.customer
-                  : "—",
+                  : "—"),
           },
         ]
       : []),
@@ -111,7 +136,39 @@ export function AuthorizationGrid({
         </span>
       ),
     },
-    ...(view === "accounts"
+    ...(permissionTab
+      ? [
+          {
+            key: "module",
+            header: labels.module,
+            cell: (row: AuthorizationRow) =>
+              assignmentModuleLabels(locale, row.permissionModule ?? "other"),
+          },
+          {
+            key: "permission-type",
+            header: labels.permissionType,
+            cell: (row: AuthorizationRow) =>
+              assignmentTypeLabels(locale, row.permissionType ?? "unclassified"),
+          },
+        ]
+      : []),
+    ...(assignments || scoped
+      ? [
+          {
+            key: "assignment-state",
+            header: labels.assignmentState,
+            cell: (row: AuthorizationRow) =>
+              scoped
+                ? row.assigned
+                  ? labels.assigned
+                  : labels.unassigned
+                : row.revokedAt === null
+                  ? labels.assigned
+                  : labels.revoked,
+          },
+        ]
+      : []),
+    ...(view === "accounts" || view === "account-assignments"
       ? [
           {
             key: "superAdmin",
@@ -190,23 +247,58 @@ export function AuthorizationGrid({
           },
         ]
       : []),
-    ...(controls ? [{ key: "controls", header: labels.controls, cell: controls }] : []),
   ];
   const initialRequest: AuthorizationQuery = {
     page: 1,
     pageSize: 10,
     search: "",
-    filters: filters ?? {},
+    filters: { ...filters, ...(fixedRole ? { role: fixedRole } : {}) },
     sortBy: audit ? "id" : "code",
     sortOrder: audit ? "desc" : "asc",
   };
   return (
     <ServerDataGrid<AuthorizationRow, AuthorizationQuery["sortBy"], AuthorizationFilters>
       label={title}
-      labels={{ ...gridLabels, searchSubmit: gridLabels.search }}
+      labels={{
+        ...gridLabels,
+        ...(scoped ? { any: labels.all } : {}),
+        searchSubmit: gridLabels.search,
+      }}
       locale={locale}
       columns={columns}
       filters={[
+        ...(scoped
+          ? [
+              {
+                field: "assignment" as const,
+                label: labels.assignmentState,
+                options: [
+                  { value: "assigned" as const, label: labels.assigned },
+                  { value: "unassigned" as const, label: labels.unassigned },
+                ],
+              },
+            ]
+          : []),
+        ...(permissionTab
+          ? [
+              {
+                field: "module" as const,
+                label: labels.module,
+                options: assignmentModules.map((value) => ({
+                  value,
+                  label: assignmentModuleLabels(locale, value),
+                })),
+              },
+              {
+                field: "permissionType" as const,
+                label: labels.permissionType,
+                options: assignmentPermissionTypes.map((value) => ({
+                  value,
+                  label: assignmentTypeLabels(locale, value),
+                })),
+              },
+            ]
+          : []),
         {
           field: "status",
           label: labels.status,
@@ -215,7 +307,7 @@ export function AuthorizationGrid({
             { value: "inactive", label: audit ? labels.rejected : labels.inactive },
           ],
         },
-        ...(!audit && view !== "permissions"
+        ...(!audit && !permissionDirectory
           ? [
               {
                 field: "classification" as const,
@@ -227,7 +319,7 @@ export function AuthorizationGrid({
               },
             ]
           : []),
-        ...(view === "user-roles" || view === "role-permissions"
+        ...(assignments && !fixedRole
           ? [
               {
                 field: "role" as const,
@@ -236,7 +328,7 @@ export function AuthorizationGrid({
               },
             ]
           : []),
-        ...(view === "role-permissions"
+        ...(view === "role-permissions" || permissionTab
           ? [
               {
                 field: "permission" as const,
@@ -247,7 +339,9 @@ export function AuthorizationGrid({
           : []),
       ]}
       rowKey={(row) => row.id}
-      queryKey={[...authorizationQueryKey, view]}
+      rowActions={rowActions}
+      rowActionSubject={(row) => row.code}
+      queryKey={[...authorizationQueryKey, view, fixedRole]}
       initialRequest={initialRequest}
       fetchPage={(query, signal) => fetchAuthorizationPage(view, query, signal)}
     />

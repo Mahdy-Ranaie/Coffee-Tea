@@ -1,3 +1,5 @@
+import type { StoredLocalizedTitles } from "@/lib/localized-title";
+
 /** Stable classifications used by application policy and persisted reference data. */
 export enum AccountType {
   STAFF = "STAFF",
@@ -20,6 +22,8 @@ export interface AccountTypeReference {
   readonly code: AccountType;
   readonly isSystem: true;
   readonly isActive: boolean;
+  /** Optional display-only titles. Classification policy uses id and code. */
+  readonly titles?: StoredLocalizedTitles;
 }
 
 /** Account record whose role assignments and classification are resolved server-side. */

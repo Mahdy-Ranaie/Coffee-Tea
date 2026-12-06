@@ -4,7 +4,33 @@ import { Prisma } from "@prisma/client";
 import type { CatalogContext, CatalogQuery } from "@/application/dto/catalog";
 import type { ProductSort } from "@/application/dto/orders";
 import { OrderError } from "@/domain/errors/order-error";
+import { normalizeBusinessText } from "@/lib/business-text.mjs";
 import { gridContains } from "./grid-search";
+import type { Locale } from "@/lib/preferences";
+import {
+  sqlLocalizedTitle,
+  sqlTitleMatches,
+  sqlTitleRelevance,
+  titleCollations,
+} from "./localized-title";
+
+const persianTitles = [Prisma.sql`p.title_fa`, Prisma.sql`v.title_fa`, Prisma.sql`c.title_fa`];
+const englishTitles = [Prisma.sql`p.title_en`, Prisma.sql`v.title_en`, Prisma.sql`c.title_en`];
+const unitTitles = { fa: Prisma.sql`u.title_fa`, en: Prisma.sql`u.title_en` };
+
+/** Checks a unit title without expanding the result to multiple rows per variant. */
+function unitTitleMatch(
+  locale: Locale,
+  search: string,
+  language: keyof typeof unitTitles,
+  match?: Parameters<typeof sqlTitleMatches>[3],
+) {
+  return Prisma.sql`EXISTS (
+    SELECT 1 FROM dbo.variant_units search_unit
+    JOIN dbo.units u ON u.id = search_unit.unit_id
+    WHERE search_unit.variant_id = v.id AND ${sqlTitleMatches(unitTitles[language], search, locale, match)}
+  )`;
+}
 
 const sorts: Record<ProductSort, Prisma.Sql> = {
   name: Prisma.sql`p.name COLLATE Latin1_General_100_CI_AI_SC`,
@@ -25,8 +51,10 @@ export async function readSqlCatalogPage(
   query: CatalogQuery,
   at: Date,
   legacyCategory: boolean,
+  locale?: Locale,
 ) {
   const { filters, search, sortBy, sortOrder, page, pageSize } = query;
+  const titleSearch = query.titleSearch ?? search;
   const customerId = "customerId" in context ? context.customerId : null;
   const sellerId = "sellerId" in context ? context.sellerId : null;
   const customer =
@@ -50,16 +78,35 @@ export async function readSqlCatalogPage(
   if (sellerId === null) terms.push(Prisma.sql`p.published = 1`);
   if (search) {
     const pattern = gridContains(search);
-    terms.push(Prisma.sql`(
+    const legacySearch = Prisma.sql`(
       p.name COLLATE Latin1_General_100_CI_AS_SC LIKE ${pattern} ESCAPE '~' OR
       v.name COLLATE Latin1_General_100_CI_AS_SC LIKE ${pattern} ESCAPE '~' OR
       v.sku COLLATE Latin1_General_100_CI_AS_SC LIKE ${pattern} ESCAPE '~' OR
-      v.barcode COLLATE Latin1_General_100_CI_AS_SC LIKE ${pattern} ESCAPE '~')`);
+      v.barcode COLLATE Latin1_General_100_CI_AS_SC LIKE ${pattern} ESCAPE '~')`;
+    if (!locale) terms.push(legacySearch);
+    else {
+      const titles = [...persianTitles, ...englishTitles];
+      terms.push(
+        Prisma.sql`(${legacySearch} OR ${Prisma.join(
+          titles.map((column) => sqlTitleMatches(column, titleSearch, locale)),
+          " OR ",
+        )} OR ${unitTitleMatch(locale, titleSearch, "fa")}
+           OR ${unitTitleMatch(locale, titleSearch, "en")})`,
+      );
+    }
   }
   if (filters.category) {
     const category = filters.category;
     if (legacyCategory) {
-      terms.push(Prisma.sql`c.label COLLATE Latin1_General_100_BIN2 = ${category}`);
+      const label = normalizeBusinessText(category);
+      terms.push(
+        locale
+          ? Prisma.sql`(c.code = ${category} OR (
+            c.label COLLATE Latin1_General_100_CI_AS_SC = ${label}
+            AND NOT EXISTS (SELECT 1 FROM dbo.product_categories by_code WHERE by_code.code = ${category})
+          ))`
+          : Prisma.sql`c.label COLLATE Latin1_General_100_CI_AS_SC = ${label}`,
+      );
     } else if (filters.categoryScope === "descendants") {
       terms.push(Prisma.sql`EXISTS (
         SELECT 1 FROM dbo.product_categories root
@@ -69,8 +116,13 @@ export async function readSqlCatalogPage(
     }
   }
   if (filters.variant) {
+    const variant = Prisma.sql`v.name COLLATE Latin1_General_100_CI_AS_SC LIKE ${gridContains(filters.variant)} ESCAPE '~'`;
     terms.push(
-      Prisma.sql`v.name COLLATE Latin1_General_100_CI_AS_SC LIKE ${gridContains(filters.variant)} ESCAPE '~'`,
+      locale
+        ? Prisma.sql`(${variant} OR
+      ${sqlTitleMatches(Prisma.sql`v.title_fa`, filters.variant, locale)} OR
+      ${sqlTitleMatches(Prisma.sql`v.title_en`, filters.variant, locale)})`
+        : variant,
     );
   }
   if (filters.availability) {
@@ -103,12 +155,28 @@ export async function readSqlCatalogPage(
     ) stock
     WHERE ${Prisma.join(terms, " AND ")}`;
   const direction = sortOrder === "asc" ? Prisma.sql`ASC` : Prisma.sql`DESC`;
+  const sort =
+    locale && sortBy === "name"
+      ? Prisma.sql`${sqlLocalizedTitle(locale, Prisma.sql`p.title_fa`, Prisma.sql`p.title_en`, Prisma.sql`p.name`)} COLLATE ${titleCollations[locale]}`
+      : locale && sortBy === "category"
+        ? Prisma.sql`${sqlLocalizedTitle(locale, Prisma.sql`c.title_fa`, Prisma.sql`c.title_en`, Prisma.sql`c.label`)} COLLATE ${titleCollations[locale]}`
+        : sorts[sortBy];
+  const relevance =
+    locale && titleSearch && sortBy === "name" && sortOrder === "asc"
+      ? Prisma.sql`${sqlTitleRelevance(
+          persianTitles,
+          englishTitles,
+          titleSearch,
+          locale,
+          (language, match) => unitTitleMatch(locale, titleSearch, language, match),
+        )} ASC,`
+      : Prisma.empty;
   const [count] = await transaction.$queryRaw<
     { total: number }[]
   >`SELECT COUNT(*) AS total ${rows};`;
   const ids = await transaction.$queryRaw<{ id: number }[]>`
     SELECT v.id ${rows}
-    ORDER BY ${sorts[sortBy]} ${direction}, v.id ASC
+    ORDER BY ${relevance} ${sort} ${direction}, v.id ASC
     OFFSET ${(page - 1) * pageSize} ROWS FETCH NEXT ${pageSize} ROWS ONLY;`;
   return { ids: ids.map(({ id }) => id), total: count.total };
 }

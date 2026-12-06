@@ -32,6 +32,8 @@ Follow the [default role-menu matrix](ROLE-MENU-MATRIX.md). Use a separate sourc
 
 My Profile derives the subject from the verified active identity. Return read-only name, own verified mobile and classification, then a separate read-only customer projection keyed by the verified customer association where applicable. Profile edits, contact changes, privacy preferences and broader customer details require separate approval.
 
+PROFILE-001 exposes the shared read-only page at `/account/profile`. The owner approved customer name and customer code for the linked customer section. [Implementation and UAT](../use-cases/UC-025-own-profile.md)
+
 Use server-paged, allowlisted user-role, role-permission and role-menu selectors. Show name, stable code and ID. Search normalized name prefix and exact code/ID; sort stably by normalized name then ID and cap page size. Accounts without a stable public code show name and ID. Persist IDs and recheck active compatibility and delegation in the mutation. Existing role fixtures use Admin, Seller, Customer and Accountant codes, and the loader initially copies code into label. Keep code immutable; derive a separate normalized label with NFKC, whitespace trim/collapse and locale-independent case folding. Reserve normalized names across inactive records. Preflight collisions and verify Turkish, Persian and Arabic normalization cases before enforcement.
 
 ## Physical approval questions

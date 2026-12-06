@@ -23,7 +23,7 @@ export default async function MyOrdersPage({
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold sm:text-4xl">{labels.myOrders}</h1>
         {actions.has("order.create") && (
-          <Link href="/staff/orders/create" className={buttonStyles()}>
+          <Link href="/staff/orders/create" className={buttonStyles("positive")}>
             {labels.create}
           </Link>
         )}

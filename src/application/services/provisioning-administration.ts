@@ -275,6 +275,9 @@ function apply(changes: DirectoryChanges, action: ProvisioningAdminAction, body:
       return changes.reactivate(parse(action, body).id);
     case "account.renewInvitation":
       return changes.renew(parse(action, body).id);
+    case "account.restorePendingActivation":
+    case "account.authorizeAssistedActivation":
+      throw new AuthorizationError("UNAVAILABLE");
   }
 }
 
@@ -285,5 +288,7 @@ function parse<Action extends ProvisioningAdminAction>(
 ): ProvisioningAdminInput<Action> {
   const parsed = provisioningAdminSchemas[action].safeParse(body);
   if (!parsed.success) throw new AuthorizationError("INVALID_INPUT");
+  if ("email" in parsed.data && parsed.data.email !== undefined)
+    throw new AuthorizationError("UNAVAILABLE");
   return parsed.data as ProvisioningAdminInput<Action>;
 }

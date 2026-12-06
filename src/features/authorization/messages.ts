@@ -6,13 +6,52 @@ const labels = {
   permissions: ["Permissions", "مجوزها", "الصلاحيات"],
   assignments: ["Assignments", "تخصیص‌ها", "التعيينات"],
   actions: ["Action registry", "فهرست عملیات", "سجل العمليات"],
-  controls: ["Actions", "عملیات", "الإجراءات"],
   audit: ["Authorization audit", "گزارش دسترسی", "تدقيق الصلاحيات"],
   accounts: ["Accounts", "حساب‌ها", "الحسابات"],
   userRoles: ["User roles", "نقش‌های کاربران", "أدوار المستخدمين"],
   rolePermissions: ["Role permissions", "مجوزهای نقش", "صلاحيات الدور"],
+  accountRoles: ["Account roles", "نقش‌های حساب", "أدوار الحسابات"],
+  chooseAssignmentRole: [
+    "Choose a role to manage its permissions and accounts.",
+    "برای مدیریت مجوزها و حساب‌ها یک نقش انتخاب کنید.",
+    "اختر دورًا لإدارة صلاحياته وحساباته.",
+  ],
+  assignmentState: ["Assignment state", "وضعیت تخصیص", "حالة التعيين"],
+  all: ["All", "همه", "الكل"],
+  assigned: ["Assigned", "تخصیص‌یافته", "معيّن"],
+  unassigned: ["Unassigned", "تخصیص‌نیافته", "غير معيّن"],
+  revoked: ["Revoked", "لغوشده", "ملغى"],
+  module: ["Module", "بخش", "الوحدة"],
+  permissionType: ["Permission type", "نوع مجوز", "نوع الصلاحية"],
+  roleDetails: ["Role details", "جزئیات نقش", "تفاصيل الدور"],
+  assignedPermissions: ["Assigned permissions", "مجوزهای تخصیص‌یافته", "الصلاحيات المعيّنة"],
+  assignedAccounts: ["Assigned accounts", "حساب‌های تخصیص‌یافته", "الحسابات المعيّنة"],
+  countRestricted: ["Access required", "نیازمند دسترسی", "يتطلب صلاحية"],
+  invalidRole: [
+    "This role link is invalid. Open the role again from Roles.",
+    "پیوند نقش نامعتبر است. نقش را دوباره از فهرست نقش‌ها باز کنید.",
+    "رابط الدور غير صالح. افتح الدور مجددًا من قائمة الأدوار.",
+  ],
+  missingRole: [
+    "This role could not be found. Select an existing role from Roles.",
+    "این نقش یافت نشد. نقشی موجود را از فهرست نقش‌ها انتخاب کنید.",
+    "تعذّر العثور على الدور. اختر دورًا موجودًا من قائمة الأدوار.",
+  ],
+  roleUnavailable: [
+    "Role details are temporarily unavailable. Reload the page to try again.",
+    "جزئیات نقش موقتاً در دسترس نیست. صفحه را دوباره بارگیری کنید.",
+    "تفاصيل الدور غير متاحة مؤقتًا. أعد تحميل الصفحة للمحاولة مجددًا.",
+  ],
+  roleForbidden: [
+    "Ask an administrator for permission to view role details.",
+    "برای مشاهده جزئیات نقش از مدیر درخواست دسترسی کنید.",
+    "اطلب من المسؤول صلاحية عرض تفاصيل الدور.",
+  ],
   code: ["Code", "کد", "الرمز"],
   label: ["Display name", "نام نمایشی", "اسم العرض"],
+  titleFa: ["Persian title", "عنوان فارسی", "العنوان الفارسي"],
+  titleEn: ["English title", "عنوان انگلیسی", "العنوان الإنجليزي"],
+  clearTitle: ["Clear title", "پاک کردن عنوان", "مسح العنوان"],
   description: ["Description", "توضیحات", "الوصف"],
   status: ["Status", "وضعیت", "الحالة"],
   classification: ["Account type", "نوع حساب", "نوع الحساب"],
@@ -51,6 +90,23 @@ const labels = {
     "مقادیر الزامی و قالب آن‌ها را بررسی کنید.",
     "تحقّق من القيم المطلوبة وتنسيقاتها.",
   ],
+  invalidRoleCode: [
+    "Start the role code with a Latin letter. Use Latin letters, digits, hyphens or underscores.",
+    "کد نقش را با یک حرف لاتین شروع کنید و از حروف لاتین، رقم، خط تیره یا زیرخط استفاده کنید.",
+    "ابدأ رمز الدور بحرف لاتيني واستخدم حروفًا لاتينية أو أرقامًا أو شرطات أو شرطات سفلية.",
+  ],
+  invalidPermissionCode: [
+    "Use a permission code such as orders.viewOwn. Start each segment with a lowercase Latin letter.",
+    "از کدی مانند orders.viewOwn استفاده کنید. هر بخش را با یک حرف کوچک لاتین شروع کنید.",
+    "استخدم رمز صلاحية مثل orders.viewOwn. ابدأ كل جزء بحرف لاتيني صغير.",
+  ],
+  maxLength: [
+    "Use at most {max} characters.",
+    "حداکثر از {max} نویسه استفاده کنید.",
+    "استخدم {max} حرفًا كحد أقصى.",
+  ],
+  requiredValue: ["Enter a value.", "مقداری وارد کنید.", "أدخل قيمة."],
+  optionalField: ["(optional)", "(اختیاری)", "(اختياري)"],
   conflict: [
     "The change conflicts with an existing record or protected rule.",
     "تغییر با رکورد موجود یا یک قانون محافظت‌شده تعارض دارد.",
@@ -80,9 +136,43 @@ const labels = {
 /** Localized text shown by the administration forms, grids and navigation. */
 export type AuthorizationLabels = Record<keyof typeof labels, string>;
 
+const localeIndex = { en: 0, fa: 1, ar: 2 } as const;
+const modules: Readonly<Record<string, readonly [string, string, string]>> = {
+  accounts: labels.accounts,
+  rbac: labels.settings,
+  audit: labels.audit,
+  catalog: ["Catalog", "کاتالوگ", "الكتالوج"],
+  customer: labels.customer,
+  staff: labels.staff,
+  orders: ["Orders", "سفارش‌ها", "الطلبات"],
+  other: ["Other", "سایر", "أخرى"],
+};
+const permissionTypes: Readonly<Record<string, readonly [string, string, string]>> = {
+  READ: ["Read", "خواندن", "قراءة"],
+  CREATE: ["Create", "ایجاد", "إنشاء"],
+  UPDATE: ["Update", "ویرایش", "تحديث"],
+  DELETE: ["Delete", "حذف", "حذف"],
+  EXECUTE: ["Execute", "اجرا", "تنفيذ"],
+  EXPORT: ["Export", "خروجی", "تصدير"],
+  APPROVE: ["Approve", "تأیید", "اعتماد"],
+  unclassified: ["Unclassified", "طبقه‌بندی‌نشده", "غير مصنف"],
+};
+
+/** Translates a stable assignment module for labels and selector options. */
+export function assignmentModuleLabels(locale: Locale, code: string) {
+  return modules[Object.hasOwn(modules, code) ? code : "other"][localeIndex[locale]];
+}
+
+/** Translates a protected permission type while keeping the code used for filtering. */
+export function assignmentTypeLabels(locale: Locale, code: string) {
+  return permissionTypes[Object.hasOwn(permissionTypes, code) ? code : "unclassified"][
+    localeIndex[locale]
+  ];
+}
+
 /** Selects the active staff locale using the existing display preferences. */
 export function getAuthorizationLabels(locale: Locale) {
-  const index = { en: 0, fa: 1, ar: 2 }[locale];
+  const index = localeIndex[locale];
   return Object.fromEntries(
     Object.entries(labels).map(([key, variants]) => [key, variants[index]]),
   ) as AuthorizationLabels;

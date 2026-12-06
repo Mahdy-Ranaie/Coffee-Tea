@@ -1,0 +1,1343 @@
+{
+  "package": "MULTILINGUAL-DATA-001",
+  "status": "PROPOSED_OWNER_REVIEW",
+  "source": "ProductFlow_Dev_ADR26_Isolated read-only inventory",
+  "emptyTables": ["menus"],
+  "rows": [
+    {
+      "table": "products",
+      "id": 10,
+      "titleFa": "قهوهٔ مخصوص فروشگاه",
+      "titleEn": "house coffee",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "House Coffee",
+      "productMeaningVerification": "CONFIRMED_HOUSE_BLEND"
+    },
+    {
+      "table": "products",
+      "id": 11,
+      "titleFa": "قهوهٔ تک‌خاستگاه",
+      "titleEn": "single-origin coffee",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Single-Origin Coffee"
+    },
+    {
+      "table": "products",
+      "id": 20,
+      "titleFa": "چای برگ (بدون تی‌بگ)",
+      "titleEn": "loose leaf tea",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "Loose Leaf Tea",
+      "productMeaningVerification": "CONFIRMED_LOOSE_LEAF_WEIGHT_UNVERIFIED"
+    },
+    {
+      "table": "products",
+      "id": 21,
+      "titleFa": "دمنوش گیاهی",
+      "titleEn": "herbal tea",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Herbal Tea"
+    },
+    {
+      "table": "products",
+      "id": 30,
+      "titleFa": "قوطی فلزی چندبارمصرف",
+      "titleEn": "reusable tin",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "Reusable Tin",
+      "productMeaningVerification": "CONFIRMED_METAL"
+    },
+    {
+      "table": "product_categories",
+      "id": 1,
+      "code": "accessories",
+      "titleFa": "لوازم جانبی",
+      "titleEn": "accessories",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Accessories"
+    },
+    {
+      "table": "product_categories",
+      "id": 2,
+      "code": "beverages",
+      "titleFa": "نوشیدنی‌ها",
+      "titleEn": "beverages",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Beverages"
+    },
+    {
+      "table": "product_categories",
+      "id": 3,
+      "code": "coffee",
+      "titleFa": "قهوه",
+      "titleEn": "coffee",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Coffee"
+    },
+    {
+      "table": "product_categories",
+      "id": 4,
+      "code": "herbal-tea",
+      "titleFa": "دمنوش گیاهی",
+      "titleEn": "herbal tea",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Herbal Tea"
+    },
+    {
+      "table": "product_categories",
+      "id": 5,
+      "code": "tea",
+      "titleFa": "چای",
+      "titleEn": "tea",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Tea"
+    },
+    {
+      "table": "product_variants",
+      "id": 101,
+      "code": "CF-HOUSE-M",
+      "titleFa": "برشته‌کاری متوسط",
+      "titleEn": "medium roast",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Medium Roast"
+    },
+    {
+      "table": "product_variants",
+      "id": 102,
+      "code": "CF-HOUSE-D",
+      "titleFa": "برشته‌کاری تیره",
+      "titleEn": "dark roast",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Dark Roast"
+    },
+    {
+      "table": "product_variants",
+      "id": 103,
+      "code": "CF-HOUSE-DC",
+      "titleFa": "بدون کافئین",
+      "titleEn": "decaf",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Decaf"
+    },
+    {
+      "table": "product_variants",
+      "id": 104,
+      "code": "CF-ORIGIN-CO",
+      "titleFa": "کلمبیا",
+      "titleEn": "colombia",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Colombia"
+    },
+    {
+      "table": "product_variants",
+      "id": 105,
+      "code": "CF-ORIGIN-ET",
+      "titleFa": "اتیوپی",
+      "titleEn": "ethiopia",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Ethiopia"
+    },
+    {
+      "table": "product_variants",
+      "id": 106,
+      "code": "CF-ORIGIN-BR",
+      "titleFa": "برزیل",
+      "titleEn": "brazil",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Brazil"
+    },
+    {
+      "table": "product_variants",
+      "id": 107,
+      "code": "TE-ASSAM",
+      "titleFa": "چای سیاه آسام",
+      "titleEn": "assam black",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Assam Black"
+    },
+    {
+      "table": "product_variants",
+      "id": 108,
+      "code": "TE-JASMINE",
+      "titleFa": "چای سبز یاس",
+      "titleEn": "jasmine green",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Jasmine Green"
+    },
+    {
+      "table": "product_variants",
+      "id": 109,
+      "code": "TE-SENCHA",
+      "titleFa": "چای سبز سنچا",
+      "titleEn": "sencha",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "Sencha",
+      "productMeaningVerification": "CONFIRMED_SENCHA_SKU"
+    },
+    {
+      "table": "product_variants",
+      "id": 110,
+      "code": "TE-MINT",
+      "titleFa": "نعناع",
+      "titleEn": "mint",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Mint"
+    },
+    {
+      "table": "product_variants",
+      "id": 111,
+      "code": "TE-CHAMOMILE",
+      "titleFa": "بابونه",
+      "titleEn": "chamomile",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Chamomile"
+    },
+    {
+      "table": "product_variants",
+      "id": 112,
+      "code": "TIN-STD",
+      "titleFa": "استاندارد",
+      "titleEn": "standard",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "Standard",
+      "productMeaningVerification": "STANDARD_LABEL_BASE_MODEL_UNVERIFIED"
+    },
+    {
+      "table": "units",
+      "id": 1,
+      "code": "g",
+      "titleFa": "گرم",
+      "titleEn": "g",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "g"
+    },
+    {
+      "table": "units",
+      "id": 2,
+      "code": "kg",
+      "titleFa": "کیلوگرم",
+      "titleEn": "kg",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "kg"
+    },
+    {
+      "table": "units",
+      "id": 3,
+      "code": "pack",
+      "titleFa": "بستهٔ ۲۵۰ گرمی",
+      "titleEn": "250 g pack",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "250 g pack"
+    },
+    {
+      "table": "units",
+      "id": 4,
+      "code": "piece",
+      "titleFa": "عدد",
+      "titleEn": "piece",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "piece"
+    },
+    {
+      "table": "roles",
+      "id": 201,
+      "code": "Admin",
+      "titleFa": "مدیر سامانه",
+      "titleEn": "admin",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "Admin"
+    },
+    {
+      "table": "roles",
+      "id": 202,
+      "code": "Seller",
+      "titleFa": "فروشنده",
+      "titleEn": "seller",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Seller"
+    },
+    {
+      "table": "roles",
+      "id": 203,
+      "code": "Customer",
+      "titleFa": "مشتری",
+      "titleEn": "customer",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Customer"
+    },
+    {
+      "table": "roles",
+      "id": 204,
+      "code": "Accountant",
+      "titleFa": "حسابدار",
+      "titleEn": "accountant",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Accountant"
+    },
+    {
+      "table": "account_types",
+      "id": 101,
+      "code": "STAFF",
+      "titleFa": "کارمند",
+      "titleEn": "staff",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "STAFF"
+    },
+    {
+      "table": "account_types",
+      "id": 102,
+      "code": "CUSTOMER",
+      "titleFa": "مشتری",
+      "titleEn": "customer",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "CUSTOMER"
+    },
+    {
+      "table": "menu_types",
+      "id": 1,
+      "code": "GROUP",
+      "titleFa": "گروه",
+      "titleEn": "group",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Group"
+    },
+    {
+      "table": "menu_types",
+      "id": 2,
+      "code": "MENU",
+      "titleFa": "منو",
+      "titleEn": "menu",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Menu"
+    },
+    {
+      "table": "menu_types",
+      "id": 3,
+      "code": "ACTION",
+      "titleFa": "عملیات",
+      "titleEn": "action",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Action"
+    },
+    {
+      "table": "permission_types",
+      "id": 1,
+      "code": "READ",
+      "titleFa": "خواندن",
+      "titleEn": "read",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Read"
+    },
+    {
+      "table": "permission_types",
+      "id": 2,
+      "code": "CREATE",
+      "titleFa": "ایجاد",
+      "titleEn": "create",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Create"
+    },
+    {
+      "table": "permission_types",
+      "id": 3,
+      "code": "UPDATE",
+      "titleFa": "ویرایش",
+      "titleEn": "update",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Update"
+    },
+    {
+      "table": "permission_types",
+      "id": 4,
+      "code": "DELETE",
+      "titleFa": "حذف",
+      "titleEn": "delete",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Delete"
+    },
+    {
+      "table": "permission_types",
+      "id": 5,
+      "code": "EXECUTE",
+      "titleFa": "اجرا",
+      "titleEn": "execute",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Execute"
+    },
+    {
+      "table": "permission_types",
+      "id": 6,
+      "code": "EXPORT",
+      "titleFa": "خروجی گرفتن",
+      "titleEn": "export",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Export"
+    },
+    {
+      "table": "permission_types",
+      "id": 7,
+      "code": "APPROVE",
+      "titleFa": "تأیید",
+      "titleEn": "approve",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "Approve"
+    },
+    {
+      "table": "price_lists",
+      "id": 1,
+      "code": "retail",
+      "titleFa": "خرده‌فروشی",
+      "titleEn": "retail",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "retail"
+    },
+    {
+      "table": "price_lists",
+      "id": 2,
+      "code": "wholesale",
+      "titleFa": "عمده‌فروشی",
+      "titleEn": "wholesale",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "wholesale"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 1,
+      "code": "account.deactivate",
+      "titleFa": "غیرفعال کردن حساب",
+      "titleEn": "deactivate account",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "account.deactivate"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 2,
+      "code": "account.detail",
+      "titleFa": "مشاهدهٔ جزئیات حساب",
+      "titleEn": "view account details",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "account.detail"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 3,
+      "code": "account.list",
+      "titleFa": "فهرست حساب‌ها",
+      "titleEn": "list accounts",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "account.list"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 4,
+      "code": "account.provisionCustomer",
+      "titleFa": "ایجاد حساب مشتری برای فعال‌سازی",
+      "titleEn": "provision customer account",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "account.provisionCustomer"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 5,
+      "code": "account.provisionStaff",
+      "titleFa": "ایجاد حساب کارمند برای فعال‌سازی",
+      "titleEn": "provision staff account",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "account.provisionStaff"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 6,
+      "code": "account.reactivate",
+      "titleFa": "فعال‌سازی مجدد حساب",
+      "titleEn": "reactivate account",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "account.reactivate"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 7,
+      "code": "account.renewInvitation",
+      "titleFa": "تمدید دعوت‌نامهٔ حساب",
+      "titleEn": "renew account invitation",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "account.renewInvitation"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 8,
+      "code": "account.roleOptions",
+      "titleFa": "فهرست نقش‌های قابل واگذاری به کارکنان",
+      "titleEn": "list assignable staff roles",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "account.roleOptions"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 9,
+      "code": "account.superAdminUpdate",
+      "titleFa": "اعطا یا لغو دسترسی مدیر ارشد",
+      "titleEn": "change super admin status",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "account.superAdminUpdate"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 10,
+      "code": "account.update",
+      "titleFa": "ویرایش حساب",
+      "titleEn": "edit account",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "account.update"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 11,
+      "code": "action.list",
+      "titleFa": "فهرست عملیات مورد اعتماد",
+      "titleEn": "list trusted actions",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "action.list"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 12,
+      "code": "assignment.accountList",
+      "titleFa": "فهرست حساب‌ها برای واگذاری",
+      "titleEn": "list accounts for assignment",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "assignment.accountList"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 13,
+      "code": "assignment.list",
+      "titleFa": "فهرست واگذاری‌ها",
+      "titleEn": "list assignments",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "assignment.list"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 14,
+      "code": "assignment.rolePermissionGrant",
+      "titleFa": "اعطای مجوز به نقش",
+      "titleEn": "grant permission to role",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "assignment.rolePermissionGrant"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 15,
+      "code": "assignment.rolePermissionList",
+      "titleFa": "فهرست مجوزهای نقش",
+      "titleEn": "list role permissions",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "assignment.rolePermissionList"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 16,
+      "code": "assignment.rolePermissionRevoke",
+      "titleFa": "لغو مجوز نقش",
+      "titleEn": "revoke permission from role",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "assignment.rolePermissionRevoke"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 17,
+      "code": "assignment.userRoleGrant",
+      "titleFa": "واگذاری نقش به حساب",
+      "titleEn": "assign account role",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "assignment.userRoleGrant"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 18,
+      "code": "assignment.userRoleRevoke",
+      "titleFa": "لغو نقش حساب",
+      "titleEn": "revoke account role",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "assignment.userRoleRevoke"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 19,
+      "code": "audit.list",
+      "titleFa": "مشاهدهٔ ممیزی مجوزها",
+      "titleEn": "view authorization audit",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "audit.list"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 20,
+      "code": "catalog.present",
+      "titleFa": "نمایش کاتالوگ به مشتری",
+      "titleEn": "present catalog to customer",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "catalog.present"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 21,
+      "code": "catalog.select",
+      "titleFa": "انتخاب محصولات کاتالوگ",
+      "titleEn": "select catalog products",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "catalog.select"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 22,
+      "code": "customer.dashboard",
+      "titleFa": "مشاهدهٔ پیشخوان مشتری خود",
+      "titleEn": "view own customer dashboard",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "customer.dashboard"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 23,
+      "code": "order.accept",
+      "titleFa": "ثبت پذیرش سفارش توسط مشتری",
+      "titleEn": "record order acceptance",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "order.accept"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 24,
+      "code": "order.cancel",
+      "titleFa": "لغو سفارش",
+      "titleEn": "cancel order",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.cancel"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 25,
+      "code": "order.complete",
+      "titleFa": "تکمیل سفارش",
+      "titleEn": "complete order",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.complete"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 26,
+      "code": "order.confirm",
+      "titleFa": "تأیید سفارش",
+      "titleEn": "confirm order",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.confirm"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 27,
+      "code": "order.create",
+      "titleFa": "ایجاد سفارش",
+      "titleEn": "create order",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.create"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 28,
+      "code": "order.dashboard",
+      "titleFa": "مشاهدهٔ پیشخوان فروش خود",
+      "titleEn": "view own sales dashboard",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.dashboard"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 29,
+      "code": "order.detail",
+      "titleFa": "مشاهدهٔ جزئیات سفارش",
+      "titleEn": "view order details",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.detail"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 30,
+      "code": "order.edit",
+      "titleFa": "ویرایش سفارش",
+      "titleEn": "edit order",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.edit"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 31,
+      "code": "order.editorOptions",
+      "titleFa": "مشاهدهٔ گزینه‌های ویرایش سفارش",
+      "titleEn": "view order editor options",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.editorOptions"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 32,
+      "code": "order.filterOptions",
+      "titleFa": "مشاهدهٔ گزینه‌های پالایش سفارش",
+      "titleEn": "view order filter options",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.filterOptions"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 33,
+      "code": "order.invoice",
+      "titleFa": "مشاهدهٔ فاکتور سفارش",
+      "titleEn": "view order invoice",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.invoice"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 34,
+      "code": "order.list",
+      "titleFa": "فهرست سفارش‌های خود",
+      "titleEn": "list own orders",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.list"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 35,
+      "code": "order.manageList",
+      "titleFa": "فهرست سفارش‌ها برای مدیریت",
+      "titleEn": "list orders for management",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.manageList"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 36,
+      "code": "order.process",
+      "titleFa": "آغاز پردازش سفارش",
+      "titleEn": "start order processing",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.process"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 37,
+      "code": "order.quote",
+      "titleFa": "محاسبهٔ برآورد قیمت سفارش",
+      "titleEn": "calculate order quote",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "order.quote"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 38,
+      "code": "order.ready",
+      "titleFa": "علامت‌گذاری سفارش به‌عنوان آماده",
+      "titleEn": "mark order ready",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.ready"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 39,
+      "code": "order.submit",
+      "titleFa": "ارسال سفارش برای بررسی",
+      "titleEn": "submit order for review",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "order.submit"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 40,
+      "code": "permission.create",
+      "titleFa": "ایجاد مجوز",
+      "titleEn": "create permission",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "permission.create"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 41,
+      "code": "permission.deactivate",
+      "titleFa": "غیرفعال کردن مجوز",
+      "titleEn": "deactivate permission",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "permission.deactivate"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 42,
+      "code": "permission.list",
+      "titleFa": "فهرست مجوزها",
+      "titleEn": "list permissions",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "permission.list"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 43,
+      "code": "permission.update",
+      "titleFa": "ویرایش مجوز",
+      "titleEn": "edit permission",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "permission.update"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 44,
+      "code": "role.create",
+      "titleFa": "ایجاد نقش",
+      "titleEn": "create role",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "role.create"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 45,
+      "code": "role.deactivate",
+      "titleFa": "غیرفعال کردن نقش",
+      "titleEn": "deactivate role",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "role.deactivate"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 46,
+      "code": "role.list",
+      "titleFa": "فهرست نقش‌ها",
+      "titleEn": "list roles",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "role.list"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 47,
+      "code": "role.update",
+      "titleFa": "ویرایش نقش",
+      "titleEn": "edit role",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "role.update"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 48,
+      "code": "staff.dashboard",
+      "titleFa": "مشاهدهٔ پیشخوان کارکنان",
+      "titleEn": "view staff dashboard",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "staff.dashboard"
+    },
+    {
+      "table": "trusted_actions",
+      "id": 49,
+      "code": "staff.enter",
+      "titleFa": "ورود به بخش کارکنان",
+      "titleEn": "enter staff area",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "staff.enter"
+    },
+    {
+      "table": "permissions",
+      "id": 1,
+      "code": "staff.access",
+      "titleFa": "ورود به بخش کارکنان",
+      "titleEn": "enter staff area",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "staff.access"
+    },
+    {
+      "table": "permissions",
+      "id": 2,
+      "code": "dashboard.view",
+      "titleFa": "مشاهدهٔ پیشخوان کارکنان",
+      "titleEn": "view staff dashboard",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "dashboard.view"
+    },
+    {
+      "table": "permissions",
+      "id": 3,
+      "code": "customer.profile.view",
+      "titleFa": "مشاهدهٔ پیشخوان مشتری خود",
+      "titleEn": "view own customer dashboard",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "customer.profile.view"
+    },
+    {
+      "table": "permissions",
+      "id": 4,
+      "code": "catalog.select",
+      "titleFa": "انتخاب محصولات کاتالوگ",
+      "titleEn": "select catalog products",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "catalog.select"
+    },
+    {
+      "table": "permissions",
+      "id": 5,
+      "code": "catalog.present",
+      "titleFa": "نمایش کاتالوگ به مشتری",
+      "titleEn": "present catalog to customer",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "catalog.present"
+    },
+    {
+      "table": "permissions",
+      "id": 6,
+      "code": "orders.viewOwn",
+      "titleFa": "فهرست سفارش‌های خود",
+      "titleEn": "list own orders",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "orders.viewOwn"
+    },
+    {
+      "table": "permissions",
+      "id": 7,
+      "code": "orders.view",
+      "titleFa": "مشاهدهٔ جزئیات سفارش",
+      "titleEn": "view order details",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "orders.view"
+    },
+    {
+      "table": "permissions",
+      "id": 8,
+      "code": "orders.viewAny",
+      "titleFa": "فهرست سفارش‌ها برای مدیریت",
+      "titleEn": "list orders for management",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "orders.viewAny"
+    },
+    {
+      "table": "permissions",
+      "id": 9,
+      "code": "orders.create",
+      "titleFa": "ایجاد سفارش",
+      "titleEn": "create order",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "orders.create"
+    },
+    {
+      "table": "permissions",
+      "id": 10,
+      "code": "orders.edit",
+      "titleFa": "ویرایش سفارش",
+      "titleEn": "edit order",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "orders.edit"
+    },
+    {
+      "table": "permissions",
+      "id": 11,
+      "code": "orders.accept",
+      "titleFa": "ثبت پذیرش سفارش توسط مشتری",
+      "titleEn": "record order acceptance",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "orders.accept"
+    },
+    {
+      "table": "permissions",
+      "id": 12,
+      "code": "orders.submit",
+      "titleFa": "ارسال سفارش برای بررسی",
+      "titleEn": "submit order for review",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "orders.submit"
+    },
+    {
+      "table": "permissions",
+      "id": 13,
+      "code": "orders.confirm",
+      "titleFa": "تأیید سفارش",
+      "titleEn": "confirm order",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "orders.confirm"
+    },
+    {
+      "table": "permissions",
+      "id": 14,
+      "code": "orders.process",
+      "titleFa": "آغاز پردازش سفارش",
+      "titleEn": "start order processing",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "orders.process"
+    },
+    {
+      "table": "permissions",
+      "id": 15,
+      "code": "orders.ready",
+      "titleFa": "علامت‌گذاری سفارش به‌عنوان آماده",
+      "titleEn": "mark order ready",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "orders.ready"
+    },
+    {
+      "table": "permissions",
+      "id": 16,
+      "code": "orders.complete",
+      "titleFa": "تکمیل سفارش",
+      "titleEn": "complete order",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "orders.complete"
+    },
+    {
+      "table": "permissions",
+      "id": 17,
+      "code": "orders.cancel",
+      "titleFa": "لغو سفارش",
+      "titleEn": "cancel order",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "orders.cancel"
+    },
+    {
+      "table": "permissions",
+      "id": 18,
+      "code": "orders.invoice.view",
+      "titleFa": "مشاهدهٔ فاکتور سفارش",
+      "titleEn": "view order invoice",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "orders.invoice.view"
+    },
+    {
+      "table": "permissions",
+      "id": 19,
+      "code": "roles.view",
+      "titleFa": "فهرست نقش‌ها",
+      "titleEn": "list roles",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "roles.view"
+    },
+    {
+      "table": "permissions",
+      "id": 20,
+      "code": "roles.create",
+      "titleFa": "ایجاد نقش",
+      "titleEn": "create role",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "roles.create"
+    },
+    {
+      "table": "permissions",
+      "id": 21,
+      "code": "roles.update",
+      "titleFa": "ویرایش نقش",
+      "titleEn": "edit role",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "roles.update"
+    },
+    {
+      "table": "permissions",
+      "id": 22,
+      "code": "roles.deactivate",
+      "titleFa": "غیرفعال کردن نقش",
+      "titleEn": "deactivate role",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "roles.deactivate"
+    },
+    {
+      "table": "permissions",
+      "id": 23,
+      "code": "permissions.view",
+      "titleFa": "فهرست مجوزها",
+      "titleEn": "list permissions",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "permissions.view"
+    },
+    {
+      "table": "permissions",
+      "id": 24,
+      "code": "permissions.create",
+      "titleFa": "ایجاد مجوز",
+      "titleEn": "create permission",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "permissions.create"
+    },
+    {
+      "table": "permissions",
+      "id": 25,
+      "code": "permissions.update",
+      "titleFa": "ویرایش مجوز",
+      "titleEn": "edit permission",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "permissions.update"
+    },
+    {
+      "table": "permissions",
+      "id": 26,
+      "code": "permissions.deactivate",
+      "titleFa": "غیرفعال کردن مجوز",
+      "titleEn": "deactivate permission",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "permissions.deactivate"
+    },
+    {
+      "table": "permissions",
+      "id": 27,
+      "code": "assignments.view",
+      "titleFa": "فهرست واگذاری‌ها",
+      "titleEn": "list assignments",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "assignments.view"
+    },
+    {
+      "table": "permissions",
+      "id": 28,
+      "code": "roles.assign",
+      "titleFa": "واگذاری نقش به حساب",
+      "titleEn": "assign account role",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "roles.assign"
+    },
+    {
+      "table": "permissions",
+      "id": 29,
+      "code": "permissions.assign",
+      "titleFa": "اعطای مجوز به نقش",
+      "titleEn": "grant permission to role",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "permissions.assign"
+    },
+    {
+      "table": "permissions",
+      "id": 30,
+      "code": "actions.view",
+      "titleFa": "فهرست عملیات مورد اعتماد",
+      "titleEn": "list trusted actions",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "actions.view"
+    },
+    {
+      "table": "permissions",
+      "id": 31,
+      "code": "authorization.audit.view",
+      "titleFa": "مشاهدهٔ ممیزی مجوزها",
+      "titleEn": "view authorization audit",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "authorization.audit.view"
+    },
+    {
+      "table": "permissions",
+      "id": 32,
+      "code": "accounts.superAdmin.manage",
+      "titleFa": "مدیریت دسترسی مدیر ارشد",
+      "titleEn": "manage super admin access",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "accounts.superAdmin.manage"
+    },
+    {
+      "table": "permissions",
+      "id": 33,
+      "code": "accounts.view",
+      "titleFa": "فهرست حساب‌ها",
+      "titleEn": "list accounts",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "accounts.view"
+    },
+    {
+      "table": "permissions",
+      "id": 34,
+      "code": "accounts.provisionStaff",
+      "titleFa": "ایجاد حساب کارمند برای فعال‌سازی",
+      "titleEn": "provision staff account",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "accounts.provisionStaff"
+    },
+    {
+      "table": "permissions",
+      "id": 35,
+      "code": "accounts.provisionCustomer",
+      "titleFa": "ایجاد حساب مشتری برای فعال‌سازی",
+      "titleEn": "provision customer account",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "ownerReview": true,
+      "existingValue": "accounts.provisionCustomer"
+    },
+    {
+      "table": "permissions",
+      "id": 36,
+      "code": "accounts.update",
+      "titleFa": "ویرایش حساب",
+      "titleEn": "edit account",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "accounts.update"
+    },
+    {
+      "table": "permissions",
+      "id": 37,
+      "code": "accounts.deactivate",
+      "titleFa": "غیرفعال کردن حساب",
+      "titleEn": "deactivate account",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "accounts.deactivate"
+    },
+    {
+      "table": "permissions",
+      "id": 38,
+      "code": "accounts.reactivate",
+      "titleFa": "فعال‌سازی مجدد حساب",
+      "titleEn": "reactivate account",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "accounts.reactivate"
+    },
+    {
+      "table": "permissions",
+      "id": 39,
+      "code": "accounts.renewInvitation",
+      "titleFa": "تمدید دعوت‌نامهٔ حساب",
+      "titleEn": "renew account invitation",
+      "expectedTitleFa": null,
+      "expectedTitleEn": null,
+      "existingValue": "accounts.renewInvitation"
+    }
+  ]
+}

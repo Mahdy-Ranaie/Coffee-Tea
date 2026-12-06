@@ -40,6 +40,11 @@
   --info: light-dark(#265a88, #a2d1ff);
   --destructive: light-dark(#9a2825, #ffb4a9);
   --destructive-foreground: light-dark(#fffaf2, #38271e);
+  --action-positive: #16a34a;
+  --action-update: #2563eb;
+  --action-recover: #d97706;
+  --action-remove: #dc2626;
+  --action-neutral: #64748b;
 }
 
 :root[data-theme-color="classic-coffee"] {
@@ -119,6 +124,30 @@
 }
 
 @layer components {
+  .action-positive {
+    --action-base: var(--action-positive);
+  }
+  .action-update {
+    --action-base: var(--action-update);
+  }
+  .action-recover {
+    --action-base: var(--action-recover);
+  }
+  .action-remove {
+    --action-base: var(--action-remove);
+  }
+  .action-neutral {
+    --action-base: var(--action-neutral);
+  }
+
+  /* Use the same contrast-adjusted ink for text, icons and outlined borders. */
+  :is(.action-positive, .action-update, .action-recover, .action-remove, .action-neutral) {
+    --action-ink: light-dark(
+      color-mix(in srgb, var(--action-base) 64%, black),
+      color-mix(in srgb, var(--action-base) 48%, white)
+    );
+  }
+
   .catalog-card-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -148,6 +177,50 @@
   .control::placeholder {
     color: var(--muted-foreground);
     opacity: 1;
+  }
+
+  /* Shared business fields inherit the selected surface and preserve native interaction. */
+  .business-form {
+    --field-height: 2.5rem;
+  }
+
+  .business-form-comfortable {
+    --field-height: 2.75rem;
+  }
+
+  .business-field {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 0.375rem;
+  }
+
+  .business-field-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+
+  .business-field:has(> .control:required) > .business-field-label::after {
+    content: " *" / "";
+  }
+
+  .business-form .control {
+    width: 100%;
+    min-height: var(--field-height);
+    border-radius: 0.5rem;
+    padding-block: 0.375rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .business-form .control[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+
+  .business-form .control:disabled {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
   }
 }
 

@@ -1,7 +1,7 @@
 import type {
   AuthorizationQuery,
   AuthorizationRow,
-  AuthorizationView,
+  AuthorizationGridView,
 } from "@/application/dto/authorization";
 import type { AuthorizationMutation } from "@/application/validation/authorization";
 import { gridSearchParams } from "@/lib/data-grid-url";
@@ -24,7 +24,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 /** Requests one server-filtered administration page for the selected view. */
 export function fetchAuthorizationPage(
-  view: AuthorizationView,
+  view: AuthorizationGridView,
   query: AuthorizationQuery,
   signal: AbortSignal,
 ) {
