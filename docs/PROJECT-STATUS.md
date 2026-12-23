@@ -5,10 +5,10 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `feature/consolidated-application-delivery` from `develop` at `5ed646e62319d07cf957d12252775b14c5eab136`. This report includes the current working-tree inventory and documentation.
-- Report generation date 2026-12-07.
+- Inspected branch `feature/db-development-policy` from `develop` at `d5160068488112e87266a1be7d2dbd367277cbef`. This report includes the current working-tree inventory and documentation.
+- Report generation date 2026-12-21.
 - Technical index schema 2. Business inventory schema 1.
-- Canonical prompt versions `prompt01` v0.0.19, `prompt02` v0.0.7, `prompt03` v0.0.4, `prompt04` v0.0.1, `prompt05` v0.0.26.
+- Canonical prompt versions `prompt01` v0.0.24, `prompt02` v0.0.7, `prompt03` v0.0.4, `prompt04` v0.0.5, `prompt05` v0.0.34.
 
 ## Business implementation
 
@@ -122,6 +122,7 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Recorded quality checks
 
+- **GIT-DECOMPOSE-001 first delivery**. December 21, 2026: GIT-DECOMPOSE-001 Delivery 1 prepared on feature/db-development-policy at live remote develop d516006, confirmed using git ls-remote without fetch. Full original 330-path snapshot (139 modified, 191 untracked, zero staged), eight separately held files, 263 private ignored paths, 23 committed-history refs verified and original HEAD/index/status unchanged. All 25 preserved SHA-256 pins and non-writing proposed Git filtered blob hashes match; two exact Category attributes and seven exact-path manifest exclusions PASS, all seven JSON parses PASS, adjacent Unit manifest remains checked. Primary ProductFlow_App runtime and ProductFlow_GuardedWriter executor are strictly separated; owner sa rejected through both role URLs and runtime alias; the existing owner administration path remains separate. No DB access. Offline npm ci initially hit Windows ampersand-path lifecycle failure; retry npm ci --offline --ignore-scripts installed 634 packages, direct Prisma 7.8 client generation PASS. 36/36 affected tests across five suites PASS (config, separate pool, receipt, authorization, authentication), 24/24 offline Node tooling tests PASS including seven ADR-26 package assertions on this reconstructed develop baseline. Historical two later-branch ADR-26 failures remain preserved. ESLint, full Prettier, Next typegen, TypeScript, TypeDoc, 15 technical entries/33 use cases and 120 QA references PASS. Production Next build PASS; synthetic fixture isolation checked 66 traces and 1200 artifacts PASS. No live verification or Git commit; original ignored configuration remains unchanged.
 - **ADR-26 connection policy**. Twelve focused tests passed. SQL Server 2022 syntax parsing passed for all nine package SQL files. All 64 in-memory transport cases and all seven frozen and six additive checksums passed. No connection or migration was attempted for this revision.
 - **DB-R02 and DB-R03**. Focused offline SQL and package checks, Prisma 7.8.0 schema validation and generated master prompt synchronization passed. All seven frozen and six additive checksums match. The initial 41-table, 72-FK, 413-row migration and all 60 QA-002 scenarios are unchanged.
 - **DB-FIX-001**. Reused eight passing focused tests and Prisma 7.8.0 schema validation. Verified all seven file checksums and byte parity for migration SQL, Prisma schema, fixture inputs and all 60 QA-002 scenarios. The owner reported that live migrate status passed the provider check without P3019, connected over TLS, authenticated and found the single unapplied migration 20261201000100_db001_initial.
@@ -147,8 +148,9 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Changes since the previous report
 
-Previous report DATA-SYNC-001 reconciliation and acceptance verification.
+Previous report PR #25 consolidated application delivery.
 
+- December 21, 2026: GIT-DECOMPOSE-001 Delivery 1 prepared on feature/db-development-policy at live remote develop d516006, confirmed using git ls-remote without fetch. Full original 330-path snapshot (139 modified, 191 untracked, zero staged), eight separately held files, 263 private ignored paths, 23 committed-history refs verified and original HEAD/index/status unchanged. All 25 preserved SHA-256 pins and non-writing proposed Git filtered blob hashes match; two exact Category attributes and seven exact-path manifest exclusions PASS, all seven JSON parses PASS, adjacent Unit manifest remains checked. Primary ProductFlow_App runtime and ProductFlow_GuardedWriter executor are strictly separated; owner sa rejected through both role URLs and runtime alias; the existing owner administration path remains separate. No DB access. Offline npm ci initially hit Windows ampersand-path lifecycle failure; retry npm ci --offline --ignore-scripts installed 634 packages, direct Prisma 7.8 client generation PASS. 36/36 affected tests across five suites PASS (config, separate pool, receipt, authorization, authentication), 24/24 offline Node tooling tests PASS including seven ADR-26 package assertions on this reconstructed develop baseline. Historical two later-branch ADR-26 failures remain preserved. ESLint, full Prettier, Next typegen, TypeScript, TypeDoc, 15 technical entries/33 use cases and 120 QA references PASS. Production Next build PASS; synthetic fixture isolation checked 66 traces and 1200 artifacts PASS. No live verification or Git commit; original ignored configuration remains unchanged.
 - Consolidated delivery moved to feature/consolidated-application-delivery at the verified origin/develop base. The branch switch preserved all 173 preexisting working-tree entries byte-for-byte, including six excluded catalog images. The delivery remains unstaged.
 - The consolidated browser gate failed in the clean fixture snapshot. Saved reports show an obsolete mixed-case assertion after a normalized demo save and additional sign-in or navigation timeouts. Master prompt DOCX copies matched their Markdown and passed OOXML structure checks. Page-level rendering was unavailable. No manual acceptance status was advanced.
 - Focused delivery follow-up on December 7 passed all 253 offline tests, 17 tooling tests, ESLint, TypeScript and TypeDoc. The demo browser test verifies mixed case after a failed save and lowercase after success. The staff lifecycle test selects the normalized role label. Previously affected scenarios passed independently with one worker, then Playwright reported all 32 cases passing in the full one-worker fixture regression. The preceding run's sign-in timeouts were not reproduced.
@@ -188,6 +190,7 @@ This order is a proposal. The master prompts govern approved requirements. Depen
 
 ## Dependencies, decisions and blockers
 
+- All later milestones, two unattributed edits and six retained synthetic media assets are preserved outside this isolated branch. Existing live database is unchanged; live application credential readiness requires owner-restored restricted runtime and guarded executor settings. Owner UAT remains deferred.
 - The report template's database-freeze wording refers to the historical design phase. DATABASE-CLOSURE-001 is complete and normal primary SQL Server writes were reopened on December 5, 2026. Future physical changes and production deployment retain their separate approval gates.
 - Local automated QA-001 verification passed. Manual owner acceptance and separate GitHub delivery approval remain pending.
 - SQL Server and Prisma are authoritative for approved development business workflows. Future database changes retain their separate execution gates.

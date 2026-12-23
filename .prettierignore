@@ -9,3 +9,12 @@ test-results/
 next-env.d.ts
 docs/master-prompts/*.docx
 docs/api-reference/
+
+# Reviewed, SHA-256-pinned manifests retain their original bytes.
+/docs/migrations/drafts/CATEGORY-API-001.manifest.json
+/docs/migrations/drafts/UNIT-COMPAT-001.manifest.json
+/docs/migrations/drafts/PRODUCT-API-001.manifest.json
+/docs/migrations/drafts/VARIANT-API-001.manifest.json
+/docs/migrations/drafts/VARIANT-CONVERSION-001.manifest.json
+/docs/migrations/drafts/PRICE-API-001.manifest.json
+/docs/migrations/drafts/SUPPLIER-API-001.manifest.json

@@ -1,5 +1,9 @@
 # MULTILINGUAL-DATA-001 — Title editing and population preparation
 
+> **DB-SIMPLIFY-002:** Prior isolated and restore-rehearsal execution records and pinned artifacts are historical evidence. Active development migration preflight, execution, reconciliation and verification use ProductFlow_Dev alone with the [current recovery and approval safeguards](../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy).
+
+> **Historical execution record.** DB-SIMPLIFY-001 retired the isolated development workflow on December 8, 2026. Preserve the approvals, commands, results and pinned files below as evidence. Active development and explicitly authorized functional testing use ProductFlow_Dev. Deployment requires separate approval and a verified target-bound package and recovery checkpoint.
+
 ## Existing forms and authorized writes
 
 The existing authorized role Create and Edit forms now have two independently optional title fields behind the disabled role-write setting. The existing confirmation dialog shows each requested title or clear. Server validation trims, lowercases and enforces the 160-character bound. Omitted values preserve existing titles and an explicit blank clears only that title. Existing requests keep their original argument and digest shape.

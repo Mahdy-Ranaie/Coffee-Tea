@@ -17,6 +17,14 @@ export type ApplicationSqlIdentity = keyof typeof applicationSqlLogins;
 const isolatedApplicationUrl = "PRODUCT_FLOW_DB_APP_URL";
 const isolatedApplicationLogin = "ProductFlow_ML001_Runtime";
 
+/** Identifies an explicitly selected primary development database. */
+export function primaryDevelopmentSqlSelected() {
+  return (
+    process.env.NODE_ENV === "development" &&
+    process.env.PRODUCT_FLOW_DB_TARGET === "ProductFlow_Dev"
+  );
+}
+
 /** Selects the single application pool only for the explicitly enabled isolated rehearsal. */
 export function singleIsolatedSqlSelected() {
   if (process.env.PRODUCT_FLOW_ML001_ISOLATED_ACCESS !== "1") return false;
@@ -126,9 +134,12 @@ function parseApplicationUrl(value: string) {
  */
 export function readIsolatedSqlConfig(identity: ApplicationSqlIdentity) {
   const database = configuredSqlDatabase();
+  const primaryDevelopment = primaryDevelopmentSqlSelected();
   const { variable, login } = singleIsolatedSqlSelected()
     ? { variable: isolatedApplicationUrl, login: isolatedApplicationLogin }
-    : applicationSqlLogins[identity];
+    : primaryDevelopment && identity === "runtime" && process.env[isolatedApplicationUrl]?.trim()
+      ? { variable: isolatedApplicationUrl, login: applicationSqlLogins.runtime.login }
+      : applicationSqlLogins[identity];
   const value = process.env[variable];
   if (!value) throw new Error(`Missing server setting ${variable}.`);
 

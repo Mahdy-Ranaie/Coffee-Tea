@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Record DB-SIMPLIFY-002 and DB-QUERY-001, retain the established restricted runtime and guarded executor identities, and preserve exact approved migration bytes during incremental delivery.
+
 - Add the read-only PROFILE-001 route, localized navigation and server-side field and identity isolation. Preserve the four pending owner acceptance checks.
 - Add bilingual title contracts, SQL Server catalog search and display, and guarded role-form support. Preserve the isolated rehearsal evidence and the separate primary rollout gate.
 - Apply STRING-NORM-001 and the shared UI-GRID-001, UI-BUTTON-001 and UI-FORM-001 policies. Improve Role Details, independent assignment tabs and account-form feedback using existing authorization and confirmation paths.

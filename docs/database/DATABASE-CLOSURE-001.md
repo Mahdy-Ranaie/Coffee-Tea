@@ -1,5 +1,7 @@
 # DATABASE-CLOSURE-001
 
+> **DB-SIMPLIFY-002:** The earlier isolated and separate restore-rehearsal procedures in this record are historical. Active development preflight, execution, reconciliation and verification use ProductFlow_Dev alone. Apply the current backup-file, transaction, rollback and approval safeguards in [Prompt05](../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy).
+
 The database closure plan applies from 2026-12-02. It covers the approved development scope in the order below. The scope freeze remains in effect for future development milestones unless the owner explicitly approves a change. [Prompt05 verification and delivery](../master-prompts/Prompt05-Codex-development-workflow.md#4-verification-and-delivery) · [Development efficiency](../DEVELOPMENT-EFFICIENCY.md)
 
 ## Milestones

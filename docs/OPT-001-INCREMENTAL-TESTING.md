@@ -22,6 +22,8 @@ Run `node scripts/development-efficiency.cjs --write` to update the report and `
 
 The approved incremental testing policy applies to QA-001 and Prompt05.
 
+Under DB-SIMPLIFY-002, reuse verified historical recovery and isolated evidence where applicable. Perform authorized live development checks directly on ProductFlow_Dev with the current backup-file, transaction, rollback and approval safeguards. Additional development databases are no longer a prerequisite to verification.
+
 - Run focused tests during ordinary development. Reuse verified evidence for unaffected behavior and reopen affected cases when their implementation changes.
 - Run comprehensive applicable regression at milestone and consolidated delivery gates.
 - Measure code coverage when it helps identify verification gaps. Coverage percentages are informational. Add tests for meaningful behavior and regressions, including domain invariants, authentication, authorization and ownership.

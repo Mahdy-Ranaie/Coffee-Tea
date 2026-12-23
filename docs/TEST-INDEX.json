@@ -900,7 +900,7 @@
       "requirementReferences": ["QA-001-COMPREHENSIVE-VERIFICATION", "QA-047"],
       "acceptanceCriteria": ["QA-047"],
       "businessUseCases": ["UC-007"],
-      "technicalEntries": ["dynamic-authorization"],
+      "technicalEntries": ["dynamic-authorization", "development-workflow"],
       "category": "Authorization",
       "criticality": "security",
       "tests": [
@@ -918,6 +918,16 @@
           "path": "tests/e2e/staff-development.spec.ts",
           "executable": "enforces authentication independently at every protected staff rest handler",
           "level": "browser"
+        },
+        {
+          "path": "tests/unit/isolated-sql-server-config.test.ts",
+          "executable": "rejects owner credentials and swapped application identities on primary development",
+          "level": "unit"
+        },
+        {
+          "path": "tests/unit/isolated-sql-server-pool.test.ts",
+          "executable": "reuses separate primary runtime and guarded executor pools without falling back to owner credentials",
+          "level": "unit"
         }
       ]
     },

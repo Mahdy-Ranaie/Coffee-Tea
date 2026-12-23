@@ -1,5 +1,9 @@
 # MULTILINGUAL-001 — Bilingual display titles
 
+> DB-SIMPLIFY-002 governs future primary deployment and verification. Retain earlier isolated and rehearsal records as historical evidence. [Current development recovery policy](../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy).
+
+> **Historical execution record.** DB-SIMPLIFY-001 retired the isolated development workflow on December 8, 2026. Preserve the approvals, commands, results and pinned files below as evidence. Active development and explicitly authorized functional testing use ProductFlow_Dev. Deployment requires separate approval and a verified target-bound package and recovery checkpoint.
+
 The owner approved 24 nullable `NVARCHAR(160)` columns for the 12 tables listed in the [physical inventory](ENTITY-INVENTORY.json). Prisma exposes them as `titleFa` and `titleEn`. The fourth migration preserves the three applied migrations and their checksums, the 42 application tables, 73 foreign keys and guarded procedure contracts. It adds no defaults or translations.
 
 Persian resolves FA, then EN, then the existing label. English and Arabic resolve EN, then FA, then the existing label. SQL Server and TypeScript treat titles containing only ECMAScript whitespace as absent. Search supports both stored titles and preserves previous search fields. ML-D02 folds Arabic Yeh and Kaf to the Persian forms for title search. Digit folding, diacritic removal, Tatweel removal and zero-width non-joiner changes remain separate proposals. Existing business IDs, codes, translations, menu label keys and historical snapshots retain their existing meaning.

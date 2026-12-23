@@ -19,7 +19,7 @@ export function getIsolatedRuntimeSql(): Promise<PrismaClient> {
   }));
 }
 
-/** Shares the isolated application pool after opt-in. The deployed primary keeps its existing pool. */
+/** Reuses the restricted guarded executor pool on primary development; the historical explicit isolated mode shares its approved restricted login. */
 export function getIsolatedGuardedSql(): Promise<PrismaClient> {
   if (singleIsolatedSqlSelected()) return getIsolatedRuntimeSql();
   return (writerConnection ??= connectIsolatedSql("guardedWriter").catch((error: unknown) => {

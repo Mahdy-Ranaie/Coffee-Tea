@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "canonicalPromptVersions": {
-    "prompt01": "0.0.19",
+    "prompt01": "0.0.24",
     "prompt02": "0.0.7",
     "prompt03": "0.0.4",
-    "prompt04": "0.0.1",
-    "prompt05": "0.0.26"
+    "prompt04": "0.0.5",
+    "prompt05": "0.0.34"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -79,7 +79,10 @@
     "id": "UI-GRID-001",
     "specification": "docs/architecture/UI-GRID-001.md",
     "policyStatus": "PERMANENT_MANDATORY",
-    "promptSections": { "prompt02": [5], "prompt05": [6] },
+    "promptSections": {
+      "prompt02": [5],
+      "prompt05": [6]
+    },
     "implementation": "IMPLEMENTED",
     "automatedVerification": "34 focused unit and integration tests and five Chrome fixture scenarios passed on 2026-12-06. See the specification for evidence and scope.",
     "manualAcceptance": "NOT RUN"
@@ -88,7 +91,10 @@
     "id": "UI-BUTTON-001",
     "specification": "docs/architecture/UI-GRID-001.md#ui-button-001-semantic-action-colors",
     "policyStatus": "PERMANENT_MANDATORY",
-    "promptSections": { "prompt02": [2], "prompt05": [6] },
+    "promptSections": {
+      "prompt02": [2],
+      "prompt05": [6]
+    },
     "implementation": "IMPLEMENTED",
     "automatedVerification": "Seven focused rendering and theme-contrast tests passed on 2026-12-06.",
     "manualAcceptance": "NOT RUN"
@@ -97,7 +103,10 @@
     "id": "UI-FORM-001",
     "specification": "docs/master-prompts/Prompt02-Reference-design.md#ui-form-001-mandatory-business-form-design",
     "policyStatus": "PERMANENT_MANDATORY",
-    "promptSections": { "prompt02": [2], "prompt05": [3] },
+    "promptSections": {
+      "prompt02": [2],
+      "prompt05": [3]
+    },
     "implementation": "INCREMENTAL_ACC_EXT_FIRST",
     "manualAcceptance": "NOT RUN"
   },
@@ -925,7 +934,8 @@
           "2026-12-02. ADR-25 generator and reporting changes passed 11 focused Node tests and Git baseline parity checks. See docs/DEVELOPMENT-EFFICIENCY.md.",
           "2026-12-02. DB-FIX-001 passed eight offline SQL artifact and provider regression checks. Frozen migration, schema and fixture parity verified. The owner reported live migrate status passed the provider check and found the single unapplied migration.",
           "2026-12-02. DB-ACCESS-001 passed four focused offline tests for generation, physical permission scope, protected tables and read-only verification. Separate live provisioning and permission checks remain pending.",
-          "2026-12-02. ACCESS-F01 through ACCESS-F08 passed five focused tests for the revised runtime grants, dormant maintenance identities, login flags and fail-closed access checks."
+          "2026-12-02. ACCESS-F01 through ACCESS-F08 passed five focused tests for the revised runtime grants, dormant maintenance identities, login flags and fail-closed access checks.",
+          "December 21, 2026: GIT-DECOMPOSE-001 Delivery 1 prepared on feature/db-development-policy at live remote develop d516006, confirmed using git ls-remote without fetch. Full original 330-path snapshot (139 modified, 191 untracked, zero staged), eight separately held files, 263 private ignored paths, 23 committed-history refs verified and original HEAD/index/status unchanged. All 25 preserved SHA-256 pins and non-writing proposed Git filtered blob hashes match; two exact Category attributes and seven exact-path manifest exclusions PASS, all seven JSON parses PASS, adjacent Unit manifest remains checked. Primary ProductFlow_App runtime and ProductFlow_GuardedWriter executor are strictly separated; owner sa rejected through both role URLs and runtime alias; the existing owner administration path remains separate. No DB access. Offline npm ci initially hit Windows ampersand-path lifecycle failure; retry npm ci --offline --ignore-scripts installed 634 packages, direct Prisma 7.8 client generation PASS. 36/36 affected tests across five suites PASS (config, separate pool, receipt, authorization, authentication), 24/24 offline Node tooling tests PASS including seven ADR-26 package assertions on this reconstructed develop baseline. Historical two later-branch ADR-26 failures remain preserved. ESLint, full Prettier, Next typegen, TypeScript, TypeDoc, 15 technical entries/33 use cases and 120 QA references PASS. Production Next build PASS; synthetic fixture isolation checked 66 traces and 1200 artifacts PASS. No live verification or Git commit; original ignored configuration remains unchanged."
         ]
       },
       "requirements": {
@@ -1034,7 +1044,8 @@
         "tests/live/isolated-sql-server.test.ts",
         "tests/unit/isolated-sql-server-config.test.ts",
         "scripts/development-efficiency.test.cjs",
-        "tests/unit/qa-build-config.test.ts"
+        "tests/unit/qa-build-config.test.ts",
+        "tests/unit/isolated-sql-server-pool.test.ts"
       ]
     }
   ],
@@ -4351,6 +4362,32 @@
       "dataPreparation": "docs/database/MULTILINGUAL-DATA-001.md",
       "guardedWritePackage": "docs/database/ssms/multilingual-role-writes/README.md",
       "guardedWriteDeployment": "ISOLATED_SIGNATURES_CONFIRMED_BY_POPULATION_GATE"
+    }
+  },
+  "databaseDevelopmentScope": {
+    "id": "DB-SIMPLIFY-002",
+    "approvedOn": "2026-12-18",
+    "supersedes": "DB-SIMPLIFY-001",
+    "activeTarget": "ProductFlow_Dev",
+    "connection": "EXISTING_RESTRICTED_RUNTIME_AND_GUARDED_EXECUTOR_POOLS",
+    "isolatedWorkflow": "RETIRED_HISTORICAL_ONLY",
+    "additionalDevelopmentDatabases": "NO_MANDATORY_CREATION",
+    "migrationPreflightExecutionReconciliationVerification": "DIRECT_ON_PRODUCTFLOW_DEV",
+    "recovery": "VERIFIED_CHECKSUMMED_BACKUP_FILES_TRANSACTION_AND_ROLLBACK_SAFEGUARDS",
+    "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy",
+    "runtimeIdentity": "ProductFlow_App",
+    "guardedExecutorIdentity": "ProductFlow_GuardedWriter",
+    "ownerAdministration": "SEPARATE_EXISTING_OWNER_CREDENTIAL_WORKFLOW"
+  },
+  "databaseQueryPolicy": {
+    "id": "DB-QUERY-001",
+    "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#db-query-001--mandatory-database-query-policy",
+    "policyStatus": "PERMANENT_MANDATORY",
+    "scope": "Project-independent database query design, execution and verification",
+    "collectionFetchScope": "All entity repository collection methods with custom query parameters. Refactor only confirmed violations.",
+    "singleRecordRetrieval": "Excluded from mandatory collection-fetch refactoring. Existing security and correctness requirements apply.",
+    "promptSections": {
+      "prompt05": [1, 4, 6, 7, 10]
     }
   }
 }
