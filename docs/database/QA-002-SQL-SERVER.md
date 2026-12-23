@@ -4,6 +4,8 @@ DB-SQL-001 provides an offline-checked bootstrap and reconciliation scripts. For
 
 Use the [DB-EXEC-001 checklist](ssms/DB-EXEC-001-OWNER-CHECKLIST.md) for these same IDs. Record actual catalog and fixture checks, manual expression comparison, checksum and restore evidence after separate execution approval.
 
+**DB-SIMPLIFY-002 (December 18, 2026).** Retain all QA2 identifiers and prior results. For development, run applicable authorized live QA on ProductFlow_Dev, including direct preflight and reconciliation, integrity and authorization checks, and QA2-09 checksummed backup-file verification. The earlier restoration rehearsal and isolated scenario infrastructure are historical evidence. No additional development database is required. Empty-schema and isolated-schema tests may use offline evidence or fixtures; record any unavailable or production-specific verification separately. Destructive restoration requires separate approval. [Active policy](../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy)
+
 These are 60 proposed scenarios. For each, record starting state, operation, expected outcome, durable rows and audit evidence where applicable. Existing QA and FIXAUTH runs establish contract baselines. SQL Server evidence is pending separate authorization. Preserve 100% applicable security evidence and technical traceability. Coverage is optional.
 
 ## Database and migration

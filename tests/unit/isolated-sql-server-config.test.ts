@@ -9,6 +9,7 @@ afterEach(() => vi.unstubAllEnvs());
 beforeEach(() => {
   vi.stubEnv("PRODUCT_FLOW_DB_TARGET", "ProductFlow_Dev_ADR26_Isolated");
   vi.stubEnv("PRODUCT_FLOW_ML001_ISOLATED_ACCESS", undefined);
+  vi.stubEnv("PRODUCT_FLOW_DB_APP_URL", undefined);
 });
 
 describe("isolated SQL Server configuration", () => {
@@ -83,6 +84,52 @@ describe("isolated SQL Server configuration", () => {
       server: "certificate-host",
       password: "test;a=b",
       options: { instanceName: "MYSQL", encrypt: true, trustServerCertificate: false },
+    });
+  });
+
+  it("keeps primary runtime and guarded executor identities independently restricted", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("PRODUCT_FLOW_DB_TARGET", "ProductFlow_Dev");
+    const primary = fixture.replace("_ADR26_Isolated", "");
+    const writerVariable = "PRODUCT_FLOW_DB_GUARDED_WRITER_URL";
+    vi.stubEnv(variable, primary);
+    vi.stubEnv(writerVariable, primary.replace("ProductFlow_App", "ProductFlow_GuardedWriter"));
+    expect(readIsolatedSqlConfig("runtime")).toMatchObject({
+      database: "ProductFlow_Dev",
+      user: "ProductFlow_App",
+      options: { encrypt: true, trustServerCertificate: false },
+    });
+    expect(readIsolatedSqlConfig("guardedWriter")).toMatchObject({
+      database: "ProductFlow_Dev",
+      user: "ProductFlow_GuardedWriter",
+      options: { encrypt: true, trustServerCertificate: false },
+    });
+    vi.stubEnv(writerVariable, undefined);
+    expect(() => readIsolatedSqlConfig("guardedWriter")).toThrow(writerVariable);
+  });
+
+  it("rejects owner credentials and swapped application identities on primary development", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("PRODUCT_FLOW_DB_TARGET", "ProductFlow_Dev");
+    const primary = fixture.replace("_ADR26_Isolated", "");
+    const writerVariable = "PRODUCT_FLOW_DB_GUARDED_WRITER_URL";
+    const appVariable = "PRODUCT_FLOW_DB_APP_URL";
+    vi.stubEnv(variable, primary.replace("ProductFlow_App", "sa"));
+    vi.stubEnv(writerVariable, primary.replace("ProductFlow_App", "sa"));
+    expect(() => readIsolatedSqlConfig("runtime")).toThrow(variable);
+    expect(() => readIsolatedSqlConfig("guardedWriter")).toThrow(writerVariable);
+    vi.stubEnv(variable, primary);
+    vi.stubEnv(appVariable, primary.replace("ProductFlow_App", "sa"));
+    expect(() => readIsolatedSqlConfig("runtime")).toThrow(appVariable);
+    vi.stubEnv(appVariable, primary.replace("ProductFlow_App", "ProductFlow_GuardedWriter"));
+    expect(() => readIsolatedSqlConfig("runtime")).toThrow(appVariable);
+    vi.stubEnv(appVariable, primary);
+    expect(readIsolatedSqlConfig("runtime")).toMatchObject({ user: "ProductFlow_App" });
+    vi.stubEnv(writerVariable, primary);
+    expect(() => readIsolatedSqlConfig("guardedWriter")).toThrow(writerVariable);
+    vi.stubEnv(writerVariable, primary.replace("ProductFlow_App", "ProductFlow_GuardedWriter"));
+    expect(readIsolatedSqlConfig("guardedWriter")).toMatchObject({
+      user: "ProductFlow_GuardedWriter",
     });
   });
 

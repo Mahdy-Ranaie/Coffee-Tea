@@ -1,5 +1,7 @@
 # ADR-26 offline deployment package
 
+> **Historical isolated deployment sequence.** For active development, DB-SIMPLIFY-002 supersedes additional database creation and separate restore rehearsals. Use ProductFlow_Dev and the current [backup-file, transaction and approval safeguards](../../../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy). Preserve the earlier pinned package and results.
+
 The package contains the [additive migration](../../migrations/20261202000100_adr26_guarded_writes/migration.sql), [SHA-256 manifest](ADR26-CHECKSUMS.json), and isolated and cutover checks. DB-R04 and DB-R05 require separate owner execution approvals. The final development cutover requires DB-R08 approval.
 
 ## Connection policy

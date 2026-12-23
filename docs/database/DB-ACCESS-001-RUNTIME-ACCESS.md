@@ -1,5 +1,9 @@
 # DB-ACCESS-001 development runtime access
 
+> **DB-SIMPLIFY-002:** Prior isolated and restore-rehearsal execution records and pinned artifacts are historical evidence. Active development migration preflight, execution, reconciliation and verification use ProductFlow_Dev alone with the [current recovery and approval safeguards](../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy).
+
+Use the established ProductFlow_App runtime identity and ProductFlow_GuardedWriter guarded executor identity, each via its existing restricted server-only connection and reused Prisma pool. The migration and authorized administration account sa is handled through the separate existing owner credential workflow and is rejected by both application connection factories.
+
 Offline preparation for `ProductFlow_Dev` on `c23018\MYSQL` against Git baseline `4f861e9fda2a878b4d81f8068cd6319c96ef4ac1`. The SQL login and mapped database user are both `ProductFlow_App`. Their only explicit database role is `ProductFlow_Runtime`. The migration and recovery identity stays separate.
 
 The owner reported successful Prisma migration reconciliation, final backup verification and rotation of the administrator password. The previously reported SSMS and recovery results remain in the [execution checklist](ssms/DB-EXEC-001-OWNER-CHECKLIST.md). Backup locations, credentials and administrator secret values stay in the owner's secured records.

@@ -1,5 +1,7 @@
 # DB-R07 QA-002 acceptance and DB-R08 approval package
 
+> **DB-SIMPLIFY-002:** Prior isolated and restore-rehearsal execution records and pinned artifacts are historical evidence. Active development migration preflight, execution, reconciliation and verification use ProductFlow_Dev alone with the [current recovery and approval safeguards](../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy).
+
 ## December 5, 2026 execution record
 
 The target for all live application checks was `ProductFlow_Dev_ADR26_Isolated` on `c23018\MYSQL`. The restricted runtime and guarded-writer Prisma connections authenticated over certificate-validated TCP. Both denied access to the primary and other verified business databases. The application suite exercised the approved 25 individual procedure grants and 39 runtime withdrawals. Synthetic business write probes ran inside rollback transactions. Session lifecycle and rejection audit writes committed on the isolated database as required by their contracts.

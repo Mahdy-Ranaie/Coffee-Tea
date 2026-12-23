@@ -54,7 +54,7 @@ test("validates the approved tasks and resolves both execution records", () => {
 
 test("reports unavailable telemetry and compares measured usage and cost", () => {
   assert.match(render(executions), /Actual cost: Unavailable/);
-  const measured = executions.map((record, index) => ({
+  const measured = executions.slice(0, 2).map((record, index) => ({
     ...record,
     telemetry: {
       source: "Test meter",

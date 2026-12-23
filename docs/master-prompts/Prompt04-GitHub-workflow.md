@@ -1,6 +1,6 @@
 # Prompt04 — GitHub workflow
 
-Product Flow | Specification v0.0.1 | 2026-11-28 | Proposed baseline for owner review
+Product Flow | Specification v0.0.5 | 2026-12-21 | Sole database and byte-exact delivery safeguards
 
 ## 1. Repository and branches
 
@@ -16,11 +16,13 @@ Explicit owner approval is required before running git commit or git push, creat
 
 The five approved Markdown master prompts identified in PROJECT-INDEX.json are canonical. Generate their matching DOCX copies from Markdown during the consolidated pre-commit review. Commit implementation changes, the synchronized index and synchronized documentation together. Report the actual validation result.
 
+Preserve owner-approved execution artifacts byte-for-byte in the working file, proposed Git blob and committed tree. Apply exact-path line-ending and formatting rules where needed, validate JSON and verify approved SHA-256 pins independently of formatting. Preserve the original working tree using a verified local preservation record during dependency-ordered delivery preparation.
+
 ## 4. Quality gates and review
 
 Run the source documentation ESLint rules and `npm run docs:code:check` with the other local and CI gates. Generate code reference HTML with `npm run docs:code` when needed. Keep generated HTML under the ignored `docs/api-reference/` path.
 
-Require format check, lint, TypeScript typecheck, unit and integration tests, production build and E2E where applicable. While the database freeze is in effect, CI and local checks use synthetic data. Future SQL Server tests need explicit database execution approval and an isolated test instance. Use no production secrets. Report exact commands and outcomes. Review includes changed files, requirements, tests, migration and rollback impact, decisions, risks and blockers. Verify actual push, pull request and CI outcomes after authorization.
+Require format check, lint, TypeScript typecheck, unit and integration tests, production build and E2E where applicable. Use synthetic fixtures for offline checks and CI. Explicitly authorized live functional tests use ProductFlow_Dev and its established restricted runtime and guarded executor pools. Keep credentials outside Git and CI artifacts. DB-SIMPLIFY-002 establishes ProductFlow_Dev as the sole development database and supersedes delivery requirements to create separate backup-verification, rehearsal, isolated or temporary databases. Preserve applicable backup-file, transaction, rollback and approval safeguards. Report exact commands and outcomes. Review changed files, requirements, tests, migration and rollback impact, decisions, risks and blockers. Verify actual push, pull request and CI outcomes after authorization.
 
 Architecture changes update the relevant guides in `docs/architecture/` and the affected canonical prompts. JWT verification tests use generated ephemeral keys. Document snapshot rollback coverage and record real database verification only after tests run against the approved database.
 

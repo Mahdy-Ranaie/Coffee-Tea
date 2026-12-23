@@ -296,3 +296,20 @@ Generated from the development report and approval indexes.
 - output tokens: Unavailable
 - cachedInput tokens: Unavailable
 - Actual cost: Unavailable
+
+## GIT-DECOMPOSE-001-delivery-1-preparation-20261221
+
+- Complexity L4. Approvals GIT-DECOMPOSE-001, DB-SIMPLIFY-002, DB-QUERY-001, OPT-001, OPT-002.
+- Compared with ADR-26-connection-policy-offline.
+- Changes: Preserved original working tree and history; prepared isolated first delivery with recommended strict primary runtime and guarded executor identities, sole development database and query policy and exact migration integrity safeguards.
+- Evidence: December 21, 2026: GIT-DECOMPOSE-001 Delivery 1 prepared on feature/db-development-policy at live remote develop d516006, confirmed using git ls-remote without fetch. Full original 330-path snapshot (139 modified, 191 untracked, zero staged), eight separately held files, 263 private ignored paths, 23 committed-history refs verified and original HEAD/index/status unchanged. All 25 preserved SHA-256 pins and non-writing proposed Git filtered blob hashes match; two exact Category attributes and seven exact-path manifest exclusions PASS, all seven JSON parses PASS, adjacent Unit manifest remains checked. Primary ProductFlow_App runtime and ProductFlow_GuardedWriter executor are strictly separated; owner sa rejected through both role URLs and runtime alias; the existing owner administration path remains separate. No DB access. Offline npm ci initially hit Windows ampersand-path lifecycle failure; retry npm ci --offline --ignore-scripts installed 634 packages, direct Prisma 7.8 client generation PASS. 36/36 affected tests across five suites PASS (config, separate pool, receipt, authorization, authentication), 24/24 offline Node tooling tests PASS including seven ADR-26 package assertions on this reconstructed develop baseline. Historical two later-branch ADR-26 failures remain preserved. ESLint, full Prettier, Next typegen, TypeScript, TypeDoc, 15 technical entries/33 use cases and 120 QA references PASS. Production Next build PASS; synthetic fixture isolation checked 66 traces and 1200 artifacts PASS. No live verification or Git commit; original ignored configuration remains unchanged.
+- Previous evidence: Twelve focused tests passed. SQL Server 2022 ScriptDom parsed all nine package SQL files. A transport truth table passed all 64 in-memory cases across eight guards. All seven frozen and six additive checksums match. The 42-table target, 73 foreign keys, 25 procedures and 60 original QA-002 scenarios are preserved.
+- Traceability: development-workflow, QA-002, QA-047
+- Repeated work: Reused completed backlog classification and existing closed database deployment evidence; no live deployment re-verification.
+- Blockers: First commit owner approval required. Original owner edits and later feature changes remain preserved. Normal live application operation needs the existing restricted credentials configured privately; no runtime connection attempted. Third historical Category owner-verify-primary SQL has unpinned CRLF bytes and will need an exact-path rule at its own delivery gate; original bytes preserved.
+- Next action: Review actual first-delivery diff and focused verification, then obtain explicit commit approval.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable

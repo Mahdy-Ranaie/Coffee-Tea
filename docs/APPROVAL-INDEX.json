@@ -349,7 +349,11 @@
       "id": "DB-SIMPLIFY-001",
       "approvedOn": "2026-12-06",
       "specification": "docs/database/MULTILINGUAL-DATA-001.md#db-simplify-001-completion",
-      "scope": "Approves the single application SQL Server login and pool policy, direct completion of already authorized isolated work, reuse of passing evidence, and deferral of nonessential database engineering. Primary deployment and destructive operations retain separate approval."
+      "scope": "Approves the single application SQL Server login and pool policy, direct completion of already authorized isolated work, reuse of passing evidence, and deferral of nonessential database engineering. Primary deployment and destructive operations retain separate approval.",
+      "amendedOn": "2026-12-08",
+      "activeScope": "ProductFlow_Dev only for normal development and explicitly authorized functional checks using the existing restricted shared Prisma pool. Isolated approvals, commands and tasks are historical. Primary deployment, credential or permission changes and destructive restoration retain separate approval. Preserve TLS, least privilege, audit and recovery.",
+      "supersededBy": "DB-SIMPLIFY-002",
+      "policyStatus": "SUPERSEDED_BY_DB_SIMPLIFY_002"
     },
     {
       "id": "STRING-NORM-001",
@@ -464,6 +468,28 @@
       "approvedOn": "2026-12-07",
       "specification": "docs/PROJECT-STATUS.md",
       "scope": "Accepts unavailable DOCX page-level visual verification for the consolidated application delivery only. The canonical Markdown comparison and OOXML structural checks passed. Visual verification remains unavailable."
+    },
+    {
+      "id": "DB-SIMPLIFY-002",
+      "approvedOn": "2026-12-18",
+      "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy",
+      "scope": "Permanent global development policy: ProductFlow_Dev is the sole development database. Perform migration preflight, execution, reconciliation and verification directly on ProductFlow_Dev. Eliminate mandatory creation of backup-verification, rehearsal, isolated and temporary databases. Retain applicable checksummed backup-file verification, transaction and rollback safeguards, security and separate exact artifact, credential, permission and destructive restoration approvals. Historical evidence and pinned artifacts are preserved.",
+      "supersedes": "DB-SIMPLIFY-001",
+      "executionStatus": "ACTIVE_GLOBAL_POLICY"
+    },
+    {
+      "id": "DB-QUERY-001",
+      "approvedOn": "2026-12-08",
+      "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#db-query-001--mandatory-database-query-policy",
+      "scope": "Approves permanent, project-independent database query design, execution and evidence requirements in Prompt05 sections 1, 4, 6, 7 and 10. The approved collection-fetch clarification covers all entity repository methods that return collections with custom query parameters. Refactor only confirmed violations. GetById, GetByCode and other single-record methods are excluded from mandatory collection-fetch refactoring and retain existing security and correctness requirements. Existing access and database execution approvals remain in force."
+    },
+    {
+      "id": "GIT-DECOMPOSE-001",
+      "approvedOn": "2026-12-21",
+      "specification": "docs/master-prompts/Prompt04-GitHub-workflow.md#2-task-and-release-procedure",
+      "scope": "Owner authorizes verified preservation and isolated first-delivery preparation, exact migration byte and manifest formatting safeguards, strict existing runtime/guarded executor identities with owner sa reserved for administration, and focused offline verification. Later delivery preparation, commit, push, PR and merge remain separately gated.",
+      "executionStatus": "FIRST_DELIVERY_PREPARATION_APPROVED_COMMIT_PENDING",
+      "ownerAcceptance": "DEFERRED"
     }
   ]
 }

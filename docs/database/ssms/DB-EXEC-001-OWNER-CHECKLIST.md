@@ -1,5 +1,7 @@
 # DB-EXEC-001 execution approval package
 
+> **Historical bootstrap checklist.** DB-SIMPLIFY-002 supersedes separate restore-rehearsal and database-creation requirements for active development. ProductFlow_Dev already exists and is the sole development database. Preserve this original execution package and evidence; use the [current policy](../../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy) for subsequent approved migrations.
+
 This package prepares EXEC-01–07. [ADR-25](../ADR-25-DEVELOPMENT-SQL-SERVER-EDITIONS.md) confirms SQL Server 2022 Enterprise on `c23018\MYSQL` with a new dedicated `ProductFlow_Dev` database. Keep `Temp01` and `Test01` outside the execution scope. EXEC-08 authorizes the owner-operated run on this target. The [checksum manifest](DB-EXEC-001-CHECKSUMS.json) records exact LF bytes after the target-guard update against baseline `00ff8975008cb4bf70def78383e9ba8273cf9a25`.
 
 | Gate              | Owner-operated action after authorization                                                                                                                                                                                                                                           | Expected evidence                                                                                                                                                                                                                                                                                     |

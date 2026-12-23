@@ -1,5 +1,7 @@
 # MULTILINGUAL-001 isolated execution package
 
+> **DB-SIMPLIFY-002:** Prior isolated and restore-rehearsal execution records and pinned artifacts are historical evidence. Active development migration preflight, execution, reconciliation and verification use ProductFlow_Dev alone with the [current recovery and approval safeguards](../../../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy).
+
 The owner approved rehearsal on `ProductFlow_Dev_ADR26_Isolated` on `c23018\MYSQL`. The migration requires a direct sysadmin owner session over approved local Shared Memory or encrypted TCP with certificate validation, exact target binding and three completed original history rows with approved checksums.
 
 ## ML-D04 proposed order

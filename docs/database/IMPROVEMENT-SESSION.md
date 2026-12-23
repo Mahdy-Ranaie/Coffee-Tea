@@ -22,11 +22,13 @@ Defer comprehensive administrative verification under DB-R05 and ACCESS-08, incl
 
 ## Database connection-level privilege separation
 
-The owner deferred separate application database credentials, pools and connection-level runtime versus guarded execution privilege separation. The approved application uses one credential carrying the existing runtime and individually granted guarded procedure permissions. Any later separation requires owner approval and preserves the existing guarded verifier, transaction and audit invariants. [ADR-26](ADR-26-GUARDED-WRITES.md#execution-and-transaction-boundary)
+The earlier owner deferral of connection-level privilege separation is historical. On December 21, 2026 the owner authorized Delivery 1 to restore existing restricted runtime and guarded executor identities to match verified effective grants. Use the established ProductFlow_App runtime identity and ProductFlow_GuardedWriter guarded executor identity, each via its existing restricted server-only connection and reused Prisma pool. The migration and authorized administration account sa is handled through the separate existing owner credential workflow and is rejected by both application connection factories. Credential creation, permission changes and any further infrastructure changes remain separately gated. [ADR-26](ADR-26-GUARDED-WRITES.md#execution-and-transaction-boundary)
 
 ## Database delivery tooling
 
-DB-SIMPLIFY-001 defers further ML-ACCESS-01 PowerShell wrapper development, automation for temporary identity lifecycle, repeated administrative diagnostics, and optional verification infrastructure. Preserve the existing tooling and evidence for reference. Continue using existing SQLCMD and application acceptance checks for the approved release. Mandatory security, recovery, audit and data-integrity checks stay in the active release scope.
+Defer investigation of the local development filesystem performance warning. Existing PERF-001 acceptance evidence remains valid. Revisit filesystem performance in the Improvement Session if it affects development or delivery.
+
+DB-SIMPLIFY-002 retains the earlier DB-SIMPLIFY-001 deferral of ML-ACCESS-01 wrapper development, temporary identity lifecycle automation, repeated administrative diagnostics and optional verification infrastructure. Preserve earlier tooling and evidence for reference. Active development uses ProductFlow_Dev directly. Additional development databases are no longer required; applicable backup-file, transaction, rollback, security, audit and data-integrity checks stay in scope.
 
 ## Deferred order interface work
 

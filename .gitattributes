@@ -2,3 +2,7 @@
 *.cjs text eol=lf
 *.md text eol=lf
 *.docx binary
+
+# Owner-pinned Category migration bytes include CRLF; keep Git blobs exact.
+docs/migrations/drafts/CATEGORY-API-001.sql -text !eol
+docs/migrations/drafts/CATEGORY-API-001.primary-preflight-fix.sql -text !eol
