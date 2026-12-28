@@ -1,0 +1,58 @@
+# GIT-DECOMPOSE-001 — Independent delivery plan
+
+[OPT-003](master-prompts/Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery) governs each row. Target `develop` with a dedicated PR and separate owner approvals. The verified December 21 snapshot and December 23 recovery record preserve the original allocation. The earlier 14-commit, 12-PR grouping is superseded.
+
+PR #26 merged at `9b6dcf797e1debd70a5dcb053965ba7a17b5ee00`. The governance group includes [OPT-004](master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery). Its preparation uses that merge as the baseline. The table tracks delivery boundaries and leaves implementation evidence with each feature.
+
+## Dependency order
+
+The first 36 groups include 34 required and two deferred groups. The four approved release additions bring the total to 38 required groups. Each branch starts from integrated prerequisites.
+
+| Order | Feature or prerequisite                                       | Source branch                               | Delivery                |
+| ----- | ------------------------------------------------------------- | ------------------------------------------- | ----------------------- |
+| 1     | Database development policy and artifact safeguards           | `feature/db-development-policy`             | Merged in PR #26        |
+| 2     | OPT-003 parallel incremental Git delivery                     | `feature/opt-003-parallel-delivery`         | Commit approval pending |
+| 3     | STATUS-004 Customer integer status                            | `fix/customer-integer-status`               | Separate delivery       |
+| 4     | RBAC-BUG-001 role regrant                                     | `fix/rbac-role-regrant`                     | Separate delivery       |
+| 5     | Account lifecycle guarded integration                         | `feature/account-lifecycle`                 | Separate delivery       |
+| 6     | PROFILE-002 personal profile extension                        | `feature/profile-personal-fields`           | Deferred                |
+| 7     | NAV-001 persisted role navigation                             | `feature/persisted-role-navigation`         | Separate delivery       |
+| 8     | RBAC-BUG-002 protected role deactivation                      | `fix/protected-role-deactivation`           | Separate delivery       |
+| 9     | NAV-UI-001 compact navigation                                 | `feature/compact-role-navigation`           | Separate delivery       |
+| 10    | DB-QUERY-001 affected authorized query refinements            | `refactor/authorized-query-projections`     | Separate delivery       |
+| 11    | UI-GRID-001 shared grid refresh and controls                  | `fix/shared-grid-refresh`                   | Separate delivery       |
+| 12    | UI-MESSAGE-001 shared confirmation feedback                   | `fix/confirmation-feedback`                 | Separate delivery       |
+| 13    | ORDER-STOCK-001 confirmation shortage warnings                | `fix/order-confirmation-stock-warnings`     | Separate delivery       |
+| 14    | AUTH-PASSWORD-001 own-password change                         | `feature/own-password-change`               | Separate delivery       |
+| 15    | Shared catalog management infrastructure                      | `feature/catalog-management-infrastructure` | Separate delivery       |
+| 16    | CAT-UI-001 catalog management preview                         | `feature/catalog-management-preview`        | Separate delivery       |
+| 17    | UNIT-UI-001 Unit management preview                           | `feature/unit-management-preview`           | Separate delivery       |
+| 18    | PRICE-UI-001 Price management preview                         | `feature/price-management-preview`          | Separate delivery       |
+| 19    | SUPPLIER-UI-001 Supplier preview                              | `feature/supplier-management-preview`       | Separate delivery       |
+| 20    | INV-UI-001 Inventory preview                                  | `feature/inventory-management-preview`      | Separate delivery       |
+| 21    | CAT-READ-001 authorized SQL read integration                  | `feature/catalog-management-read`           | Separate delivery       |
+| 22    | MEDIA-ARCH-001 deferred media architecture registration       | `docs/media-architecture-registration`      | Deferred                |
+| 23    | CATEGORY-API-001 guarded Category management                  | `feature/category-management`               | Separate delivery       |
+| 24    | UNIT-API-001 guarded Unit management                          | `feature/unit-management`                   | Separate delivery       |
+| 25    | PRODUCT-API-001 Product creation/metadata/publication         | `feature/product-management`                | Separate delivery       |
+| 26    | VARIANT-API-001 Variant metadata                              | `feature/variant-metadata`                  | Separate delivery       |
+| 27    | UNIT-COMPAT-001 read-only compatibility and owner maintenance | `feature/unit-compatibility`                | Separate delivery       |
+| 28    | VARIANT-CONVERSION-001 Variant creation and conversions       | `feature/variant-conversion-management`     | Separate delivery       |
+| 29    | PRICE-API-001 guarded Price management                        | `feature/price-management`                  | Separate delivery       |
+| 30    | SUPPLIER-API-001 guarded Supplier management                  | `feature/supplier-management`               | Separate delivery       |
+| 31    | INV-DESIGN-001 (INVENTORY-API-001 proposed design)            | `docs/inventory-api-design-review`          | Separate delivery       |
+| 32    | INV-READ-001 independent feature                              | `feature/inventory-read`                    | Separate delivery       |
+| 33    | INV-BATCH-001 independent feature                             | `feature/inventory-batch`                   | Separate delivery       |
+| 34    | INV-ADJUST-001 independent feature                            | `feature/inventory-adjustment`              | Separate delivery       |
+| 35    | PRODUCT-LIFECYCLE-001 independent feature                     | `feature/product-lifecycle`                 | Separate delivery       |
+| 36    | VARIANT-LIFECYCLE-001 independent feature                     | `feature/variant-lifecycle`                 | Separate delivery       |
+| 37    | UC-015 Customer master                                        | `feature/customer-master`                   | Separate delivery       |
+| 38    | UC-003 Published product detail                               | `feature/published-product-detail`          | Separate delivery       |
+| 39    | UC-021 Final PDF invoice                                      | `feature/final-pdf-invoice`                 | Separate delivery       |
+| 40    | UC-026 Customer order history                                 | `feature/customer-order-history`            | Separate delivery       |
+
+## Reconstruction
+
+Use the preserved allocation to separate shared files by feature, including individual index records and tests. Retain the exact bytes of each pinned artifact with its owning feature. Validate both the working file and staged blob. Keep subsequent work in its own delivery group.
+
+Inventory Read, Batch and Adjustment remain separate. Apply INV-SCOPE-SIMPLIFY-001 and retain the outstanding verification and reconciliation gates under OPT-004. INV-CLOSURE-001 provides shared evidence. Transfers and clearance remain deferred.

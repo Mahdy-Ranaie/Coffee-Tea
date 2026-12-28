@@ -488,8 +488,34 @@
       "approvedOn": "2026-12-21",
       "specification": "docs/master-prompts/Prompt04-GitHub-workflow.md#2-task-and-release-procedure",
       "scope": "Owner authorizes verified preservation and isolated first-delivery preparation, exact migration byte and manifest formatting safeguards, strict existing runtime/guarded executor identities with owner sa reserved for administration, and focused offline verification. Later delivery preparation, commit, push, PR and merge remain separately gated.",
-      "executionStatus": "FIRST_DELIVERY_PREPARATION_APPROVED_COMMIT_PENDING",
+      "executionStatus": "FIRST_DELIVERY_MERGED_PR_26_GOVERNANCE_COMMIT_PENDING",
       "ownerAcceptance": "DEFERRED"
+    },
+    {
+      "id": "GIT-DECOMPOSE-001-PARALLEL",
+      "approvedOn": "2026-12-21",
+      "specification": "docs/master-prompts/Prompt04-GitHub-workflow.md#parallel-development-and-git-delivery",
+      "scope": "Owner-approved parallel functional development and isolated incremental Git delivery. Supersedes the prior suspension of feature development. Preserve the verified backlog snapshot and existing worktree, explicitly classify new changes in separate groups, coordinate database mutations, retain develop-target PRs and existing approval gates. Apply the current Inventory scope under OPT-004.",
+      "executionStatus": "ACTIVE_GLOBAL_POLICY",
+      "canonicalPolicy": "OPT-003",
+      "amendedBy": "OPT-003"
+    },
+    {
+      "id": "OPT-004",
+      "approvedOn": "2026-12-27",
+      "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery",
+      "scope": "Permanent global policy for minimum approved CRUD and essential business services with existing architecture and validation. Freeze Inventory development while retaining verification, reconciliation and business integrity. Prioritize functional development alongside technical verification and independent Git delivery. Consolidate documentation and DOCX at pre-commit. Preserve all security, migration and Git approvals.",
+      "workstreams": ["REL-FUNCTIONAL-001", "REL-INTEGRATION-001"],
+      "executionStatus": "ACTIVE_GLOBAL_POLICY"
+    },
+    {
+      "id": "OPT-003",
+      "approvedOn": "2026-12-21",
+      "specification": "docs/master-prompts/Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery",
+      "scope": "Mandatory one feature or independently defined functional implementation milestone per dedicated feature branch and PR targeting develop, one or more atomic commits with feature-specific implementation, tests, migration artifacts, synchronized documentation and verification. Independent owner approval and merge tracking. Shared infrastructure may have dedicated prerequisite PRs. Continues the approved parallel development and isolated delivery workstream; post-snapshot changes remain separate. Existing migration, commit, push, PR and merge gates, OPT-001, OPT-002 and approved artifact integrity remain authoritative.",
+      "extends": "GIT-DECOMPOSE-001-PARALLEL",
+      "deliveryPlan": "docs/GIT-DECOMPOSE-001.md",
+      "executionStatus": "ACTIVE_GLOBAL_POLICY"
     }
   ]
 }

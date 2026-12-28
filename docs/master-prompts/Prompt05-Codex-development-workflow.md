@@ -1,6 +1,6 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.34 | 2026-12-21 | Sole database, query policy and restricted identity delivery safeguards
+Product Flow | Specification v0.0.37 | 2026-12-27 | OPT-004 minimum functional delivery
 
 ## 1. Agent contract
 
@@ -94,6 +94,8 @@ Record implementation, persistence and verification independently. Invalidate af
 
 For each applicable implementation milestone, add a numbered manual acceptance checklist to its existing specification or verification record. Assign a stable milestone-scoped ID to each item and state an observable expected result. Record each item as `NOT RUN`, `PASS`, `FAIL`, `BLOCKED` or `NOT APPLICABLE`, with a brief reason for any blocked or inapplicable item. Keep manual observations separate from automated evidence. Reuse unchanged passing items, correct failures and retest only affected functionality. Mark the milestone accepted only after all mandatory applicable items pass and the owner explicitly confirms acceptance. Keep the checklist focused on acceptance criteria and retain IDs and outcomes in the existing records.
 
+Follow [OPT-003](Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery) for independent feature delivery targeting develop.
+
 Master prompt synchronization is a mandatory pre-commit quality gate for every branch. During active development, record approved requirement changes when applicable and keep source documentation, tracking and TODO: Fake Data markers current. Consolidate broader documentation synchronization and DOCX regeneration at the gate. Source-code changes alone do not require master prompt edits or version increments.
 
 Before requesting owner approval to commit and push, complete one consolidated review of all changes since the previous commit.
@@ -105,6 +107,14 @@ Before requesting owner approval to commit and push, complete one consolidated r
 5. Prepare a consolidated implementation report with actual check results, limitations and a proposed Conventional Commit message. Request explicit owner approval before committing or pushing. Commit implementation and synchronized documentation together after approval. Follow Prompt04 for remote changes and obtain separate owner approval before merging a pull request.
 
 Review of a migration draft leaves SQL Server access and migration execution subject to explicit owner approval.
+
+### OPT-004 — Minimum functional delivery
+
+Owner approved this permanent global policy on December 27, 2026. Apply OPT-004 with OPT-001, OPT-002 and OPT-003 to REL-FUNCTIONAL-001 and REL-INTEGRATION-001. Inspect existing functionality first. Deliver only missing approved list, detail, create and update operations and essential business services. Require explicit scope for removal, archive or restore. Reuse existing architecture, validation, authorization, transactions, audit and receipts. Preserve historical data. Avoid duplicate services, speculative infrastructure and repeated checks. Test the affected paths and retain valid evidence.
+
+Functional development takes priority. Continue technical verification and independent feature delivery in parallel. Freeze Inventory development at audits 382?384. Retain the restricted-runtime gate, actual SQL concurrency and rollback, operation receipts, live API and browser checks, physical reconciliation, operational readiness and owner UAT. Keep unknown balances unreconciled and public availability cutover gated.
+
+Record actual results and blockers incrementally. Consolidate documentation and DOCX synchronization at pre-commit. Preserve every security, migration and Git approval gate.
 
 ## 5. Approved milestone roadmap
 

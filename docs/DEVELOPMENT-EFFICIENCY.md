@@ -313,3 +313,20 @@ Generated from the development report and approval indexes.
 - output tokens: Unavailable
 - cachedInput tokens: Unavailable
 - Actual cost: Unavailable
+
+## GIT-DELIVERY-007-governance-20261227
+
+- Complexity L2. Approvals GIT-DECOMPOSE-001-PARALLEL, OPT-001, OPT-002, OPT-003, OPT-004.
+- Compared with GIT-DECOMPOSE-001-delivery-1-preparation-20261221.
+- Changes: Registered independent PR delivery in Prompt04 and permanent minimum functional delivery in Prompt05. Updated the policy references and delivery plan.
+- Evidence: GitHub confirmed develop at the PR #26 merge. The isolated worktree uses the same commit. All 385 saved files matched their recorded hashes and 48 active migration pins matched. docs/GIT-DECOMPOSE-001.md
+- Previous evidence: December 21, 2026: GIT-DECOMPOSE-001 Delivery 1 prepared on feature/db-development-policy at live remote develop d516006, confirmed using git ls-remote without fetch. Full original 330-path snapshot (139 modified, 191 untracked, zero staged), eight separately held files, 263 private ignored paths, 23 committed-history refs verified and original HEAD/index/status unchanged. All 25 preserved SHA-256 pins and non-writing proposed Git filtered blob hashes match; two exact Category attributes and seven exact-path manifest exclusions PASS, all seven JSON parses PASS, adjacent Unit manifest remains checked. Primary ProductFlow_App runtime and ProductFlow_GuardedWriter executor are strictly separated; owner sa rejected through both role URLs and runtime alias; the existing owner administration path remains separate. No DB access. Offline npm ci initially hit Windows ampersand-path lifecycle failure; retry npm ci --offline --ignore-scripts installed 634 packages, direct Prisma 7.8 client generation PASS. 36/36 affected tests across five suites PASS (config, separate pool, receipt, authorization, authentication), 24/24 offline Node tooling tests PASS including seven ADR-26 package assertions on this reconstructed develop baseline. Historical two later-branch ADR-26 failures remain preserved. ESLint, full Prettier, Next typegen, TypeScript, TypeDoc, 15 technical entries/33 use cases and 120 QA references PASS. Production Next build PASS; synthetic fixture isolation checked 66 traces and 1200 artifacts PASS. No live verification or Git commit; original ignored configuration remains unchanged.
+- Traceability: development-workflow, QA-002
+- Repeated work: Reused the approved delivery allocation and prior application evidence.
+- Blockers: The governance commit needs separate owner approval. Live verification requires restricted runtime settings.
+- Next action: Review the staged policy package and obtain local commit approval.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable

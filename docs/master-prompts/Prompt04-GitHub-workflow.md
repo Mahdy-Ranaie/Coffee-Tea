@@ -1,6 +1,6 @@
 # Prompt04 — GitHub workflow
 
-Product Flow | Specification v0.0.5 | 2026-12-21 | Sole database and byte-exact delivery safeguards
+Product Flow | Specification v0.0.7 | 2026-12-21 | OPT-003 one feature per pull request
 
 ## 1. Repository and branches
 
@@ -11,6 +11,16 @@ Repository: https://github.com/Mahdy-Ranaie/Coffee-Tea. Main is stable release b
 Review AGENTS.md and use PROJECT-INDEX.json to locate the applicable canonical requirements. Confirm material requirements, implement incrementally, and run the relevant checks. Before requesting commit and push approval for any branch, complete the consolidated documentation and quality gates in Prompt05. Present the reviewed local diff, actual test results and proposed Conventional Commit message.
 
 Explicit owner approval is required before running git commit or git push, creating remote branches or pull requests, merging, or creating release tags. After approval for the reviewed changes, commit and push the feature branch and open a pull request targeting develop as authorized. Passing required checks and separate owner approval are required before merging. Promote develop to main through review and use an annotated vMAJOR.MINOR.PATCH tag when approved. Preserve existing tags and follow reviewed rollback procedures. Use SemVer, Conventional Commits and the npm-generated package-lock.json. CI installs with npm ci.
+
+### Parallel development and Git delivery
+
+See [OPT-003](#opt-003--parallel-incremental-git-delivery).
+
+### OPT-003 — Parallel Incremental Git Delivery
+
+Owner-approved December 21, 2026. **ONE FEATURE — ONE PULL REQUEST.** Each independently defined feature or functional implementation milestone has its own feature branch, one or more coherent atomic commits, and a dedicated PR targeting develop. Include the feature implementation, tests, migration artifacts, synchronized documentation and applicable verification together. Record independent owner approval and merge tracking for each PR. Shared infrastructure may have a dedicated prerequisite PR. Sequence dependent features through develop and continue active functional development in parallel. Preserve immutable migration artifacts and every separate execution, commit, push, PR creation and merge approval gate.
+
+Preserve the verified backlog and reconstruct each delivery in an isolated worktree. Keep the active tree independent, classify later changes separately and coordinate shared database work. The owner superseded the earlier development suspension on December 21, 2026. Apply [OPT-004](Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery) to functional work. Review the [GIT-DECOMPOSE-001 delivery plan](../GIT-DECOMPOSE-001.md) for dependency-ordered feature and prerequisite groups. Immutable shared migration packages retain their original bytes and belong to the owning or shared prerequisite PR; dependent features link the verified package and evidence.
 
 ## 3. Documentation contract
 

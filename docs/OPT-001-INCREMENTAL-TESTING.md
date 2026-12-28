@@ -20,7 +20,7 @@ Record complexity, changes since the linked prior execution, actual evidence, re
 
 Run `node scripts/development-efficiency.cjs --write` to update the report and `node scripts/development-efficiency.cjs --check` to verify it. Run `node --test scripts/development-efficiency.test.cjs` after changing the report tooling.
 
-The approved incremental testing policy applies to QA-001 and Prompt05.
+The approved incremental testing policy applies to QA-001 and Prompt05. Apply [OPT-004](master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery) to select focused checks and [OPT-003](master-prompts/Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery) to retain independent feature evidence.
 
 Under DB-SIMPLIFY-002, reuse verified historical recovery and isolated evidence where applicable. Perform authorized live development checks directly on ProductFlow_Dev with the current backup-file, transaction, rollback and approval safeguards. Additional development databases are no longer a prerequisite to verification.
 
