@@ -486,6 +486,27 @@
         }
       ],
       "telemetry": null
+    },
+    {
+      "id": "GIT-DELIVERY-007-governance-20261227",
+      "previous": "GIT-DECOMPOSE-001-delivery-1-preparation-20261221",
+      "complexity": "L2",
+      "approvals": ["GIT-DECOMPOSE-001-PARALLEL", "OPT-001", "OPT-002", "OPT-003", "OPT-004"],
+      "technical": ["development-workflow"],
+      "checks": ["QA-002"],
+      "changes": [
+        "Registered independent PR delivery in Prompt04 and permanent minimum functional delivery in Prompt05. Updated the policy references and delivery plan."
+      ],
+      "evidence": [
+        "GitHub confirmed develop at the PR #26 merge. The isolated worktree uses the same commit. All 385 saved files matched their recorded hashes and 48 active migration pins matched.",
+        "docs/GIT-DECOMPOSE-001.md"
+      ],
+      "repetition": ["Reused the approved delivery allocation and prior application evidence."],
+      "blockers": [
+        "The governance commit needs separate owner approval. Live verification requires restricted runtime settings."
+      ],
+      "next": [{ "action": "Review the staged policy package and obtain local commit approval." }],
+      "telemetry": null
     }
   ]
 }

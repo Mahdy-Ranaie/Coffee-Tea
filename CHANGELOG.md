@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Register OPT-003 for independent feature delivery and OPT-004 for minimum functional scope. Preserve Inventory verification, security, migration and Git approval gates.
+
 - Record DB-SIMPLIFY-002 and DB-QUERY-001, retain the established restricted runtime and guarded executor identities, and preserve exact approved migration bytes during incremental delivery.
 
 - Add the read-only PROFILE-001 route, localized navigation and server-side field and identity isolation. Preserve the four pending owner acceptance checks.

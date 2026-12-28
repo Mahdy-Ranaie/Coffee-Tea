@@ -4,8 +4,8 @@
     "prompt01": "0.0.24",
     "prompt02": "0.0.7",
     "prompt03": "0.0.4",
-    "prompt04": "0.0.5",
-    "prompt05": "0.0.34"
+    "prompt04": "0.0.7",
+    "prompt05": "0.0.37"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -1009,6 +1009,11 @@
         "README.md",
         "docs/USE-CASE-INDEX.json",
         "docs/PROJECT-STATUS-EVIDENCE.json",
+        "docs/APPROVAL-INDEX.json",
+        "docs/DEVELOPMENT-REPORT-INDEX.json",
+        "docs/DEVELOPMENT-EFFICIENCY.md",
+        "docs/OPT-001-INCREMENTAL-TESTING.md",
+        "docs/GIT-DECOMPOSE-001.md",
         "docs/QA-001-COMPREHENSIVE-VERIFICATION.md",
         "docs/TEST-INDEX.json",
         "docs/TEST-STATUS.md",
@@ -4389,5 +4394,43 @@
     "promptSections": {
       "prompt05": [1, 4, 6, 7, 10]
     }
+  },
+  "developmentEfficiency": {
+    "id": "OPT-004",
+    "approvedOn": "2026-12-27",
+    "policyStatus": "PERMANENT_MANDATORY",
+    "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery",
+    "policies": ["OPT-001", "OPT-002", "OPT-003", "OPT-004"],
+    "functional": "REL-FUNCTIONAL-001",
+    "integration": "REL-INTEGRATION-001",
+    "inventoryDevelopment": "FROZEN_VERIFICATION_AND_RECONCILIATION_PENDING",
+    "documentation": "CONSOLIDATED_PRECOMMIT",
+    "approvalGates": "PRESERVED"
+  },
+  "gitDeliveryWorkstream": {
+    "id": "OPT-003",
+    "specification": "docs/master-prompts/Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery",
+    "approvedOn": "2026-12-21",
+    "functionalDevelopment": "PRIMARY_ACTIVE",
+    "delivery": "PARALLEL_ISOLATED_WORKTREES",
+    "originalBacklog": "VERIFIED_330_PATH_SNAPSHOT_PRESERVED",
+    "initialDelivery": "MERGED_PR_26_RUNTIME_VERIFICATION_PENDING",
+    "subsequentChanges": "SEPARATE_INCREMENTAL_GROUPS",
+    "targetBranch": "develop",
+    "sharedDatabase": "COORDINATED_NONOVERLAPPING_MUTATIONS",
+    "approvalGates": "PRESERVED",
+    "ownerAcceptance": "DEFERRED",
+    "predecessorPolicy": "GIT-DECOMPOSE-001-PARALLEL",
+    "independentFeaturePR": "MANDATORY_ONE_FEATURE_ONE_PR",
+    "atomicCommits": "ONE_OR_MORE_PER_FEATURE",
+    "sharedInfrastructure": "DEDICATED_PREREQUISITES_ALLOWED",
+    "independentApprovalAndMergeTracking": "REQUIRED",
+    "deliveryPlan": "docs/GIT-DECOMPOSE-001.md",
+    "deliveryPlanStatus": "OWNER_APPROVED_RELEASE_PRIORITY_INDIVIDUAL_APPROVALS_PENDING",
+    "proposedPrGroups": 40,
+    "initialDeliveryMergeCommit": "9b6dcf797e1debd70a5dcb053965ba7a17b5ee00",
+    "existingPrGroups": 36,
+    "releaseMandatoryPrGroups": 38,
+    "releaseDeferredPrGroups": 2
   }
 }

@@ -34,6 +34,10 @@ Update affected business use-case records during development. Refresh [PROJECT-S
 
 Follow the approved [QA-001 requirements](docs/QA-001-COMPREHENSIVE-VERIFICATION.md), [OPT-001 testing policy](docs/OPT-001-INCREMENTAL-TESTING.md) and Prompt05 for focused checks, milestone and delivery regression, optional coverage and centralized verification evidence.
 
+Apply owner-approved [OPT-003](docs/master-prompts/Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery). **ONE FEATURE — ONE PULL REQUEST.** Keep functional development active while preparing each independent delivery in an isolated worktree targeting develop.
+
+Apply [OPT-004](docs/master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery) as a permanent global policy alongside OPT-001, OPT-002 and OPT-003. Prioritize minimum approved CRUD and essential services. Freeze further Inventory development and retain its verification and reconciliation gates.
+
 Prepare local branches and review changes before delivery. Get explicit owner approval before committing or pushing. Commit the implementation and synchronized documentation together. Creating remote branches, opening pull requests, merging and tagging releases also require explicit authorization. A pull request targets develop and has a separate owner approval gate before merge.
 
 <!-- BEGIN:nextjs-agent-rules -->
