@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Integrate the Customer integer status contract and typed User lifecycle codes. Include the historical 0020 and 0021 drafts and the applied 0022 artifact for traceability.
+
 - Register OPT-003 for independent feature delivery and OPT-004 for minimum functional scope. Preserve Inventory verification, security, migration and Git approval gates.
 
 - Record DB-SIMPLIFY-002 and DB-QUERY-001, retain the established restricted runtime and guarded executor identities, and preserve exact approved migration bytes during incremental delivery.

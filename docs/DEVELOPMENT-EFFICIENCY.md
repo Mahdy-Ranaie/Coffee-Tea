@@ -330,3 +330,20 @@ Generated from the development report and approval indexes.
 - output tokens: Unavailable
 - cachedInput tokens: Unavailable
 - Actual cost: Unavailable
+
+## GIT-DELIVERY-011-20261228
+
+- Complexity L2. Approvals GIT-DELIVERY-011, STATUS-0022-PRIMARY-EXECUTION, OPT-001, OPT-002, OPT-003, OPT-004.
+- Compared with GIT-DELIVERY-007-governance-20261227.
+- Changes: Closed PROJECT-ISOLATION-001 as contextual contamination only. Three unrelated prompts had no attributable Coffee-Tea technical impact. Preserved all 447 local paths. Reconciled the governance merge and isolated the Customer status contract from subsequent changes.
+- Evidence: The isolated branch passed 13 focused tests and two physical key tests, scoped ESLint, TypeScript, TypeDoc, index validation and prompt synchronization. The Windows path interrupted the npm hook. The locked install with scripts disabled, direct Argon2 binding load and Prisma generation passed. The original 0020, 0021 and 0022 hashes matched. The first type check identified three raw label lookups. The corrected provisioning views passed the affected checks. PR #27 matched the approved 14-file tree and Foundation quality checks passed. GIT-DELIVERY-010 approved PR creation only. GIT-DELIVERY-011 records retrospective merge acceptance. docs/GIT-DECOMPOSE-001.md docs/database/STATUS-001-004.md
+- Previous evidence: GitHub confirmed develop at the PR #26 merge. The isolated worktree uses the same commit. All 385 saved files matched their recorded hashes and 48 active migration pins matched. docs/GIT-DECOMPOSE-001.md
+- Traceability: development-workflow, QA-002
+- Repeated work: Reused the accepted deployment and regression evidence. No database or live application execution.
+- Blockers: Restricted runtime verification and owner UAT remain pending.
+- Next action: Obtain separate owner approval for the local Customer status commit.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable

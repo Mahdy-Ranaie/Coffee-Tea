@@ -1,3 +1,4 @@
+import { CustomerStatus, UserStatus } from "@/domain/entities/status";
 import type { Locale } from "@/lib/preferences";
 
 const labels = {
@@ -41,9 +42,15 @@ const labels = {
   roles: ["Roles", "نقش‌ها", "الأدوار"],
   staffRoles: ["Select staff roles", "انتخاب نقش‌های کارکنان", "اختيار أدوار الموظف"],
   status: ["Status", "وضعیت", "الحالة"],
-  ACTIVE: ["Active", "فعال", "نشط"],
-  INACTIVE: ["Inactive", "غیرفعال", "غير نشط"],
-  PENDING_ACTIVATION: ["Pending activation", "در انتظار فعال‌سازی", "بانتظار التفعيل"],
+  [UserStatus.ACTIVE.localizationKey]: ["Active", "فعال", "نشط"],
+  [UserStatus.INACTIVE.localizationKey]: ["Inactive", "غیرفعال", "غير نشط"],
+  [UserStatus.PENDING_ACTIVATION.localizationKey]: [
+    "Pending activation",
+    "در انتظار فعال‌سازی",
+    "بانتظار التفعيل",
+  ],
+  [CustomerStatus.ACTIVE.localizationKey]: ["Active", "فعال", "نشط"],
+  [CustomerStatus.INACTIVE.localizationKey]: ["Inactive", "غیرفعال", "غير نشط"],
   confirmation: ["Confirm password", "تکرار گذرواژه", "تأكيد كلمة المرور"],
   passwordMismatch: [
     "Enter matching passwords.",

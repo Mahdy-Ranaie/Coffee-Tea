@@ -1,3 +1,4 @@
+import { UserStatus } from "./status";
 import type { StoredLocalizedTitles } from "@/lib/localized-title";
 
 /** Stable classifications used by application policy and persisted reference data. */
@@ -6,12 +7,15 @@ export enum AccountType {
   CUSTOMER = "CUSTOMER",
 }
 
-/** Persisted account lifecycle state. Authentication projects isActive from ACTIVE. */
-export enum AccountStatus {
-  PENDING_ACTIVATION = "PENDING_ACTIVATION",
-  ACTIVE = "ACTIVE",
-  INACTIVE = "INACTIVE",
-}
+/** Stable string codes for authentication and existing account projections. */
+export const AccountStatus = Object.freeze({
+  PENDING_ACTIVATION: UserStatus.PENDING_ACTIVATION.code,
+  ACTIVE: UserStatus.ACTIVE.code,
+  INACTIVE: UserStatus.INACTIVE.code,
+});
+
+/** Validated User lifecycle code. */
+export type AccountStatus = UserStatus["code"];
 
 /** Protected default role for verified customer accounts. */
 export const defaultCustomerRoleCode = "Customer";

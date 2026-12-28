@@ -6,6 +6,7 @@ import type { AccountAdminRow } from "@/application/dto/provisioning";
 import type { ProvisioningAdminAction } from "@/application/validation/provisioning";
 import { Button } from "@/components/ui/button";
 import { AccountStatus, AccountType } from "@/domain/entities/account";
+import { UserStatus } from "@/domain/entities/status";
 import { getAuthenticationMessages } from "@/features/authentication/messages";
 import type { Locale } from "@/lib/preferences";
 import { accountActionVariants, useAccountChange } from "./account-change";
@@ -237,7 +238,7 @@ export function AccountDetailForm({
         </div>
         <div>
           <dt>{labels.status}</dt>
-          <dd>{labels[account.status]}</dd>
+          <dd>{labels[UserStatus[account.status].localizationKey]}</dd>
         </div>
         <div>
           <dt>{labels.roles}</dt>

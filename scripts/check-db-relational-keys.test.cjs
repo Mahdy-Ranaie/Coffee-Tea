@@ -8,7 +8,9 @@ const schema = readFileSync(join(__dirname, "../docs/database/schema.prisma"), "
 
 test("validates the complete DB-001 physical key inventory", () => {
   assert.deepEqual(inspect(schema), { models: 42, relationships: 73 });
-  assert.deepEqual(inspect(initialSchema(schema)), { models: 41, relationships: 72 });
+  const baseline = initialSchema(schema);
+  assert.deepEqual(inspect(baseline), { models: 41, relationships: 72 });
+  assert.match(baseline, /model Customer \{[^}]*active Boolean @default\(true\)/);
 });
 
 test("rejects string foreign keys, alternate key references and nonidentity primary keys", () => {

@@ -1,6 +1,6 @@
 # Prompt05 — Codex development workflow
 
-Product Flow | Specification v0.0.37 | 2026-12-27 | OPT-004 minimum functional delivery
+Product Flow | Specification v0.0.38 | 2026-12-28 | Customer integer status and typed User codes
 
 ## 1. Agent contract
 
@@ -9,6 +9,14 @@ Read AGENTS.md and use `PROJECT-INDEX.json` as the primary navigation and status
 Apply the latest approved lifecycle, architecture, security, documentation, source identification and verification requirements and the clean-code standard as first-party code is written or changed. This applies to application code, tests, scripts, validators, report generators and development tooling. Before declaring completion, review the affected code, correct scoped violations, maintain comments, tracking tags and applicable fake-data markers, and run the required quality and regression checks. Update affected index entries with actual evidence. Leave verification incomplete and record the blocker when a required check fails or cannot run.
 
 Apply STRING-NORM-001 to affected business-input paths during every implementation and refactoring activity. Section 3 defines the application boundary and the required checks.
+
+### STATUS-004 — Mandatory typed integer status policy
+
+Apply this project-independent policy to every approved integer status domain. Use a distinct immutable EnumClass with stable IDs, codes, centralized descriptions and typed localization keys. Prevent assignment across status domains. Reject unknown identifiers at boundaries. Replace application magic numbers with named definitions. Derive compatible API codes, flags and labels from a single authoritative persisted status.
+
+Under DB-QUERY-001, map collection filters to typed status IDs before executing SQL. Preserve authorization, lifecycle rules, ordering, counts and pagination. Verify ID mappings, constraints and any legacy backfill offline before a separately approved deployment. Preserve frozen migrations, history and snapshots.
+
+Product Flow Customer retains the approved integer design. User lifecycle retains the authoritative `users.status NVARCHAR(24)` and the typed codes ACTIVE, INACTIVE and PENDING_ACTIVATION. Bind validated User status codes directly in SQL collection filters.
 
 ### DB-QUERY-001 — Mandatory database query policy
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { CustomerStatus } from "@/domain/entities/status";
 
 import { Prisma } from "@prisma/client";
 import type { CatalogContext, CatalogQuery } from "@/application/dto/catalog";
@@ -61,7 +62,7 @@ export async function readSqlCatalogPage(
     customerId === null
       ? null
       : await transaction.customer.findFirst({
-          where: { id: customerId, active: true },
+          where: { id: customerId, statusId: CustomerStatus.ACTIVE.id },
           select: { priceListId: true },
         });
   if ("customerId" in context && !customer) throw new OrderError("INVALID_INPUT", "customerId");

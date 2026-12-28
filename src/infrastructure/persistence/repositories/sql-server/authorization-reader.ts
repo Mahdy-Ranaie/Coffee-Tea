@@ -6,7 +6,7 @@ import type {
   AuthorizationSnapshot,
   IAuthorizationReader,
 } from "@/application/interfaces/authorization-repository";
-import { AccountStatus } from "@/domain/entities/account";
+import { UserStatus } from "@/domain/entities/status";
 import type { Locale } from "@/lib/preferences";
 import { selectLocalizedTitleFields } from "./localized-title";
 
@@ -129,7 +129,7 @@ export class SqlServerAuthorizationReader implements IAuthorizationReader {
           accountTypeId,
           customerId: customerId ?? undefined,
           isSuperAdmin,
-          status: z.enum(AccountStatus).parse(status),
+          status: UserStatus.fromCode(status).code,
           origin: this.baselineAccountIds.has(id) ? "fixture" : "provisioned",
           verifiedMobileAt: verifiedMobileAt?.getTime(),
         }),

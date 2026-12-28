@@ -1,4 +1,5 @@
 import "server-only";
+import { CustomerStatus } from "@/domain/entities/status";
 
 import { Prisma, type PrismaClient } from "@prisma/client";
 import type { IProfileRepository } from "@/application/interfaces/profile-repository";
@@ -30,7 +31,7 @@ export class SqlServerProfileRepository implements IProfileRepository {
         ${this.localized ? Prisma.sql`, t.title_fa AS titleFa, t.title_en AS titleEn` : Prisma.empty}
       FROM dbo.users u
       JOIN dbo.account_types t ON t.id = u.account_type_id
-      LEFT JOIN dbo.customers c ON c.id = u.customer_id AND c.active = 1
+      LEFT JOIN dbo.customers c ON c.id = u.customer_id AND c.status_id = ${CustomerStatus.ACTIVE.id}
         AND t.code = ${AccountType.CUSTOMER} AND c.id = ${customerId}
       WHERE u.id = ${accountId} AND u.status = ${AccountStatus.ACTIVE}
         AND t.code = ${accountType} AND t.active = 1 AND t.is_system = 1
