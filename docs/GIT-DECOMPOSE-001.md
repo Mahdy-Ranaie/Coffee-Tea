@@ -2,7 +2,7 @@
 
 [OPT-003](master-prompts/Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery) governs each row. Target `develop` with a dedicated PR and separate owner approvals. The verified December 21 snapshot and December 23 recovery record preserve the original allocation. The earlier 14-commit, 12-PR grouping is superseded.
 
-PR #26 merged at `9b6dcf797e1debd70a5dcb053965ba7a17b5ee00`. The governance group includes [OPT-004](master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery). Its preparation uses that merge as the baseline. The table tracks delivery boundaries and leaves implementation evidence with each feature.
+PR #26 merged at `9b6dcf797e1debd70a5dcb053965ba7a17b5ee00`. The governance group includes [OPT-004](master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery). PR #27 merged the governance group. The Customer status branch starts from that merge. The table tracks delivery boundaries and leaves implementation evidence with each feature.
 
 ## Dependency order
 
@@ -11,8 +11,8 @@ The first 36 groups include 34 required and two deferred groups. The four approv
 | Order | Feature or prerequisite                                       | Source branch                               | Delivery                |
 | ----- | ------------------------------------------------------------- | ------------------------------------------- | ----------------------- |
 | 1     | Database development policy and artifact safeguards           | `feature/db-development-policy`             | Merged in PR #26        |
-| 2     | OPT-003 parallel incremental Git delivery                     | `feature/opt-003-parallel-delivery`         | Commit approval pending |
-| 3     | STATUS-004 Customer integer status                            | `fix/customer-integer-status`               | Separate delivery       |
+| 2     | OPT-003 parallel incremental Git delivery                     | `feature/opt-003-parallel-delivery`         | Merged in PR #27        |
+| 3     | STATUS-004 Customer integer status                            | `fix/customer-integer-status`               | Commit approval pending |
 | 4     | RBAC-BUG-001 role regrant                                     | `fix/rbac-role-regrant`                     | Separate delivery       |
 | 5     | Account lifecycle guarded integration                         | `feature/account-lifecycle`                 | Separate delivery       |
 | 6     | PROFILE-002 personal profile extension                        | `feature/profile-personal-fields`           | Deferred                |
@@ -56,3 +56,11 @@ The first 36 groups include 34 required and two deferred groups. The four approv
 Use the preserved allocation to separate shared files by feature, including individual index records and tests. Retain the exact bytes of each pinned artifact with its owning feature. Validate both the working file and staged blob. Keep subsequent work in its own delivery group.
 
 Inventory Read, Batch and Adjustment remain separate. Apply INV-SCOPE-SIMPLIFY-001 and retain the outstanding verification and reconciliation gates under OPT-004. INV-CLOSURE-001 provides shared evidence. Transfers and clearance remain deferred.
+
+## GIT-DELIVERY-011 reconciliation
+
+[PR #27](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/27) merged into develop at 3347ca68e9a190395d136c1da9dab7213a4dbd0d from feature/opt-003-parallel-delivery. The approved source 10f801478c42d35285c51ca9afacd23699ba9c3b and previous develop 9b6dcf797e1debd70a5dcb053965ba7a17b5ee00 are the merge parents. The merged tree matches the reviewed tree 469bc8677286e877a579bf059bab5c14fe86e91f exactly. All 14 files, 220 insertions, 14 deletions and Foundation quality checks match the accepted evidence.
+
+GIT-DELIVERY-010 authorized PR creation only. The owner accepted the observed merge retrospectively under GIT-DELIVERY-011. The available approval record begins with PR creation.
+
+The Customer status delivery uses the integrated baseline and the status-specific portion of C02. Drafts 0020 and 0021 are historical. The already applied 0022 is included for traceability. The separate role regrant and query refinements retain their independent delivery gates.

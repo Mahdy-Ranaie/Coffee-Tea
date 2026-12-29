@@ -30,7 +30,7 @@ model Customer {
   mobile String? @db.NVarChar(16)
   type String @db.NVarChar(60)
   group String @db.NVarChar(60)
-  active Boolean @default(true)
+  statusId Int @default(1) @map("status_id")
   priceListId Int @map("price_list_id")
   debt BigInt
   creditLimit BigInt @map("credit_limit")

@@ -1,4 +1,5 @@
 import "server-only";
+import { CustomerStatus } from "@/domain/entities/status";
 
 import { Prisma, type Customer, type PrismaClient } from "@prisma/client";
 import { z } from "zod";
@@ -77,7 +78,7 @@ export class SqlServerOrderCatalog extends OrderCatalogReader {
   /** @inheritDoc */
   override async findCustomers(query: CustomerQuery) {
     const { filters, search, sortBy, sortOrder, page, pageSize } = query;
-    const terms = [Prisma.sql`active = 1`];
+    const terms = [Prisma.sql`status_id = ${CustomerStatus.ACTIVE.id}`];
     if (filters.type) terms.push(Prisma.sql`type = ${filters.type}`);
     if (filters.group) {
       terms.push(
@@ -119,7 +120,7 @@ export class SqlServerOrderCatalog extends OrderCatalogReader {
   /** @inheritDoc */
   override async getCustomer(id: number) {
     const row = await this.client.customer.findFirst({
-      where: { id, active: true },
+      where: { id, statusId: CustomerStatus.ACTIVE.id },
       select: customerColumns,
     });
     return row ? projectCustomer(row) : null;

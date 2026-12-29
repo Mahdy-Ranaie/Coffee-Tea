@@ -49,6 +49,10 @@ function inspect(schema) {
  */
 function initialSchema(schema) {
   return schema
+    .replace(
+      /^  statusId Int @default\(1\) @map\("status_id"\)$/m,
+      "  active Boolean @default(true)",
+    )
     .replace(/^  title(?:Fa|En) String\? @db\.NVarChar\(160\) @map\("title_(?:fa|en)"\)\r?\n/gm, "")
     .replace(/^model GuardedOperationReceipt \{\r?\n[\s\S]*?^\}\r?\n/gm, "")
     .replace(

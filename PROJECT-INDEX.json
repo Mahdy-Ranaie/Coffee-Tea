@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "canonicalPromptVersions": {
-    "prompt01": "0.0.24",
-    "prompt02": "0.0.7",
+    "prompt01": "0.0.25",
+    "prompt02": "0.0.8",
     "prompt03": "0.0.4",
     "prompt04": "0.0.7",
-    "prompt05": "0.0.37"
+    "prompt05": "0.0.38"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -4384,6 +4384,41 @@
     "guardedExecutorIdentity": "ProductFlow_GuardedWriter",
     "ownerAdministration": "SEPARATE_EXISTING_OWNER_CREDENTIAL_WORKFLOW"
   },
+  "integerStatusPolicy": {
+    "id": "STATUS-004",
+    "policyStatus": "PERMANENT_MANDATORY",
+    "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#status-004--mandatory-typed-integer-status-policy",
+    "decisions": [
+      "STATUS-D01",
+      "STATUS-D02",
+      "STATUS-D03",
+      "STATUS-D04",
+      "STATUS-D05",
+      "STATUS-D06"
+    ],
+    "promptSections": {
+      "prompt01": [1],
+      "prompt02": [1],
+      "prompt05": [1]
+    },
+    "implementation": "OFFLINE_PREPARED",
+    "approvedIntegerDomain": "Customer",
+    "userLifecycle": "Persist the existing validated string code",
+    "deploymentDraft": "docs/migrations/drafts/0022_customer_integer_status_primary.sql",
+    "historicalIsolatedDraft": "docs/migrations/drafts/0021_customer_integer_status.sql",
+    "supersededDraft": "docs/migrations/drafts/0020_user_customer_integer_status.sql",
+    "historicalExecutionApproval": "STATUS-0021-PRIMARY-EXECUTION",
+    "executionApproval": "STATUS-0022-PRIMARY-EXECUTION",
+    "databaseExecution": "0022_APPLIED_VERIFIED_ON_PRODUCTFLOW_DEV",
+    "primaryApplicationCutover": "VERIFIED_LOOPBACK_PORT_3000",
+    "documentationVerification": {
+      "verifiedOn": "2026-12-19",
+      "source": "src/domain/entities/status.ts",
+      "change": "Equivalent ACTIVE/INACTIVE property-union type alias resolves existing TypeDoc warning; runtime status contract preserved.",
+      "regression": "5_PASS",
+      "docsCodeCheck": "PASS"
+    }
+  },
   "databaseQueryPolicy": {
     "id": "DB-QUERY-001",
     "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#db-query-001--mandatory-database-query-policy",
@@ -4429,6 +4464,14 @@
     "deliveryPlanStatus": "OWNER_APPROVED_RELEASE_PRIORITY_INDIVIDUAL_APPROVALS_PENDING",
     "proposedPrGroups": 40,
     "initialDeliveryMergeCommit": "9b6dcf797e1debd70a5dcb053965ba7a17b5ee00",
+    "governanceDelivery": {
+      "branch": "feature/opt-003-parallel-delivery",
+      "commit": "10f801478c42d35285c51ca9afacd23699ba9c3b",
+      "status": "MERGED_PR_27",
+      "mergeCommit": "3347ca68e9a190395d136c1da9dab7213a4dbd0d",
+      "mergeAcceptance": "GIT-DELIVERY-011_RETROSPECTIVE",
+      "nextGroup": "fix/customer-integer-status"
+    },
     "existingPrGroups": 36,
     "releaseMandatoryPrGroups": 38,
     "releaseDeferredPrGroups": 2

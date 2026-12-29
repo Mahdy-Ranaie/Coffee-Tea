@@ -1,4 +1,5 @@
 import "server-only";
+import { CustomerStatus } from "@/domain/entities/status";
 
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
@@ -118,7 +119,7 @@ export async function readSqlOrderPricingContext(
           mobile,
           type,
           group,
-          active,
+          statusId,
           debt,
           creditLimit,
           offerBps,
@@ -131,7 +132,7 @@ export async function readSqlOrderPricingContext(
           mobile: mobile ?? "",
           type: customerType.parse(type),
           group,
-          active,
+          active: CustomerStatus.fromId(statusId) === CustomerStatus.ACTIVE,
           debt: String(debt),
           creditLimit: String(creditLimit),
           offerBps,

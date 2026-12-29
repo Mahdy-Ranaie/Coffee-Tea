@@ -1,4 +1,5 @@
 import "server-only";
+import { CustomerStatus } from "@/domain/entities/status";
 
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
@@ -54,7 +55,7 @@ export class SqlServerCustomerDashboardRepository implements ICustomerDashboardR
           )
         ORDER BY o.created_at DESC, o.external_id COLLATE Latin1_General_100_BIN2
       ) recent
-      WHERE c.id = ${customerId} AND c.active = 1
+      WHERE c.id = ${customerId} AND c.status_id = ${CustomerStatus.ACTIVE.id}
       ORDER BY recent.created_at DESC, recent.external_id COLLATE Latin1_General_100_BIN2;
     `;
     const parsed = z.array(rowSchema).safeParse(rows);

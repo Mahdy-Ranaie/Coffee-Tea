@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthenticatedIdentity } from "@/application/dto/authentication";
 import { AccountType } from "@/domain/entities/account";
+import { CustomerStatus } from "@/domain/entities/status";
 import { readOwnProfile } from "@/server/composition/profile";
 
 const mocks = vi.hoisted(() => ({
@@ -103,6 +104,7 @@ describe("personal profile request boundary", () => {
       customer: { name: "Linked customer", code: "C-2" },
     });
     expect(mocks.query.mock.calls[0].slice(2)).toEqual([
+      CustomerStatus.ACTIVE.id,
       AccountType.CUSTOMER,
       2,
       4,

@@ -1,10 +1,12 @@
 # Prompt01 — Project initialization
 
-Product Flow | Specification v0.0.24 | 2026-12-21 | Sole development database and restricted identity delivery safeguards
+Product Flow | Specification v0.0.25 | 2026-12-28 | Customer integer status and typed User codes
 
 ## 1. Purpose and scope
 
 Build a responsive single-shop retail and wholesale product-management web application, initially for coffee and tea but extensible to any category. Product Flow is the application name; Mahdy-Ranaie/Coffee-Tea is the repository. Guests can browse published products and the configured public price list. Customers can review their own information; staff record orders, purchases, inventory, debts, expenses and reports. No customer-created orders, checkout, payment processing, payment records, payment allocation, commission, automated customer notifications or full double-entry accounting.
+
+Customer availability uses the approved integer status contract in [STATUS-001–004](../database/STATUS-001-004.md). User lifecycle retains validated string codes.
 
 ## 2. Stack and data standards
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { AccountAdminRow, AccountFilters, AccountQuery } from "@/application/dto/provisioning";
 import { ServerDataGrid } from "@/components/data-grid/server-data-grid";
 import { AccountStatus, AccountType } from "@/domain/entities/account";
+import { UserStatus } from "@/domain/entities/status";
 import { getMessages } from "@/lib/messages";
 import type { Locale } from "@/lib/preferences";
 import { fetchAccounts, provisioningGridKey } from "./client";
@@ -79,7 +80,9 @@ export function AccountGrid({
                 header: labels.status,
                 sortBy: "status" as const,
                 cell: (row: AccountAdminRow) => (
-                  <span className="rounded bg-muted px-2 py-1">{labels[row.status]}</span>
+                  <span className="rounded bg-muted px-2 py-1">
+                    {labels[UserStatus[row.status].localizationKey]}
+                  </span>
                 ),
               },
               {
@@ -98,7 +101,7 @@ export function AccountGrid({
                 label: labels.status,
                 options: Object.values(AccountStatus).map((value) => ({
                   value,
-                  label: labels[value],
+                  label: labels[UserStatus[value].localizationKey],
                 })),
               },
               {

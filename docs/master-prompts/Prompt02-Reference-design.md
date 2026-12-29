@@ -1,12 +1,14 @@
 # Prompt02 — Reference design
 
-Product Flow | Specification v0.0.7 | 2026-12-06 | Shared business form and action design
+Product Flow | Specification v0.0.8 | 2026-12-28 | Customer integer status and typed User codes
 
 ## 1. Visual identity
 
 Original premium coffee identity: brown, cream, warm neutrals. Suggested starting tokens: #38271E, #765335, #B89164, #F5F0E8, #52734D; validate contrast before use. No legacy barbecue imagery, branding or restaurant page copy. Use shadcn/ui and Tailwind CSS, semantic HTML, responsive layouts, accessible interactions, consistent typography and spacing. Persian default, English and Arabic translations; Persian and Arabic RTL, English LTR. Set document lang and dir on change; use logical CSS properties; Vazirmatn for Persian, compatible fallbacks. Light, dark and system themes. Display dates in Jalali calendar; use configurable shop timezone. Provide visible keyboard focus, reduced motion, accessible names, keyboard navigation, and WCAG 2.2 AA as a design target.
 
 ## 2. Shared UI components
+
+Resolve approved status labels through the typed localization keys defined by each EnumClass under STATUS-004. Preserve existing labels and API filter values. Use the shared server query boundary to convert filters to the authoritative identifiers.
 
 Offer Modern Blue, Classic Coffee and Classic Tea as content colors. Classic Coffee retains the warm reference palette. Classic Tea uses #39734D in light mode and #86C99A in dark mode. Persist the content color independently of Light, Dark and System display mode. Default to Modern Blue and System. Use centralized semantic variables for all nine combinations. System applies the entire selected family at the device brightness. Explicit Light and Dark use white and black canvases respectively, with components styled by the selected family. Keep success, warning, error and informational colors stable across content palettes. Check text and control contrast, keyboard focus and responsive RTL and LTR layouts.
 
