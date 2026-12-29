@@ -573,6 +573,11 @@
       "criticality": "security",
       "tests": [
         {
+          "path": "tests/unit/rbac-role-regrant.test.ts",
+          "executable": "rbacbug001 guarded regrant",
+          "level": "unit"
+        },
+        {
           "path": "tests/integration/dynamic-authorization.test.ts",
           "executable": "serializes conflicting",
           "level": "integration"

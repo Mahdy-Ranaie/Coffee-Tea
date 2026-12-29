@@ -557,6 +557,32 @@
       "scope": "Owner accepted the observed PR #27 merge retrospectively. GIT-DELIVERY-010 authorized PR creation only. Customer status preparation is authorized in an isolated worktree. Commit and subsequent delivery require separate approval.",
       "executionStatus": "MERGE_RECONCILED",
       "mergeCommit": "3347ca68e9a190395d136c1da9dab7213a4dbd0d"
+    },
+    {
+      "id": "RBAC-BUG-001",
+      "approvedOn": "2026-12-08",
+      "specification": "docs/database/ADR-24-TYPE-CLASSIFICATION.md#asn-acceptance-checklist",
+      "scope": "Approves the minimum offline GWP-021 target grant eligibility correction, additive draft and focused verification under ASN-UAT-05. Database execution remains separately gated."
+    },
+    {
+      "id": "RBAC-BUG-001-0023-PRIMARY-PREPARATION",
+      "approvedOn": "2026-12-13",
+      "specification": "docs/database/ADR-24-TYPE-CLASSIFICATION.md#draft-0023-primary-approval-package",
+      "scope": "Authorizes offline preparation and validation of standalone GWP-021 draft 0023 against the post-0022 ProductFlow_Dev baseline. Preserve pinned 0019. Database execution requires separate approval."
+    },
+    {
+      "id": "RBAC-BUG-001-0023-PRIMARY-EXECUTION",
+      "approvedOn": "2026-12-13",
+      "specification": "docs/database/ADR-24-TYPE-CLASSIFICATION.md#draft-0023-primary-deployment-evidence",
+      "scope": "Approves exact 0023 SHA-256 b96113063e591a81fcc33560e604e8fa44b2099be60ffcf93b4228912ed403ff on ProductFlow_Dev after verified recovery, and last-role revoke/regrant using authorized synthetic records.",
+      "executionStatus": "APPLIED_VERIFIED"
+    },
+    {
+      "id": "GIT-DELIVERY-019",
+      "approvedOn": "2026-12-29",
+      "specification": "docs/GIT-DECOMPOSE-001.md#git-delivery-019-preparation",
+      "scope": "Owner authorized isolated preparation and staging for Delivery 04 only. Commit and subsequent delivery require separate approval.",
+      "executionStatus": "PREPARATION_AUTHORIZED"
     }
   ]
 }

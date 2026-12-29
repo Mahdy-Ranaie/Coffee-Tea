@@ -384,6 +384,10 @@
       ],
       "documents": [
         "docs/architecture/AUTHORIZATION.md",
+        "docs/database/ADR-24-TYPE-CLASSIFICATION.md",
+        "docs/database/ENTITY-INVENTORY.json",
+        "docs/migrations/drafts/0019_rbac_user_role_regrant.sql",
+        "docs/migrations/drafts/0023_rbac_user_role_regrant_primary.sql",
         "docs/use-cases/UC-007-dynamic-rbac.md",
         "docs/migrations/drafts/0010_dynamic_rbac_draft.sql",
         "docs/FAKE-DATA-TRACKING.md",
@@ -392,6 +396,7 @@
         "docs/database/MULTILINGUAL-001.md"
       ],
       "tests": [
+        "tests/unit/rbac-role-regrant.test.ts",
         "tests/unit/authorization-registry.test.ts",
         "tests/integration/dynamic-authorization.test.ts",
         "tests/e2e/dynamic-authorization.spec.ts",
@@ -4470,7 +4475,17 @@
       "status": "MERGED_PR_27",
       "mergeCommit": "3347ca68e9a190395d136c1da9dab7213a4dbd0d",
       "mergeAcceptance": "GIT-DELIVERY-011_RETROSPECTIVE",
-      "nextGroup": "fix/customer-integer-status"
+      "nextGroup": "fix/rbac-role-regrant"
+    },
+    "customerStatusDelivery": {
+      "branch": "fix/customer-integer-status",
+      "status": "MERGED_PR_28",
+      "mergeCommit": "07a56463aaecf1fa0300bafdf393530d2d991b0d"
+    },
+    "roleRegrantDelivery": {
+      "branch": "fix/rbac-role-regrant",
+      "status": "LOCAL_COMMIT_APPROVAL_PENDING",
+      "baseline": "07a56463aaecf1fa0300bafdf393530d2d991b0d"
     },
     "existingPrGroups": 36,
     "releaseMandatoryPrGroups": 38,

@@ -347,3 +347,20 @@ Generated from the development report and approval indexes.
 - output tokens: Unavailable
 - cachedInput tokens: Unavailable
 - Actual cost: Unavailable
+
+## GIT-DELIVERY-019-20261229
+
+- Complexity L2. Approvals GIT-DELIVERY-019, RBAC-BUG-001, RBAC-BUG-001-0023-PRIMARY-EXECUTION, OPT-001, OPT-002, OPT-003, OPT-004.
+- Compared with GIT-DELIVERY-011-20261228.
+- Changes: Prepared Delivery 04 on fix/rbac-role-regrant from the PR #28 merge. Included historical 0019, applied 0023, the existing regrant tests and related evidence. The existing application adapter uses GWP-021 for grant and revoke.
+- Evidence: Five regrant, ten dynamic authorization, seven receipt and thirteen restricted connection and pool tests passed. TypeScript, scoped ESLint, formatting, documentation and existing DOCX synchronization passed. Verified the 0019 and 0023 artifact hashes and retained the 0022 Customer dependency. The locked install used disabled lifecycle scripts for the Windows path. Direct Argon2 binding and Prisma generation passed. docs/database/ADR-24-TYPE-CLASSIFICATION.md docs/GIT-DECOMPOSE-001.md
+- Previous evidence: The isolated branch passed 13 focused tests and two physical key tests, scoped ESLint, TypeScript, TypeDoc, index validation and prompt synchronization. The Windows path interrupted the npm hook. The locked install with scripts disabled, direct Argon2 binding load and Prisma generation passed. The original 0020, 0021 and 0022 hashes matched. The first type check identified three raw label lookups. The corrected provisioning views passed the affected checks. PR #27 matched the approved 14-file tree and Foundation quality checks passed. GIT-DELIVERY-010 approved PR creation only. GIT-DELIVERY-011 records retrospective merge acceptance. docs/GIT-DECOMPOSE-001.md docs/database/STATUS-001-004.md
+- Traceability: dynamic-authorization, QA-031
+- Repeated work: Reused the deployed 0023 and owner-accepted ASN-UAT-05 evidence. No live SQL verification or migration replay.
+- Blockers: Restricted runtime verification, broader owner UAT and separate delivery approvals remain pending.
+- Next action: Obtain separate owner approval for the local role regrant commit.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable
