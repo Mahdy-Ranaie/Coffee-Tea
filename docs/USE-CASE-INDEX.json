@@ -220,16 +220,17 @@
       "remainingWork": [
         "Primary Admin menu and assignment UAT passed for the existing roles. Persisted NAV-001 administration and RBAC-002 registry management remain separate. Privileged maintenance remains gated.",
         "Review the assisted activation permission and approved Admin role mappings with UC-005. Implement NAV-TYPE-D01 typed rendering with NAV-001.",
-        "Complete owner acceptance of the RBAC-002 assignment pages under ASN-UAT-01–10 and the retained ASN-21–27 checks.",
+        "Retain the accepted ASN-UAT-05 regrant evidence. Complete remaining RBAC-002 assignment checks and the retained ASN-21–27 checks.",
         "Retain focused primary grant, guarded transaction and last Super Admin evidence, with the remaining concurrency and production checks recorded under QA-002."
       ],
       "blockers": [
         "Production verification requires the UC-006 production identity dependencies and separate deployment approval."
       ],
-      "verificationEvidence": "The original 11 unit and integration tests and two browser tests covered current grants, delegation, flag protection, audited assignments, settings and revocation. The isolated suite verified current grants and guarded role creation. Focused isolated administration acceptance passed. Final Admin menu and assignment review remains in UAT.",
+      "verificationEvidence": "The original 11 unit and integration tests and two browser tests covered current grants, delegation, flag protection, audited assignments, settings and revocation. The isolated suite verified current grants and guarded role creation. Focused isolated administration acceptance passed. The owner accepted the last-role revoke and regrant under ASN-UAT-05 on December 14, 2026. Other assignment checks remain open.",
       "persistenceDetails": "Isolated SQL Server supplies current grants and mappings. Approved role, assignment and Super Admin writes use guarded procedures with transactional audit.",
       "documents": [
         "docs/use-cases/UC-007-dynamic-rbac.md",
+        "docs/database/ADR-24-TYPE-CLASSIFICATION.md",
         "docs/TEST-STATUS.md",
         "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
         "docs/database/ADR-26-GUARDED-WRITES.md",

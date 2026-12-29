@@ -1,11 +1,12 @@
 {
   "repository": "Mahdy-Ranaie/Coffee-Tea",
-  "branch": "fix/customer-integer-status",
+  "branch": "fix/rbac-role-regrant",
   "sourceBranch": "develop",
-  "commit": "3347ca68e9a190395d136c1da9dab7213a4dbd0d",
-  "generatedOn": "2026-12-28",
-  "previousReport": "GIT-DELIVERY-007 governance delivery",
+  "commit": "07a56463aaecf1fa0300bafdf393530d2d991b0d",
+  "generatedOn": "2026-12-29",
+  "previousReport": "GIT-DELIVERY-011 Customer integer status",
   "changes": [
+    "GIT-DELIVERY-019 prepared the approved role regrant artifacts and focused tests after PR #28. The existing guarded adapter remains compatible. The functional and Inventory freezes remain active.",
     "PROJECT-ISOLATION-001 closed as contextual contamination only. Three unrelated prompts caused no attributable Coffee-Tea technical changes. All 447 legitimate local paths were preserved. No rollback or restoration was required.",
     "GIT-DELIVERY-011 reconciled PR #27 and prepared the Customer integer status delivery. The original PR creation authorization and retrospective merge acceptance are recorded separately.",
     "GIT-DELIVERY-007 registers OPT-003 and OPT-004. The active development tree retains later functional changes. This report uses the isolated develop baseline.",
@@ -83,6 +84,11 @@
     }
   ],
   "githubFindings": [
+    {
+      "label": "Pull request #28",
+      "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/28",
+      "summary": "Merged into develop at 07a56463aaecf1fa0300bafdf393530d2d991b0d after Foundation checks passed. This merge is the Delivery 04 baseline."
+    },
     {
       "label": "Pull request #27",
       "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/27",
@@ -200,6 +206,10 @@
     }
   ],
   "qualityChecks": [
+    {
+      "scope": "GIT-DELIVERY-019",
+      "result": "35 focused offline checks passed across five suites. The 0019, 0022 and 0023 hashes matched. TypeScript, scoped ESLint, formatting, project indexes and existing DOCX synchronization passed."
+    },
     {
       "scope": "GIT-DELIVERY-011",
       "result": "Isolated Customer status checks passed 13 focused cases and two physical key checks. TypeScript, scoped ESLint, TypeDoc, Prisma generation, project indexes and DOCX synchronization passed. All three SQL artifacts matched their recorded bytes."

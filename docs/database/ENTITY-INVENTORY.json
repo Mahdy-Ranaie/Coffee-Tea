@@ -285,5 +285,19 @@
         "prisma": "titleEn"
       }
     }
+  },
+  "rbacUserRoleRegrant": {
+    "approval": "RBAC-BUG-001",
+    "status": "PRIMARY_0023_APPLIED_VERIFIED",
+    "ownerAcceptance": "PASS",
+    "closedOn": "2026-12-14",
+    "procedure": "guarded.ChangeUserRoleAssignment",
+    "historicalIsolatedDraft": "docs/migrations/drafts/0019_rbac_user_role_regrant.sql",
+    "historicalIsolatedDraftSha256": "d259b66b2c7bce3af182bb4a2519b5db781f43508abd8b4dfcf528a30463d973",
+    "deploymentDraft": "docs/migrations/drafts/0023_rbac_user_role_regrant_primary.sql",
+    "deploymentDraftSha256": "b96113063e591a81fcc33560e604e8fa44b2099be60ffcf93b4228912ed403ff",
+    "executionApproval": "RBAC-BUG-001-0023-PRIMARY-EXECUTION",
+    "executionEvidence": "docs/database/ADR-24-TYPE-CLASSIFICATION.md#draft-0023-primary-deployment-evidence",
+    "historicalIsolatedPrerequisite": "Verified ADR-26 guarded assignment baseline and separate isolated execution approval."
   }
 }

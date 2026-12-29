@@ -134,12 +134,40 @@ Use authorized synthetic identities and roles. Record owner results separately f
 | ASN-UAT-02    | NOT RUN | Selected role information and bilingual titles are displayed. Verify the panel is read-only and the localized account type and status are correct.      |
 | ASN-UAT-03    | NOT RUN | Role Permissions tab activates automatically.                                                                                                           |
 | ASN-UAT-04    | NOT RUN | Permission assignment does not require selecting an account. A role with zero assignments still shows available permissions.                            |
-| ASN-UAT-05    | NOT RUN | Permission assignment and revocation work after confirmation. Cancel leaves state unchanged. Verify the matching audit entries and retained history.    |
+| ASN-UAT-05    | PASS    | Permission assignment and revocation work after confirmation. Cancel leaves state unchanged. Verify the matching audit entries and retained history.    |
 | ASN-UAT-06    | NOT RUN | Search, module filters, type filters and pagination work. Check All, Assigned and Unassigned in each tab and verify that each row appears once.         |
 | ASN-UAT-07    | NOT RUN | Tabs separate independent assignment workflows. Account Roles shows compatible accounts and their assignment state. Only the active tab loads its grid. |
 | ASN-UAT-08    | NOT RUN | Unauthorized assignments are denied. Invalid, missing and restricted role links return safe correction guidance.                                        |
 | ASN-UAT-09    | NOT RUN | Affected grid refreshes without losing page context. Both Role Details counts reflect current authorized assignments.                                   |
 | ASN-UAT-10    | NOT RUN | Three-dot menus and RTL/LTR work correctly. Check the three languages at narrow and wide sizes.                                                         |
+
+The following deployment and recovery steps are historical evidence. The applied 0023 procedure is included for traceability. Current development uses ProductFlow_Dev alone under DB-SIMPLIFY-002. The restricted runtime policy from PR #26 remains in force.
+
+**ASN-UAT-05 follow-up — RBAC-BUG-001.** The owner reported that Admin role 201 could not be reassigned to account 1003 after revocation. The frozen seed gives that account one role occurrence, ID 10. The source confirms that revoking its last compatible active role leaves the account unable to pass the grant branch of GWP-021. Before inserting the replacement occurrence, that branch calls `guarded.EligibleAccount`, which requires a compatible active role already to be assigned. With a valid actor and otherwise eligible target, this path returns `INVALID_INPUT` before the insert. The reported attempt's HTTP result, actor authority and live assignment state were not verified. [Guarded procedure](migrations/20261202000100_adr26_guarded_writes/migration.sql#L1270) · [Frozen relationship seed](migrations/20261201000100_db001_initial/migration.sql#L789)
+
+**Offline correction.** Draft `0019` changes the GWP-021 target grant predicate to evaluate the proposed role without requiring a pre-existing compatible role. It preserves target status, protected classification, customer association and role compatibility checks, including checks for inconsistent active links. Actor session checks, delegated authority, locking, active-pair uniqueness and receipts retain their existing behavior. A grant appends a new occurrence and its audit event atomically. Session eligibility and prior assignment history remain intact. DB-SIMPLIFY-001 retires the isolated deployment. Reuse this draft as evidence for a separately approved ProductFlow_Dev package. This procedure-only draft depends on the verified ADR-26 baseline and can be sequenced independently of `0016`–`0018`. [Additive draft](../migrations/drafts/0019_rbac_user_role_regrant.sql)
+
+#### Draft 0023 primary approval package
+
+[0023_rbac_user_role_regrant_primary.sql](../migrations/drafts/0023_rbac_user_role_regrant_primary.sql) targets only `ProductFlow_Dev` on `c23018\MYSQL` after 0022. SHA-256 `b96113063e591a81fcc33560e604e8fa44b2099be60ffcf93b4228912ed403ff`. The GWP-021 definition matches pinned 0019 with the Customer eligibility predicate bound to `c.status_id = 1`. Its User predicate still reads the original string lifecycle. The package alters one procedure with its original signature and transaction, receipt, audit and role assignment history contracts. Existing object grants and Prisma history stay in place. No application changes or deployment of 0016–0021 are needed.
+
+1. Approve this exact file and target for execution. Before deployment, verify the three completed Prisma hashes, the post-0022 Customer schema and eligibility definition, the unrepaired GWP-021 definition and the filtered unique key for active assignments. Verify direct owner authority and the existing transport and isolation gates.
+2. Quiesce writes and verify a current checksummed backup and separate restore rehearsal. In the verified owner SQLCMD session, set `RBAC_BUG_001_PRIMARY_approved_target` to `ProductFlow_Dev` and include the approved file. The draft stops on failed gates and alters the existing procedure inside the serializable authorization boundary.
+3. Verify the deployed definition and individual execution grant. Complete applicable ASN-UAT-05 checks using approved synthetic data. Record evidence and verify final recovery readiness before normal writes resume.
+
+Five focused offline tests passed, including exact procedure parity with 0019 except for the Customer status predicate. SQL Server 2022 ScriptDom parsed all three batches. The three baseline migration hashes and the pinned 0019 and 0022 hashes matched.
+
+#### Draft 0023 primary deployment evidence
+
+The owner approved the exact 0023 artifact on December 13, 2026. Direct owner preflight matched the three live migration hashes, post-0022 Customer schema and eligibility definition, original GWP-021, filtered unique key and individual EXECUTE grant. SQLCMD executed the approved file on `c23018\MYSQL` / `ProductFlow_Dev`. The resulting GWP-021 definition matched 0023, the grant and three migration records remained intact, and the assignment history matched the rehearsal before the probes.
+
+The predeployment backup at `C:\Program Files\Microsoft SQL Server\MSSQL16.MYSQL\MSSQL\Backup\ProductFlow_Dev_0023_08c94e6dba48455b91fec76d744db52e.bak` passed `RESTORE VERIFYONLY WITH CHECKSUM`. A separate restore to `ProductFlow_Dev_0023_08c94e6dba48455b91fec76d744db52e` with unique files passed `DBCC CHECKDB` and matched migration history, Customer statuses and role assignments. SQL Server reported 2,554 pages, 0.178 seconds for backup and 0.154 seconds for restore.
+
+The authenticated ASN-UAT-05 automated retest passed on enrolled synthetic account 1002 for Admin role 201. Revoked occurrence 9 retains its original grant and new revocation history. During the roleless interval there were zero active roles and `guarded.EligibleAccount` returned no row. Regrant appended occurrence 24, restored eligibility and left exactly one active assignment. Synthetic staff account 1004 lacked the grant action and its request returned HTTP 403. Repeated revoke while roleless and duplicate grant returned HTTP 409. All rejected requests preserved assignment history. Authorization audit IDs 54–58 and GWP-021 receipt IDs 1260–1264 matched the two successful writes and three rejections. A stale occurrence against a newer active assignment was outside this live retest.
+
+The final checksummed backup at `C:\Program Files\Microsoft SQL Server\MSSQL16.MYSQL\MSSQL\Backup\ProductFlow_Dev_0023_Final_08c94e6dba48455b91fec76d744db52e.bak` processed 2,554 pages in 0.172 seconds and passed `RESTORE VERIFYONLY WITH CHECKSUM`. Both backup files and the rehearsal were preserved.
+
+**ASN-UAT-05 — PASS.** The owner confirmed acceptance on December 14, 2026. RBAC-BUG-001 is closed. The automated 0023 evidence above remains the execution record.
 
 Previously recorded ASN-21–27 acceptance detail follows.
 

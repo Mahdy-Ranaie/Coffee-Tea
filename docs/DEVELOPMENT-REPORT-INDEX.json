@@ -543,6 +543,43 @@
         }
       ],
       "telemetry": null
+    },
+    {
+      "id": "GIT-DELIVERY-019-20261229",
+      "previous": "GIT-DELIVERY-011-20261228",
+      "complexity": "L2",
+      "approvals": [
+        "GIT-DELIVERY-019",
+        "RBAC-BUG-001",
+        "RBAC-BUG-001-0023-PRIMARY-EXECUTION",
+        "OPT-001",
+        "OPT-002",
+        "OPT-003",
+        "OPT-004"
+      ],
+      "technical": ["dynamic-authorization"],
+      "checks": ["QA-031"],
+      "changes": [
+        "Prepared Delivery 04 on fix/rbac-role-regrant from the PR #28 merge. Included historical 0019, applied 0023, the existing regrant tests and related evidence. The existing application adapter uses GWP-021 for grant and revoke."
+      ],
+      "evidence": [
+        "Five regrant, ten dynamic authorization, seven receipt and thirteen restricted connection and pool tests passed. TypeScript, scoped ESLint, formatting, documentation and existing DOCX synchronization passed.",
+        "Verified the 0019 and 0023 artifact hashes and retained the 0022 Customer dependency. The locked install used disabled lifecycle scripts for the Windows path. Direct Argon2 binding and Prisma generation passed.",
+        "docs/database/ADR-24-TYPE-CLASSIFICATION.md",
+        "docs/GIT-DECOMPOSE-001.md"
+      ],
+      "repetition": [
+        "Reused the deployed 0023 and owner-accepted ASN-UAT-05 evidence. No live SQL verification or migration replay."
+      ],
+      "blockers": [
+        "Restricted runtime verification, broader owner UAT and separate delivery approvals remain pending."
+      ],
+      "next": [
+        {
+          "action": "Obtain separate owner approval for the local role regrant commit."
+        }
+      ],
+      "telemetry": null
     }
   ]
 }
