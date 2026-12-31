@@ -128,17 +128,28 @@ export type OrderCommand = {
   note: string;
   finalOffer?: Discount;
 };
+/** Required and available seller allocations in thousandths of the variant's base unit. */
+export type OrderStockShortage = {
+  variantId: number;
+  sku: string;
+  requiredMilli: string;
+  availableMilli: string;
+  baseUnit: string;
+};
+/** A confirmation shortage with saved line labels and the outstanding base quantity. */
+export type OrderConfirmationStockWarning = OrderStockShortage &
+  Pick<OrderLineSnapshot, "productName" | "variantName"> & {
+    shortfallMilli: string;
+  };
+/** Keeps the existing order response and reports stock warnings on successful confirmation. */
+export type OrderCommandResult = OrderRecord & {
+  confirmationStockWarnings?: OrderConfirmationStockWarning[];
+};
 /** Priced line snapshots, combined totals and per-SKU stock shortages. */
 export type OrderQuote = {
   lines: OrderLineSnapshot[];
   totals: OrderTotals;
-  shortages: {
-    variantId: number;
-    sku: string;
-    requiredMilli: string;
-    availableMilli: string;
-    baseUnit: string;
-  }[];
+  shortages: OrderStockShortage[];
 };
 /** Order header with whether the current revision has a recorded acceptance. */
 export type OrderRow = OrderRecord & { accepted: boolean };

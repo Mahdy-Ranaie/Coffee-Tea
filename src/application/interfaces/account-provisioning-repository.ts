@@ -66,8 +66,8 @@ export interface IProvisioningRepository {
 
 /** Independent account administration reads from one committed directory snapshot. */
 export interface IProvisioningReader {
-  /** Returns current directory records and invitation deadlines, excluding all credentials and grants. */
-  readProvisioningDirectory(): Promise<{
+  /** Returns current directory records and invitation deadlines, optionally for one account. */
+  readProvisioningDirectory(invitationAccountId?: number): Promise<{
     authorization: AuthorizationSnapshot;
     invitations: readonly AccountInvitation[];
   }>;

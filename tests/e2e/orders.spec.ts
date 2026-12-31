@@ -11,7 +11,7 @@ async function confirmAction(page: Page, button: string) {
 }
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
-test("creates, reviews and completes a persisted order and refreshes another session", async ({
+test("creates, reviews and completes a persisted order with manual cross-session refresh", async ({
   browser,
   page,
 }) => {
@@ -76,6 +76,8 @@ test("creates, reviews and completes a persisted order and refreshes another ses
     expect(otherSellerRead.status()).toBe(404);
     await customerPage.reload();
     await expect(customerPage.getByText(number, { exact: true })).toHaveCount(0);
+    await expect(adminPage.getByRole("link", { name: number, exact: true })).toHaveCount(0);
+    await adminPage.getByRole("button", { name: "Refresh", exact: true }).click();
     await expect(adminPage.getByRole("link", { name: number, exact: true })).toBeVisible();
     await expect(page.locator('[aria-current="step"]')).toHaveText("Draft");
 

@@ -27,18 +27,10 @@ type Props = {
   timeZone: string;
   initialStatus?: OrderStatus;
   options?: OrderFilterOptions;
-  refreshInterval?: number;
 };
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
-export function OrdersGrid({
-  scope,
-  locale,
-  timeZone,
-  initialStatus,
-  options,
-  refreshInterval,
-}: Props) {
+export function OrdersGrid({ scope, locale, timeZone, initialStatus, options }: Props) {
   const labels = getOrderMessages(locale);
   const date = createJalaliDateFormatter(locale, timeZone);
   const [hidden, setHidden] = useState<string[]>([]);
@@ -162,7 +154,6 @@ export function OrdersGrid({
           sortOrder: "desc",
           filters: { status: initialStatus },
         }}
-        refetchInterval={refreshInterval}
         fetchPage={fetchPage}
         filters={[
           {

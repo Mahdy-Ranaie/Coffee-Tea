@@ -9,6 +9,7 @@ import { Prisma } from "@prisma/client";
 import type {
   AuthenticatedIdentity,
   AuthenticationContext,
+  OwnPasswordChangeResult,
   OtpLoginInput,
   PasswordLoginInput,
 } from "@/application/dto/authentication";
@@ -28,6 +29,7 @@ import {
   otpLoginSchema,
   passwordLoginSchema,
   resetPasswordSchema,
+  changeOwnPasswordSchema,
 } from "@/application/validation/authentication";
 import { z } from "zod";
 import {
@@ -35,6 +37,7 @@ import {
   type GuardedCanonicalValue,
 } from "@/infrastructure/authentication/guarded-request-digests";
 import { guardedPasswordSignIn } from "@/infrastructure/persistence/guarded-password-sign-in";
+import { guardedOwnPasswordChange } from "@/infrastructure/persistence/guarded-own-password-change";
 import { revokeGuardedSession } from "@/infrastructure/persistence/guarded-revoke-session";
 import { rotateGuardedRefresh } from "@/infrastructure/persistence/guarded-rotate-refresh";
 import { resolveGuardedSession } from "@/infrastructure/persistence/guarded-session-repository";
@@ -671,6 +674,57 @@ export class GuardedCredentials {
       );
     }, serializable);
     return result.outcome === 1 ? ({ ok: true, accountId: result.resource_id } as const) : invalid;
+  }
+
+  /** Verifies signed session claims and commits the guarded change before acknowledging success. */
+  async changeOwnPassword(
+    access: string | undefined,
+    input: unknown,
+    context: AuthenticationContext,
+  ): Promise<OwnPasswordChangeResult> {
+    const body = changeOwnPasswordSchema.safeParse(input);
+    if (!body.success) return { ok: false, code: "INVALID_INPUT" };
+    const claims = await this.verify(access);
+    if (!claims || claims.exp * 1000 <= Date.now()) return { ok: false, code: "UNAUTHENTICATED" };
+    const { writer, secrets } = this.dependencies;
+    const actor = Number(claims.sub);
+    const session = claims.sid;
+    const tokenExpiresAt = new Date(claims.exp * 1000);
+    const sourceKey = Buffer.from(
+      authenticationRateKey(secrets, "password-change-source", context.source),
+      "hex",
+    );
+    const accountKey = Buffer.from(
+      authenticationRateKey(secrets, "password-change-account", String(actor)),
+      "hex",
+    );
+    return writer.$transaction(async (transaction) => {
+      const { currentPassword, newPassword } = body.data;
+      const request = await this.envelope(
+        transaction,
+        27,
+        { actor, session },
+        {
+          actor,
+          session,
+          sourceKey,
+          accountKey,
+          expiresAt: tokenExpiresAt.toISOString(),
+          currentPassword,
+          newPassword,
+        },
+      );
+      return guardedOwnPasswordChange(transaction, secrets, {
+        ...request,
+        actor,
+        session,
+        tokenExpiresAt,
+        sourceKey,
+        accountKey,
+        currentPassword,
+        newPassword,
+      });
+    }, serializable);
   }
 
   /** Rotates a presented refresh token. Replay and eligibility failures commit their security effects. */

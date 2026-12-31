@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { RoleNavigation } from "@/components/layouts/role-navigation";
-import { readRoleNavigation, roleNavigationEnabled } from "@/server/authorization/role-navigation";
+import { CompactNavigation } from "@/components/layouts/compact-navigation";
 import { AreaLayout } from "@/components/layouts/area-layout";
+import { RoleNavigation } from "@/components/layouts/role-navigation";
 import { SessionSignOut } from "@/features/authentication/session-sign-out";
 import { getAuthenticationMessages } from "@/features/authentication/messages";
 import { requireCustomerPageIdentity } from "@/server/authorization/customer";
+import { readRoleNavigation, roleNavigationEnabled } from "@/server/authorization/role-navigation";
 import { getPreferences } from "@/server/composition/preferences";
 import { getMessages } from "@/lib/messages";
 import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
@@ -26,11 +26,12 @@ export default async function CustomerLayout({ children }: { children: ReactNode
         <RoleNavigation items={persisted} locale={locale} label={getMessages(locale).customer} />
       ) : (
         isolatedSqlSelected() && (
-          <nav aria-label={getMessages(locale).customer} className="mb-7 text-sm font-semibold">
-            <Link className="hover:underline" href="/account/profile" prefetch={false}>
-              {getMessages(locale).myProfile}
-            </Link>
-          </nav>
+          <CompactNavigation
+            label={getMessages(locale).customer}
+            items={[
+              { id: "profile", href: "/account/profile", label: getMessages(locale).myProfile },
+            ]}
+          />
         )
       )}
       {children}

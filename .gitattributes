@@ -4,5 +4,9 @@
 *.docx binary
 
 # Owner-pinned Category migration bytes include CRLF; keep Git blobs exact.
-docs/migrations/drafts/CATEGORY-API-001.sql -text !eol
-docs/migrations/drafts/CATEGORY-API-001.primary-preflight-fix.sql -text !eol
+docs/migrations/drafts/CATEGORY-API-001.sql -text !eol whitespace=cr-at-eol
+docs/migrations/drafts/CATEGORY-API-001.primary-preflight-fix.sql -text !eol whitespace=cr-at-eol
+
+# Preserve the recorded verifier and closure bytes across Git checkouts.
+docs/migrations/drafts/CATEGORY-API-001.owner-verify-primary.sql -text !eol whitespace=cr-at-eol
+docs/migrations/drafts/PRICE-DEP-01-TECHNICAL-CLOSURE.md -text !eol whitespace=cr-at-eol

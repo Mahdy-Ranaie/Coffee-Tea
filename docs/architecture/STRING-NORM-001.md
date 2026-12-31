@@ -18,6 +18,8 @@ Apply the same normalization to search, free-text filters and comparable uniquen
 
 ACC-EXT-D02 adds a field-specific exception for optional contact email under UC-005. Trim surrounding whitespace, preserve local-part case, lowercase only the domain and validate the resulting mailbox before persistence. An optional blank email maps to NULL. Email implementation is pending. [UC-005 account fields](../use-cases/UC-005-account-provisioning.md#account-fields-and-lifecycle)
 
+The optional PROFILE-002 field exception remains deferred.
+
 The implemented boundaries cover account registration and administration (UC-005), authorization metadata (UC-007), catalog and order selectors (UC-004 and the seller-order workflows), order notes, the synthetic demo and bilingual title preparation. PROFILE-001 remains read-only. UC-008, UC-009, UC-015 and other future management forms must apply this policy when implemented. No bulk rewrite is planned.
 
 ## Automated verification

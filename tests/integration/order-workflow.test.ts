@@ -1,6 +1,22 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { Prisma, type PrismaClient } from "@prisma/client";
+import { GET as history } from "@/app/api/v1/customer/orders/route";
+import { GET as customerInvoice } from "@/app/api/v1/customer/orders/[id]/invoice/route";
+import CustomerOrderPage from "@/app/(customer)/customer/orders/[id]/page";
+import * as identities from "@/server/authorization/identity";
+import * as authorization from "@/server/authorization/current";
+import * as documents from "@/server/composition/invoice-documents";
+import { SqlServerCustomerDashboardRepository } from "@/infrastructure/persistence/repositories/sql-server/customer-dashboard-repository";
 import { AccountType } from "@/domain/entities/account";
+import { ThemeColor } from "@/lib/preferences";
 import { orderStatuses } from "@/domain/entities/order";
-import { beforeEach, afterEach, describe, expect, it } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { GET as downloadInvoice } from "@/app/api/v1/staff/orders/[id]/invoice/route";
+import * as orderAuthorization from "@/server/authorization/orders";
+import * as orderComposition from "@/server/composition/orders";
+import * as preferences from "@/server/composition/preferences";
+import * as pdf from "@/infrastructure/documents/invoice-pdf";
+import { LocalInvoicePdfStore } from "@/infrastructure/documents/invoice-pdf-store";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import type {
@@ -138,13 +154,327 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   const target = resolve(runtime);
   if (dirname(target) !== cache || !basename(target).startsWith(prefix))
     throw new Error("Invalid test runtime path.");
   await rm(target, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
 });
 
+describe("customer order history", () => {
+  const url = "https://example.invalid/api/v1/customer/orders";
+  const params = (id: string) => ({ params: Promise.resolve({ id }) });
+
+  // TODO: Fake Data - Replace with real authentication and SQL Server.
+  function signIn(customerId: number) {
+    const user = {
+      id: 501,
+      name: "Customer",
+      mobile: "",
+      accountType: AccountType.CUSTOMER,
+      customerId,
+      roles: [],
+      isActive: true,
+      isSuperAdmin: false,
+    };
+    vi.spyOn(identities, "getCurrentIdentity").mockResolvedValue({ source: "session", user });
+    vi.spyOn(authorization, "currentAuthorization").mockResolvedValue({
+      user,
+      grants: new Set(["customer.profile.view"]),
+      actions: new Set(["customer.dashboard"]),
+    });
+    vi.spyOn(orderComposition, "createCustomerDashboardRepository").mockResolvedValue(
+      new JsonCustomerDashboardRepository(store),
+    );
+    vi.spyOn(preferences, "getPreferences").mockResolvedValue({
+      locale: "en",
+      theme: "light",
+      themeColor: ThemeColor.ModernBlue,
+    });
+  }
+
+  it(
+    "scopes history, detail and finalized downloads to the verified customer",
+    async () => {
+      signIn(1);
+      const order = await service.create(seller, { ...draft(), notes: "private staff note" });
+      const download = (query = "", id = order.id) =>
+        customerInvoice(new Request(url + "/" + id + "/invoice" + query), params(id));
+      const render = vi
+        .spyOn(documents, "authorizedInvoicePdf")
+        .mockResolvedValue(Buffer.from("%PDF-1.7\n%%EOF"));
+      expect((await history(new Request(url + "?customerId=2"))).status).toBe(400);
+      expect((await history(new Request(url + "?sortBy=seller"))).status).toBe(400);
+      expect((await history(new Request(url + "?pageSize=500"))).status).toBe(400);
+      expect((await download("?key=foreign")).status).toBe(400);
+      expect((await download("", "invalid")).status).toBe(404);
+      await expect(CustomerOrderPage(params("invalid"))).rejects.toMatchObject({
+        digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+      });
+      await expect(CustomerOrderPage(params(order.id))).rejects.toMatchObject({
+        digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+      });
+      await prepare(order.id);
+      expect((await download()).status).toBe(404);
+      expect(render).not.toHaveBeenCalled();
+      await service.command(administrator, order.id, {
+        action: "complete",
+        revision: 1,
+        note: "done",
+        finalOffer: { kind: "percent", value: "5" },
+      });
+      const saved = await store.readState();
+      const invoice = saved.state.invoices.find((item) => item.kind === "final")!;
+      const response = await history(new Request(url));
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      const { data } = await response.json();
+      expect(data.items).toEqual([
+        {
+          id: order.id,
+          number: order.number,
+          status: "COMPLETED",
+          createdAt: order.createdAt,
+          total: invoice.totals.total,
+          invoiceNumber: invoice.number,
+        },
+      ]);
+      expect((await (await history(new Request(url + "?page=2"))).json()).data).toMatchObject({
+        items: [],
+        total: 1,
+        totalPages: 1,
+      });
+      const html = renderToStaticMarkup(await CustomerOrderPage(params(order.id)));
+      expect(html).toContain("1.25 kg");
+      expect(html).toContain("775,000");
+      expect(html).toContain("96,875");
+      expect(html).toContain(new Intl.NumberFormat("en").format(BigInt(invoice.totals.total)));
+      expect(html).toContain(invoice.number);
+      expect(html).not.toContain("private staff note");
+      expect(html).not.toContain(seller.name);
+      const result = await download();
+      expect(result.status).toBe(200);
+      expect(result.headers.get("content-type")).toBe("application/pdf");
+      expect(result.headers.get("cache-control")).toBe("private, no-store");
+      expect(await result.text()).toMatch(/^%PDF-/);
+      expect(render).toHaveBeenCalledWith(invoice);
+      signIn(2);
+      expect((await (await history(new Request(url))).json()).data).toMatchObject({
+        items: [],
+        total: 0,
+      });
+      await expect(CustomerOrderPage(params(order.id))).rejects.toMatchObject({
+        digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+      });
+      expect((await download()).status).toBe(404);
+      expect(render).toHaveBeenCalledTimes(1);
+      expect(await store.readState()).toEqual(saved);
+    },
+    filesystemTimeout,
+  );
+
+  it("rejects missing sessions and revoked customer access before reading history", async () => {
+    signIn(1);
+    const read = vi.spyOn(orderComposition, "createCustomerDashboardRepository");
+    const current = vi.mocked(identities.getCurrentIdentity);
+    const customer = await current();
+    current.mockResolvedValue(null);
+    expect((await history(new Request(url))).status).toBe(401);
+    expect((await customerInvoice(new Request(url), params("invalid"))).status).toBe(401);
+    current.mockResolvedValue(customer);
+    vi.mocked(authorization.currentAuthorization).mockResolvedValue({
+      user: customer!.user,
+      grants: new Set(),
+      actions: new Set(),
+    });
+    expect((await history(new Request(url))).status).toBe(403);
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it(
+    "pages only visible owned orders with stable ties and a filtered count",
+    async () => {
+      signIn(1);
+      const order = await service.create(seller, draft());
+      const snapshot = await store.readState();
+      const rows = Array.from({ length: 12 }, (_, i) => ({
+        ...order,
+        id: "6e5f8bad-2c10-4f82-a151-" + String(i).padStart(12, "0"),
+        number: "ORD-" + i,
+        status: "CONFIRMED" as const,
+      }));
+      vi.spyOn(store, "readState").mockResolvedValue({
+        ...snapshot,
+        state: {
+          ...snapshot.state,
+          orders: [...rows, order, { ...rows[0], customer: { ...order.customer, id: 2 } }],
+        },
+      });
+      const page = await history(new Request(url + "?page=2&pageSize=10&filter.status=CONFIRMED"));
+      expect((await page.json()).data).toMatchObject({
+        total: 12,
+        totalPages: 2,
+        items: [{ number: "ORD-10" }, { number: "ORD-11" }],
+      });
+      const search = await history(new Request(url + "?search=ORD-11"));
+      expect((await search.json()).data).toMatchObject({ total: 1, items: [{ number: "ORD-11" }] });
+    },
+    filesystemTimeout,
+  );
+
+  it(
+    "projects saved SQL lines and totals without staff or price-source fields",
+    async () => {
+      const order = await service.create(seller, { ...draft(), notes: "private" });
+      const { state } = await store.readState();
+      const [line] = state.items;
+      const [revision] = state.revisions;
+      const row = {
+        id: order.id,
+        number: order.number,
+        status: "CONFIRMED",
+        total: order.total,
+        created_at: new Date(order.createdAt),
+        invoice_number: null,
+        owner_id: "1",
+        revision_order_id: order.id,
+        revision: revision.revision,
+        saved_totals: JSON.stringify(revision.totals),
+        final_totals: null,
+        line_snapshot: JSON.stringify(line),
+        product_id: line.productId,
+        variant_id: line.variantId,
+      };
+      const read = vi
+        .fn()
+        .mockResolvedValueOnce([row])
+        .mockResolvedValueOnce([{ ...row, owner_id: "2" }]);
+      const repository = new SqlServerCustomerDashboardRepository({ $queryRaw: read });
+      const detail = await repository.readOrder(1, order.id);
+      expect(detail?.items[0]).toEqual({
+        productName: line.productName,
+        variantName: line.variantName,
+        sku: line.sku,
+        quantityMilli: line.quantityMilli,
+        unitLabel: line.unitLabel,
+        price: line.price,
+        itemDiscount: line.itemDiscount,
+        gross: line.gross,
+      });
+      expect(detail?.totals.total).toBe(revision.totals.total);
+      expect(JSON.stringify(detail)).not.toMatch(/private|creator|priceSource|baseFactor|cost/);
+      await expect(repository.readOrder(1, order.id)).rejects.toThrow(
+        "Invalid owned order revision",
+      );
+    },
+    filesystemTimeout,
+  );
+
+  it("binds customer ownership and visibility in all three SQL reads", async () => {
+    const queries: Prisma.Sql[] = [];
+    const client = {
+      $queryRaw: vi.fn((strings: TemplateStringsArray, ...values: unknown[]) => {
+        queries.push(Prisma.sql(strings, ...values));
+        return Promise.resolve([]);
+      }),
+    };
+    const repository = new SqlServerCustomerDashboardRepository(client as unknown as PrismaClient);
+    const id = "6e5f8bad-2c10-4f82-a151-823ffb349baa";
+    await repository.findOrders(42, {
+      ...baseQuery,
+      page: 2,
+      sortBy: "total",
+      search: "%",
+      filters: { status: "COMPLETED" },
+    });
+    await repository.readOrder(42, id);
+    await repository.readFinalInvoice(42, id);
+    expect(queries).toHaveLength(3);
+    for (const statement of queries) {
+      expect(statement.sql).toContain("c.id = ?");
+      expect(statement.values).toContain(42);
+      expect(statement.sql).toContain("c.status_id = ?");
+      expect(statement.sql).toContain("acceptance.revision_id");
+      expect(statement.sql).not.toMatch(/creator_name|cost_per|supplier|product_prices/);
+    }
+    expect(queries[0].sql).toContain("COUNT(*)");
+    expect(queries[0].sql).toContain("o.total ASC, o.external_id");
+    expect(queries[0].values).toContain("%~%%");
+    expect(queries[0].values.slice(-2)).toEqual([10, 10]);
+    expect(queries[1].values).toContain(id);
+    expect(queries[2].values).toContain(id);
+    expect(queries[2].sql).toContain("i.kind = N'final'");
+    expect(queries[2].sql).toContain("o.status = N'COMPLETED'");
+  });
+});
+
 describe("seller customer order workflow", () => {
+  it(
+    "authorizes final PDF downloads before cache access and preserves the JSON contract",
+    async () => {
+      const order = await service.create(seller, draft());
+      await prepare(order.id);
+      // TODO: Fake Data - Replace with real authentication and SQL Server.
+      const actor = vi.spyOn(orderAuthorization, "requireOrderApiActor").mockResolvedValue(seller);
+      vi.spyOn(orderComposition, "createOrderService").mockResolvedValue(service);
+      vi.spyOn(preferences, "getPreferences").mockResolvedValue({
+        locale: "en",
+        theme: "light",
+        themeColor: ThemeColor.ModernBlue,
+      });
+      const read = vi.spyOn(LocalInvoicePdfStore.prototype, "read").mockResolvedValue(null);
+      const publish = vi
+        .spyOn(LocalInvoicePdfStore.prototype, "putIfAbsent")
+        .mockImplementation(async (_, bytes) => bytes);
+      const render = vi
+        .spyOn(pdf, "renderInvoicePdf")
+        .mockResolvedValue(new TextEncoder().encode("%PDF-1.7\n%%EOF"));
+      const request = (format = "?format=pdf") =>
+        downloadInvoice(new Request("https://example.invalid/invoice" + format), {
+          params: Promise.resolve({ id: order.id }),
+        });
+      expect((await request()).status).toBe(404);
+      await service.command(administrator, order.id, {
+        action: "complete",
+        revision: 1,
+        note: "Completed",
+        finalOffer: zero,
+      });
+      const before = await store.readState();
+      actor.mockResolvedValue(otherSeller);
+      expect((await request()).status).toBe(404);
+      actor.mockResolvedValue({ ...seller, actions: new Set(["order.detail"]) });
+      expect((await request()).status).toBe(403);
+      actor.mockResolvedValue({ ...seller, accountType: AccountType.CUSTOMER });
+      expect((await request()).status).toBe(403);
+      expect(read).not.toHaveBeenCalled();
+      actor.mockResolvedValue(administrator);
+      expect((await request("?format=pdf&format=json")).status).toBe(400);
+      expect((await request("?format=pdf&key=private")).status).toBe(400);
+      expect((await request("?format=pdf&path=../public")).status).toBe(400);
+      const response = await request();
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe("application/pdf");
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.headers.get("content-disposition")).toBe(
+        'attachment; filename="product-flow-invoice.pdf"',
+      );
+      expect(await response.text()).toMatch(/^%PDF-/);
+      expect(render).toHaveBeenCalledWith(before.state.invoices[1], "en", "Asia/Tehran");
+      expect(publish).toHaveBeenCalledTimes(1);
+      read.mockResolvedValue(Buffer.from("%PDF-1.7\n%%EOF"));
+      actor.mockResolvedValue(seller);
+      expect((await request()).status).toBe(200);
+      expect(render).toHaveBeenCalledTimes(1);
+      actor.mockResolvedValue(otherSeller);
+      expect((await request()).status).toBe(404);
+      expect(read).toHaveBeenCalledTimes(2);
+      actor.mockResolvedValue(seller);
+      expect(await (await request("")).json()).toEqual(before.state.invoices[1]);
+      expect(await store.readState()).toEqual(before);
+    },
+    filesystemTimeout,
+  );
+
   it("searches and pages the registered customer and variant catalogs", async () => {
     for (const search of ["C-1001", "Maple", "09001000100", "Maple Coffee House"]) {
       const page = await service.customers(seller, { ...baseQuery, search, sortBy: "code" });
@@ -425,6 +755,65 @@ describe("seller customer order workflow", () => {
         code: "CONFLICT",
       });
       expect((await store.readState()).state).toEqual(state);
+    },
+    filesystemTimeout,
+  );
+
+  it(
+    "confirms with insufficient or zero allocation and reports shortages without reserving inventory",
+    async () => {
+      const consuming = await service.create(seller, draft("4"));
+      const partiallyCovered = await service.create(seller, draft("5"));
+      const uncovered = await service.create(seller, draft("1"));
+      await prepare(consuming.id);
+
+      for (const [order, available, required, shortfall] of [
+        [partiallyCovered, "4000000", "5000000", "1000000"],
+        [uncovered, "0", "1000000", "1000000"],
+      ] as const) {
+        if (order.id === uncovered.id) await command(administrator, consuming.id, "complete");
+        await command(seller, order.id, "accept");
+        await command(seller, order.id, "submit");
+        const before = (await store.readState()).state;
+        const [item] = (await service.detail(seller, order.id)).items;
+
+        await expect(command(seller, order.id, "confirm")).rejects.toMatchObject({
+          code: "FORBIDDEN",
+        });
+        await expect(command(administrator, order.id, "confirm")).resolves.toMatchObject({
+          id: order.id,
+          status: "CONFIRMED",
+          confirmationStockWarnings: [
+            {
+              variantId: item.variantId,
+              sku: item.sku,
+              productName: item.productName,
+              variantName: item.variantName,
+              baseUnit: "g",
+              requiredMilli: required,
+              availableMilli: available,
+              shortfallMilli: shortfall,
+            },
+          ],
+        });
+        const after = (await store.readState()).state;
+        expect(after.allocations).toEqual(before.allocations);
+        expect(after.movements).toEqual(before.movements);
+        expect(after.invoices).toContainEqual(
+          expect.objectContaining({ orderId: order.id, kind: "confirmed" }),
+        );
+        expect(after.audit).toContainEqual(
+          expect.objectContaining({ orderId: order.id, action: "order.confirm" }),
+        );
+      }
+
+      await command(administrator, uncovered.id, "process");
+      await command(administrator, uncovered.id, "ready");
+      const beforeCompletion = await store.readState();
+      await expect(command(administrator, uncovered.id, "complete")).rejects.toMatchObject({
+        code: "SHORT_STOCK",
+      });
+      expect(await store.readState()).toEqual(beforeCompletion);
     },
     filesystemTimeout,
   );

@@ -1,0 +1,108 @@
+{
+  "approval": "INV-BATCH-001",
+  "proposedExecutionApproval": "INV-BATCH-DEP-01",
+  "mode": "EXECUTION_APPROVAL_PENDING",
+  "target": {
+    "instance": "c23018\\MYSQL",
+    "database": "ProductFlow_Dev",
+    "majorVersion": 16,
+    "compatibilityLevel": 160,
+    "login": "sa"
+  },
+  "dependency": {
+    "auditId": 382,
+    "manifestSha256": "63f82620894effe916abb5187af1e5d95c4481984a6351284251b1c60061f9aa",
+    "recoveryBackupId": 4010
+  },
+  "scope": "Owner-evidenced opening observation and complete-count attestation only; no actual opening records at deployment; no transfer, seller allocation creation, clearance or adjustment writes.",
+  "tables": ["central_batch_balances", "inventory_stock_operations", "inventory_stock_postings"],
+  "batchFields": ["supplier_id", "batch_number", "purchase_date"],
+  "registry": {
+    "pre": {
+      "permissions": 67,
+      "actions": 78,
+      "rolePermissions": 96,
+      "endpoints": 46
+    },
+    "post": {
+      "permissions": 69,
+      "actions": 80,
+      "rolePermissions": 98,
+      "endpoints": 49
+    },
+    "actions": [
+      {
+        "code": "inventory.batches.create",
+        "permissionTypeId": 2,
+        "roleId": 201
+      },
+      {
+        "code": "inventory.suppliers.lookup",
+        "permissionTypeId": 1,
+        "roleId": 201
+      }
+    ],
+    "endpoints": [
+      {
+        "code": "inventory.batches.create",
+        "entryKey": "inv-batch.opening.post",
+        "method": "POST",
+        "route": "/api/v1/staff/inventory/opening"
+      },
+      {
+        "code": "inventory.suppliers.lookup",
+        "entryKey": "inv-batch.suppliers.get",
+        "method": "GET",
+        "route": "/api/v1/staff/inventory/suppliers"
+      },
+      {
+        "code": "inventory.movements.read",
+        "entryKey": "inv-batch.journal.get",
+        "method": "GET",
+        "route": "/api/v1/staff/inventory/journal"
+      }
+    ]
+  },
+  "grants": {
+    "runtimeSelect": [
+      "central_batch_balances",
+      "inventory_stock_operations",
+      "inventory_stock_postings"
+    ],
+    "guardedExecute": "guarded.RegisterInventoryOpening",
+    "expectedRestrictedGrantRows": {
+      "pre": 120,
+      "post": 124
+    }
+  },
+  "receiptProcedureIds": [
+    1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30, 31,
+    32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47
+  ],
+  "priorModuleHashes": {
+    "RecordVerifiedRejection": "7EA7743BA1ACBDCD0FCB09F34EB79E12C2CECCEDB7BB34C8CB573AE8579FA329",
+    "ReadOperationReceipt": "21425A292373A0D218C745B203055750F76807F5DF1ED5EB25E2DA6560B52337"
+  },
+  "postModuleHashes": {
+    "RecordVerifiedRejection": "C99FE2CAF8F98CB6961187095F17B2500895E88C57C62578EDB43721D1A7D646",
+    "ReadOperationReceipt": "DBA174113782297D9FD814E48FC5E44117CFEA4FCF35378D250B0C359CD1659D",
+    "RegisterInventoryOpening": "845DC04B5A021CDF8E2DB0C8384375931C0AB979E11BD96AF573FC4C5927A243"
+  },
+  "businessParityTables": [
+    "inventory_batches",
+    "seller_allocations",
+    "inventory_movements",
+    "product_variants",
+    "variant_units",
+    "product_prices",
+    "orders",
+    "order_revisions",
+    "order_items",
+    "invoices",
+    "suppliers"
+  ],
+  "centralStatus": "UNRECONCILED",
+  "maximumRequestBytes": 4096,
+  "maximumPostingLegs": 200,
+  "ownerEvidenceRequired": true
+}

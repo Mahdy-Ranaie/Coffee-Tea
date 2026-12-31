@@ -133,6 +133,12 @@ describe("isolated SQL Server configuration", () => {
     });
   });
 
+  it("rejects the primary development catalog outside development mode", () => {
+    vi.stubEnv("PRODUCT_FLOW_DB_TARGET", "ProductFlow_Dev");
+    vi.stubEnv("NODE_ENV", "production");
+    expect(() => readIsolatedSqlConfig("runtime")).toThrow("requires development mode");
+  });
+
   it("uses one temporary login and URL for both isolated application dependencies", () => {
     vi.stubEnv("NODE_ENV", "development");
     const appVariable = "PRODUCT_FLOW_DB_APP_URL";

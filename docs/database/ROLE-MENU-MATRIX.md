@@ -66,3 +66,15 @@ The account extension implements the first scoped persisted ACTION projection th
 1. **NAV-TYPE-UAT-01 — NOT RUN.** Verify valid type labels and that inactive or unknown types and malformed field combinations never render.
 2. **NAV-TYPE-UAT-02 — NOT RUN.** Verify group pruning, navigation links and contextual actions in their correct surfaces. Only approved dashboard widgets appear in the report surface.
 3. **NAV-TYPE-UAT-03 — NOT RUN.** Verify role union, deduplication, revocation, area isolation and denial of direct requests lacking the corresponding action.
+
+## NAV-UI-001 compact navigation
+
+The staff and customer layouts share a compact horizontal renderer. A GROUP opens an overlay without increasing page height and is collapsed on entry. Links identify the current route or active subsection. Ancestor groups retain an active state while collapsed. Use Enter or Space to open, Tab to move through links, Escape to close and restore trigger focus, or click outside to dismiss. Keep labels and panels usable at narrow widths in both RTL and LTR. Catalog Management uses the same renderer and stays behind its existing preview access gate.
+
+The settings sub-navigation shows authorized workflow links that are absent from primary navigation. Assignment tabs stay in the page because they switch workflows. The renderer uses the existing server-validated tree and does not change role assignments, independent action authorization, or dashboard report scope.
+
+1. **NAV-UI-UAT-01 — NOT RUN.** On a staff page with a persisted group, confirm the header fits its compact row, starts collapsed, and stays the same height when opened. Open a child and confirm its group and route show the active states.
+2. **NAV-UI-UAT-02 — NOT RUN.** In English and Persian or Arabic at desktop and mobile widths, open via Enter or Space, tab to a child, close with Escape and confirm focus returns. Reopen and click outside to dismiss. Check the panel fits the viewport.
+3. **NAV-UI-UAT-03 — NOT RUN.** Verify Catalog Management appears only for eligible preview users, Variants and Gallery stay contextual, Settings links already available in primary navigation are not repeated, and assignment tabs remain available. Confirm an unauthorized role still cannot open a protected route.
+
+Automated verification passed 18 focused routing and role-navigation tests. The browser check used the development Catalog Management fixture to verify keyboard and outside-click dismissal, no navigation height change, active-group styling, and a 375 px Persian RTL layout. It also checked that an unapproved staff identity could not open the preview route. The persisted role projection is covered by the existing focused unit tests. Owner acceptance requires all applicable manual checks and explicit confirmation.

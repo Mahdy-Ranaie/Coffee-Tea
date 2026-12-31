@@ -9,7 +9,7 @@ import { isolatedSqlSelected } from "@/server/config/isolated-sql-server";
 export async function readCurrentAccounts() {
   if (isolatedSqlSelected()) {
     const authority = await getIsolatedAuthorization();
-    return authority.directory.classify(await authority.reader.read());
+    return authority.directory.classify(await authority.reader.read(undefined, false));
   }
   const runtime = await getAuthorizationRuntime();
   if (!runtime) return [];

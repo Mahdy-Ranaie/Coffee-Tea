@@ -1,57 +1,63 @@
 # GIT-DECOMPOSE-001 — Independent delivery plan
 
-[OPT-003](master-prompts/Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery) governs each row. Target `develop` with a dedicated PR and separate owner approvals. The verified December 21 snapshot and December 23 recovery record preserve the original allocation. The earlier 14-commit, 12-PR grouping is superseded.
+[OPT-003](master-prompts/Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery) governed the original allocations. OPT-005 governs the remaining pre-release integration. Target `develop` with a dedicated PR and separate owner approvals. The verified December 21 snapshot and December 23 recovery record preserve the original allocation. The earlier 14-commit, 12-PR grouping is superseded.
 
 PR #26 merged at `9b6dcf797e1debd70a5dcb053965ba7a17b5ee00`. The governance group includes [OPT-004](master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery). PR #27 merged the governance group. PR #28 merged Customer status. PR #29 merged role regrant. PR #30 merged account lifecycle. The table tracks delivery boundaries and leaves implementation evidence with each feature.
 
+## OPT-005 release integration
+
+The [owner-approved exception](master-prompts/Prompt04-GitHub-workflow.md#opt-005--consolidated-release-delivery) applies to v0.1.0-pre.1. PRs #26–31 integrated groups 01–05 and 07. [PR #31](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/31) merged at `86a67724c8e654b0a362006288e923573d439f94` after [Foundation CI](https://github.com/Mahdy-Ranaie/Coffee-Tea/actions/runs/52982738975) passed. This records the observed merge without inferring its authorization.
+
+The remaining 32 approved groups (08–21 and 23–40) share one owner-executed commit and PR from `release/consolidated-pre-release` into `develop`. Groups 06 and 22 remain deferred. The table retains the historical allocations. Group 09 owns compact navigation. The local Group 14, 11 and 12 commits supply password, grid and confirmation changes. The approved deployment history retains 0027 → 0025/0026 and 0027 → 0028.
+
 ## Dependency order
 
-The first 36 groups include 34 required and two deferred groups. The four approved release additions bring the total to 38 required groups. Each branch starts from integrated prerequisites.
+The first 36 groups include 34 required and two deferred groups. The four approved release additions bring the total to 38 required groups. The original branch names below identify each scope boundary.
 
-| Order | Feature or prerequisite                                       | Source branch                               | Delivery          |
-| ----- | ------------------------------------------------------------- | ------------------------------------------- | ----------------- |
-| 1     | Database development policy and artifact safeguards           | `feature/db-development-policy`             | Merged in PR #26  |
-| 2     | OPT-003 parallel incremental Git delivery                     | `feature/opt-003-parallel-delivery`         | Merged in PR #27  |
-| 3     | STATUS-004 Customer integer status                            | `fix/customer-integer-status`               | Merged in PR #28  |
-| 4     | RBAC-BUG-001 role regrant                                     | `fix/rbac-role-regrant`                     | Merged in PR #29  |
-| 5     | Account lifecycle guarded integration                         | `feature/account-lifecycle`                 | Merged in PR #30  |
-| 6     | PROFILE-002 personal profile extension                        | `feature/profile-personal-fields`           | Deferred          |
-| 7     | NAV-001 persisted role navigation                             | `feature/persisted-role-navigation`         | Separate delivery |
-| 8     | RBAC-BUG-002 protected role deactivation                      | `fix/protected-role-deactivation`           | Separate delivery |
-| 9     | NAV-UI-001 compact navigation                                 | `feature/compact-role-navigation`           | Separate delivery |
-| 10    | DB-QUERY-001 affected authorized query refinements            | `refactor/authorized-query-projections`     | Separate delivery |
-| 11    | UI-GRID-001 shared grid refresh and controls                  | `fix/shared-grid-refresh`                   | Separate delivery |
-| 12    | UI-MESSAGE-001 shared confirmation feedback                   | `fix/confirmation-feedback`                 | Separate delivery |
-| 13    | ORDER-STOCK-001 confirmation shortage warnings                | `fix/order-confirmation-stock-warnings`     | Separate delivery |
-| 14    | AUTH-PASSWORD-001 own-password change                         | `feature/own-password-change`               | Separate delivery |
-| 15    | Shared catalog management infrastructure                      | `feature/catalog-management-infrastructure` | Separate delivery |
-| 16    | CAT-UI-001 catalog management preview                         | `feature/catalog-management-preview`        | Separate delivery |
-| 17    | UNIT-UI-001 Unit management preview                           | `feature/unit-management-preview`           | Separate delivery |
-| 18    | PRICE-UI-001 Price management preview                         | `feature/price-management-preview`          | Separate delivery |
-| 19    | SUPPLIER-UI-001 Supplier preview                              | `feature/supplier-management-preview`       | Separate delivery |
-| 20    | INV-UI-001 Inventory preview                                  | `feature/inventory-management-preview`      | Separate delivery |
-| 21    | CAT-READ-001 authorized SQL read integration                  | `feature/catalog-management-read`           | Separate delivery |
-| 22    | MEDIA-ARCH-001 deferred media architecture registration       | `docs/media-architecture-registration`      | Deferred          |
-| 23    | CATEGORY-API-001 guarded Category management                  | `feature/category-management`               | Separate delivery |
-| 24    | UNIT-API-001 guarded Unit management                          | `feature/unit-management`                   | Separate delivery |
-| 25    | PRODUCT-API-001 Product creation/metadata/publication         | `feature/product-management`                | Separate delivery |
-| 26    | VARIANT-API-001 Variant metadata                              | `feature/variant-metadata`                  | Separate delivery |
-| 27    | UNIT-COMPAT-001 read-only compatibility and owner maintenance | `feature/unit-compatibility`                | Separate delivery |
-| 28    | VARIANT-CONVERSION-001 Variant creation and conversions       | `feature/variant-conversion-management`     | Separate delivery |
-| 29    | PRICE-API-001 guarded Price management                        | `feature/price-management`                  | Separate delivery |
-| 30    | SUPPLIER-API-001 guarded Supplier management                  | `feature/supplier-management`               | Separate delivery |
-| 31    | INV-DESIGN-001 (INVENTORY-API-001 proposed design)            | `docs/inventory-api-design-review`          | Separate delivery |
-| 32    | INV-READ-001 independent feature                              | `feature/inventory-read`                    | Separate delivery |
-| 33    | INV-BATCH-001 independent feature                             | `feature/inventory-batch`                   | Separate delivery |
-| 34    | INV-ADJUST-001 independent feature                            | `feature/inventory-adjustment`              | Separate delivery |
-| 35    | PRODUCT-LIFECYCLE-001 independent feature                     | `feature/product-lifecycle`                 | Separate delivery |
-| 36    | VARIANT-LIFECYCLE-001 independent feature                     | `feature/variant-lifecycle`                 | Separate delivery |
-| 37    | UC-015 Customer master                                        | `feature/customer-master`                   | Separate delivery |
-| 38    | UC-003 Published product detail                               | `feature/published-product-detail`          | Separate delivery |
-| 39    | UC-021 Final PDF invoice                                      | `feature/final-pdf-invoice`                 | Separate delivery |
-| 40    | UC-026 Customer order history                                 | `feature/customer-order-history`            | Separate delivery |
+| Order | Feature or prerequisite                                       | Source branch                               | Delivery         |
+| ----- | ------------------------------------------------------------- | ------------------------------------------- | ---------------- |
+| 1     | Database development policy and artifact safeguards           | `feature/db-development-policy`             | Merged in PR #26 |
+| 2     | OPT-003 parallel incremental Git delivery                     | `feature/opt-003-parallel-delivery`         | Merged in PR #27 |
+| 3     | STATUS-004 Customer integer status                            | `fix/customer-integer-status`               | Merged in PR #28 |
+| 4     | RBAC-BUG-001 role regrant                                     | `fix/rbac-role-regrant`                     | Merged in PR #29 |
+| 5     | Account lifecycle guarded integration                         | `feature/account-lifecycle`                 | Merged in PR #30 |
+| 6     | PROFILE-002 personal profile extension                        | `feature/profile-personal-fields`           | Deferred         |
+| 7     | NAV-001 persisted role navigation                             | `feature/persisted-role-navigation`         | Merged in PR #31 |
+| 8     | RBAC-BUG-002 protected role deactivation                      | `fix/protected-role-deactivation`           | Consolidated     |
+| 9     | NAV-UI-001 compact navigation                                 | `feature/compact-role-navigation`           | Consolidated     |
+| 10    | DB-QUERY-001 affected authorized query refinements            | `refactor/authorized-query-projections`     | Consolidated     |
+| 11    | UI-GRID-001 shared grid refresh and controls                  | `fix/shared-grid-refresh`                   | Consolidated     |
+| 12    | UI-MESSAGE-001 shared confirmation feedback                   | `fix/confirmation-feedback`                 | Consolidated     |
+| 13    | ORDER-STOCK-001 confirmation shortage warnings                | `fix/order-confirmation-stock-warnings`     | Consolidated     |
+| 14    | AUTH-PASSWORD-001 own-password change                         | `feature/own-password-change`               | Consolidated     |
+| 15    | Shared catalog management infrastructure                      | `feature/catalog-management-infrastructure` | Consolidated     |
+| 16    | CAT-UI-001 catalog management preview                         | `feature/catalog-management-preview`        | Consolidated     |
+| 17    | UNIT-UI-001 Unit management preview                           | `feature/unit-management-preview`           | Consolidated     |
+| 18    | PRICE-UI-001 Price management preview                         | `feature/price-management-preview`          | Consolidated     |
+| 19    | SUPPLIER-UI-001 Supplier preview                              | `feature/supplier-management-preview`       | Consolidated     |
+| 20    | INV-UI-001 Inventory preview                                  | `feature/inventory-management-preview`      | Consolidated     |
+| 21    | CAT-READ-001 authorized SQL read integration                  | `feature/catalog-management-read`           | Consolidated     |
+| 22    | MEDIA-ARCH-001 deferred media architecture registration       | `docs/media-architecture-registration`      | Deferred         |
+| 23    | CATEGORY-API-001 guarded Category management                  | `feature/category-management`               | Consolidated     |
+| 24    | UNIT-API-001 guarded Unit management                          | `feature/unit-management`                   | Consolidated     |
+| 25    | PRODUCT-API-001 Product creation/metadata/publication         | `feature/product-management`                | Consolidated     |
+| 26    | VARIANT-API-001 Variant metadata                              | `feature/variant-metadata`                  | Consolidated     |
+| 27    | UNIT-COMPAT-001 read-only compatibility and owner maintenance | `feature/unit-compatibility`                | Consolidated     |
+| 28    | VARIANT-CONVERSION-001 Variant creation and conversions       | `feature/variant-conversion-management`     | Consolidated     |
+| 29    | PRICE-API-001 guarded Price management                        | `feature/price-management`                  | Consolidated     |
+| 30    | SUPPLIER-API-001 guarded Supplier management                  | `feature/supplier-management`               | Consolidated     |
+| 31    | INV-DESIGN-001 (INVENTORY-API-001 proposed design)            | `docs/inventory-api-design-review`          | Consolidated     |
+| 32    | INV-READ-001 independent feature                              | `feature/inventory-read`                    | Consolidated     |
+| 33    | INV-BATCH-001 independent feature                             | `feature/inventory-batch`                   | Consolidated     |
+| 34    | INV-ADJUST-001 independent feature                            | `feature/inventory-adjustment`              | Consolidated     |
+| 35    | PRODUCT-LIFECYCLE-001 independent feature                     | `feature/product-lifecycle`                 | Consolidated     |
+| 36    | VARIANT-LIFECYCLE-001 independent feature                     | `feature/variant-lifecycle`                 | Consolidated     |
+| 37    | UC-015 Customer master                                        | `feature/customer-master`                   | Consolidated     |
+| 38    | UC-003 Published product detail                               | `feature/published-product-detail`          | Consolidated     |
+| 39    | UC-021 Final PDF invoice                                      | `feature/final-pdf-invoice`                 | Consolidated     |
+| 40    | UC-026 Customer order history                                 | `feature/customer-order-history`            | Consolidated     |
 
-## Reconstruction
+## Historical reconstruction rules
 
 Use the preserved allocation to separate shared files by feature, including individual index records and tests. Retain the exact bytes of each pinned artifact with its owning feature. Validate both the working file and staged blob. Keep subsequent work in its own delivery group.
 

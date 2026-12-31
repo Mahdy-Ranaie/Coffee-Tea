@@ -36,13 +36,18 @@ export const guardedRequestEnvelope = z.object({
   keyVersion: z.int().min(1).max(32767),
 });
 
+/** Exact procedure identities supported by guarded receipt reconciliation. */
+export const guardedReceiptProcedureIdSchema = z.union([
+  z.int().min(1).max(8),
+  z.literal(11),
+  z.literal(12),
+  z.int().min(14).max(23),
+  z.literal(27),
+  z.int().min(28).max(54),
+]);
+
 const requestSchema = guardedRequestEnvelope.extend({
-  procedureId: z.union([
-    z.int().min(1).max(8),
-    z.literal(11),
-    z.literal(12),
-    z.int().min(14).max(23),
-  ]),
+  procedureId: guardedReceiptProcedureIdSchema,
 });
 
 /** Redacted GWP-025 result. A rejected lookup does not establish an earlier commit. */

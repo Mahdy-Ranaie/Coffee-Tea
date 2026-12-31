@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import type { AuthenticatedIdentity } from "@/application/dto/authentication";
 import {
   AuthorizationError,
@@ -26,3 +27,6 @@ export async function currentAuthorization(
     throw new AuthorizationError("UNAVAILABLE");
   }
 }
+
+/** Reuses verified grants only within the same React server render. */
+export const currentPageAuthorization = cache(currentAuthorization);

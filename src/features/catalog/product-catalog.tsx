@@ -21,6 +21,7 @@ import {
   CatalogAvailability,
   CatalogImage,
   CatalogPrice,
+  CatalogProductName,
   CatalogViews,
   type AddCatalogItem,
   type CatalogRow,
@@ -74,7 +75,9 @@ function catalogColumns(
         <div className="min-w-36 space-y-2">
           <CatalogImage item={item} preferences={preferences} />
           <p>
-            <strong className="block">{item.name}</strong>
+            <strong className="block">
+              <CatalogProductName item={item} browse={audience === "public"} />
+            </strong>
             {item.variantName}
           </p>
         </div>
@@ -211,7 +214,6 @@ export function ProductCatalog({
         }
         fetchPage={fetchPage}
         searchDelay={300}
-        refetchOnWindowFocus={false}
         cellClassName={densityClasses[preferences.density]}
         sorting={{
           fieldLabel: labels.sortBy,
@@ -247,7 +249,13 @@ export function ProductCatalog({
           preferences.layout === CatalogViewType.DataGrid
             ? undefined
             : (rows) => (
-                <CatalogViews rows={rows} locale={locale} preferences={preferences} onAdd={onAdd} />
+                <CatalogViews
+                  rows={rows}
+                  browse={audience === "public"}
+                  locale={locale}
+                  preferences={preferences}
+                  onAdd={onAdd}
+                />
               )
         }
         columns={catalogColumns(locale, preferences, audience)}

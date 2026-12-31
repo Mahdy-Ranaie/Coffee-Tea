@@ -16,6 +16,7 @@ export default defineConfig({
       env: {
         NODE_ENV: "production",
         PRODUCT_FLOW_FIXTURE_TESTS: "1",
+        PRODUCT_FLOW_ROLE_NAVIGATION_ENABLED: "false",
         PRODUCT_FLOW_PERSISTENCE: "",
         PRODUCT_FLOW_DB_TARGET: "",
         PRODUCT_FLOW_ML001_ISOLATED_ACCESS: "0",
@@ -44,10 +45,11 @@ export default defineConfig({
         // TODO: Fake Data - Replace with real authentication and SQL Server.
         DEV_CREDENTIAL_AUTH_ENABLED: "true",
         DEV_AUTH_FIXTURE_PROFILE: "playwright",
+        CATALOG_MANAGEMENT_PREVIEW: "true",
         DEV_AUTH_MAILBOX: "playwright",
         PRODUCT_FLOW_ORDER_DATA_DIR: ".cache/playwright-orders-" + process.pid,
-        ORDER_REFRESH_INTERVAL_MS: "1000",
         PRODUCT_FLOW_PLAYWRIGHT_DEV: "1",
+        PRODUCT_FLOW_ROLE_NAVIGATION_ENABLED: "false",
       },
       timeout: 60_000,
     },

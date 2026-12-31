@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "canonicalPromptVersions": {
-    "prompt01": "0.0.25",
-    "prompt02": "0.0.8",
+    "prompt01": "0.0.23",
+    "prompt02": "0.0.9",
     "prompt03": "0.0.4",
-    "prompt04": "0.0.7",
-    "prompt05": "0.0.38"
+    "prompt04": "0.0.8",
+    "prompt05": "0.0.37"
   },
   "canonicalPrompts": {
     "prompt01": "docs/master-prompts/Prompt01-Project-initialization.md",
@@ -25,10 +25,1326 @@
     "temporaryAdapters": "Retain only until each verified SQL Server replacement is ready.",
     "allowSilentFallbackAfterCutover": false
   },
+  "catalogInventoryIntegration": {
+    "scope": ["CAT-UI-001", "UNIT-UI-001", "PRICE-UI-001", "SUPPLIER-UI-001", "INV-UI-001"],
+    "specification": "docs/use-cases/CATALOG-INVENTORY-INTEGRATION-ASSESSMENT.md",
+    "status": "READ_SLICE_DEPLOYMENT_COMPLETED_VERIFIED",
+    "readSlice": "cat-read-001",
+    "registryApproval": "CAT-READ-DEP-01",
+    "registryExecutionApproval": "CAT-READ-DEP-02",
+    "registryManifest": "docs/migrations/drafts/CAT-READ-DEP-01.registry.json",
+    "registrySupersededDraft": "docs/migrations/drafts/CAT-READ-DEP-01.registry.sql",
+    "registryExecutionDraft": "docs/migrations/drafts/CAT-READ-DEP-01.registry-owner-gate-fix.sql",
+    "registryAuditId": 99,
+    "readOwnerAcceptance": "DEFERRED",
+    "categoryApi": {
+      "id": "CATEGORY-API-001",
+      "specification": "docs/use-cases/CATEGORY-API-001.md",
+      "status": "TECHNICALLY_CLOSED_VERIFIED_OWNER_UAT_DEFERRED",
+      "approvedOn": "2026-12-18",
+      "decisions": [
+        "CATEGORY-API-D01",
+        "CATEGORY-API-D02",
+        "CATEGORY-API-D03",
+        "CATEGORY-API-D04",
+        "CATEGORY-API-D05"
+      ],
+      "manifest": "docs/migrations/drafts/CATEGORY-API-001.manifest.json",
+      "supersededExecutionDraft": "docs/migrations/drafts/CATEGORY-API-001.sql",
+      "executionDraft": "docs/migrations/drafts/CATEGORY-API-001.primary-preflight-fix.sql",
+      "manifestSha256": "7825cadab8877f6a5d1eba45a98c7d7f2baac537ae1e7af9b40eed38a64407e5",
+      "supersededSqlSha256": "16930544a3eb5dd6bf2385a02ecaa7748edcf1165acb18ea287944eee14092d9",
+      "sqlSha256": "98e898977c9d8e40974610a3ef415237511b4001a309dde09cfdc8fd586f090f",
+      "executionApproval": "CATEGORY-DEP-02",
+      "executionApprovedOn": "2026-12-18",
+      "supersededExecutionApproval": "CATEGORY-DEP-01",
+      "executionMode": "MANUAL_OWNER",
+      "ownerVerificationScript": "docs/migrations/drafts/CATEGORY-API-001.owner-verify.sql",
+      "ownerPrimaryVerificationScript": "docs/migrations/drafts/CATEGORY-API-001.owner-verify-primary.sql",
+      "ownerPrimaryVerificationSha256": "413b4d44ab996ed64b39309293d2c29830d65c808706aa0fe6ff6ea7ef7c0f27",
+      "ownerReconciliationScript": "docs/migrations/drafts/CATEGORY-API-001.owner-reconcile.sql",
+      "ownerPrimaryReconciliationScript": "docs/migrations/drafts/CATEGORY-API-001.owner-reconcile-primary.sql",
+      "ownerRegistryDifferenceScript": "docs/migrations/drafts/CATEGORY-API-001.owner-registry-diff.sql",
+      "ownerOutstandingPostScript": "docs/migrations/drafts/CATEGORY-API-001.owner-post-outstanding.sql",
+      "ownerReceiptDifferenceScript": "docs/migrations/drafts/CATEGORY-API-001.owner-receipt-diff.sql",
+      "receiptConstraintCorrection": {
+        "previousDraft": "docs/migrations/drafts/CATEGORY-API-001.receipt-constraint-fix.sql",
+        "previousSha256": "57866c32193985ef3df7a2c7911cf2733f6b4b83ceabbac8196176ebd4e91f7c",
+        "previousContextInitializationScript": "docs/migrations/drafts/CATEGORY-API-001.receipt-fix-context.sql",
+        "draft": "docs/migrations/drafts/CATEGORY-API-001.receipt-constraint-fix-standalone.sql",
+        "sha256": "d2e4576b913802a7b2406d9af960c02765349a4f497ac0ddbb658e1dfcdc3a40",
+        "backupException": "CATEGORY-DEP-02-BACKUP-EXCEPTION-01",
+        "status": "TECHNICALLY_CLOSED_OWNER_POST_VERIFIED",
+        "executionApproval": "CATEGORY-DEP-03",
+        "executionApprovedOn": "2026-12-19",
+        "scope": "Only CK_guarded_receipt_procedure if exactly IDs 28, 29 and 30 are missing",
+        "targetedPostEvidence": {
+          "reportedOn": "2026-12-19",
+          "enabledAndTrusted": 1,
+          "differingSmallintValues": 0,
+          "differenceGrid": "EMPTY",
+          "result": "PASS_OWNER_REPORTED"
+        }
+      },
+      "ownerPostEvidence": {
+        "procedureHashes": "5_PASS_OWNER_REPORTED",
+        "businessCountsAndIntegrity": "PASS_OWNER_REPORTED",
+        "receiptConstraint": "ENABLED_TRUSTED_ZERO_DIFFERENCES_OWNER_REPORTED",
+        "grantInventory": "31_EXACT_ZERO_UNEXPECTED_LIVE_VERIFIED"
+      },
+      "registryReconciliation": {
+        "reportedOn": "2026-12-19",
+        "inventoryComparisons": "6_POST_MATCH_OWNER_REPORTED",
+        "affectedRecords": "POST_MATCH_OWNER_REPORTED",
+        "deploymentAuditId": 100,
+        "outcome": "applied"
+      },
+      "ownerRecoveryEvidence": {
+        "reportedOn": "2026-12-19",
+        "diagnosticGates": "24_PASS_OWNER_REPORTED",
+        "backupSetId": 3006,
+        "verifyOnly": "PASS_OWNER_REPORTED",
+        "preVerification": "51985_REGISTRY_DIFFERS"
+      },
+      "developmentPolicy": "DB-SIMPLIFY-002",
+      "proposedCorrectiveDraft": "docs/migrations/drafts/CATEGORY-API-001.primary-ssms-fix.sql",
+      "proposedCorrectiveSha256": "75cdf249faa131a69d342759608b0626ec2b821dae5dcba8cb8fe4ab89180154",
+      "proposedCorrectiveStatus": "NOT_APPLICABLE_TO_RECONCILED_POST_STATE_DO_NOT_EXECUTE",
+      "ownerAcceptance": "DEFERRED",
+      "closureBackupInstruction": "Owner directed no new backup on December 19; preserve backup 3006 VERIFYONLY PASS and the pre-correction exception.",
+      "technicallyClosedOn": "2026-12-19",
+      "liveVerification": {
+        "verifiedOn": "2026-12-19",
+        "target": "ProductFlow_Dev",
+        "result": "PASS",
+        "grantInventory": {
+          "expected": 31,
+          "actual": 31,
+          "unexpected": 0
+        },
+        "probeCodePrefix": "cat-verify-mxti73b1",
+        "syntheticCategoryIds": [6, 7, 8, 9, 10],
+        "auditIds": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115],
+        "applied": 9,
+        "rejected": 6,
+        "receipts": 15,
+        "receiptReconciliations": 15,
+        "incorrectDigest": "CONFLICT",
+        "countsBefore": {
+          "categories": 5,
+          "products": 5,
+          "variants": 12,
+          "units": 4,
+          "prices": 69
+        },
+        "countsAfter": {
+          "categories": 10,
+          "products": 5,
+          "variants": 12,
+          "units": 4,
+          "prices": 69
+        },
+        "categoryParentPathViolations": 0,
+        "orphanProducts": 0,
+        "originalCategoryAndProductRelationships": "MATCH_FIXTURE_RELATIONAL_MAPPING",
+        "authorization": "ANONYMOUS_401_SELLER_ACCOUNTANT_403_STALE_SESSION_401",
+        "ownerAcceptance": "DEFERRED",
+        "durableWriteFlag": "UNCHANGED_GATED",
+        "recovery": "Owner-directed no new backup; existing 3006 VERIFYONLY PASS and CATEGORY-DEP-02-BACKUP-EXCEPTION-01 preserved.",
+        "limitations": "The failed historical PRE did not produce a comprehensive fresh digest baseline. Original relationships and bounded counts were compared; full historical row equality was not established. Reused offline lost-acknowledgment and rollback tests; live receipt reconciliation and business rejection outcomes passed."
+      }
+    },
+    "unitApi": {
+      "id": "UNIT-API-001",
+      "specification": "docs/use-cases/UNIT-API-001.md",
+      "status": "TECHNICALLY_CLOSED_VERIFIED_OWNER_UAT_DEFERRED",
+      "preparedOn": "2026-12-19",
+      "decisions": ["UNIT-API-D01", "UNIT-API-D02", "UNIT-API-D03", "UNIT-API-D04", "UNIT-API-D05"],
+      "dependsOn": ["cat-read-001", "CATEGORY-DEP-02", "CATEGORY-DEP-03"],
+      "useCase": "UC-008",
+      "ownerAcceptance": "DEFERRED",
+      "approvedOn": "2026-12-19",
+      "designApproval": "UNIT-API-001",
+      "proposedExecutionApproval": "UNIT-DEP-01",
+      "executionDraft": "docs/migrations/drafts/UNIT-API-001.sql",
+      "manifest": "docs/migrations/drafts/UNIT-API-001.manifest.json",
+      "ownerVerificationScript": "docs/migrations/drafts/UNIT-API-001.owner-verify.sql",
+      "sqlSha256": "3f70b94b4448d84018afcfe99a769d85f59da3109fed313fe22e8c58e4d3d103",
+      "manifestSha256": "7372efd62353f349be95f733392dc9100c230369dc9254c1235d2bda16bbb4c8",
+      "ownerVerificationSha256": "97f0267aca1e97e0b1ef5529d384bc7894390e3cba1a2b9f932002124e884732",
+      "procedureIds": [31, 32, 33],
+      "incomingForeignKeys": [
+        {
+          "name": "FK_order_items_unit_id",
+          "parent_schema": "dbo",
+          "parent_table": "order_items",
+          "parent_column": "unit_id",
+          "referenced_column": "id",
+          "is_disabled": false,
+          "is_not_trusted": false,
+          "delete_referential_action": 0,
+          "update_referential_action": 0,
+          "range_index": "IX_order_items_unit_id"
+        },
+        {
+          "name": "FK_product_prices_unit_id",
+          "parent_schema": "dbo",
+          "parent_table": "product_prices",
+          "parent_column": "unit_id",
+          "referenced_column": "id",
+          "is_disabled": false,
+          "is_not_trusted": false,
+          "delete_referential_action": 0,
+          "update_referential_action": 0,
+          "range_index": "IX_product_prices_unit_id"
+        },
+        {
+          "name": "FK_product_variants_base_unit_id",
+          "parent_schema": "dbo",
+          "parent_table": "product_variants",
+          "parent_column": "base_unit_id",
+          "referenced_column": "id",
+          "is_disabled": false,
+          "is_not_trusted": false,
+          "delete_referential_action": 0,
+          "update_referential_action": 0,
+          "range_index": "IX_product_variants_base_unit_id"
+        },
+        {
+          "name": "FK_variant_units_unit_id",
+          "parent_schema": "dbo",
+          "parent_table": "variant_units",
+          "parent_column": "unit_id",
+          "referenced_column": "id",
+          "is_disabled": false,
+          "is_not_trusted": false,
+          "delete_referential_action": 0,
+          "update_referential_action": 0,
+          "range_index": "IX_variant_units_unit_id"
+        }
+      ],
+      "physicalReceiptAllowlist": [
+        1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30,
+        31, 32, 33
+      ],
+      "reconciliationAllowlist": [
+        1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 27, 28, 29, 30, 31,
+        32, 33
+      ],
+      "offlineVerification": {
+        "result": "PASS",
+        "focusedTests": 51,
+        "concurrentReferenceSchedules": 16,
+        "sqlServer2022Syntax": "PASS",
+        "fullSmallintDomain": "65536_VALUES_COMPARED",
+        "primaryMetadata": "FOUR_TRUSTED_RESTRICTIVE_INDEXED_FKS_CONFIRMED",
+        "readOnlyPreVerification": "8_INITIAL_CHECKS_PASS",
+        "unexpectedDirectUnitGrants": 0,
+        "liveSqlConcurrency": "16_PASS_OBSERVED_BLOCKING_ON_PRODUCTFLOW_DEV",
+        "ownerAcceptance": "DEFERRED",
+        "typeScript": "PASS",
+        "focusedEslint": "PASS",
+        "docsCodeCheck": "PASS",
+        "qaTaskReferences": 120,
+        "finalArtifactHashParity": "PASS"
+      },
+      "durableWriteFlag": "ENABLED_FOR_LIVE_MODE_EXPLICIT_PREVIEW_RETAINED",
+      "executionApproval": "UNIT-DEP-01",
+      "executionApprovedOn": "2026-12-19",
+      "deploymentAuditId": 116,
+      "recoveryEvidence": {
+        "backupSetId": 3007,
+        "backupPath": "C:\\Program Files\\Microsoft SQL Server\\MSSQL16.MYSQL\\MSSQL\\Backup\\ProductFlow_Dev_UNITDEP01_Pre_56d90b272c134a9281fccc354f50a762.bak",
+        "verifyOnly": "PASS",
+        "primaryIntegrityPre": "PASS",
+        "primaryIntegrityPost": "PASS",
+        "finalBackupSetId": 3008,
+        "finalBackupPath": "C:\\Program Files\\Microsoft SQL Server\\MSSQL16.MYSQL\\MSSQL\\Backup\\ProductFlow_Dev_UNITDEP01_Final_7952479e9f4643b18e269b218bafb3e2.bak",
+        "finalVerifyOnly": "PASS",
+        "finalPrimaryIntegrity": "PASS"
+      },
+      "deploymentVerification": {
+        "preResultGrids": 11,
+        "postResultGrids": 11,
+        "preGrants": 31,
+        "postGrants": 34,
+        "moduleHashes": 8,
+        "receiptConstraintDifferences": 0,
+        "unitAndReferenceDigests": "MATCH",
+        "operationMappings": [
+          {
+            "code": "catalog.units.create",
+            "method": "POST",
+            "route": "/api/v1/staff/catalog/management/units",
+            "permission_id": 48,
+            "action_id": 58,
+            "role_permission_id": 72,
+            "endpoint_id": 24,
+            "result": "PASS"
+          },
+          {
+            "code": "catalog.units.update",
+            "method": "PATCH",
+            "route": "/api/v1/staff/catalog/management/units/[id]",
+            "permission_id": 50,
+            "action_id": 60,
+            "role_permission_id": 74,
+            "endpoint_id": 26,
+            "result": "PASS"
+          },
+          {
+            "code": "catalog.units.remove",
+            "method": "DELETE",
+            "route": "/api/v1/staff/catalog/management/units/[id]",
+            "permission_id": 49,
+            "action_id": 59,
+            "role_permission_id": 73,
+            "endpoint_id": 25,
+            "result": "PASS"
+          }
+        ]
+      },
+      "technicallyClosedOn": "2026-12-19",
+      "executionMode": "ORDINARY_TSQL_DIRECT_OWNER_EXISTING_CONFIG",
+      "liveVerification": {
+        "result": "PASS",
+        "apiChecks": 47,
+        "browserConfirmations": "CREATE_EDIT_REMOVE_PASS",
+        "referenceSchedules": [
+          {
+            "kind": "baseVariant",
+            "operation": "precision",
+            "first": "reference",
+            "observedBlocking": true,
+            "outcome": 409,
+            "unchanged": true
+          },
+          {
+            "kind": "baseVariant",
+            "operation": "precision",
+            "first": "unit",
+            "observedBlocking": true,
+            "outcome": "CREATED",
+            "persisted": true
+          },
+          {
+            "kind": "baseVariant",
+            "operation": "remove",
+            "first": "reference",
+            "observedBlocking": true,
+            "outcome": 409,
+            "unchanged": true
+          },
+          {
+            "kind": "baseVariant",
+            "operation": "remove",
+            "first": "unit",
+            "observedBlocking": true,
+            "outcome": "FK_REJECTED",
+            "persisted": true
+          },
+          {
+            "kind": "sellingUnit",
+            "operation": "precision",
+            "first": "reference",
+            "observedBlocking": true,
+            "outcome": 409,
+            "unchanged": true
+          },
+          {
+            "kind": "sellingUnit",
+            "operation": "precision",
+            "first": "unit",
+            "observedBlocking": true,
+            "outcome": "CREATED",
+            "persisted": true
+          },
+          {
+            "kind": "sellingUnit",
+            "operation": "remove",
+            "first": "reference",
+            "observedBlocking": true,
+            "outcome": 409,
+            "unchanged": true
+          },
+          {
+            "kind": "sellingUnit",
+            "operation": "remove",
+            "first": "unit",
+            "observedBlocking": true,
+            "outcome": "FK_REJECTED",
+            "persisted": true
+          },
+          {
+            "kind": "price",
+            "operation": "precision",
+            "first": "reference",
+            "observedBlocking": true,
+            "outcome": 409,
+            "unchanged": true
+          },
+          {
+            "kind": "price",
+            "operation": "precision",
+            "first": "unit",
+            "observedBlocking": true,
+            "outcome": "CREATED",
+            "persisted": true
+          },
+          {
+            "kind": "price",
+            "operation": "remove",
+            "first": "reference",
+            "observedBlocking": true,
+            "outcome": 409,
+            "unchanged": true
+          },
+          {
+            "kind": "price",
+            "operation": "remove",
+            "first": "unit",
+            "observedBlocking": true,
+            "outcome": "FK_REJECTED",
+            "persisted": true
+          },
+          {
+            "kind": "orderItem",
+            "operation": "precision",
+            "first": "reference",
+            "observedBlocking": true,
+            "outcome": 409,
+            "unchanged": true
+          },
+          {
+            "kind": "orderItem",
+            "operation": "precision",
+            "first": "unit",
+            "observedBlocking": true,
+            "outcome": "CREATED",
+            "persisted": true
+          },
+          {
+            "kind": "orderItem",
+            "operation": "remove",
+            "first": "reference",
+            "observedBlocking": true,
+            "outcome": 409,
+            "unchanged": true
+          },
+          {
+            "kind": "orderItem",
+            "operation": "remove",
+            "first": "unit",
+            "observedBlocking": true,
+            "outcome": "FK_REJECTED",
+            "persisted": true
+          }
+        ],
+        "referencedLabelEdits": 4,
+        "atomicRollback": "PASS",
+        "uncertainCommitReconciliation": "PASS",
+        "receipts": 73,
+        "receiptReconciliations": 73,
+        "applied": 58,
+        "rejected": 15,
+        "operationAudits": 73,
+        "firstAudit": 117,
+        "lastAudit": 190,
+        "mismatchedDigest": "CONFLICT",
+        "fullBusinessTableDigests": "7_MATCH",
+        "finalUnitAndRelationshipDigests": "MATCH_DEPLOYMENT_PRE",
+        "syntheticCleanup": "ALL_UNIT_AND_REFERENCE_FIXTURES_REMOVED",
+        "ownerAcceptance": "DEFERRED",
+        "qualityChecks": {
+          "focusedTests": 31,
+          "eslint": "PASS",
+          "typeScript": "PASS",
+          "docsCodeCheck": "PASS",
+          "qaTaskReferences": 120
+        }
+      }
+    },
+    "productApi": {
+      "id": "PRODUCT-API-001",
+      "specification": "docs/use-cases/PRODUCT-API-001.md",
+      "status": "TECHNICALLY_CLOSED_VERIFIED_OWNER_UAT_DEFERRED",
+      "preparedOn": "2026-12-19",
+      "decisions": [
+        "PRODUCT-API-D01",
+        "PRODUCT-API-D02",
+        "PRODUCT-API-D03",
+        "PRODUCT-API-D04",
+        "PRODUCT-API-D05"
+      ],
+      "useCase": "UC-008",
+      "dependencies": ["CATEGORY-API-001", "UNIT-API-001", "cat-read-001"],
+      "ownerAcceptance": "DEFERRED",
+      "approvedOn": "2026-12-19",
+      "proposedExecutionApproval": "PRODUCT-DEP-01",
+      "artifact": "docs/migrations/drafts/PRODUCT-API-001.sql",
+      "manifest": "docs/migrations/drafts/PRODUCT-API-001.manifest.json",
+      "ownerVerificationScript": "docs/migrations/drafts/PRODUCT-API-001.owner-verify.sql",
+      "sqlSha256": "aa1f12d13bdb2fd02f120270def80c44d244116a4704edc50e20d4370e1a699c",
+      "manifestSha256": "120299a83e128f1a31fd6626eca996fb71e6c756bf0bef937d7d655f845726f8",
+      "ownerVerificationSha256": "49d56fbf68d4d2298c58f3320fee4aac2607eef18e73a6da018c38e20d486ff7",
+      "verification": {
+        "offline": "PASS",
+        "primaryPreflight": "PASS_20_GRIDS",
+        "post": "PASS_20_GRIDS",
+        "live": "PASS_83_CHECKS",
+        "regression": "PASS_82_TESTS",
+        "finalRecovery": "PASS"
+      },
+      "executionApproval": "PRODUCT-DEP-01",
+      "deploymentAuditId": 191,
+      "preBackupSetId": 3009,
+      "preBackupVerifyOnly": "PASS",
+      "postVerification": "PASS",
+      "liveVerification": "PASS",
+      "technicallyClosedOn": "2026-12-19",
+      "finalBackupSetId": 3010,
+      "finalBackupVerifyOnly": "PASS",
+      "closureEvidence": "docs/migrations/drafts/PRODUCT-DEP-01-TECHNICAL-CLOSURE.md",
+      "lifecycle": {
+        "id": "PRODUCT-LIFECYCLE-001",
+        "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+        "proposedExecutionApproval": "PRODUCT-LIFECYCLE-DEP-02",
+        "package": "docs/migrations/drafts/PRODUCT-LIFECYCLE-DEPLOYMENT.md",
+        "proposedSuccessor": {
+          "proposedExecutionApproval": "PRODUCT-LIFECYCLE-DEP-02",
+          "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+          "artifact": "docs/migrations/drafts/PRODUCT-LIFECYCLE-001.category-digest-fix.sql",
+          "manifest": "docs/migrations/drafts/PRODUCT-LIFECYCLE-001.category-digest-fix.manifest.json",
+          "ownerVerificationScript": "docs/migrations/drafts/PRODUCT-LIFECYCLE-001.owner-verify.category-digest-fix.sql",
+          "sqlSha256": "a26689f36f0e92103ffcc21fa702e7dbf43b861e7cae7d0f30ab67d3bbbd0b83",
+          "manifestSha256": "1f58bde40fb7b4b9351359b5063745aaa652cc78d768188f13154ee113e02da1",
+          "ownerVerificationSha256": "917b069db2da4ec19bac0c8485f5e194394b4ec29f990311a944aced2bd519fe",
+          "deploymentAuditId": 385,
+          "preBackupSetId": 4016,
+          "finalBackupSetId": 4017,
+          "executionEvidence": "data/local/product-lifecycle-dep-02-execution-20261223.json"
+        },
+        "deploymentAuditId": 385,
+        "ownerDeploymentAcceptance": {
+          "status": "ACCEPTED",
+          "acceptedOn": "2026-12-23",
+          "deploymentAuditId": 385,
+          "finalBackupSetId": 4017
+        }
+      }
+    },
+    "variantApi": {
+      "id": "VARIANT-API-001",
+      "specification": "docs/use-cases/VARIANT-API-001.md",
+      "status": "TECHNICALLY_CLOSED_VERIFIED_OWNER_UAT_DEFERRED",
+      "preparedOn": "2026-12-19",
+      "decisions": [
+        "VARIANT-API-D01",
+        "VARIANT-API-D02",
+        "VARIANT-API-D03",
+        "VARIANT-API-D04",
+        "VARIANT-API-D05",
+        "VARIANT-API-D06"
+      ],
+      "useCase": "UC-008",
+      "dependencies": ["PRODUCT-API-001", "UNIT-API-001", "cat-read-001"],
+      "ownerAcceptance": "DEFERRED",
+      "approvedOn": "2026-12-19",
+      "proposedExecutionApproval": "VARIANT-DEP-01",
+      "deploymentAuditId": 216,
+      "technicallyClosedOn": "2026-12-20",
+      "closureEvidence": "docs/migrations/drafts/VARIANT-DEP-01-TECHNICAL-CLOSURE.md",
+      "artifact": "docs/migrations/drafts/VARIANT-API-001.sql",
+      "manifest": "docs/migrations/drafts/VARIANT-API-001.manifest.json",
+      "ownerVerificationScript": "docs/migrations/drafts/VARIANT-API-001.owner-verify.sql",
+      "sqlSha256": "0f9d4d591748af0f54dc463e635dda0ff044875d8c37bfb9315782961f8e15c4",
+      "manifestSha256": "b5ea0f6c41c2b5bd46a6f20eedf21e7f634b72f03f4b4e670bd34497d4acb9f8",
+      "ownerVerificationSha256": "5a82b6a314e2c1b4fadfda8a8d39e6a2c01b0823f643ed9ae8b3caf95a676e1b",
+      "verification": {
+        "offline": "PASS_99_REGRESSION_TESTS",
+        "primaryPreflight": "PASS_20_GRIDS_BACKUP_3011",
+        "post": "PASS_20_GRIDS_AUDIT_216",
+        "live": "PASS_58_CHECKS_14_RECEIPTS",
+        "finalRecovery": "PASS_BACKUP_3012"
+      },
+      "lifecycle": {
+        "id": "VARIANT-LIFECYCLE-001",
+        "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+        "proposedExecutionApproval": "VARIANT-LIFECYCLE-DEP-02",
+        "package": "docs/migrations/drafts/VARIANT-LIFECYCLE-DEPLOYMENT.md",
+        "dependency": "PRODUCT-LIFECYCLE-DEP-02",
+        "proposedSuccessor": {
+          "proposedExecutionApproval": "VARIANT-LIFECYCLE-DEP-02",
+          "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+          "artifact": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.category-digest-fix.sql",
+          "manifest": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.category-digest-fix.manifest.json",
+          "ownerVerificationScript": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.owner-verify.category-digest-fix.sql",
+          "sqlSha256": "6e81dfa996ee1e042107b3ce891f388312871079506d4071ef9592f6766c51e2",
+          "manifestSha256": "e38c4ea96fbe08c8f5d0b7cda0ee298bd5780309feb61d9e783ae79fe1074fba",
+          "ownerVerificationSha256": "c7d21ac1c2c2909ebbdf8ef4450e8db65a0daadf718276b685e71214376be1b0",
+          "dependency": "PRODUCT-LIFECYCLE-DEP-02",
+          "productLifecycleAuditId": 385,
+          "productLifecycleFinalRecoveryBackupId": 4017,
+          "preparationEvidence": "data/local/variant-lifecycle-dep-02-preparation-20261223.json",
+          "deploymentAuditId": 386,
+          "preBackupSetId": 4018,
+          "finalBackupSetId": 4019,
+          "executionEvidence": "data/local/variant-lifecycle-dep-02-execution-20261223.json"
+        },
+        "deploymentAuditId": 386,
+        "appliedPackage": {
+          "proposedExecutionApproval": "VARIANT-LIFECYCLE-DEP-02",
+          "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+          "artifact": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.category-digest-fix.sql",
+          "manifest": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.category-digest-fix.manifest.json",
+          "ownerVerificationScript": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.owner-verify.category-digest-fix.sql",
+          "sqlSha256": "6e81dfa996ee1e042107b3ce891f388312871079506d4071ef9592f6766c51e2",
+          "manifestSha256": "e38c4ea96fbe08c8f5d0b7cda0ee298bd5780309feb61d9e783ae79fe1074fba",
+          "ownerVerificationSha256": "c7d21ac1c2c2909ebbdf8ef4450e8db65a0daadf718276b685e71214376be1b0",
+          "dependency": "PRODUCT-LIFECYCLE-DEP-02",
+          "productLifecycleAuditId": 385,
+          "productLifecycleFinalRecoveryBackupId": 4017,
+          "preparationEvidence": "data/local/variant-lifecycle-dep-02-preparation-20261223.json",
+          "deploymentAuditId": 386,
+          "preBackupSetId": 4018,
+          "finalBackupSetId": 4019,
+          "executionEvidence": "data/local/variant-lifecycle-dep-02-execution-20261223.json"
+        }
+      }
+    },
+    "variantConversion": {
+      "id": "VARIANT-CONVERSION-001",
+      "specification": "docs/use-cases/VARIANT-CREATE-CONVERSION-NEXT.md",
+      "approvedOn": "2026-12-20",
+      "decisions": ["VARIANT-API-D01", "VARIANT-API-D03", "VARIANT-API-D04", "VARIANT-API-D06"],
+      "status": "TECHNICALLY_CLOSED_VERIFIED_OWNER_UAT_DEFERRED",
+      "proposedExecutionApproval": "VARIANT-CONVERSION-DEP-01",
+      "deploymentAuditId": 237,
+      "technicallyClosedOn": "2026-12-20",
+      "closureEvidence": "docs/migrations/drafts/VARIANT-CONVERSION-DEP-01-TECHNICAL-CLOSURE.md",
+      "dependencies": ["VARIANT-DEP-01", "UNIT-COMPAT-DEP-01"],
+      "artifact": "docs/migrations/drafts/VARIANT-CONVERSION-001.sql",
+      "manifest": "docs/migrations/drafts/VARIANT-CONVERSION-001.manifest.json",
+      "ownerVerificationScript": "docs/migrations/drafts/VARIANT-CONVERSION-001.owner-verify.sql",
+      "sqlSha256": "c9346ece58a4729743a477dd5a26c1ff301537e0eb25535c05859e0ada240f14",
+      "manifestSha256": "1e9b59654e20bab480471bc3b4cb251e5e1b47b038bf39e59ad0f193b8a8f504",
+      "ownerVerificationSha256": "8a0e6af7d1018b2f0876d774ff0b631246cb44603385d986867e75a6066644cf",
+      "ownerAcceptance": "DEFERRED",
+      "verification": {
+        "offline": "PASS_108_AFFECTED_TESTS",
+        "referenceInventory": "PASS",
+        "primaryPreflight": "PASS_21_READ_ONLY_GRIDS",
+        "syntheticSql": "PASS_40_CASES_AND_2_SHARED_EXCLUSIVE_LOCK_SCHEDULES",
+        "syntax": "PASS_6_BATCHES",
+        "historicalTooling": "FAIL_2_PREEXISTING_ADR26_ASSERTIONS",
+        "live": "PASS_107_ASSERTIONS_26_RECEIPTS_5_LOCK_SCHEDULES",
+        "post": "PASS_21_GRIDS_AUDIT_237",
+        "regressionAfterDeployment": "PASS_108_AFFECTED_TESTS",
+        "finalRecovery": "PASS_BACKUP_3016"
+      }
+    },
+    "priceApi": {
+      "id": "PRICE-API-001",
+      "specification": "docs/use-cases/PRICE-API-001.md",
+      "status": "TECHNICALLY_CLOSED_VERIFIED_OWNER_UAT_DEFERRED",
+      "preparedOn": "2026-12-20",
+      "useCase": "UC-009",
+      "dependencies": [
+        "VARIANT-CONVERSION-DEP-01",
+        "UNIT-COMPAT-DEP-01",
+        "CAT-READ-DEP-02",
+        "DB-PRICE-001"
+      ],
+      "verification": {
+        "physicalInventory": "PASS_READ_ONLY_69_PRICES_ZERO_CONFLICTS",
+        "implementation": "IMPLEMENTED_SQL_SERVER",
+        "affectedTests": "PASS_147_17_SUITES_POSTDEPLOYMENT",
+        "pre": "PASS_21_GRIDS_CURRENT",
+        "sqlSyntax": "PASS_7_FRAGMENTS",
+        "syntheticPredicates": "PASS_30_CASES",
+        "lockSchedules": "PASS_7_EXISTING_LOCK_SCHEDULES",
+        "priorPins": "PASS_19",
+        "runtimeRead": "PASS_12_STATEMENTS_AND_PERMISSIONS",
+        "live": "PASS_118_LIVE_41_BROWSER_PASSING_ASSERTIONS_43_RECEIPTS",
+        "finalRecovery": "PASS_BACKUP_4006",
+        "post": "PASS_21_GRIDS_CURRENT",
+        "concurrency": "PASS_7_ACTUAL_SCHEDULES",
+        "allPins": "PASS_22",
+        "finalBusinessParity": "PASS_13_DIGESTS",
+        "capability": "ENABLED"
+      },
+      "ownerAcceptance": "DEFERRED",
+      "approvedOn": "2026-12-20",
+      "approvedDecisions": [
+        "PRICE-API-D01",
+        "PRICE-API-D02",
+        "PRICE-API-D03",
+        "PRICE-API-D04",
+        "PRICE-API-D05",
+        "PRICE-API-D06"
+      ],
+      "proposedExecutionApproval": "PRICE-DEP-01",
+      "artifact": "docs/migrations/drafts/PRICE-API-001.sql",
+      "manifest": "docs/migrations/drafts/PRICE-API-001.manifest.json",
+      "ownerVerificationScript": "docs/migrations/drafts/PRICE-API-001.owner-verify.sql",
+      "sqlSha256": "8352c91888a7951c804ddb1b2a5e24ae87d38b477680db496622df573bbb6b34",
+      "manifestSha256": "4abda30b6eb51d177f3b1149a00d5ecb97369b8075814433fd594b89b945f18d",
+      "ownerVerificationSha256": "9d081899a57a0bfa8ab771763c43b10f45d04d046e81cd65ec727e3956fc9f99",
+      "runbook": "docs/migrations/drafts/PRICE-API-DEPLOYMENT.md",
+      "executionApproval": "PRICE-DEP-01",
+      "deploymentAuditId": 274,
+      "technicallyClosedOn": "2026-12-20",
+      "preBackupSetId": 4005,
+      "finalBackupSetId": 4006,
+      "closureEvidence": "docs/migrations/drafts/PRICE-DEP-01-TECHNICAL-CLOSURE.md"
+    },
+    "supplierApi": {
+      "id": "SUPPLIER-API-001",
+      "specification": "docs/use-cases/SUPPLIER-API-001.md",
+      "status": "TECHNICALLY_CLOSED_VERIFIED_OWNER_UAT_DEFERRED",
+      "preparedOn": "2026-12-20",
+      "useCase": "UC-011",
+      "dependencies": ["PRICE-DEP-01", "CAT-READ-DEP-02", "SUPPLIER-UI-001", "MULTILINGUAL-001"],
+      "verification": {
+        "physicalInventory": "PASS_READ_ONLY_NO_SUPPLIER_OR_PURCHASE_TABLES_24_BATCHES_72_ALLOCATIONS",
+        "implementation": "IMPLEMENTED_SQL_SERVER",
+        "preflight": "PASS_READ_ONLY_21_GRIDS",
+        "sqlSyntax": "PASS_8_FRAGMENTS",
+        "syntheticSql": "PASS_41_FIELD_10_CODE_5_READ_5_LOCK_CASES",
+        "finalParity": "PASS_13_DIGESTS_22_PINS",
+        "live": "PASS_124_LIVE_PASSING_ASSERTIONS_25_BROWSER_43_RECEIPTS_7_CONCURRENCY",
+        "affectedTests": "PASS_166_20_SUITES_POSTDEPLOYMENT",
+        "pre": "PASS_21_GRIDS_CURRENT",
+        "post": "PASS_21_GRIDS_CURRENT",
+        "concurrency": "PASS_7_ACTUAL_SCHEDULES",
+        "finalBusinessParity": "PASS_13_DIGESTS",
+        "allPins": "PASS_25",
+        "finalRecovery": "PASS_BACKUP_4008",
+        "capability": "ENABLED",
+        "existingExecutionReconfirmed": "PASS_RECORD_RECONCILIATION_25_PINS_20261222"
+      },
+      "ownerAcceptance": "DEFERRED",
+      "approvedOn": "2026-12-20",
+      "approvedDecisions": [
+        "SUPPLIER-API-D01",
+        "SUPPLIER-API-D02",
+        "SUPPLIER-API-D03",
+        "SUPPLIER-API-D04",
+        "SUPPLIER-API-D05",
+        "SUPPLIER-API-D06"
+      ],
+      "artifact": "docs/migrations/drafts/SUPPLIER-API-001.sql",
+      "manifest": "docs/migrations/drafts/SUPPLIER-API-001.manifest.json",
+      "ownerVerificationScript": "docs/migrations/drafts/SUPPLIER-API-001.owner-verify.sql",
+      "sqlSha256": "acb3d4354a3080f0a5922fdaed798f1ace65c42a8e7d633b9e881a78ae93cd23",
+      "manifestSha256": "602c52257a1e7fcf220f75191f49be5f13ef5d1a8da2cce7505ddb85539ce8ae",
+      "ownerVerificationSha256": "45d2024ad76ec54e48657f181714937afceae46f2a6ffbaee0cf53fe985ff19c",
+      "deploymentRunbook": "docs/migrations/drafts/SUPPLIER-API-DEPLOYMENT.md",
+      "proposedExecutionApproval": "SUPPLIER-DEP-01",
+      "executionApproval": "SUPPLIER-DEP-01",
+      "deploymentAuditId": 333,
+      "technicallyClosedOn": "2026-12-21",
+      "preBackupSetId": 4007,
+      "finalBackupSetId": 4008,
+      "closureEvidence": "docs/migrations/drafts/SUPPLIER-DEP-01-TECHNICAL-CLOSURE.md",
+      "delivery": {
+        "branch": "feature/supplier-management",
+        "target": "develop",
+        "status": "TECHNICALLY_VERIFIED_PREPARATION_AND_PR_APPROVAL_PENDING",
+        "plan": "docs/GIT-DECOMPOSE-001.md",
+        "prerequisiteSecurity": "DELIVERY_1_RESTRICTED_RUNTIME_FIX_PENDING_INTEGRATION"
+      }
+    },
+    "inventoryApi": {
+      "id": "INVENTORY-API-001",
+      "specification": "docs/use-cases/INVENTORY-API-001.md",
+      "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+      "preparedOn": "2026-12-21",
+      "useCases": ["UC-012", "UC-013", "UC-014"],
+      "dependencies": [
+        "SUPPLIER-DEP-01",
+        "VARIANT-CONVERSION-DEP-01",
+        "ORDER-STOCK-001",
+        "INV-UI-001",
+        "DB-SIMPLIFY-002"
+      ],
+      "verification": {
+        "physicalInventory": "PASS_READ_ONLY_24_BATCHES_72_ALLOCATIONS_8_FKS_ZERO_NEGATIVE_DUPLICATES_OR_PRECISION_CONFLICTS",
+        "implementation": "OFFLINE_FOCUSED_PASS",
+        "architectureReview": "COMPLETE_DESIGN_ONLY_EXISTING_EVIDENCE_REUSED",
+        "deployment": "PASS_INV_READ_DEP_02_AUDIT_382_PRE_6_POST_8",
+        "preRecovery": "PASS_CHECKDB_REUSED_BACKUP_4009_REVALIDATED",
+        "finalRecovery": "PASS_CHECKDB_BACKUP_4010_VERIFYONLY",
+        "businessPreservation": "PASS_10_DIGESTS_22_CONVERSIONS_24_BATCHES_72_ALLOCATIONS",
+        "runtimePermissions": "PASS_EXACT_ONE_SELECT_119_TO_120",
+        "live": "NOT_RUN_RUNTIME_SECURITY_GATE",
+        "batchDeployment": "PASS_AUDIT_383_PRE_2_POST_3_RECOVERY_4011_4012",
+        "adjustmentOffline": "PASS_51_FOCUSED_TESTS_5_SQL_FRAGMENTS_33_PREDECESSOR_PINS",
+        "consolidated": "PASS_OFFLINE_98_AND_CURRENT_READ_ONLY_CHECKPOINT_PARTIAL_DEPLOYMENT",
+        "batchOwnerDeploymentAcceptance": "ACCEPTED_AUDIT_383",
+        "adjustmentDeployment": "PASS_AUDIT_384_PRE_2_POST_3_14_FULL_11_HISTORIC_125_GRANTS_RECOVERY_4013_4014",
+        "actualSqlConcurrency": "PENDING_APPROVED_RESTRICTED_RUNTIME_VERIFICATION_IDENTITIES_GATE",
+        "closureIncrement": "PASS_DATABASE_DEPLOYMENT_AND_OFFLINE_EVIDENCE_RECONCILED_LIVE_PENDING",
+        "adjustmentOwnerDeploymentAcceptance": "ACCEPTED_AUDIT_384"
+      },
+      "ownerAcceptance": "DEFERRED",
+      "nextMilestone": "INV-CLOSURE-001",
+      "reviewedOn": "2026-12-22",
+      "carriedForwardDecisions": ["INVENTORY-API-D10"],
+      "proposedMilestones": ["INV-READ-001", "INV-BATCH-001", "INV-ADJUST-001", "INV-CLOSURE-001"],
+      "approvedDecisions": [
+        "INVENTORY-API-D01",
+        "INVENTORY-API-D02",
+        "INVENTORY-API-D03",
+        "INVENTORY-API-D04",
+        "INVENTORY-API-D05",
+        "INVENTORY-API-D06",
+        "INVENTORY-API-D07",
+        "INVENTORY-API-D08",
+        "INVENTORY-API-D09"
+      ],
+      "approvedOn": "2026-12-22",
+      "readImplementation": {
+        "id": "INV-READ-001",
+        "deploymentRunbook": "docs/migrations/drafts/INV-READ-DEPLOYMENT.md",
+        "artifact": "docs/migrations/drafts/INV-READ-001.sql",
+        "manifest": "docs/migrations/drafts/INV-READ-001.manifest.json",
+        "ownerVerificationScript": "docs/migrations/drafts/INV-READ-001.owner-verify.sql",
+        "sqlSha256": "f1849b3324ff2a35586c67e23e835afb8f9878a07de1ea334f10b08eed39ebfe",
+        "manifestSha256": "63f82620894effe916abb5187af1e5d95c4481984a6351284251b1c60061f9aa",
+        "ownerVerificationSha256": "2241d981000d9e23aa736989826716e3daeeda01e9721ee09047c6a697a43ce6",
+        "branch": "feature/inventory-read",
+        "deploymentStatus": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+        "preBackupSetId": 4009,
+        "proposedSuccessor": {
+          "proposedExecutionApproval": "INV-READ-DEP-02",
+          "artifact": "docs/migrations/drafts/INV-READ-001.session-gate-fix.sql",
+          "sqlSha256": "05873eb866e2fe84907ccccf06b51ea1226cc07fe62f1496e50cd87a435863b3",
+          "manifest": "docs/migrations/drafts/INV-READ-001.manifest.json",
+          "manifestSha256": "63f82620894effe916abb5187af1e5d95c4481984a6351284251b1c60061f9aa",
+          "ownerVerificationScript": "docs/migrations/drafts/INV-READ-001.owner-verify.session-gate-fix.sql",
+          "ownerVerificationSha256": "8da5b1ca221e7a319d312265d9282bb8715033ac2360d1ec311709fd307a865f",
+          "status": "APPROVED_AND_EXECUTED_INV_READ_DEP_02",
+          "scope": "Capture @@TRANCOUNT and XACT_STATE() as statement-entry values before the existing compound target gate in both SQL files. Preserve the existing zero-transaction requirement, all other predicates, transaction/rollback, exact registry changes, and unchanged manifest bytes."
+        },
+        "deploymentApproval": "INV-READ-DEP-02",
+        "deploymentAuditId": 382,
+        "finalBackupSetId": 4010,
+        "executedArtifact": "docs/migrations/drafts/INV-READ-001.session-gate-fix.sql",
+        "executedSqlSha256": "05873eb866e2fe84907ccccf06b51ea1226cc07fe62f1496e50cd87a435863b3",
+        "executedOwnerVerificationScript": "docs/migrations/drafts/INV-READ-001.owner-verify.session-gate-fix.sql",
+        "executedOwnerVerificationSha256": "8da5b1ca221e7a319d312265d9282bb8715033ac2360d1ec311709fd307a865f"
+      },
+      "deferredMilestones": ["INV-ALLOC-001", "INV-FIFO-001"],
+      "scopeRevision": {
+        "approval": "INV-SCOPE-SIMPLIFY-001",
+        "amendedDecisions": ["INVENTORY-API-D03", "INVENTORY-API-D05", "INVENTORY-API-D09"],
+        "consequentialClarifications": [
+          "INVENTORY-API-D06",
+          "INVENTORY-API-D07",
+          "INVENTORY-API-D08"
+        ],
+        "deferredActions": ["inventory.transfers.create", "inventory.allocations.clear"],
+        "deferredOperations": [
+          "CENTRAL_TO_SELLER",
+          "SELLER_TO_CENTRAL",
+          "MANAGEMENT_CLEARANCE",
+          "NEW_SELLER_ALLOCATION_CREATION"
+        ],
+        "verification": [
+          "INV-ADJUST-001 existing FIFO and adjustment/order concurrence",
+          "INV-CLOSURE-001 stock consistency and historical regression"
+        ]
+      },
+      "batchPreparation": {
+        "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+        "scope": "Verified opening, nullable provenance, versioned central balance and shared immutable management journal plus read integration. No transfer or commercial receiving.",
+        "gate": "Actual opening registration requires owner-verified physical count; live application verification requires Delivery 1 security correction. INV-ADJUST-001 requires separate owner authorization and verified opening baseline for actual corrections.",
+        "deliveryBranch": "feature/inventory-batch",
+        "countSheet": "data/local/INV-BATCH-001-owner-central-count.csv",
+        "verification": "PASS_PRE_2_POST_3_11_DIGESTS_120_TO_124_GRANTS",
+        "deploymentRunbook": "docs/migrations/drafts/INV-BATCH-DEPLOYMENT.md",
+        "artifact": "docs/migrations/drafts/INV-BATCH-001.sql",
+        "manifest": "docs/migrations/drafts/INV-BATCH-001.manifest.json",
+        "ownerVerificationScript": "docs/migrations/drafts/INV-BATCH-001.owner-verify.sql",
+        "sqlSha256": "e2946e1284f63780f9e9a2e9f113dbd415e0ce54e12b4e8fc50f144105cba4ba",
+        "manifestSha256": "9440054509ea05eacf190143a90a3229f62800f5adbebb5936eea65390d663e6",
+        "ownerVerificationSha256": "f40c0867eb7b2cc0b8f2678992f452e89a8c36420e028b5df160801680c63044",
+        "deploymentApproval": "INV-BATCH-DEP-01",
+        "deploymentAuditId": 383,
+        "preBackupSetId": 4011,
+        "finalBackupSetId": 4012,
+        "centralStatus": "UNRECONCILED_ZERO_OPENING_ROWS",
+        "ownerDeploymentAcceptance": {
+          "status": "ACCEPTED",
+          "acceptedOn": "2026-12-23",
+          "deploymentAuditId": 383,
+          "scope": "Owner accepts INV-BATCH-DEP-01 database deployment, 33 pinned artifact hashes, mandatory PRE/POST, backups 4011/4012, database integrity, eleven unchanged business digests and 124 restricted SQL grants. Owner UAT remains deferred."
+        }
+      },
+      "adjustmentPreparation": {
+        "id": "INV-ADJUST-001",
+        "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+        "artifact": "docs/migrations/drafts/INV-ADJUST-001.sql",
+        "manifest": "docs/migrations/drafts/INV-ADJUST-001.manifest.json",
+        "ownerVerificationScript": "docs/migrations/drafts/INV-ADJUST-001.owner-verify.sql",
+        "sqlSha256": "811e656ad2159dad3f2f108401a306c302f22a724edc9aa9a12d8ac16150187a",
+        "manifestSha256": "4af95becf7c9229056fcfbe943d1e7b3ea6122a6e5916b8923953638afeaa313",
+        "ownerVerificationSha256": "f1ec022a853ed7dfcfa083de93f17834e852e8dcbae6a504b3b6e6b0a7109229",
+        "deploymentRunbook": "docs/migrations/drafts/INV-ADJUST-DEPLOYMENT.md",
+        "proposedExecutionApproval": "INV-ADJUST-DEP-01",
+        "dependencyAuditId": 383,
+        "dependencyRecoveryBackupId": 4012,
+        "branch": "feature/inventory-adjustment",
+        "target": "develop",
+        "scope": "Single existing batch/location increase, decrease, damage or expiry; verified increase and reason, eligible batch, exact precision and nonnegative balances, optimistic balance/version, confirmation, immutable cost, atomic journal/audit/receipt. Central requires verified complete baseline and actual balance; existing seller allocation is authoritative. No transfer or commercial receiving.",
+        "verification": "December 23, 2026: owner accepted offline implementation and approved exact INV-ADJUST-DEP-01 artifacts. Direct-owner runner 1/1 PASS. All 36 prior/current artifact pins verified before and after, corrected captured session-entry state gate, certificate-validated TCP sa/ProductFlow_Dev session with zero transactions and other target sessions/requests. Confirmed no previous adjustment deployment or partial state, reconciled audit 383 and final backup 4012, exact eleven historical digests and 124 restricted grants/current counts. Primary CHECKDB PASS, new full COPY_ONLY CHECKSUM backup 4013 actual RESTORE VERIFYONLY WITH CHECKSUM PASS. Formal PRE two grids PASS with fourteen full digests; exact approved migration applied once under audit 384. Formal POST three grids PASS, fourteen full and eleven historical digest parity, counts/factors unchanged. Registry 70/81/99/50 (one independent CREATE permission/action, Admin 201 role link and POST binding); 124 to 125 exact restricted grants (one guarded EXECUTE); four guarded module hashes match, receipt CHECK enabled/trusted with zero SMALLINT differences through 48, effective App EXECUTE denied and GuardedWriter EXECUTE allowed with approved restricted direct-write boundaries. All 48 dbo tables and 333 columns have identical metadata fingerprint. All 24 batches, 72 allocations, zero sale movements, 34 VariantUnit rows including 22 conversions (11 at 1000 and 11 at 250), 69 prices, three orders, four revisions, 18 items, three invoices and Supplier baseline preserved. Zero central, operation, posting, opening/adjustment receipt and known provenance rows; owner count sheet unchanged. Final CHECKDB PASS, backup 4014 actual VERIFYONLY PASS. DATABASE DEPLOYED ? LIVE VERIFICATION PENDING. No actual opening or adjustment, disposable writes, new principals, application execution, migration retry, additional database creation or Git delivery. Actual SQL mutation/concurrency checks (same balance, adjustment versus Order FIFO in both winner orders, stale/shortage, duplicate receipts, atomic journal/audit/receipt and rollback/cost preservation) remain pending. The Delivery 1 restricted runtime security correction and approved restricted verification identities are required; no sa application or fixture mutation execution. Existing synthetic regression reused. Verified physical evidence required for actual central opening and operational readiness; public availability remains gated. Owner UAT deferred.",
+        "ownerAcceptance": "DEFERRED",
+        "ownerDependencyAcceptance": {
+          "status": "ACCEPTED",
+          "acceptedOn": "2026-12-23",
+          "deploymentAuditId": 383,
+          "scope": "Owner accepts INV-BATCH-DEP-01 database deployment, 33 pinned artifact hashes, mandatory PRE/POST, backups 4011/4012, database integrity, eleven unchanged business digests and 124 restricted SQL grants. Owner UAT remains deferred."
+        },
+        "deploymentApproval": "INV-ADJUST-DEP-01",
+        "executionStatus": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+        "deploymentAuditId": 384,
+        "preBackupSetId": 4013,
+        "preBackupVerifyOnly": "PASS",
+        "postVerification": "PASS_3_OF_3_GRIDS_14_FULL_11_HISTORICAL_DIGESTS",
+        "finalBackupSetId": 4014,
+        "finalBackupVerifyOnly": "PASS",
+        "finalIntegrity": "PASS",
+        "preVerification": "PASS_2_OF_2_GRIDS",
+        "schemaParity": "PASS_UNCHANGED_48_DBO_TABLES_333_COLUMNS",
+        "grantParity": "PASS_124_TO_125_EXACT_ONE_EXECUTE",
+        "receiptConstraint": "PASS_TRUSTED_ZERO_SMALLINT_DIFFERENCES",
+        "centralStatus": "UNRECONCILED",
+        "actualSqlConcurrency": "PENDING_APPROVED_RESTRICTED_RUNTIME_VERIFICATION_IDENTITIES_GATE",
+        "liveVerification": "NOT_RUN_RUNTIME_SECURITY_GATE",
+        "executionEvidence": "data/local/inv-adjust-dep-01-execution-20261223.json",
+        "ownerOfflineImplementationAcceptance": {
+          "status": "ACCEPTED",
+          "acceptedOn": "2026-12-23"
+        },
+        "deliveryStatus": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING_SEPARATE_PR_APPROVALS",
+        "ownerExecutionApprovalReaffirmedOn": "2026-12-23",
+        "ownerDeploymentAcceptance": {
+          "status": "ACCEPTED",
+          "acceptedOn": "2026-12-23",
+          "deploymentAuditId": 384,
+          "scope": "Owner accepts INV-ADJUST-DEP-01 database deployment and the recorded artifact integrity, PRE/POST, checksummed recovery, database integrity, guarded procedure, restricted grant, schema, business digest and receipt constraint verification. Owner UAT remains deferred."
+        }
+      },
+      "closure": {
+        "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+        "reviewedOn": "2026-12-23",
+        "evidence": "docs/migrations/drafts/INV-CLOSURE-001-RECONCILIATION.md",
+        "offlineImplementation": "COMPLETE",
+        "databaseDeployment": "ALL_INVENTORY_DEPLOYED_READ_382_BATCH_383_ADJUSTMENT_384",
+        "integratedRegression": "PASS_98_UNIQUE_TESTS_AFTER_TARGETED_RETEST",
+        "currentOwnerReconciliation": "PASS_PREVIOUS_AUDIT_383_AND_APPROVED_AUDIT_384_DEPLOYMENT_RECONCILIATION_125_GRANTS_4_MODULES_14_FULL_DIGESTS",
+        "liveApplication": "PENDING_RUNTIME_SECURITY_AND_RESTRICTED_ACTUAL_SQL_VERIFICATION",
+        "runtimeSecurity": "DELIVERY_1_CORRECTION_PENDING",
+        "physicalReconciliation": "UNRECONCILED_24_BLANK_COUNT_ROWS",
+        "operationalReadiness": "PENDING",
+        "gitDelivery": "THREE_INDEPENDENT_FEATURE_PRS_PENDING_APPROVALS",
+        "ownerAcceptance": "DEFERRED",
+        "artifactIntegrity": "PASS_36_OF_36",
+        "blockers": [
+          "Delivery 1 runtime security correction required.",
+          "Actual SQL concurrency and rollback verification and operation-level receipt reconciliation pending.",
+          "Live API and browser verification pending.",
+          "Physical central-stock reconciliation and operational readiness pending; authoritative public availability remains gated.",
+          "Owner UAT deferred."
+        ],
+        "recommendedNextCatalogMilestone": "Product and Variant lifecycle readiness (approved PRODUCT-API-D04, VARIANT-API-D05, INVENTORY-API-D10); separate authorization; lifecycle execution gated on authoritative stock and nonterminal-order protection.",
+        "previousReconciliationAuditId": 383,
+        "postDeploymentCheckpoint": {
+          "reconciledOn": "2026-12-23",
+          "authorization": "Owner reaffirmed existing exact package and authorized incremental closure update",
+          "deploymentAudits": [382, 383, 384],
+          "adjustmentAuditId": 384,
+          "artifactIntegrity": "PASS_36_OF_36_RECORDED_3_CURRENT_PINS_MATCH",
+          "pre": "PASS_2_OF_2",
+          "post": "PASS_3_OF_3",
+          "preBackupSetId": 4013,
+          "finalBackupSetId": 4014,
+          "recovery": "PASS_VERIFYONLY_WITH_CHECKSUM_AND_CHECKDB",
+          "restrictedGrants": 125,
+          "businessParity": "PASS_14_FULL_11_HISTORICAL",
+          "integratedRegression": "PASS_98_REUSED",
+          "actualSqlConcurrency": "PENDING_APPROVED_RESTRICTED_RUNTIME_VERIFICATION_IDENTITIES_GATE",
+          "liveVerification": "NOT_RUN_RUNTIME_SECURITY_GATE",
+          "centralStatus": "UNRECONCILED",
+          "technicalClosure": "PENDING_LIVE_VERIFICATION",
+          "evidence": "docs/migrations/drafts/INV-ADJUST-DEPLOYMENT.md"
+        },
+        "nextGate": "RESTRICTED_RUNTIME_SECURITY_AND_ACTUAL_SQL_LIVE_VERIFICATION",
+        "functionalImplementation": "COMPLETE",
+        "databaseDeploymentStatus": "COMPLETE",
+        "ownerDeploymentAcceptance": {
+          "status": "ACCEPTED",
+          "acceptedOn": "2026-12-23",
+          "deploymentAuditId": 384,
+          "scope": "Owner accepts INV-ADJUST-DEP-01 database deployment and the recorded artifact integrity, PRE/POST, checksummed recovery, database integrity, guarded procedure, restricted grant, schema, business digest and receipt constraint verification. Owner UAT remains deferred."
+        },
+        "pendingGates": {
+          "runtimeSecurity": "PENDING_DELIVERY_1",
+          "actualSqlConcurrencyAndRollback": "PENDING",
+          "operationLevelReceiptReconciliation": "PENDING",
+          "liveApiAndBrowser": "PENDING",
+          "physicalCentralStockReconciliation": "UNRECONCILED",
+          "operationalReadiness": "PENDING",
+          "ownerUat": "DEFERRED"
+        },
+        "nextFunctionalMilestone": {
+          "title": "Product and Variant lifecycle management",
+          "status": "AWAITING_SEPARATE_OWNER_AUTHORIZATION",
+          "registeredOn": "2026-12-23",
+          "useCase": "UC-008",
+          "approvedDecisions": [
+            "PRODUCT-API-D04",
+            "PRODUCT-API-D05",
+            "VARIANT-API-D05",
+            "VARIANT-API-D06",
+            "INVENTORY-API-D10"
+          ],
+          "executionPrerequisites": [
+            "Authoritative central/seller stock reconciliation",
+            "Nonterminal-order dependency protection under the approved transaction and locking contract",
+            "Applicable restricted runtime security and separate artifact-specific execution authorization"
+          ],
+          "deliveryPolicy": "OPT-005 consolidated pre-release delivery to develop"
+        }
+      },
+      "functionalImplementationStatus": "COMPLETE",
+      "databaseDeploymentStatus": "COMPLETE",
+      "nextFunctionalMilestone": {
+        "id": "LIFECYCLE-001",
+        "title": "Product and Variant lifecycle management",
+        "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+        "approvedOn": "2026-12-23",
+        "nextOwnerGate": "Delivery 1 restricted runtime integration and lifecycle live verification",
+        "dependentOwnerGate": "Owner UAT deferred"
+      }
+    },
+    "unitCompatibility": {
+      "id": "UNIT-COMPAT-001",
+      "specification": "docs/use-cases/UNIT-COMPAT-001.md",
+      "status": "TECHNICALLY_CLOSED_VERIFIED_OWNER_UAT_DEFERRED",
+      "dependencies": ["UNIT-API-001", "VARIANT-API-001"],
+      "ownerAcceptance": "DEFERRED",
+      "inventory": "docs/migrations/drafts/UNIT-COMPAT-001.owner-inventory.sql",
+      "inventorySha256": "76a9f2299c2848a76c8f9957bd50d15151389e090a752335da922809c73f51d8",
+      "inventoryVerification": "PASS_10_READ_ONLY_GRIDS",
+      "observedPairs": [
+        {
+          "baseUnitId": 1,
+          "sellingUnitId": 2,
+          "conversionReferences": 11
+        },
+        {
+          "baseUnitId": 1,
+          "sellingUnitId": 3,
+          "conversionReferences": 11
+        }
+      ],
+      "mappingApproval": "APPROVED_EXACT_TWO_PAIRS",
+      "maintenanceAuthorityApproval": "APPROVED_OWNER_ONLY_SQL_READ_ONLY_APP",
+      "implementation": "READ_CONTRACT_LIVE_VERIFIED_OWNER_SQL_MAINTENANCE",
+      "deploymentApproval": "APPROVED_2026_12_20",
+      "deploymentDependency": "VARIANT-DEP-01_TECHNICAL_CLOSURE_OR_SEPARATELY_APPROVED_SUCCESSOR",
+      "approvedOn": "2026-12-19",
+      "proposedExecutionApproval": "UNIT-COMPAT-DEP-01",
+      "deploymentAuditId": 234,
+      "seedAuditIds": [232, 233],
+      "technicallyClosedOn": "2026-12-20",
+      "closureEvidence": "docs/migrations/drafts/UNIT-COMPAT-DEP-01-TECHNICAL-CLOSURE.md",
+      "runtimeReadPermissionStatus": "SELECT_VERIFIED_NO_WRITE_PERMISSIONS",
+      "artifact": "docs/migrations/drafts/UNIT-COMPAT-001.sql",
+      "manifest": "docs/migrations/drafts/UNIT-COMPAT-001.manifest.json",
+      "ownerVerificationScript": "docs/migrations/drafts/UNIT-COMPAT-001.owner-verify.sql",
+      "sqlSha256": "14ed69277c35387da5f314df3660ae6a41e526ba9c6964ef43bc4b8ba7c6452d",
+      "manifestSha256": "9f632aef7149dbdfd1ccb5f2905e51de2071a1545aaae5650703689453010980",
+      "ownerVerificationSha256": "5c92ccc3d071fea2fa531c4bab4ae91ebb8dd9416a6fb5fdb784facb132a21d2",
+      "maintenanceTemplate": "docs/migrations/drafts/UNIT-COMPAT-001.pair-maintenance.template.sql",
+      "maintenanceTemplateSha256": "9500ef9c7a6476dd9ac25c4c9d48ff08d6a44169f2a3ce7e160fcf9f821bf4d5",
+      "verification": {
+        "inventory": "PASS_10_GRIDS",
+        "stagedPre": "PASS_RELEVANT_CHECKS_EXPECTED_VARIANT_DEPENDENCY",
+        "offline": "PASS_85_TESTS",
+        "finalPackage": "PASS_17_TARGETED_TESTS_5_SQL_BATCHES",
+        "dependency": "VARIANT_TECHNICALLY_CLOSED_BACKUP_3012",
+        "historicalTooling": "FAIL_2_PREEXISTING_ADR26_ASSERTIONS",
+        "live": "PASS_34_CHECKS_4_CONSTRAINTS_4_LOCK_SCHEDULES",
+        "pre": "PASS_19_GRIDS_BACKUP_3013",
+        "post": "PASS_22_GRIDS_AUDIT_234",
+        "finalRecovery": "PASS_BACKUP_3014"
+      }
+    },
+    "nextFunctionalMilestone": {
+      "id": "LIFECYCLE-001",
+      "title": "Product and Variant lifecycle management",
+      "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+      "approvedOn": "2026-12-23",
+      "nextOwnerGate": "Delivery 1 restricted runtime integration and lifecycle live verification",
+      "dependentOwnerGate": "Owner UAT deferred"
+    },
+    "lifecycle": {
+      "id": "LIFECYCLE-001",
+      "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+      "approvedOn": "2026-12-23",
+      "scope": "Product archive requires complete central baseline, known zero physical balances at every referenced batch/location and no saved references in nonterminal orders. Preserve all dependent Variant flags; archive makes Product inactive/unpublished and records actual actor/time, restoration requires recorded pair and remains unpublished. Legacy inactive Product restoration gated. Variant archive uses the same stock/reference checks, active BIT and guarded audit; restore requires active/unarchived parent and current directed Unit compatibility, precision and price-unit references. Preserve identity, conversions, prices, allocations and historic snapshots. Both use exclusive guarded authorization lock against shared Order boundary and stock mutations, exact expected state and bound receipt, transactional audit and rollback. Product lifecycle token includes provenance while existing metadata/publication token and modules remain compatible.",
+      "inventoryDependencyAudits": [382, 383, 384],
+      "product": {
+        "id": "PRODUCT-LIFECYCLE-001",
+        "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+        "artifact": "docs/migrations/drafts/PRODUCT-LIFECYCLE-001.sql",
+        "manifest": "docs/migrations/drafts/PRODUCT-LIFECYCLE-001.manifest.json",
+        "ownerVerificationScript": "docs/migrations/drafts/PRODUCT-LIFECYCLE-001.owner-verify.sql",
+        "sqlSha256": "11c48b60a82456d61c0a3481d13e395a0c813dfa9fb46f7822e156fe1170100b",
+        "manifestSha256": "1196dea42bbd357e7afe4f51acca1db763122e736ab4867fb4fec6d6b39e8336",
+        "ownerVerificationSha256": "1958854a4d8936e3ab677825cf3865f63aae57af08c8fec7c19e5f2c8d13f549",
+        "deploymentRunbook": "docs/migrations/drafts/PRODUCT-LIFECYCLE-DEPLOYMENT.md",
+        "proposedExecutionApproval": "PRODUCT-LIFECYCLE-DEP-01",
+        "branch": "feature/product-lifecycle",
+        "target": "develop",
+        "specification": "docs/use-cases/PRODUCT-API-001.md#lifecycle-001-product-implementation",
+        "decisions": ["PRODUCT-API-D04", "PRODUCT-API-D05", "INVENTORY-API-D10"],
+        "test": "tests/unit/product-lifecycle.test.ts",
+        "ownerAcceptance": "DEFERRED",
+        "executionApproval": "PRODUCT-LIFECYCLE-DEP-02",
+        "executionAttempted": true,
+        "preBackupSetId": 4016,
+        "preVerification": "PASS_2_OF_2",
+        "executionEvidence": "data/local/product-lifecycle-dep-02-execution-20261223.json",
+        "proposedSuccessor": {
+          "proposedExecutionApproval": "PRODUCT-LIFECYCLE-DEP-02",
+          "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+          "artifact": "docs/migrations/drafts/PRODUCT-LIFECYCLE-001.category-digest-fix.sql",
+          "manifest": "docs/migrations/drafts/PRODUCT-LIFECYCLE-001.category-digest-fix.manifest.json",
+          "ownerVerificationScript": "docs/migrations/drafts/PRODUCT-LIFECYCLE-001.owner-verify.category-digest-fix.sql",
+          "sqlSha256": "a26689f36f0e92103ffcc21fa702e7dbf43b861e7cae7d0f30ab67d3bbbd0b83",
+          "manifestSha256": "1f58bde40fb7b4b9351359b5063745aaa652cc78d768188f13154ee113e02da1",
+          "ownerVerificationSha256": "917b069db2da4ec19bac0c8485f5e194394b4ec29f990311a944aced2bd519fe",
+          "deploymentAuditId": 385,
+          "preBackupSetId": 4016,
+          "finalBackupSetId": 4017,
+          "executionEvidence": "data/local/product-lifecycle-dep-02-execution-20261223.json"
+        },
+        "originalAttempt": {
+          "executionApproval": "PRODUCT-LIFECYCLE-DEP-01",
+          "executionAttempted": false,
+          "preBackupSetId": 4015,
+          "preVerification": "FAIL_208_CATEGORY_DIGEST",
+          "executionEvidence": "data/local/product-lifecycle-dep-01-execution-20261223.json"
+        },
+        "postVerification": "PASS_3_OF_3",
+        "deploymentAuditId": 385,
+        "finalBackupSetId": 4017,
+        "appliedPackage": {
+          "proposedExecutionApproval": "PRODUCT-LIFECYCLE-DEP-02",
+          "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+          "artifact": "docs/migrations/drafts/PRODUCT-LIFECYCLE-001.category-digest-fix.sql",
+          "manifest": "docs/migrations/drafts/PRODUCT-LIFECYCLE-001.category-digest-fix.manifest.json",
+          "ownerVerificationScript": "docs/migrations/drafts/PRODUCT-LIFECYCLE-001.owner-verify.category-digest-fix.sql",
+          "sqlSha256": "a26689f36f0e92103ffcc21fa702e7dbf43b861e7cae7d0f30ab67d3bbbd0b83",
+          "manifestSha256": "1f58bde40fb7b4b9351359b5063745aaa652cc78d768188f13154ee113e02da1",
+          "ownerVerificationSha256": "917b069db2da4ec19bac0c8485f5e194394b4ec29f990311a944aced2bd519fe",
+          "deploymentAuditId": 385,
+          "preBackupSetId": 4016,
+          "finalBackupSetId": 4017,
+          "executionEvidence": "data/local/product-lifecycle-dep-02-execution-20261223.json"
+        },
+        "ownerDeploymentAcceptance": {
+          "status": "ACCEPTED",
+          "acceptedOn": "2026-12-23",
+          "deploymentAuditId": 385,
+          "finalBackupSetId": 4017
+        }
+      },
+      "variant": {
+        "id": "VARIANT-LIFECYCLE-001",
+        "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+        "artifact": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.sql",
+        "manifest": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.manifest.json",
+        "ownerVerificationScript": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.owner-verify.sql",
+        "sqlSha256": "4a30bbb443ce9b10069798e7bf9be086fcc2e698eb013e3b9b875ce327a9cdaf",
+        "manifestSha256": "9450fdd39b7c9eb1fb2fd7cba98464cd8f2feefab91650311c5c20f8797a9735",
+        "ownerVerificationSha256": "fc2598fb6f6b618e07cb857e6e58c83f95acfbc77e31ac02f8ea2059c8d4a8b8",
+        "deploymentRunbook": "docs/migrations/drafts/VARIANT-LIFECYCLE-DEPLOYMENT.md",
+        "proposedExecutionApproval": "VARIANT-LIFECYCLE-DEP-01",
+        "branch": "feature/variant-lifecycle",
+        "target": "develop",
+        "specification": "docs/use-cases/VARIANT-API-001.md#lifecycle-001-variant-implementation",
+        "decisions": ["VARIANT-API-D05", "VARIANT-API-D06", "INVENTORY-API-D10"],
+        "test": "tests/unit/variant-lifecycle.test.ts",
+        "ownerAcceptance": "DEFERRED",
+        "dependencyNote": "December 23, 2026: owner accepted PRODUCT-LIFECYCLE-DEP-02 audit 385/final recovery 4017 and explicitly approved exact VARIANT-LIFECYCLE-DEP-02 successor. Verified 48/48 pins and reversible correction boundary (canonical Category table, deterministic hierarchyid serialization, exact unique Product audit 385/manifest and backup threshold 4017). Direct certificate-validated sa owner runner 1/1 PASS, zero entry transactions/other target sessions or requests. Variant never previously executed; accepted audits 384/385, 127 grants, original schema and module/data checkpoint verified. Fresh full COPY_ONLY CHECKSUM backup 4018 and actual VERIFYONLY PASS required by pinned backup ID greater than 4017. PRE 2/2 PASS; one exact Variant migration applied audit 386; POST 3/3 PASS. CHECKDB before/after PASS; final recovery 4019 actual VERIFYONLY PASS. Registry 72/83/101/52 to 74/85/103/54; exact restricted grant delta 127 to 129 (two scoped EXECUTEs to existing GuardedExecutor), existing principals unchanged. All 48 tables and 335 columns unchanged, 16 guarded module hashes match, receipt CHECK enabled/trusted zero SMALLINT differences through 52, Product FK/CHECK/index and 16-case provenance truth table unchanged. All 18 digests, original counts/IDs, 22 conversions and factors, five published active Products and twelve active Variants match the Product checkpoint; Product audit unchanged; no lifecycle receipts or populated provenance. Central stock UNRECONCILED and owner count sheet unchanged. No actual lifecycle or stock writes; no live application or Git delivery operations. Reused accepted 133/133 lifecycle and 98/98 Inventory regression.",
+        "proposedSuccessor": {
+          "proposedExecutionApproval": "VARIANT-LIFECYCLE-DEP-02",
+          "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+          "artifact": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.category-digest-fix.sql",
+          "manifest": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.category-digest-fix.manifest.json",
+          "ownerVerificationScript": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.owner-verify.category-digest-fix.sql",
+          "sqlSha256": "6e81dfa996ee1e042107b3ce891f388312871079506d4071ef9592f6766c51e2",
+          "manifestSha256": "e38c4ea96fbe08c8f5d0b7cda0ee298bd5780309feb61d9e783ae79fe1074fba",
+          "ownerVerificationSha256": "c7d21ac1c2c2909ebbdf8ef4450e8db65a0daadf718276b685e71214376be1b0",
+          "dependency": "PRODUCT-LIFECYCLE-DEP-02",
+          "productLifecycleAuditId": 385,
+          "productLifecycleFinalRecoveryBackupId": 4017,
+          "preparationEvidence": "data/local/variant-lifecycle-dep-02-preparation-20261223.json",
+          "deploymentAuditId": 386,
+          "preBackupSetId": 4018,
+          "finalBackupSetId": 4019,
+          "executionEvidence": "data/local/variant-lifecycle-dep-02-execution-20261223.json"
+        },
+        "executionApproval": "VARIANT-LIFECYCLE-DEP-02",
+        "executionAttempted": true,
+        "preBackupSetId": 4018,
+        "finalBackupSetId": 4019,
+        "deploymentAuditId": 386,
+        "preVerification": "PASS_2_OF_2",
+        "postVerification": "PASS_3_OF_3",
+        "executionEvidence": "data/local/variant-lifecycle-dep-02-execution-20261223.json",
+        "appliedPackage": {
+          "proposedExecutionApproval": "VARIANT-LIFECYCLE-DEP-02",
+          "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+          "artifact": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.category-digest-fix.sql",
+          "manifest": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.category-digest-fix.manifest.json",
+          "ownerVerificationScript": "docs/migrations/drafts/VARIANT-LIFECYCLE-001.owner-verify.category-digest-fix.sql",
+          "sqlSha256": "6e81dfa996ee1e042107b3ce891f388312871079506d4071ef9592f6766c51e2",
+          "manifestSha256": "e38c4ea96fbe08c8f5d0b7cda0ee298bd5780309feb61d9e783ae79fe1074fba",
+          "ownerVerificationSha256": "c7d21ac1c2c2909ebbdf8ef4450e8db65a0daadf718276b685e71214376be1b0",
+          "dependency": "PRODUCT-LIFECYCLE-DEP-02",
+          "productLifecycleAuditId": 385,
+          "productLifecycleFinalRecoveryBackupId": 4017,
+          "preparationEvidence": "data/local/variant-lifecycle-dep-02-preparation-20261223.json",
+          "deploymentAuditId": 386,
+          "preBackupSetId": 4018,
+          "finalBackupSetId": 4019,
+          "executionEvidence": "data/local/variant-lifecycle-dep-02-execution-20261223.json"
+        }
+      },
+      "verification": "December 23, 2026: owner accepted LIFECYCLE-001 offline implementation and 133/133 focused regression, approved exact PRODUCT-LIFECYCLE-DEP-01 artifacts. Verified all 39 approved/pending-current hashes and three independent prepared Variant pins, corrected session-entry state capture, certificate-validated TCP sa/ProductFlow_Dev owner target, zero transactions and other sessions/requests. Confirmed no previous Product or Variant lifecycle deployment, accepted audit 384/final backup 4014, exact 125 restricted grants, original schema fingerprint (48 tables/333 columns), original counts/flags, twelve guarded module hashes and empty Inventory checkpoint. Primary CHECKDB PASS and fresh full COPY_ONLY CHECKSUM backup 4015 actual RESTORE VERIFYONLY WITH CHECKSUM PASS. Formal pinned PRE stopped with Msg 208 at line 77, Invalid object name dbo.categories. The original approved digest referenced an incorrect physical table; no migration execution attempted, no deployment audit and no POST or final backup. Read-only reconciliation 1/1 PASS confirmed dbo.product_categories exists with five columns including hierarchyid hierarchy_path, ten Category rows and successful canonical projection digest, all eighteen required physical tables, no lifecycle columns/procedures/audit or registry changes (70/81/99/50, 125 grants), backup 4015 retained. No actual business or schema writes, no migration retry, live application or Git delivery. Prepared separate minimal PRODUCT-LIFECYCLE-DEP-02 successor SQL/manifest/verifier. Only the Category digest key/reference/projection is corrected to dbo.product_categories with id, code, label, parent_id and hierarchy_path.ToString() AS hierarchy_path, and the successor manifest binding/approval is updated. All procedure and static DDL definitions unchanged; byte transformation boundary verified, SQL Server 2022 ScriptDom 12/12 fragments PASS, original/predessor and prepared Variant 42/42 hashes preserved. No successor PRE or migration executed. Original Variant draft has the same Category digest defect and depends on the original Product manifest; preserve original Variant bytes and prepare compatible successor after Product dependency approval. December 23, 2026: owner approved exact PRODUCT-LIFECYCLE-DEP-02. All 45 original/current pins and exact Category digest-only SQL/manifest correction verified. Direct certificate-validated sa owner runner 1/1 PASS, zero other sessions/requests and entry transactions. Original DEP-01 never executed. Backup 4015 retained; complete 18-digest checkpoint was unavailable at failed PRE, so fresh full COPY_ONLY CHECKSUM 4016 actual VERIFYONLY PASS. Corrected PRE 2/2 PASS; one exact migration applied audit 385; POST 3/3 PASS. CHECKDB before/after PASS; final recovery 4017 VERIFYONLY PASS. Registry 70/81/99/50 to 72/83/101/52; exact restricted grants 125 to 127 (two scoped EXECUTEs), 48 tables/333 to 335 columns, all original columns unchanged. Fourteen module hashes match, receipt CHECK through 50 enabled/trusted zero SMALLINT differences, provenance FK/CHECK/index verified, all 16 archive truth-table cases match, no populated provenance. All 18 business digests and original counts/factors, publication and Variant flags match; owner central-count sheet unchanged and central stock UNRECONCILED. No business lifecycle writes or live application execution. Reuse 133/133 offline regression and accepted Inventory evidence. Prepared VARIANT-LIFECYCLE-DEP-02 successor with canonical dbo.product_categories projection and explicit hierarchyid serialization, exact applied Product manifest/audit 385 and minimum recovery backup ID greater than 4017, and corresponding manifest binding. Original Variant artifacts and all prior pins preserved (48/48 including successor); reversible byte transformation and manifest semantic boundary PASS, Product 14 module hashes and 18 digest keys match, SQL Server 2022 ScriptDom 10/10 fragments and manifest formatting PASS. No Variant PRE or migration execution. Separate artifact-specific approval required. December 23, 2026: owner accepted PRODUCT-LIFECYCLE-DEP-02 audit 385/final recovery 4017 and explicitly approved exact VARIANT-LIFECYCLE-DEP-02 successor. Verified 48/48 pins and reversible correction boundary (canonical Category table, deterministic hierarchyid serialization, exact unique Product audit 385/manifest and backup threshold 4017). Direct certificate-validated sa owner runner 1/1 PASS, zero entry transactions/other target sessions or requests. Variant never previously executed; accepted audits 384/385, 127 grants, original schema and module/data checkpoint verified. Fresh full COPY_ONLY CHECKSUM backup 4018 and actual VERIFYONLY PASS required by pinned backup ID greater than 4017. PRE 2/2 PASS; one exact Variant migration applied audit 386; POST 3/3 PASS. CHECKDB before/after PASS; final recovery 4019 actual VERIFYONLY PASS. Registry 72/83/101/52 to 74/85/103/54; exact restricted grant delta 127 to 129 (two scoped EXECUTEs to existing GuardedExecutor), existing principals unchanged. All 48 tables and 335 columns unchanged, 16 guarded module hashes match, receipt CHECK enabled/trusted zero SMALLINT differences through 52, Product FK/CHECK/index and 16-case provenance truth table unchanged. All 18 digests, original counts/IDs, 22 conversions and factors, five published active Products and twelve active Variants match the Product checkpoint; Product audit unchanged; no lifecycle receipts or populated provenance. Central stock UNRECONCILED and owner count sheet unchanged. No actual lifecycle or stock writes; no live application or Git delivery operations. Reused accepted 133/133 lifecycle and 98/98 Inventory regression.",
+      "blockers": [
+        "Delivery 1 PR #26 merged. Active runtime security integration and private verification remain pending.",
+        "Actual SQL lifecycle/stock/Order concurrency and rollback, operation-level audit/receipt reconciliation, and live API/browser verification remain pending.",
+        "Verified physical central-stock reconciliation, operational readiness and public availability remain gated; Owner UAT deferred."
+      ],
+      "nextMilestone": "Delivery 1 restricted runtime integration and lifecycle live verification",
+      "ownerAcceptance": "DEFERRED",
+      "ownerOfflineImplementationAcceptance": {
+        "status": "ACCEPTED",
+        "acceptedOn": "2026-12-23",
+        "focusedRegression": "133/133 PASS"
+      },
+      "deploymentAudits": [385, 386],
+      "finalRecoveryBackupSetId": 4019
+    }
+  },
+  "catalogManagementUi": {
+    "id": "CAT-UI-001",
+    "useCases": ["UC-008", "UC-010"],
+    "specification": "docs/use-cases/CAT-UI-001.md",
+    "approvedOn": "2026-12-14",
+    "decisionRange": "CAT-UI-D01–13",
+    "phase": 6,
+    "status": "OWNER_ACCEPTANCE_PENDING",
+    "implementation": "FIXTURE_PREVIEW_GALLERY_DEFERRED",
+    "verification": "FOCUSED_AUTOMATED",
+    "ownerAcceptance": "NOT_RUN"
+  },
   "projectReporting": {
     "useCaseInventory": "docs/USE-CASE-INDEX.json",
     "statusReport": "docs/PROJECT-STATUS.md",
     "statusEvidence": "docs/PROJECT-STATUS-EVIDENCE.json"
+  },
+  "navigationUi": {
+    "id": "NAV-UI-001",
+    "milestone": "NAV-001",
+    "specification": "docs/database/ROLE-MENU-MATRIX.md#nav-ui-001-compact-navigation",
+    "renderer": "src/components/layouts/compact-navigation.tsx",
+    "implementation": "SHARED_RENDERER",
+    "ownerAcceptance": "NOT_RUN"
+  },
+  "unitAndPriceUi": {
+    "ids": ["UNIT-UI-001", "PRICE-UI-001"],
+    "useCases": ["UC-008", "UC-009"],
+    "specification": "docs/use-cases/UNIT-PRICE-UI.md",
+    "implementation": "FIXTURE_PREVIEW_GALLERY_DEFERRED",
+    "ownerAcceptance": "DEFERRED_UNTIL_INTEGRATION"
+  },
+  "ownPasswordChange": {
+    "id": "AUTH-PASSWORD-001",
+    "useCase": "UC-006",
+    "acceptance": "UAT-012",
+    "specification": "docs/use-cases/UC-006-authentication.md#auth-password-001--own-password-change",
+    "draft": "docs/migrations/drafts/0028_own_password_change_primary.sql",
+    "sha256": "385b9afb83ecff94a72942d77e617eb19b12fe02fb0c64d4974bf0924b7cf2f2",
+    "implementation": "PRIMARY_REVIEW_ENABLED",
+    "deploymentApproval": "PWD-DEP-01",
+    "databaseExecution": "EXECUTED_VERIFIED",
+    "furtherExecution": "DEFERRED_PENDING_DIRECT_OWNER_SESSION",
+    "ownerAcceptance": "NOT_RUN"
+  },
+  "supplierInventoryUi": {
+    "ids": ["SUPPLIER-UI-001", "INV-UI-001"],
+    "useCases": ["UC-011", "UC-012", "UC-013", "UC-014"],
+    "specification": "docs/use-cases/SUPPLIER-INVENTORY-UI.md",
+    "implementation": "LIVE_SUPPLIER_MASTER_INVENTORY_READ_AND_BATCH_DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+    "ownerAcceptance": "DEFERRED_UNTIL_INTEGRATION",
+    "apiDesign": "docs/use-cases/SUPPLIER-API-001.md",
+    "apiDesignStatus": "TECHNICALLY_CLOSED_VERIFIED_OWNER_UAT_DEFERRED",
+    "inventoryApiDesign": "docs/use-cases/INVENTORY-API-001.md",
+    "inventoryApiDesignStatus": "OWNER_APPROVED_INV_BATCH_DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING"
+  },
+  "integerStatusPolicy": {
+    "id": "STATUS-004",
+    "policyStatus": "PERMANENT_MANDATORY",
+    "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#status-004--mandatory-typed-integer-status-policy",
+    "decisions": [
+      "STATUS-D01",
+      "STATUS-D02",
+      "STATUS-D03",
+      "STATUS-D04",
+      "STATUS-D05",
+      "STATUS-D06"
+    ],
+    "promptSections": {
+      "prompt01": [1],
+      "prompt02": [1],
+      "prompt05": [1]
+    },
+    "implementation": "OFFLINE_PREPARED",
+    "approvedIntegerDomain": "Customer",
+    "userLifecycle": "Persist the existing validated string code",
+    "deploymentDraft": "docs/migrations/drafts/0022_customer_integer_status_primary.sql",
+    "historicalIsolatedDraft": "docs/migrations/drafts/0021_customer_integer_status.sql",
+    "supersededDraft": "docs/migrations/drafts/0020_user_customer_integer_status.sql",
+    "historicalExecutionApproval": "STATUS-0021-PRIMARY-EXECUTION",
+    "executionApproval": "STATUS-0022-PRIMARY-EXECUTION",
+    "databaseExecution": "0022_APPLIED_VERIFIED_ON_PRODUCTFLOW_DEV",
+    "primaryApplicationCutover": "VERIFIED_LOOPBACK_PORT_3000",
+    "documentationVerification": {
+      "verifiedOn": "2026-12-19",
+      "source": "src/domain/entities/status.ts",
+      "change": "Equivalent ACTIVE/INACTIVE property-union type alias resolves existing TypeDoc warning; runtime status contract preserved.",
+      "regression": "5_PASS",
+      "docsCodeCheck": "PASS"
+    }
+  },
+  "databaseQueryPolicy": {
+    "id": "DB-QUERY-001",
+    "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#db-query-001--mandatory-database-query-policy",
+    "policyStatus": "PERMANENT_MANDATORY",
+    "scope": "Project-independent database query design, execution and verification",
+    "collectionFetchScope": "All entity repository collection methods with custom query parameters. Refactor only confirmed violations.",
+    "singleRecordRetrieval": "Excluded from mandatory collection-fetch refactoring. Existing security and correctness requirements apply.",
+    "promptSections": {
+      "prompt05": [1, 4, 6, 7, 10]
+    }
   },
   "businessStringNormalization": {
     "id": "STRING-NORM-001",
@@ -85,7 +1401,17 @@
     },
     "implementation": "IMPLEMENTED",
     "automatedVerification": "34 focused unit and integration tests and five Chrome fixture scenarios passed on 2026-12-06. See the specification for evidence and scope.",
-    "manualAcceptance": "NOT RUN"
+    "manualAcceptance": "PASS",
+    "ownerAcceptedOn": "2026-12-14",
+    "consolidatedAcceptance": "docs/architecture/UI-GRID-001.md#consolidated-owner-acceptance"
+  },
+  "uiMessagePolicy": {
+    "id": "UI-MESSAGE-001",
+    "specification": "docs/architecture/UI-GRID-001.md#ui-message-001-in-grid-workflows",
+    "implementation": "IMPLEMENTED_IN_AFFECTED_GRID_WORKFLOWS",
+    "manualAcceptance": "PASS",
+    "ownerAcceptedOn": "2026-12-14",
+    "consolidatedAcceptance": "docs/architecture/UI-GRID-001.md#consolidated-owner-acceptance"
   },
   "semanticButtonPolicy": {
     "id": "UI-BUTTON-001",
@@ -115,6 +1441,11 @@
     "specification": "docs/use-cases/UC-031-dashboard-items.md",
     "scheduledWith": "NAV-001",
     "authorization": "RBAC-002",
+    "rbac002OwnerAcceptance": {
+      "status": "ACCEPTED",
+      "acceptedOn": "2026-12-14",
+      "evidence": "docs/database/ADR-24-TYPE-CLASSIFICATION.md"
+    },
     "useCase": "UC-031",
     "implementation": "PLANNED",
     "manualAcceptance": "NOT RUN"
@@ -122,6 +1453,31 @@
   "authorizationArchitectureAssessment": {
     "requirements": "ARCH-R01–14",
     "specification": "docs/database/ADR-24-TYPE-CLASSIFICATION.md#architectural-impact-crosswalk",
+    "navigationRefactoring": {
+      "id": "NAV-REFACTOR-001",
+      "specification": "docs/database/ADR-24-TYPE-CLASSIFICATION.md#nav-refactor-001-impact-assessment",
+      "milestones": ["NAV-001", "RBAC-002"],
+      "status": "PRIMARY_NAV_DEPLOYED_VERIFIED_OWNER_ACCEPTANCE_PENDING",
+      "catalog": "docs/database/ROLE-MENU-MATRIX.md#nav-refactor-001-canonical-catalog-proposal",
+      "materialization": "src/application/services/navigation-catalog.ts",
+      "remainingWork": "docs/database/ADR-24-TYPE-CLASSIFICATION.md#nav-001-remaining-work-on-productflow_dev",
+      "primaryDeploymentPackage": "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md",
+      "primaryDeploymentApprovals": [
+        "NAV-DEP-01",
+        "NAV-DEP-02",
+        "NAV-DEP-03",
+        "NAV-DEP-04",
+        "NAV-DEP-05",
+        "NAV-DEP-06",
+        "NAV-DEP-07"
+      ],
+      "primaryProtectionDraft": "docs/migrations/drafts/0026_nav_protected_catalog_primary.sql",
+      "primaryAccReplacementDraft": "docs/migrations/drafts/0027_account_lifecycle_primary_batch_fix.sql",
+      "nextAction": "Complete the existing NAV-001 owner acceptance checks on the loopback review listener. Normal port 3000 remains quiesced pending the owner gate.",
+      "deploymentDraft": "docs/migrations/drafts/0017_nav_role_only.sql",
+      "projectedApplicationTables": 42,
+      "projectedForeignKeys": 72
+    },
     "records": ["docs/database/ROLE-MENU-MATRIX.md", "docs/use-cases/UC-031-dashboard-items.md"],
     "status": "AWAITING_OWNER_APPROVAL"
   },
@@ -339,6 +1695,7 @@
         "standardVersion": "0.0.2",
         "openRefactors": [],
         "evidence": [
+          "2026-12-22 INV-READ-001 four additive read/scope actions fail closed until registry migration; fixture seed excludes the new live management actions. Focused offline authorization regression passed.",
           "2026-11-30. Verified current action evaluation, immediate grant revocation, protected delegation, concurrent Super Admin protection, audit, grid queries and production denial. See docs/use-cases/UC-007-dynamic-rbac.md.",
           "2026-11-30. Verified current provisioning grants, compatible role limits, protected defaults and Super Admin invariant. See docs/use-cases/UC-005-account-provisioning.md.",
           "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
@@ -384,10 +1741,6 @@
       ],
       "documents": [
         "docs/architecture/AUTHORIZATION.md",
-        "docs/database/ADR-24-TYPE-CLASSIFICATION.md",
-        "docs/database/ENTITY-INVENTORY.json",
-        "docs/migrations/drafts/0019_rbac_user_role_regrant.sql",
-        "docs/migrations/drafts/0023_rbac_user_role_regrant_primary.sql",
         "docs/use-cases/UC-007-dynamic-rbac.md",
         "docs/migrations/drafts/0010_dynamic_rbac_draft.sql",
         "docs/FAKE-DATA-TRACKING.md",
@@ -396,7 +1749,6 @@
         "docs/database/MULTILINGUAL-001.md"
       ],
       "tests": [
-        "tests/unit/rbac-role-regrant.test.ts",
         "tests/unit/authorization-registry.test.ts",
         "tests/integration/dynamic-authorization.test.ts",
         "tests/e2e/dynamic-authorization.spec.ts",
@@ -466,10 +1818,6 @@
         "docs/use-cases/UC-005-account-provisioning.md",
         "docs/architecture/ACCOUNT-PROVISIONING.md",
         "docs/migrations/drafts/0011_account_provisioning_draft.sql",
-        "docs/migrations/drafts/0016_account_lifecycle_extensions.sql",
-        "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md",
-        "docs/migrations/drafts/0024_account_lifecycle_primary.sql",
-        "docs/migrations/drafts/0027_account_lifecycle_primary_batch_fix.sql",
         "docs/FAKE-DATA-TRACKING.md",
         "docs/MANUAL-AUTHENTICATION-TESTING.md",
         "docs/database/ADR-26-GUARDED-WRITES.md",
@@ -477,7 +1825,6 @@
         "docs/database/MULTILINGUAL-001.md"
       ],
       "tests": [
-        "tests/unit/account-lifecycle-extensions.test.ts",
         "tests/unit/provisioning-contracts.test.ts",
         "tests/integration/account-provisioning.test.ts",
         "tests/e2e/account-provisioning.spec.ts",
@@ -505,6 +1852,8 @@
           "Authenticated order-editor rendering remains pending. Clean Chrome verified the unauthenticated login redirect."
         ],
         "evidence": [
+          "2026-12-22 INV-READ-001 invalidates Inventory reads after successful completion through existing query client; Order command, FIFO and cancellation persistence remain unchanged. Focused offline Order regression passed.",
+          "2026-12-14. ORDER-STOCK-001 returns localized non-blocking shortage details on successful confirmation and preserves the completion FIFO stock gate. See docs/use-cases/UC-020-review-fulfill-orders.md.",
           "2026-11-30. Verified individual operation grants, seller boundaries, acceptance, confirmation, allocation and FIFO completion. See docs/use-cases/UC-007-dynamic-rbac.md.",
           "2026-11-30. Verified order, inventory and pricing regressions with the shared customer projection and preserved references. See docs/use-cases/UC-005-account-provisioning.md.",
           "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
@@ -569,14 +1918,16 @@
       "module": "order-documents",
       "status": {
         "implementation": "partial",
-        "persistence": "sql-server; document delivery pending",
-        "documentation": "partial"
+        "persistence": "sql-server snapshots; local private PDF storage and S3 adapter",
+        "documentation": "documented"
       },
       "cleanCode": {
-        "status": "VERIFIED",
+        "status": "NEEDS_REVIEW",
         "standardVersion": "0.0.2",
         "openRefactors": [],
+        "limitations": ["Live restricted-runtime and production storage verification are pending."],
         "evidence": [
+          "2026-12-28. UC-021 offline staff PDF delivery, localized visual review and private storage tests passed. See docs/use-cases/UC-021-final-invoice-pdf.md.",
           "2026-11-30. Verified scoped final invoice JSON and preserved the existing document workflow boundaries. See docs/use-cases/UC-007-dynamic-rbac.md.",
           "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md."
         ]
@@ -587,9 +1938,27 @@
       },
       "dependencies": ["seller-orders", "dynamic-authorization"],
       "contracts": ["src/application/interfaces/order-documents.ts"],
-      "sourcePaths": ["src/app/api/v1/staff/orders/[id]/invoice/route.ts"],
-      "documents": ["README.md"],
-      "tests": ["tests/integration/order-workflow.test.ts", "tests/e2e/orders.spec.ts"]
+      "sourcePaths": [
+        "src/app/api/v1/staff/orders/[id]/invoice/route.ts",
+        "src/application/services/order-service.ts",
+        "src/application/services/final-invoice-documents.ts",
+        "src/server/composition/invoice-documents.ts",
+        "src/server/orders/http.ts",
+        "src/features/orders/invoice-download.tsx",
+        "src/features/orders/pricing-fields.tsx",
+        "src/infrastructure/persistence/repositories/sql-server/order-snapshots.ts",
+        "src/infrastructure/documents/invoice-pdf.ts",
+        "src/infrastructure/documents/invoice-pdf-store.ts",
+        "src/features/orders/order-detail.tsx",
+        "src/features/orders/messages.ts",
+        "next.config.ts"
+      ],
+      "documents": ["README.md", "docs/use-cases/UC-021-final-invoice-pdf.md"],
+      "tests": [
+        "tests/integration/order-workflow.test.ts",
+        "tests/unit/invoice-pdf.test.ts",
+        "tests/e2e/orders.spec.ts"
+      ]
     },
     {
       "id": "repository-unit-of-work",
@@ -766,12 +2135,13 @@
         "standardVersion": "0.0.2",
         "openRefactors": [],
         "evidence": [
+          "2026-12-28. UC-026 offline checks passed on Node 22.15.0. Fifteen order and HTTP tests plus two targeted pagination and SQL projection tests passed. Verified scoped history, saved detail, final PDF authorization, denied foreign access and staff compatibility. Live SQL and browser checks remain pending.",
           "2026-11-30. Verified public browse and protected customer dashboard with own-account projection. See docs/use-cases/UC-007-dynamic-rbac.md.",
           "2026-11-30. Verified owned customer registration profile and negative ownership cases across read paths. See docs/use-cases/UC-005-account-provisioning.md.",
           "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
           "2026-11-30. Completed applicable QA-001 checks with all four combined coverage gates and verified inventory references.",
           "2026-12-01. Focused integration evidence covers accepted pending orders, hidden drafts, cancellation and ownership. See DB-001 design.",
-          "2026-12-06. PROFILE-001 verified the request boundary and read-only primary Prisma projections. Signed-in browser UAT is pending."
+          "2026-12-06. PROFILE-001 verified the request boundary and read-only primary Prisma projections. The owner confirmed all four manual checks passed on 2026-12-07."
         ]
       },
       "requirements": {
@@ -788,6 +2158,17 @@
       "sourcePaths": [
         "src/app/(public)/catalog/page.tsx",
         "src/app/(customer)/customer/dashboard/page.tsx",
+        "src/app/(customer)/customer/orders/page.tsx",
+        "src/app/(customer)/customer/orders/[id]/page.tsx",
+        "src/app/(customer)/customer/orders/loading.tsx",
+        "src/app/(customer)/customer/orders/error.tsx",
+        "src/app/(customer)/customer/orders/not-found.tsx",
+        "src/app/api/v1/customer/orders/route.ts",
+        "src/app/api/v1/customer/orders/[id]/invoice/route.ts",
+        "src/application/services/customer-orders.ts",
+        "src/application/validation/orders.ts",
+        "src/features/orders/customer-orders-grid.tsx",
+        "src/infrastructure/persistence/repositories/sql-server/customer-dashboard-repository.ts",
         "src/infrastructure/persistence/repositories/json/customer-dashboard-repository.ts",
         "src/app/(customer)/layout.tsx",
         "src/server/authorization/customer.ts",
@@ -800,6 +2181,7 @@
       "documents": [
         "README.md",
         "docs/use-cases/UC-025-own-profile.md",
+        "docs/use-cases/UC-026-customer-order-history.md",
         "docs/database/MULTILINGUAL-001.md"
       ],
       "tests": [
@@ -815,6 +2197,153 @@
       "contracts": [
         "src/application/interfaces/customer-dashboard-repository.ts",
         "src/application/interfaces/profile-repository.ts"
+      ]
+    },
+    {
+      "id": "cat-read-001",
+      "title": "Authorized SQL Server catalog management reads and guarded catalog write integration",
+      "module": "catalog-management",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "sql-server",
+        "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "NEEDS_REVIEW",
+        "standardVersion": "0.0.2",
+        "openRefactors": [],
+        "limitations": [
+          "Owner manual acceptance remains deferred. Single-scope price accounts require separately approved role assignments. The earlier fixture Playwright regression did not complete. Category technical closure preserves the historical errors and audit 100. A full historical row-digest baseline was unavailable; the owner directed no new backup and the durable write flag remains gated.",
+          "Category, Unit and Product live technical verification closed. Variant metadata and Unit compatibility technically closed. Compatibility and lifecycle prerequisite gates and deferred owner UAT remain.",
+          "Variant metadata, compatibility and Variant creation/conversion technically closed. Product/Variant lifecycle remains gated on authoritative stock and nonterminal-order safeguards. Owner UAT deferred.",
+          "PRICE-DEP-01 technically closed; owner UAT and separate pricing configuration workflows remain deferred. Historical ADR-26 assertions are retained.",
+          "Supplier master technically closed; owner UAT and purchasing/PO/receipt linkage remain deferred. Inventory D01-D09 approved and independent INV-READ-001 implemented offline; exact read deployment pending; authoritative central stock and open-order safeguards remain prerequisites for lifecycle."
+        ],
+        "evidence": [
+          "December 20, 2026: owner approved exact PRICE-DEP-01, three individually scoped guarded EXECUTE grants and Admin 201 assignments. Deployed once in ProductFlow_Dev under audit 274. PRE and POST 21/21 grids PASS, prebackup 4005 and final 4006 COPY_ONLY CHECKSUM VERIFYONLY PASS, CHECKDB pre/post/final PASS, 17 final module hashes, 43 grants, receipt CHECK trusted with zero differences, 58/69/82/36 registry. Actual live run 84 passing assertions, then rollback-only revocation diagnostic hit CK_role_permissions_revocation (missing revoked_by); cleanup passed and 25 receipts reconciled. Resumed 34/34 checks with verified revocation actor, all three rollback/lost-ack cases, exact scoped authority and seven real concurrency schedules overall. Browser attempts 41 passing assertions; first selector accessible-label timeout and broad navigation assertion corrected in focused final probe (3 same-document events, zero document requests, preserved document identity and selection). Confirmed list/fixed create, amount edit, removal, invalid/stale drafts, exact BIGINT display and lost HTTP acknowledgment without repeat. Revoked binding denied. Five disposable Variants 127-131 and 15 conversion rows cleaned with zero dependent references; residual synthetic Price 80 removed under approved cleanup, original 69 prices preserved. All 43 receipts and audits match (32 applied,11 rejected), exact audit amounts, altered digest conflicts for 40/41/42. Verified 13 original business digests, 22 nonbase conversion references/factors, 3 invoices/14 lines and 18 order items, zero conflicts; App SELECT and denied Price DML/new EXECUTE, GuardedWriter three EXECUTE and denied direct DML. Fresh 147/147 affected tests in 17 suites PASS; prior offline and read-only evidence reused. All 22 pins match. Existing Price capability enabled after closure; explicit preview and prior flags preserved. Two historical ADR-26 assertions remain documented. Owner UAT deferred.",
+          "December 20, 2026: owner approved PRICE-API-D01-D06 (D02 4096-byte strict JSON, D03/D04/D05 option A). Implemented scoped guarded Price creation, amount-only edit and removal, canonical exact decimal-string amounts and state, matching scoped reads and selectors, current session/action guards and confirmed live UI with targeted invalidation. Prepared GWP-040/041/042, three individual guarded EXECUTE grants, Admin role assignments, receipt CHECK and GWP-024/025 extensions. No business DDL. Final read-only PRE 21/21 grids PASS, 14 prior module hashes, 40 grants, 69 prices (68 list/1 fixed), all 13 original business digests and 22 conversion references/factors match audit 237 final recovery. SQL Server 2022 syntax 7/7 PASS, 30 synthetic predicate cases and two actual filtered-index read probes PASS, seven existing SQL lock contention schedules PASS with rollback. 147 affected application tests across 17 suites PASS (146 initial and 25/25 final Price tests including subsequent quote fallback; superseded overlapping results). TypeScript and scoped ESLint PASS. All 19 historical migration pins match. Two historical ADR-26 assertions remain separately documented. No migration executed; exact PRICE-DEP-01 approval, mandatory fresh backup, POST/live testing and recovery remain pending. Owner UAT deferred. Read-only actual runtime projection verification PASS (1/1): 12 existing ProductFlow_App SQL statements, 2 Price-list selector rows, 17 customer selector rows, 68 list and 1 fixed price totals, both canonical detail tokens and both out-of-scope detail denials. Effective App SELECT on Price/list/customer, direct Price INSERT/UPDATE/DELETE denied for App and GuardedWriter.",
+          "December 20, 2026: owner approved exact VARIANT-CONVERSION-DEP-01 SQL/manifest/verifier and two individually scoped guarded grants. Deployed once on ProductFlow_Dev, audit 237, pre/final backups 3015/3016 VERIFYONLY PASS; primary CHECKDB pre/post/final PASS. 21/21 PRE and 21/21 POST grids PASS, 14 affected/prior module hashes, 40 exact guarded EXECUTE grants, trusted receipt CHECK zero differences, all 19 pins matched. Initial live run had 88 passing assertions and a failed client-side concurrency probe; all three disposable fixtures cleaned. Corrected parameterized query invocation and resumed only remaining live checks, 19/19 PASS including five actual SQL contention schedules, browser create/conversion confirmation, rejected precision draft retained and corrected save. Total 107 passing live assertions, five disposable committed Variants (117,118,120,125,126) and their own 12 conversion rows cleaned with zero dependent references. All 26 bound receipts reconcile (14 applied,12 rejected), actual operation audits matched. Final 13 original business digests match, all 22 nonbase conversions and exact factors preserved, zero precision conflicts, three invoices/14 lines and 18 order items reconcile fully. Effective App compatibility SELECT and denied direct Variant/Unit writes, GuardedWriter two EXECUTEs and denied direct DML verified. 108/108 affected tests across 13 suites executed after migration, distinct from preparation. Durable existing-pattern Variant conversion flag enabled after final recovery, explicit preview preserved; technical closure complete. Two historical ADR-26 documentation assertion failures retained. Owner UAT deferred.",
+          "PRICE-API-001 design preparation after Variant conversion technical closure: read-only ProductFlow_Dev inventory 1/1 PASS, existing 69 prices (68 list/1 fixed), zero invalid scopes, negative amounts, duplicate scopes or missing conversion references; four trusted restrictive FKs, no incoming Price FKs, two filtered unique indexes and trusted scope/amount CHECKs. Current read scopes and fixed-customer precedence preserved. Proposed D01-D06 target create/amount-edit/removal with owner review of live inactive-target eligibility, scoped write authority, removal and historical quote/snapshot behavior. No implementation authorized or executed.",
+          "December 20, 2026: owner authorized VARIANT-CONVERSION-001 implementation under D01/D03/D04/D06. Implemented independent guarded creation and complete desired-set conversion commands, strict bounded validation, canonical receipt IDs 38/39, confirmation UI and bounded compatibility reads. Prepared exact migration SQL/manifest/PRE-POST with two individually scoped guarded EXECUTE grants, 55/66/79/33 registry POST, prior Unit and compatibility security preserved. Live read-only reference/index inventory PASS (five Variant FK classes, zero VariantUnit incoming, two batch incoming), existing 3 invoices/14 lines and 18 order items reconcile with zero mismatches. Shared order Unit of Work authorization lock and exclusive guarded lock confirmed; actual two SQL lock contention schedules PASS. Synthetic table-variable 21 input/Product/SKU/Unit/diff and 19 compatibility/precision/price/history cases PASS. 108/108 affected tests across 13 suites, final 19/19 artifact-focused checks, six SQL Server 2022 parsed batches, final read-only PRE 21/21 grids PASS, prior 12 digests match and invoice digest captured. All 16 historical pins match. TypeScript and scoped ESLint PASS. No migration executed or persistent data changed. Live procedure execution, physical dependent reference/mutation races, browser and recovery verification await exact execution approval. Two historical ADR-26 documentation failures retained. Owner UAT deferred.",
+          "December 20, 2026: owner authorized disconnecting exact sleeping SSMS SPIDs 58, 63, 66 after checking identity, target, client, zero transactions and no active requests. All three matched and were disconnected. Variant final recovery PASS, audit 216, pre/final backups 3011/3012 VERIFYONLY PASS; original 12 business digests match and 14 receipts/audits reconcile. Variant technically closed; 58 live and 99 regression checks reused. UNIT-COMPAT-DEP-01 applied audit 234, seed audits 232/233, pre/final backups 3013/3014 VERIFYONLY PASS; PRE 19/19 and POST 22/22 grids PASS, CHECKDB before/after/final PASS, all 16 exact pins match, 34/34 live checks and 68/68 affected regression tests PASS. Four negative constraint probes, four actual SQL lock-contention schedules and rollback-only guarded precision/removal on both new FK ranges PASS. Effective ProductFlow_App SELECT=1, INSERT/UPDATE/DELETE=0. Exactly 11 g to kg factor 1000 and 11 g to pack factor 250, zero precision conflicts, all original 12 digests match. Both packages technically closed. Historical ADR-26 failures retained, prior verification reused. Owner UAT deferred.",
+          "December 20, 2026: owner approved the unchanged VARIANT-DEP-01 and UNIT-COMPAT-DEP-01 packages for sequential ProductFlow_Dev execution. Variant applied audit 216, prebackup 3011 VERIFYONLY PASS, primary CHECKDB before/after PASS,20 PRE and 20 POST grids PASS; 38 final grants, 12 module hashes and trusted receipt CHECK zero differences. All 12 original business table digests match PRE/immediate POST. 58/58 live checks passed; 14/14 receipts reconciled (11 applied, 3 rejected), stale denial, actual rollback, lost acknowledgment, browser confirmation/grid refresh. Synthetic seed 101 restored exactly including original legacy name case through one scoped fixture restoration UPDATE. 99/99 affected regression tests across 12 suites passed. All 16 pinned artifact hashes match. Final recovery stopped at existing quiescence gate on three sleeping SSMS sessions with zero open transactions; no compatibility migration executed. Owner UAT deferred.",
+          "December 19, 2026: owner-approved runtime SELECT integrated into final compatibility SQL/manifest/verifier. Read-only dependency 1/1, targeted 17/17 and five parsed SQL batches passed. Product audit 191 remains applied; Variant execution still pending. Final package quality checks passed: focused ESLint, TypeScript, project index validation (16 technical entries and 33 use cases), five project-status tests, TypeDoc, all 120 QA references and all 16 OPT-001 references. Independent historical ADR-26 and DB-EXEC checksum checks matched 6/6 and 7/7 respectively. The two historical documentation assertions remain failed; final Variant and compatibility deployment-specific PRE gates still require live execution in the approved order.",
+          "Verified authorized query shapes offline and live primary repository reads. Live views and fixture mutations use distinct compositions.",
+          "2026-12-18. CAT-READ-DEP-02 committed and passed live authenticated grids, details, scoped prices, lookups, all five management page responses and expected denial checks. Final backup verified.",
+          "2026-12-18. CATEGORY-API-001 passed eight new focused write contract, route authorization, guarded transaction/reconciliation and artifact tests, with 25 existing regression tests reused. SQL Server 2022 syntax parsing passed. The corrected successor passed read-only baseline and SQL syntax checks and is approved under CATEGORY-DEP-02. Both embedded JSON objects and the original manifest hash matched. The owner directed manual execution; prepared the SSMS recovery instructions and separate PRE/POST verification script. Live verification remains pending.",
+          "CATEGORY-DEP-02/03 technically closed on ProductFlow_Dev: owner confirmed the trusted receipt CHECK with zero differences; all 31 grants match, zero unexpected grants, 15/15 guarded receipt reconciliations, 9 applied and 6 rejected audits, live Category writes and denial checks passed. Original category and product relationship IDs match the fixture mapping, and catalog counts reconcile with five synthetic additions. Owner directed no new backup; backup 3006 VERIFYONLY PASS and correction exception retained. Durable write flag remains gated; owner UAT deferred.",
+          "UNIT-API-001 D01–D05 owner-approved December 19. Guarded legacy Unit create, metadata update and unreferenced removal implemented with independent authority, current expected state, atomic receipt/audit and confirmation. 51 focused tests passed, including 16 offline concurrent-reference schedules; SQL Server 2022 syntax parsed the outer migration, five nested procedure batches and verifier. Four enabled/trusted NO ACTION FKs and indexed reference columns confirmed on ProductFlow_Dev. Read-only PRE verifier returned eight initial PASS results, with no verifier execution error and zero scoped direct Unit grants. Complete receipt allowlists and predecessor/module hashes verified offline. Separate exact execution approval and engine-level live concurrency verification remain pending; owner UAT is deferred.",
+          "Focused ESLint, TypeScript, all 120 QA task references, project index/report checks and npm run docs:code:check passed. Resolved an existing TypeDoc warning through an equivalent CustomerStatus property-union type alias; five STATUS-004 integer-status tests passed. Rechecked the final manifest hash binding and SQL parsing after formatting without repeating the valid primary metadata inspection.",
+          "UNIT-DEP-01 technically closed on ProductFlow_Dev on December 19: exact approved deployment applied audit 116; PRE backup 3007 and final backup 3008 VERIFYONLY PASS; primary integrity PASS before/after and final. All 11 PRE and POST grids passed, 34 exact grants, eight POST procedure hashes, zero differences over the trusted receipt allowlist. 47 API checks passed, browser create/edit/remove confirmations passed, all 16 live SQL Server reference-concurrency schedules observed blocking and expected serialized outcomes for the four incoming FK classes. 73/73 receipts reconciled, 58 applied and 15 rejected operation audits, live rollback and lost-acknowledgment reconciliation passed. All disposable Unit/reference fixtures cleaned, seven full business-table digests unchanged across the concurrency probes, original Unit and relationship digests matched PRE at final recovery. Durable Unit flag enabled for live mode in the existing development settings; explicit preview selection remains true. Owner UAT deferred.",
+          "December 19, 2026: owner approved PRODUCT-API-D01-D05 and VARIANT-API-D01-D06 including request limits. Implemented Product creation, metadata and publication and Variant metadata, independently gated. 63 focused tests passed across six suites. SQL Server 2022 ScriptDom parsed ten deployment batches (including nested procedures) and both read-only verifiers. Product PRE ran read-only on ProductFlow_Dev: all 20 result grids completed, nine baseline checks, eight module hashes, 34 exact individual grants, three absent new registry rows, trusted receipt constraint with zero differences and zero unexpected direct or broad grants. Confirmed 18 columns, ten enabled/trusted NO ACTION FK columns, binary SKU uniqueness, conversion uniqueness and factor constraints. Separate Product then Variant execution approvals, fresh backup-file verification and targeted live verification remain pending. Owner UAT deferred.",
+          "Affected-scope @refactor/@techDebt scan found no additional tags. Bound collection queries reuse verified catalog evidence; Product and Variant detail tokens use one query each.",
+          "Focused TypeScript and ESLint passed. npm run docs:code:check, 120 QA task references, project status generation, all 16 OPT-001 task references and eight efficiency tooling tests passed. The efficiency telemetry fixture had outgrown its original 20-record assumption. Restricted its measured comparison to the two records examined by the assertions, preserving validation of the full history. The final six-suite regression passed 63/63 tests.",
+          "PRODUCT-DEP-01 technically closed on ProductFlow_Dev December 19: exact approved migration applied once, audit 191. Prebackup 3009 and final backup 3010 VERIFYONLY WITH CHECKSUM PASS. Primary integrity PASS before/after/final. All 20 PRE and POST grids passed, 37 exact grants, 11 POST hashes, zero differences over trusted receipt CHECK. 83/83 live assertions passed, real browser create/edit/publish/unpublish and targeted refresh passed, two competing state-token writes serialized 200/409, actual rollback and lost-ack reconciliation passed. 18/18 Product receipts and audits matched, 13 applied and 5 rejected. Rollback-only inactive, legacy description and synthetic seed-publication probes passed. Two committed disposable Products cleaned with zero dependencies. All 12 business counts/digests match PRE/POST/final, ten exact Product/Category/Unit hashes unchanged. 82/82 focused regression tests in 11 suites, TypeScript, all 120 QA references and eight efficiency tooling tests passed. Durable Product flag enabled with Variant disabled and explicit preview retained. Owner UAT deferred.",
+          "UNIT-COMPAT-001 current read-only ProductFlow_Dev inventory completed December 19: all ten grids returned without error, four enabled/trusted NO ACTION Unit FKs with leading indexes; compatibility table absent. 12 Variants, 34 selling relations (22 nonbase), maximum three selling entries, no duplicate, missing base, precision, missing price/history conversion or snapshot-factor conflicts. Observed (1,2) g to kg has 11 usage rows, factor 1000, 23 price and 17 order item references; (1,3) g to pack has 11 usage rows, factor 250, 22 price and zero order item references. These observed pairs await owner approval. SQL Server 2022 syntax PASS, one targeted read-only inventory test PASS. All thirteen pinned Category, Unit, Product and Variant artifacts match. Maintenance authority, exact initial mapping and application read/write/receipt scope require owner decision. No compatibility migration or implementation artifacts approved or executed.",
+          "UNIT-COMPAT-001 owner approved exact directed pairs (1,2), (1,3) and owner-only exact SQL maintenance with read-only application. Prepared single additive table, two restrictive Unit FKs, distinct/pair constraints, atomic existing Unit guard extension, two audited seed rows, existing catalog read action GET binding, exact manifest and PRE/POST. No grants, new roles, new write procedures, app writes, receipt changes or activation flag. The current restricted runtime has only individual SELECT on dbo.units; new-table SELECT requires explicit owner authorization. Read-only bounded grid/GET implemented offline and automatic availability checks actual schema and read permission. Current read-only inventory confirms all 22 nonbase conversions and zero precision/history conflicts. Staged PRE returned 19 grids and current Unit FK/conversion checks passed; remaining Variant predecessor, registry, module, grant and receipt differences are the expected pending VARIANT-DEP-01 dependency. 85/85 tests across eight focused suites and 17/17 targeted compatibility tests passed. TypeScript, focused ESLint, Prisma validation and SQL Server 2022 parsing passed. Historical tooling 7/9 passed; two preexisting ADR-26 assertions remain outside scope (28 current procedure contracts vs frozen 25, QA scenario hash drift). Both frozen relational-key tests passed. No database migration or Git delivery executed.",
+          "December 20, 2026: owner approved SUPPLIER-API-D01-D06 (4,096-byte JSON; independent master, immutable binary code, normalized bilingual metadata, scoped read/create/edit/archive/restore, minimal table and guarded receipt/audit). Implemented Supplier SQL reader and bounded management/active lookup, strict guarded endpoints, confirmed live UI with draft retention and targeted Supplier refresh. Prepared additive table with seven field CHECKs, GWP-043 through 046, GWP-024/025 updates, one restricted runtime SELECT, four individual guarded EXECUTE grants, Admin 201 assignments. Fresh affected application regression 166/166 in 20 suites PASS; TypeScript and scoped ESLint PASS. SQL ScriptDom 8/8 PASS; read-only PRE 21/21 grids PASS, 17 prior module hashes, 43 grants, receipt CHECK trusted with zero differences, six new endpoints absent. Registry prerequisite 1/1 PASS. SQL Server synthetic table-variable tests 41 field/state cases, 10 binary code uniqueness/shape cases, five localized/authorized reads (12 statements), five existing exclusive lock schedules PASS with rollback. First padded duplicate diagnostic hit UNIQUE before CHECK; refined distinct padded-code test verified CHECK, SQL unchanged. Final read-only parity 1/1 PASS, all 13 Price business digests and 22 predecessor pins match, 24 batches, 72 allocations, 69 prices, 22 nonbase conversions and order/invoice histories preserved; Supplier table, receipts and audit absent. Existing Price audit 274 and recovery backup 4006 reused. Two historical ADR-26 failures retained. Separate SUPPLIER-DEP-01 approval, fresh verified backup, live procedures, permissions, concurrency/receipt/browser and recovery verification pending. Owner UAT deferred.",
+          "December 21, 2026: owner approved exact SUPPLIER-DEP-01, minimum table SELECT, four individual guarded EXECUTEs, five actions/Admin 201 grants and six endpoints. Applied once on ProductFlow_Dev under audit 333. Fresh PRE and immediate POST 21/21 grids PASS, prebackup 4007 and final 4008 COPY_ONLY CHECKSUM VERIFYONLY PASS, CHECKDB pre/post/final PASS, 21 module hashes, 47 grants, zero receipt CHECK differences, final registry 63/74/87/42. Initial preflight harness omitted Price hash key (stopped before writes); corrected. Turbopack review startup timeout resolved via established webpack. Initial name/title normalization assertion corrected to approved lowercasing and internal-space preservation. Actual 103 passing API assertions before Prisma native error-number assertion failed, fixtures cleaned and 26 receipts matched; focused resumption 21/21 PASS including unique error 2627, independent whitespace CHECK 547, four rollback and four lost-ack operations, seven real concurrency schedules overall. Final browser 25/25 PASS after initial pre-hydration selector timeout; three initial passing assertions retained separately. Confirmed bilingual create/edit, contacts, invalid/stale drafts, lost HTTP acknowledgment without repeat, archive/restore, authorized controls, preserved filters/search, zero document requests. All 11 disposable rows cleaned, empty Supplier table with zero reference FKs, all 43 receipts/audits matched (35 applied, 8 rejected), altered digest conflicts for 43-46, contact values excluded from safe_delta. Final verifier initial zero-new-receipt predicate correctly differs after live tests; 43 exact receipts reconciled, all remaining conditions PASS. App table SELECT and denied direct Supplier DML/guarded EXECUTE; GuardedWriter four EXECUTEs and denied direct Supplier DML. 13 business digests, 24 batches, 72 allocations, 69 prices, 22 nonbase conversions, 18 order items and three invoices/14 lines preserved. All 25 pins match, final owner gate quiescent, fresh 166/166 regression in 20 suites PASS. Enabled existing Supplier capability, other flags and explicit preview preserved; two historical ADR-26 assertions remain documented. Owner UAT deferred.",
+          "INVENTORY-API-001 design prepared for owner review after Supplier technical closure. Actual read-only inventory 1/1 PASS: 24 batches covering 12 Variants, 72 allocations across three sellers, 22 gram batches/66 allocations totaling 132000 g and two piece batches/six allocations totaling 60 pieces, no bad precision/negative/duplicate allocations, zero inventory movements, eight restrictive trusted affected FKs and four trusted checks, no central-stock representation or batch provenance, no inventory-specific permissions or purchase tables. D01-D10 proposed, covering explicit opening baseline, receipt/provenance, minimal central and journal structure, quantity/cost, transfer and adjustment, roles, concurrency/receipts, views and lifecycle dependency. Design approval only; recommended EXTRA HIGH reasoning. No Inventory implementation."
+        ]
+      },
+      "requirements": {
+        "prompt01": [4],
+        "prompt02": [2],
+        "prompt03": [4]
+      },
+      "dependencies": [
+        "dynamic-authorization",
+        "staff-authentication",
+        "server-data-grid",
+        "interface-preferences"
+      ],
+      "contracts": [
+        "src/application/interfaces/catalog-management-reader.ts",
+        "src/application/dto/catalog-management.ts"
+      ],
+      "sourcePaths": [
+        "src/features/catalog/catalog-live-variant-conversions.tsx",
+        "src/app/(staff)/staff/catalog/variants/create/page.tsx",
+        "src/app/(staff)/staff/catalog/variants/[variantId]/units/page.tsx",
+        "src/application/services/catalog-management-read.ts",
+        "src/application/validation/catalog-management.ts",
+        "src/infrastructure/persistence/repositories/sql-server/catalog-management-reader.ts",
+        "src/server/catalog/management-http.ts",
+        "src/server/composition/catalog-management.ts",
+        "src/app/api/v1/staff/catalog/management/[view]/[[...selection]]/route.ts",
+        "src/features/catalog/catalog-management-api.ts",
+        "src/features/catalog/catalog-management-detail.tsx",
+        "src/features/catalog/catalog-preview-provider.tsx",
+        "src/application/validation/category-management.ts",
+        "src/server/catalog/category-http.ts",
+        "src/server/config/category-writes.ts",
+        "src/server/composition/guarded-administration.ts",
+        "src/features/catalog/catalog-preview-forms.tsx",
+        "src/features/catalog/catalog-preview-editors.tsx",
+        "src/features/catalog/catalog-preview-grids.tsx",
+        "src/application/validation/unit-management.ts",
+        "src/server/config/unit-writes.ts",
+        "src/application/services/authorization-actions.ts",
+        "src/infrastructure/persistence/guarded-receipt-repository.ts",
+        "src/server/authorization/catalog-preview.ts",
+        "src/features/catalog/catalog-unit-price-forms.tsx",
+        "src/features/catalog/catalog-unit-price-screens.tsx",
+        "src/features/catalog/catalog-preview-messages.ts",
+        "src/app/(staff)/staff/catalog/layout.tsx",
+        "src/application/validation/product-variant-management.ts",
+        "src/server/config/product-variant-writes.ts",
+        "src/features/catalog/catalog-live-editors.tsx",
+        "src/features/catalog/catalog-preview-route.tsx",
+        "src/app/(staff)/staff/catalog/products/create/page.tsx",
+        "src/app/(staff)/staff/catalog/products/[productId]/edit/page.tsx",
+        "src/app/(staff)/staff/catalog/variants/[variantId]/edit/page.tsx",
+        "src/application/dto/unit-compatibility.ts",
+        "src/application/validation/unit-compatibility.ts",
+        "src/application/interfaces/catalog-management-reader.ts",
+        "src/app/api/v1/staff/catalog/management/unit-compatibilities/route.ts",
+        "src/features/catalog/unit-compatibility-grid.tsx",
+        "src/app/(staff)/staff/catalog/units/page.tsx",
+        "src/application/validation/price-management.ts",
+        "src/application/dto/supplier-management.ts",
+        "src/application/validation/supplier-management.ts",
+        "src/server/config/supplier-writes.ts",
+        "src/features/catalog/inventory-preview-forms.tsx",
+        "src/features/catalog/inventory-preview-screens.tsx",
+        "src/app/(staff)/layout.tsx",
+        "src/app/(staff)/staff/catalog/suppliers/page.tsx"
+      ],
+      "documents": [
+        "docs/migrations/drafts/VARIANT-CONVERSION-DEP-01-TECHNICAL-CLOSURE.md",
+        "docs/use-cases/PRICE-API-001.md",
+        "docs/migrations/drafts/VARIANT-CONVERSION-DEPLOYMENT.md",
+        "docs/use-cases/VARIANT-CREATE-CONVERSION-NEXT.md",
+        "docs/use-cases/CATEGORY-API-001.md",
+        "docs/use-cases/CAT-READ-001.md",
+        "docs/use-cases/CATALOG-INVENTORY-INTEGRATION-ASSESSMENT.md",
+        "docs/use-cases/UNIT-API-001.md",
+        "docs/use-cases/PRODUCT-API-001.md",
+        "docs/use-cases/VARIANT-API-001.md",
+        "docs/use-cases/UNIT-COMPAT-001.md",
+        "docs/migrations/drafts/PRODUCT-VARIANT-DEPLOYMENT.md",
+        "docs/migrations/drafts/PRODUCT-DEP-01-TECHNICAL-CLOSURE.md",
+        "docs/migrations/drafts/PRICE-API-DEPLOYMENT.md",
+        "docs/migrations/drafts/PRICE-DEP-01-TECHNICAL-CLOSURE.md",
+        "docs/use-cases/SUPPLIER-API-001.md",
+        "docs/migrations/drafts/SUPPLIER-API-DEPLOYMENT.md",
+        "docs/migrations/drafts/SUPPLIER-DEP-01-TECHNICAL-CLOSURE.md",
+        "docs/use-cases/INVENTORY-API-001.md"
+      ],
+      "tests": [
+        "tests/unit/variant-conversion-ui.test.ts",
+        "tests/unit/catalog-management-read.test.ts",
+        "tests/unit/category-management.test.ts",
+        "tests/unit/unit-management.test.ts",
+        "tests/unit/product-variant-management.test.ts",
+        "tests/unit/unit-compatibility.test.ts",
+        "tests/unit/price-management.test.ts",
+        "tests/unit/price-management-ui.test.ts",
+        "tests/unit/supplier-management.test.ts",
+        "tests/unit/supplier-management-ui.test.ts"
       ]
     },
     {
@@ -834,6 +2363,8 @@
           "Both schemas passed read-only SQL compatibility probes. Title-enabled application acceptance with the restricted isolated runtime identity remains pending."
         ],
         "evidence": [
+          "2026-12-27. UC-003 follow-up passed 8/8 catalog integration tests, TypeScript, scoped ESLint and Prettier. Verified archived and unpublished exclusions, all three selling Units, public price and field allowlists, coarse availability and static rendering of loading, empty, unavailable and error states.",
+          "2026-12-27. UC-003 offline implementation passed 26/26 focused tests across three suites, TypeScript, scoped ESLint and Prettier. Static rendering and captured SQL verified Product links, bounded published Variant reads, public prices, placeholder and unavailable results. Live SQL and browser verification remain pending.",
           "2026-11-30. Verified dynamic seller catalog decisions, customer-safe presentation, bounded grid behavior and public field projections. See docs/use-cases/UC-007-dynamic-rbac.md.",
           "2026-11-30. Verified public and staff catalog regressions through the customer and order composition update. See docs/use-cases/UC-005-account-provisioning.md.",
           "2026-11-30. Reviewed the affected credential sign-in and QA verification scope. Current executable results, task outcomes and coverage are recorded in docs/TEST-STATUS.md.",
@@ -858,6 +2389,11 @@
         "src/application/interfaces/product-catalog-repository.ts"
       ],
       "sourcePaths": [
+        "src/app/(public)/catalog/[id]/page.tsx",
+        "src/app/(public)/catalog/[id]/loading.tsx",
+        "src/app/(public)/catalog/[id]/not-found.tsx",
+        "src/app/(public)/catalog/[id]/error.tsx",
+        "src/infrastructure/persistence/repositories/generic/order-catalog-reader.ts",
         "src/features/catalog/product-catalog.tsx",
         "src/application/services/product-catalog-service.ts",
         "src/app/(presentation)/staff/catalog/presentation/page.tsx",
@@ -875,6 +2411,7 @@
         "src/infrastructure/persistence/repositories/sql-server/order-catalog.ts"
       ],
       "documents": [
+        "docs/use-cases/UC-003-published-product-detail.md",
         "docs/use-cases/UC-004-product-catalog.md",
         "docs/MEDIA-FILES.md",
         "docs/database/DATA-SYNC-001.md",
@@ -944,8 +2481,7 @@
           "2026-12-02. ADR-25 generator and reporting changes passed 11 focused Node tests and Git baseline parity checks. See docs/DEVELOPMENT-EFFICIENCY.md.",
           "2026-12-02. DB-FIX-001 passed eight offline SQL artifact and provider regression checks. Frozen migration, schema and fixture parity verified. The owner reported live migrate status passed the provider check and found the single unapplied migration.",
           "2026-12-02. DB-ACCESS-001 passed four focused offline tests for generation, physical permission scope, protected tables and read-only verification. Separate live provisioning and permission checks remain pending.",
-          "2026-12-02. ACCESS-F01 through ACCESS-F08 passed five focused tests for the revised runtime grants, dormant maintenance identities, login flags and fail-closed access checks.",
-          "December 21, 2026: GIT-DECOMPOSE-001 Delivery 1 prepared on feature/db-development-policy at live remote develop d516006, confirmed using git ls-remote without fetch. Full original 330-path snapshot (139 modified, 191 untracked, zero staged), eight separately held files, 263 private ignored paths, 23 committed-history refs verified and original HEAD/index/status unchanged. All 25 preserved SHA-256 pins and non-writing proposed Git filtered blob hashes match; two exact Category attributes and seven exact-path manifest exclusions PASS, all seven JSON parses PASS, adjacent Unit manifest remains checked. Primary ProductFlow_App runtime and ProductFlow_GuardedWriter executor are strictly separated; owner sa rejected through both role URLs and runtime alias; the existing owner administration path remains separate. No DB access. Offline npm ci initially hit Windows ampersand-path lifecycle failure; retry npm ci --offline --ignore-scripts installed 634 packages, direct Prisma 7.8 client generation PASS. 36/36 affected tests across five suites PASS (config, separate pool, receipt, authorization, authentication), 24/24 offline Node tooling tests PASS including seven ADR-26 package assertions on this reconstructed develop baseline. Historical two later-branch ADR-26 failures remain preserved. ESLint, full Prettier, Next typegen, TypeScript, TypeDoc, 15 technical entries/33 use cases and 120 QA references PASS. Production Next build PASS; synthetic fixture isolation checked 66 traces and 1200 artifacts PASS. No live verification or Git commit; original ignored configuration remains unchanged."
+          "2026-12-02. ACCESS-F01 through ACCESS-F08 passed five focused tests for the revised runtime grants, dormant maintenance identities, login flags and fail-closed access checks."
         ]
       },
       "requirements": {
@@ -1019,11 +2555,6 @@
         "README.md",
         "docs/USE-CASE-INDEX.json",
         "docs/PROJECT-STATUS-EVIDENCE.json",
-        "docs/APPROVAL-INDEX.json",
-        "docs/DEVELOPMENT-REPORT-INDEX.json",
-        "docs/DEVELOPMENT-EFFICIENCY.md",
-        "docs/OPT-001-INCREMENTAL-TESTING.md",
-        "docs/GIT-DECOMPOSE-001.md",
         "docs/QA-001-COMPREHENSIVE-VERIFICATION.md",
         "docs/TEST-INDEX.json",
         "docs/TEST-STATUS.md",
@@ -1059,8 +2590,434 @@
         "tests/live/isolated-sql-server.test.ts",
         "tests/unit/isolated-sql-server-config.test.ts",
         "scripts/development-efficiency.test.cjs",
-        "tests/unit/qa-build-config.test.ts",
-        "tests/unit/isolated-sql-server-pool.test.ts"
+        "tests/unit/qa-build-config.test.ts"
+      ]
+    },
+    {
+      "id": "inv-read-001",
+      "title": "Authorized read-only Inventory retrieval",
+      "module": "inventory",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "sql-server; read registry and movement SELECT deployed, live application verification pending",
+        "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "NEEDS_REVIEW",
+        "standardVersion": "0.0.2",
+        "openRefactors": [],
+        "limitations": [
+          "Corrected registry/SELECT deployment applied audit 382; live application verification remains gated. Active restricted runtime correction must be integrated and verified before live application checks. Central stock and opening/batch writes deferred. Owner UAT deferred."
+        ],
+        "evidence": [
+          "December 22, 2026: INV-READ-DEP-02 owner approved exact corrected SQL and verifier with unchanged manifest. Verified all five original/successor file hashes and exact gate-only byte differences. On certificate-validated sa/ProductFlow_Dev session, zero transactions, other target sessions and requests, original migration audit and new registry/grant absent; prior 63/74/87/42 registry, ten business digests, 119 restricted-principal grant rows and 22 conversion references/factors matched. Retained primary CHECKDB PASS and revalidated actual backup file 4009 using RESTORE VERIFYONLY WITH CHECKSUM; reused backup 4009. Formal corrected PRE six grids PASS, a single corrected migration execution applied audit 382, formal corrected POST eight grids PASS; exact 67/78/96/46 post registry, four read/scope actions, nine role links, four GET bindings and one ProductFlow_Runtime SELECT on inventory_movements. Effective ProductFlow_App Inventory SELECT 3/3 PASS, restricted grants 119 to 120 solely approved SELECT, same principal identities. Ten business SHA-256 digests match (empty movement digest NULL); 24 batches, 72 allocations, zero sales movements, 34 VariantUnit rows (22 nonbase conversions, factor 1000 and 250 each 11), 69 prices, three orders, four revisions, 18 items, three invoices preserved. Final CHECKDB PASS, final full COPY_ONLY CHECKSUM backup 4010 and actual VERIFYONLY PASS. Exact five artifact hashes still match. Direct-owner runner one test PASS. Original failed PRE and artifact pins preserved. DATABASE DEPLOYED ? LIVE VERIFICATION PENDING; active runtime security correction not integrated, no live application execution or capability cutover. Owner UAT deferred.",
+          "December 22, 2026: INV-READ-DEP-01 owner approved three exact hashes; all matched before and after the attempt. Existing certificate-validated sa session qualified with no other ProductFlow_Dev sessions/requests, Supplier audit 333 and backup 4008 reconciled, existing Inventory audit/actions/grant absent and 63/74/87/42 PRE registry matched. Primary CHECKDB PASS and fresh full COPY_ONLY CHECKSUM backup 4009 actual RESTORE VERIFYONLY WITH CHECKSUM PASS. Pinned verifier stopped on Msg 51990 line 16. Captured transaction count/state 0/0 while the compound check evaluated XACT_STATE() as 1; other target conditions 9/9 PASS and exact combined gate FAIL, captured-state combined gate PASS. Both original SQL artifacts contain this defect; no migration execution, no deployment audit and no registry/permission/business changes. Guard-only successor SQL and verifier draft parsed as one SQL Server 2022 batch each; unchanged manifest hash. Proposed corrected read-only PRE diagnostic 6/6 grids PASS, no formal successor approval. Captured 10 business digests (empty movement digest NULL), 119 restricted-principal grant rows and 22 conversion references/factors (1,2 factor 1000 x11; 1,3 factor 250 x11) for later checkpoint reconciliation. SQL originals preserved and no app execution. Retain backup 4009 pending unchanged-checkpoint confirmation; exact INV-READ-DEP-02 approval required. Owner UAT deferred.",
+          "Focused offline Inventory and Order regression PASS (46 tests in eight suites); targeted final Inventory 17/17 PASS; both SQL batches parsed by SQL Server 2022 ScriptDom.",
+          "Final targeted Inventory 17/17 PASS. TypeScript PASS after regenerating stale ignored Next dev/Playwright validators using the installed route type generator; scoped ESLint and Prettier PASS; Next route typegen PASS; project/source documentation validation PASS (17 technical entries, 33 use cases and five status/index tests), OPT-001 efficiency and status report checks PASS. All 24 approved predecessor execution artifact hashes and both historical proposed Category artifact hashes matched. No database or live application execution.",
+          "INV-CLOSURE-001: Initial integrated regression 96/98 PASS and two stale receipt expectation failures. Updated only Unit and Product/Variant tests to preserve exact historical sets and extend opening 47/adjustment 48; affected retest 45/45 PASS. Retain 53 unaffected tests from eight suites and 45 rerun tests from two suites, effective 98/98 unique tests PASS. Scoped ESLint and TypeScript PASS. Prior two ADR-26 documentation tooling assertion failures remain historical, not rerun. Documentation checks passed: TypeDoc and project index (19 technical entries, 33 use cases), five project-status tests, 120 QA references, 16 OPT-001 references and generated project-status/efficiency checks. One certificate-validated read-only owner reconciliation 1/1 PASS; current applied audit IDs 382/383 and manifest hashes match, 69 permissions/80 actions/98 role links/49 endpoints, 124 exact grants and existing principals, three guarded module hashes and seven exact enabled index definitions match. Reused earlier 21 columns, seven trusted restrictive FKs, six trusted CHECKs, PRE/POST and CHECKDB/VERIFYONLY backups 4009?4012. Adjustment deployment audit/procedure/permission/receipt absent. All 11 current historic business digests and baseline counts match; 24 batches, 72 allocations, 22 conversions (11 at 1000, 11 at 250), 69 prices, 18 items, three invoices, zero movements/Suppliers. Zero central/journal/posting/opening receipts and provenance; all 36 pinned artifact hashes and owner count sheet SHA-256 match. No actual stock changes, new recovery or migration execution. Technical closure pending."
+        ]
+      },
+      "requirements": {
+        "prompt01": [3, 4, 5],
+        "prompt02": [2],
+        "prompt03": [4]
+      },
+      "dependencies": [
+        "dynamic-authorization",
+        "staff-authentication",
+        "server-data-grid",
+        "seller-orders",
+        "interface-preferences"
+      ],
+      "contracts": [
+        "src/application/interfaces/inventory-reader.ts",
+        "src/application/dto/inventory-read.ts"
+      ],
+      "sourcePaths": [
+        "src/application/services/inventory-read.ts",
+        "src/application/validation/inventory-read.ts",
+        "src/infrastructure/persistence/repositories/sql-server/inventory-reader.ts",
+        "src/server/composition/inventory.ts",
+        "src/app/api/v1/staff/inventory/[view]/route.ts",
+        "src/features/catalog/inventory-read-page.tsx",
+        "src/features/catalog/inventory-read-screen.tsx",
+        "src/app/(staff)/layout.tsx",
+        "src/features/orders/order-detail.tsx",
+        "src/application/services/authorization-actions.ts",
+        "src/app/(staff)/staff/(inventory)/catalog/inventory/page.tsx",
+        "src/app/(staff)/staff/(inventory)/catalog/inventory/batches/page.tsx",
+        "src/app/(staff)/staff/(inventory)/catalog/inventory/allocations/page.tsx",
+        "src/app/(staff)/staff/(inventory)/catalog/inventory/movements/page.tsx"
+      ],
+      "documents": [
+        "docs/use-cases/INVENTORY-API-001.md",
+        "docs/migrations/drafts/INV-READ-DEPLOYMENT.md",
+        "docs/migrations/drafts/INV-CLOSURE-001-RECONCILIATION.md"
+      ],
+      "tests": [
+        "tests/unit/inventory-read.test.ts",
+        "tests/unit/inventory-preview.test.ts",
+        "tests/unit/sql-order-allocations.test.ts"
+      ]
+    },
+    {
+      "id": "inv-batch-001",
+      "title": "Verified Inventory opening-stock registration and shared persistence",
+      "module": "inventory",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "sql-server; empty schema and guarded opening deployed audit 383, live verification pending",
+        "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "NEEDS_REVIEW",
+        "standardVersion": "0.0.2",
+        "openRefactors": [],
+        "limitations": [
+          "Exact migration applied under audit 383 with mandatory PRE/POST and recovery PASS. Live execution prohibited pending Delivery 1 restricted runtime correction. Verified owner count required before actual opening registration only. Adjustment writes and transfers excluded; owner UAT deferred."
+        ],
+        "evidence": [
+          "December 23, 2026: owner approved exact INV-BATCH-DEP-01 three artifacts. Verified all 33 new/predecessor pins before and after, corrected captured session-entry state gate, certificate-validated sa/ProductFlow_Dev session with zero transactions and other sessions/requests, original batch execution/audit/schema absent. Reconciled INV-READ-DEP-02 audit 382 and final backup 4010, exact ten historical digests and 120 grants/current counts. Primary CHECKDB PASS and fresh full COPY_ONLY CHECKSUM backup 4011 actual RESTORE VERIFYONLY WITH CHECKSUM PASS. Formal PRE two grids PASS with 11 digests; exact approved migration applied once under audit 383. Formal POST three grids PASS, 11/11 digest parity and exact counts; 3 new empty tables, 3 nullable batch provenance columns, 21 inspected columns, 7 restrictive trusted FKs, 5 new trusted checks and extended trusted receipt CHECK with complete procedure allowlist, exact three expected guarded module hashes. Registry 69/80/98/49 (2 read/create actions, 2 Admin role links, 3 bindings), 120 to 124 restricted grant rows (3 SELECT, one guarded EXECUTE), original principals preserved, effective runtime permission gates PASS. All 24 batches, 72 allocations, zero sales movements, 34 VariantUnit rows (22 nonbase conversion references, factor 1000 and 250 each 11), 69 prices, three orders, four revisions, 18 items, three invoices and Supplier baseline preserved. Zero central rows, operation rows, postings, opening receipts or fabricated provenance; owner count sheet SHA-256 unchanged. Final CHECKDB PASS, final full COPY_ONLY CHECKSUM backup 4012 actual VERIFYONLY PASS. Direct owner deployment runner 1/1 PASS. DATABASE DEPLOYED ? LIVE VERIFICATION PENDING. No actual opening count registration, application execution, public cutover, transfers, clearance, adjustment implementation or Git delivery. Owner UAT deferred.",
+          "December 23, 2026: owner clarified D01 physical central-stock count gates actual opening registration only; authorized offline INV-BATCH-001 continuation. Implemented nullable batch provenance and exact Variant-scoped number, explicit per-batch verified zero/positive opening observation, new counted lot, complete-count attestation, central balance and shared immutable journal draft, existing seller observations at completeness without mutation. Independent inventory.batches.create and inventory.suppliers.lookup actions, existing all-location movement authority for bounded journal, existing cost scope, restricted runtime gates, GWP-047 registration with exact bound receipt/rejection reconciliation, guarded procedure/session locks, UI shared confirmation and targeted invalidation; unknown central/shop before completed attestation; restored affected Persian/Arabic labels. Empty deployment package only, no transfer/clearance/adjustment writes or new allocations. Eight new offline tests PASS, 52 affected predecessor regression tests PASS, final combined read/opening 25/25 PASS, SQL Server 2022 parser 20 fragments PASS. No database connection, migration, actual count registration or live application execution. Existing count sheet preserved. Exact INV-BATCH-DEP-01 pending; physical evidence required before opening operations. Owner UAT deferred.",
+          "December 23 final verification: Inventory opening/read 25/25 PASS after final artifact and source edits; scoped ESLint PASS, TypeScript PASS, docs:code:check PASS (18 technical entries, 33 use cases and five project-status tests), all 120 QA task references valid, SQL Server 2022 parser 20 fragments PASS, 30 predecessor and three new artifact SHA-256 pins matched. Owner count sheet verified 24 rows with blank central quantity/evidence. No actual opening, migration or live execution.",
+          "INV-CLOSURE-001: Initial integrated regression 96/98 PASS and two stale receipt expectation failures. Updated only Unit and Product/Variant tests to preserve exact historical sets and extend opening 47/adjustment 48; affected retest 45/45 PASS. Retain 53 unaffected tests from eight suites and 45 rerun tests from two suites, effective 98/98 unique tests PASS. Scoped ESLint and TypeScript PASS. Prior two ADR-26 documentation tooling assertion failures remain historical, not rerun. Documentation checks passed: TypeDoc and project index (19 technical entries, 33 use cases), five project-status tests, 120 QA references, 16 OPT-001 references and generated project-status/efficiency checks. One certificate-validated read-only owner reconciliation 1/1 PASS; current applied audit IDs 382/383 and manifest hashes match, 69 permissions/80 actions/98 role links/49 endpoints, 124 exact grants and existing principals, three guarded module hashes and seven exact enabled index definitions match. Reused earlier 21 columns, seven trusted restrictive FKs, six trusted CHECKs, PRE/POST and CHECKDB/VERIFYONLY backups 4009?4012. Adjustment deployment audit/procedure/permission/receipt absent. All 11 current historic business digests and baseline counts match; 24 batches, 72 allocations, 22 conversions (11 at 1000, 11 at 250), 69 prices, 18 items, three invoices, zero movements/Suppliers. Zero central/journal/posting/opening receipts and provenance; all 36 pinned artifact hashes and owner count sheet SHA-256 match. No actual stock changes, new recovery or migration execution. Technical closure pending."
+        ]
+      },
+      "requirements": {
+        "prompt01": [3, 4, 5],
+        "prompt02": [2],
+        "prompt03": [4]
+      },
+      "dependencies": [
+        "inv-read-001",
+        "dynamic-authorization",
+        "staff-authentication",
+        "seller-orders",
+        "repository-unit-of-work",
+        "server-data-grid"
+      ],
+      "contracts": [
+        "src/application/validation/inventory-opening.ts",
+        "src/application/interfaces/inventory-reader.ts"
+      ],
+      "sourcePaths": [
+        "src/application/services/inventory-opening.ts",
+        "src/application/validation/inventory-opening.ts",
+        "src/application/services/authorization-actions.ts",
+        "src/application/dto/inventory-read.ts",
+        "src/application/interfaces/inventory-reader.ts",
+        "src/infrastructure/persistence/guarded-receipt-repository.ts",
+        "src/infrastructure/persistence/repositories/sql-server/inventory-reader.ts",
+        "src/server/composition/guarded-administration.ts",
+        "src/server/composition/inventory.ts",
+        "src/app/api/v1/staff/inventory/opening/route.ts",
+        "src/app/api/v1/staff/inventory/suppliers/route.ts",
+        "src/app/api/v1/staff/inventory/journal/route.ts",
+        "src/features/catalog/inventory-read-page.tsx",
+        "src/features/catalog/inventory-read-screen.tsx",
+        "src/features/catalog/inventory-opening-editor.tsx"
+      ],
+      "documents": [
+        "docs/use-cases/INVENTORY-API-001.md",
+        "docs/migrations/drafts/INV-BATCH-DEPLOYMENT.md",
+        "docs/migrations/drafts/INV-CLOSURE-001-RECONCILIATION.md"
+      ],
+      "tests": [
+        "tests/unit/inventory-opening.test.ts",
+        "tests/unit/inventory-read.test.ts",
+        "tests/unit/sql-order-allocations.test.ts"
+      ]
+    },
+    {
+      "id": "inv-adjust-001",
+      "title": "Controlled single-location Inventory stock adjustments",
+      "module": "inventory",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "sql-server; guarded stock adjustment deployed audit 384, live verification pending",
+        "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "NEEDS_REVIEW",
+        "standardVersion": "0.0.2",
+        "openRefactors": [],
+        "limitations": [
+          "Delivery 1 restricted runtime correction and approved restricted verification identities required before actual SQL contention, rollback, receipt/journal/audit and live application verification.",
+          "Complete owner-verified physical count required before actual central opening registration, operational readiness and public availability cutover.",
+          "INV-CLOSURE-001 resumption requires separate owner authorization. Owner UAT deferred."
+        ],
+        "evidence": [
+          "December 23, 2026: 51/51 focused tests in seven suites (nine new adjustment tests); TypeScript PASS; five SQL Server 2022 ScriptDom fragments PASS; all 33 predecessor artifact pins and blank owner count sheet hash matched. Synthetic FIFO/adjustment winner-order models, guarded receipt/rejection mock, exact quantity and authorization, UI snapshot/targeted invalidation and static SQL contract checks PASS. Initial invalid-input refinement failures corrected; final focused rerun PASS. Actual SQL concurrency, migration PRE/POST and live application verification pending. Scoped ESLint, TypeDoc/code index (19 technical entries and 33 use cases), five project-status tests, 120 QA task references, project-status synchronization and 16 OPT-001 tasks passed.",
+          "INV-CLOSURE-001: Initial integrated regression 96/98 PASS and two stale receipt expectation failures. Updated only Unit and Product/Variant tests to preserve exact historical sets and extend opening 47/adjustment 48; affected retest 45/45 PASS. Retain 53 unaffected tests from eight suites and 45 rerun tests from two suites, effective 98/98 unique tests PASS. Scoped ESLint and TypeScript PASS. Prior two ADR-26 documentation tooling assertion failures remain historical, not rerun. Documentation checks passed: TypeDoc and project index (19 technical entries, 33 use cases), five project-status tests, 120 QA references, 16 OPT-001 references and generated project-status/efficiency checks. One certificate-validated read-only owner reconciliation 1/1 PASS; current applied audit IDs 382/383 and manifest hashes match, 69 permissions/80 actions/98 role links/49 endpoints, 124 exact grants and existing principals, three guarded module hashes and seven exact enabled index definitions match. Reused earlier 21 columns, seven trusted restrictive FKs, six trusted CHECKs, PRE/POST and CHECKDB/VERIFYONLY backups 4009?4012. Adjustment deployment audit/procedure/permission/receipt absent. All 11 current historic business digests and baseline counts match; 24 batches, 72 allocations, 22 conversions (11 at 1000, 11 at 250), 69 prices, 18 items, three invoices, zero movements/Suppliers. Zero central/journal/posting/opening receipts and provenance; all 36 pinned artifact hashes and owner count sheet SHA-256 match. No actual stock changes, new recovery or migration execution. Technical closure pending.",
+          "December 23, 2026: owner accepted offline implementation and approved exact INV-ADJUST-DEP-01 artifacts. Direct-owner runner 1/1 PASS. All 36 prior/current artifact pins verified before and after, corrected captured session-entry state gate, certificate-validated TCP sa/ProductFlow_Dev session with zero transactions and other target sessions/requests. Confirmed no previous adjustment deployment or partial state, reconciled audit 383 and final backup 4012, exact eleven historical digests and 124 restricted grants/current counts. Primary CHECKDB PASS, new full COPY_ONLY CHECKSUM backup 4013 actual RESTORE VERIFYONLY WITH CHECKSUM PASS. Formal PRE two grids PASS with fourteen full digests; exact approved migration applied once under audit 384. Formal POST three grids PASS, fourteen full and eleven historical digest parity, counts/factors unchanged. Registry 70/81/99/50 (one independent CREATE permission/action, Admin 201 role link and POST binding); 124 to 125 exact restricted grants (one guarded EXECUTE); four guarded module hashes match, receipt CHECK enabled/trusted with zero SMALLINT differences through 48, effective App EXECUTE denied and GuardedWriter EXECUTE allowed with approved restricted direct-write boundaries. All 48 dbo tables and 333 columns have identical metadata fingerprint. All 24 batches, 72 allocations, zero sale movements, 34 VariantUnit rows including 22 conversions (11 at 1000 and 11 at 250), 69 prices, three orders, four revisions, 18 items, three invoices and Supplier baseline preserved. Zero central, operation, posting, opening/adjustment receipt and known provenance rows; owner count sheet unchanged. Final CHECKDB PASS, backup 4014 actual VERIFYONLY PASS. DATABASE DEPLOYED ? LIVE VERIFICATION PENDING. No actual opening or adjustment, disposable writes, new principals, application execution, migration retry, additional database creation or Git delivery. Actual SQL mutation/concurrency checks (same balance, adjustment versus Order FIFO in both winner orders, stale/shortage, duplicate receipts, atomic journal/audit/receipt and rollback/cost preservation) remain pending. The Delivery 1 restricted runtime security correction and approved restricted verification identities are required; no sa application or fixture mutation execution. Existing synthetic regression reused. Verified physical evidence required for actual central opening and operational readiness; public availability remains gated. Owner UAT deferred."
+        ]
+      },
+      "requirements": {
+        "prompt01": [3, 4, 5],
+        "prompt02": [2],
+        "prompt03": [4]
+      },
+      "dependencies": [
+        "inv-batch-001",
+        "inv-read-001",
+        "dynamic-authorization",
+        "staff-authentication",
+        "seller-orders",
+        "repository-unit-of-work",
+        "server-data-grid"
+      ],
+      "contracts": [
+        "src/application/validation/inventory-adjustment.ts",
+        "src/application/interfaces/inventory-reader.ts"
+      ],
+      "sourcePaths": [
+        "src/domain/services/inventory-adjustment.ts",
+        "src/application/validation/inventory-adjustment.ts",
+        "src/application/services/inventory-adjustment.ts",
+        "src/application/services/authorization-actions.ts",
+        "src/application/services/inventory-read.ts",
+        "src/application/dto/inventory-read.ts",
+        "src/application/interfaces/inventory-reader.ts",
+        "src/infrastructure/persistence/guarded-receipt-repository.ts",
+        "src/infrastructure/persistence/repositories/sql-server/inventory-reader.ts",
+        "src/server/composition/guarded-administration.ts",
+        "src/app/api/v1/staff/inventory/adjustments/route.ts",
+        "src/features/catalog/inventory-read-page.tsx",
+        "src/features/catalog/inventory-read-screen.tsx",
+        "src/features/catalog/inventory-adjustment-editor.tsx",
+        "src/features/catalog/inventory-adjustment-api.ts"
+      ],
+      "documents": [
+        "docs/use-cases/INVENTORY-API-001.md",
+        "docs/migrations/drafts/INV-ADJUST-DEPLOYMENT.md",
+        "docs/migrations/drafts/INV-CLOSURE-001-RECONCILIATION.md"
+      ],
+      "tests": [
+        "tests/unit/inventory-adjustment.test.ts",
+        "tests/unit/inventory-opening.test.ts",
+        "tests/unit/inventory-read.test.ts",
+        "tests/unit/sql-order-allocations.test.ts",
+        "tests/integration/order-workflow.test.ts",
+        "tests/integration/order-http-contracts.test.ts",
+        "tests/unit/authorization-registry.test.ts"
+      ]
+    },
+    {
+      "id": "product-lifecycle-001",
+      "title": "Product soft archive and restore with provenance and stock/reference safeguards",
+      "module": "catalog-management",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "SQL Server deployed audit 385; live verification pending",
+        "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "NEEDS_REVIEW",
+        "standardVersion": "0.0.2",
+        "openRefactors": [],
+        "limitations": [
+          "Delivery 1 PR #26 merged. Active runtime security integration and private verification remain pending.",
+          "Actual SQL lifecycle/stock/Order concurrency and rollback, operation-level audit/receipt reconciliation, and live API/browser verification remain pending.",
+          "Verified physical central-stock reconciliation, operational readiness and public availability remain gated; Owner UAT deferred."
+        ],
+        "evidence": [
+          "December 23, 2026: owner authorized LIFECYCLE-001 offline Product and Variant archive/restore under previously approved decisions. Focused read-only owner metadata 1/1 PASS: five active published Products, twelve active Variants, eighteen trusted restrictive FKs, verified required leading indexes and actual seven Product columns. Final focused regression 133/133 PASS across eleven suites, including Product/Variant lifecycle schemas, exact route authority, independent runtime gates, protected SQL contracts, all signed SMALLINT receipt reconciliation stages, mocked rollback/uncertain receipt, synthetic FIFO/stock winner-order models, legacy provenance and UI static confirmation controls, pricing and Inventory regression. Initial two test issues (missing mock of shared security helper and reused consumed mock Response) corrected; rerun PASS. TypeScript and scoped ESLint PASS; SQL Server 2022 ScriptDom 22 fragments PASS. All 36 predecessor pins and owner count sheet hash matched. No migration, business-data write or live application execution. Reused accepted Inventory audits 382/383/384 and 98/98 integrated regression. Final scoped Prettier and ESLint, TypeScript, TypeDoc/code index (21 technical entries, 33 use cases), five project-status tests, 120 QA references, 16 OPT-001 references and generated status/efficiency checks PASS.",
+          "December 23, 2026: owner accepted LIFECYCLE-001 offline implementation and 133/133 focused regression, approved exact PRODUCT-LIFECYCLE-DEP-01 artifacts. Verified all 39 approved/pending-current hashes and three independent prepared Variant pins, corrected session-entry state capture, certificate-validated TCP sa/ProductFlow_Dev owner target, zero transactions and other sessions/requests. Confirmed no previous Product or Variant lifecycle deployment, accepted audit 384/final backup 4014, exact 125 restricted grants, original schema fingerprint (48 tables/333 columns), original counts/flags, twelve guarded module hashes and empty Inventory checkpoint. Primary CHECKDB PASS and fresh full COPY_ONLY CHECKSUM backup 4015 actual RESTORE VERIFYONLY WITH CHECKSUM PASS. Formal pinned PRE stopped with Msg 208 at line 77, Invalid object name dbo.categories. The original approved digest referenced an incorrect physical table; no migration execution attempted, no deployment audit and no POST or final backup. Read-only reconciliation 1/1 PASS confirmed dbo.product_categories exists with five columns including hierarchyid hierarchy_path, ten Category rows and successful canonical projection digest, all eighteen required physical tables, no lifecycle columns/procedures/audit or registry changes (70/81/99/50, 125 grants), backup 4015 retained. No actual business or schema writes, no migration retry, live application or Git delivery. Prepared separate minimal PRODUCT-LIFECYCLE-DEP-02 successor SQL/manifest/verifier. Only the Category digest key/reference/projection is corrected to dbo.product_categories with id, code, label, parent_id and hierarchy_path.ToString() AS hierarchy_path, and the successor manifest binding/approval is updated. All procedure and static DDL definitions unchanged; byte transformation boundary verified, SQL Server 2022 ScriptDom 12/12 fragments PASS, original/predessor and prepared Variant 42/42 hashes preserved. No successor PRE or migration executed. Original Variant draft has the same Category digest defect and depends on the original Product manifest; preserve original Variant bytes and prepare compatible successor after Product dependency approval.",
+          "December 23, 2026: owner approved exact PRODUCT-LIFECYCLE-DEP-02. All 45 original/current pins and exact Category digest-only SQL/manifest correction verified. Direct certificate-validated sa owner runner 1/1 PASS, zero other sessions/requests and entry transactions. Original DEP-01 never executed. Backup 4015 retained; complete 18-digest checkpoint was unavailable at failed PRE, so fresh full COPY_ONLY CHECKSUM 4016 actual VERIFYONLY PASS. Corrected PRE 2/2 PASS; one exact migration applied audit 385; POST 3/3 PASS. CHECKDB before/after PASS; final recovery 4017 VERIFYONLY PASS. Registry 70/81/99/50 to 72/83/101/52; exact restricted grants 125 to 127 (two scoped EXECUTEs), 48 tables/333 to 335 columns, all original columns unchanged. Fourteen module hashes match, receipt CHECK through 50 enabled/trusted zero SMALLINT differences, provenance FK/CHECK/index verified, all 16 archive truth-table cases match, no populated provenance. All 18 business digests and original counts/factors, publication and Variant flags match; owner central-count sheet unchanged and central stock UNRECONCILED. No business lifecycle writes or live application execution. Reuse 133/133 offline regression and accepted Inventory evidence.",
+          "Owner accepted Product deployment audit 385 and recovery 4017. Product checkpoint preserved by Variant audit 386."
+        ]
+      },
+      "requirements": {
+        "prompt01": [4],
+        "prompt02": [2],
+        "prompt03": [4]
+      },
+      "dependencies": [
+        "cat-read-001",
+        "dynamic-authorization",
+        "inv-batch-001",
+        "inv-adjust-001",
+        "seller-orders"
+      ],
+      "contracts": [
+        "src/application/validation/product-variant-management.ts",
+        "src/application/dto/catalog-management.ts"
+      ],
+      "sourcePaths": [
+        "src/application/validation/product-variant-management.ts",
+        "src/application/services/authorization-actions.ts",
+        "src/infrastructure/persistence/guarded-receipt-repository.ts",
+        "src/server/config/restricted-runtime.ts",
+        "src/server/config/product-variant-writes.ts",
+        "src/server/catalog/category-http.ts",
+        "src/server/authorization/catalog-preview.ts",
+        "src/server/composition/guarded-administration.ts",
+        "src/application/dto/catalog-management.ts",
+        "src/infrastructure/persistence/repositories/sql-server/catalog-management-reader.ts",
+        "src/server/composition/catalog-management.ts",
+        "src/features/catalog/catalog-management-api.ts",
+        "src/features/catalog/catalog-preview-messages.ts",
+        "src/features/catalog/catalog-preview-forms.tsx",
+        "src/features/catalog/catalog-preview-provider.tsx",
+        "src/features/catalog/catalog-management-detail.tsx",
+        "src/features/catalog/catalog-preview-grids.tsx",
+        "src/server/composition/inventory.ts"
+      ],
+      "documents": [
+        "docs/use-cases/PRODUCT-API-001.md",
+        "docs/migrations/drafts/PRODUCT-LIFECYCLE-DEPLOYMENT.md"
+      ],
+      "tests": [
+        "tests/unit/product-lifecycle.test.ts",
+        "tests/unit/product-variant-management.test.ts",
+        "tests/unit/price-management.test.ts",
+        "tests/unit/inventory-adjustment.test.ts"
+      ]
+    },
+    {
+      "id": "variant-lifecycle-001",
+      "title": "Variant archive and restore with parent, compatibility and stock/reference safeguards",
+      "module": "catalog-management",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "SQL Server deployed audit 386; live verification pending",
+        "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "NEEDS_REVIEW",
+        "standardVersion": "0.0.2",
+        "openRefactors": [],
+        "limitations": [
+          "Delivery 1 PR #26 merged. Active runtime security integration and private verification remain pending.",
+          "Actual SQL lifecycle/stock/Order concurrency and rollback, operation-level audit/receipt reconciliation, and live API/browser verification remain pending.",
+          "Verified physical central-stock reconciliation, operational readiness and public availability remain gated; Owner UAT deferred."
+        ],
+        "evidence": [
+          "December 23, 2026: owner authorized LIFECYCLE-001 offline Product and Variant archive/restore under previously approved decisions. Focused read-only owner metadata 1/1 PASS: five active published Products, twelve active Variants, eighteen trusted restrictive FKs, verified required leading indexes and actual seven Product columns. Final focused regression 133/133 PASS across eleven suites, including Product/Variant lifecycle schemas, exact route authority, independent runtime gates, protected SQL contracts, all signed SMALLINT receipt reconciliation stages, mocked rollback/uncertain receipt, synthetic FIFO/stock winner-order models, legacy provenance and UI static confirmation controls, pricing and Inventory regression. Initial two test issues (missing mock of shared security helper and reused consumed mock Response) corrected; rerun PASS. TypeScript and scoped ESLint PASS; SQL Server 2022 ScriptDom 22 fragments PASS. All 36 predecessor pins and owner count sheet hash matched. No migration, business-data write or live application execution. Reused accepted Inventory audits 382/383/384 and 98/98 integrated regression. Final scoped Prettier and ESLint, TypeScript, TypeDoc/code index (21 technical entries, 33 use cases), five project-status tests, 120 QA references, 16 OPT-001 references and generated status/efficiency checks PASS.",
+          "Prepared VARIANT-LIFECYCLE-DEP-02 successor with canonical dbo.product_categories projection and explicit hierarchyid serialization, exact applied Product manifest/audit 385 and minimum recovery backup ID greater than 4017, and corresponding manifest binding. Original Variant artifacts and all prior pins preserved (48/48 including successor); reversible byte transformation and manifest semantic boundary PASS, Product 14 module hashes and 18 digest keys match, SQL Server 2022 ScriptDom 10/10 fragments and manifest formatting PASS. No Variant PRE or migration execution. Separate artifact-specific approval required.",
+          "December 23, 2026: owner accepted PRODUCT-LIFECYCLE-DEP-02 audit 385/final recovery 4017 and explicitly approved exact VARIANT-LIFECYCLE-DEP-02 successor. Verified 48/48 pins and reversible correction boundary (canonical Category table, deterministic hierarchyid serialization, exact unique Product audit 385/manifest and backup threshold 4017). Direct certificate-validated sa owner runner 1/1 PASS, zero entry transactions/other target sessions or requests. Variant never previously executed; accepted audits 384/385, 127 grants, original schema and module/data checkpoint verified. Fresh full COPY_ONLY CHECKSUM backup 4018 and actual VERIFYONLY PASS required by pinned backup ID greater than 4017. PRE 2/2 PASS; one exact Variant migration applied audit 386; POST 3/3 PASS. CHECKDB before/after PASS; final recovery 4019 actual VERIFYONLY PASS. Registry 72/83/101/52 to 74/85/103/54; exact restricted grant delta 127 to 129 (two scoped EXECUTEs to existing GuardedExecutor), existing principals unchanged. All 48 tables and 335 columns unchanged, 16 guarded module hashes match, receipt CHECK enabled/trusted zero SMALLINT differences through 52, Product FK/CHECK/index and 16-case provenance truth table unchanged. All 18 digests, original counts/IDs, 22 conversions and factors, five published active Products and twelve active Variants match the Product checkpoint; Product audit unchanged; no lifecycle receipts or populated provenance. Central stock UNRECONCILED and owner count sheet unchanged. No actual lifecycle or stock writes; no live application or Git delivery operations. Reused accepted 133/133 lifecycle and 98/98 Inventory regression."
+        ]
+      },
+      "requirements": {
+        "prompt01": [4],
+        "prompt02": [2],
+        "prompt03": [4]
+      },
+      "dependencies": [
+        "product-lifecycle-001",
+        "cat-read-001",
+        "dynamic-authorization",
+        "inv-adjust-001",
+        "seller-orders"
+      ],
+      "contracts": [
+        "src/application/validation/product-variant-management.ts",
+        "src/application/dto/catalog-management.ts"
+      ],
+      "sourcePaths": [
+        "src/application/validation/product-variant-management.ts",
+        "src/application/services/authorization-actions.ts",
+        "src/infrastructure/persistence/guarded-receipt-repository.ts",
+        "src/server/config/restricted-runtime.ts",
+        "src/server/config/product-variant-writes.ts",
+        "src/server/catalog/category-http.ts",
+        "src/server/authorization/catalog-preview.ts",
+        "src/server/composition/guarded-administration.ts",
+        "src/application/dto/catalog-management.ts",
+        "src/infrastructure/persistence/repositories/sql-server/catalog-management-reader.ts",
+        "src/server/composition/catalog-management.ts",
+        "src/features/catalog/catalog-management-api.ts",
+        "src/features/catalog/catalog-preview-messages.ts",
+        "src/features/catalog/catalog-preview-forms.tsx",
+        "src/features/catalog/catalog-preview-provider.tsx",
+        "src/features/catalog/catalog-management-detail.tsx",
+        "src/features/catalog/catalog-preview-grids.tsx",
+        "src/server/composition/inventory.ts"
+      ],
+      "documents": [
+        "docs/use-cases/VARIANT-API-001.md",
+        "docs/migrations/drafts/VARIANT-LIFECYCLE-DEPLOYMENT.md"
+      ],
+      "tests": [
+        "tests/unit/variant-lifecycle.test.ts",
+        "tests/unit/product-variant-management.test.ts",
+        "tests/unit/price-management.test.ts",
+        "tests/unit/inventory-adjustment.test.ts"
+      ]
+    },
+    {
+      "id": "customer-master-001",
+      "title": "Authorized minimum Customer master records and reference-safe maintenance",
+      "module": "customers",
+      "status": {
+        "implementation": "implemented",
+        "persistence": "SQL Server deployed under audit 387; live verification pending",
+        "documentation": "documented"
+      },
+      "cleanCode": {
+        "status": "NEEDS_REVIEW",
+        "standardVersion": "0.0.2",
+        "openRefactors": [],
+        "limitations": [
+          "Customer activation requires verified restricted runtime credentials.",
+          "Actual SQL concurrency, rollback, operation audit and receipt checks and live API/browser verification remain pending.",
+          "Owner UAT deferred until controlled pre-production. Staging and provider approvals remain pending."
+        ],
+        "evidence": [
+          "December 28, 2026. CUSTOMER-MASTER-DEP-01 applied once on ProductFlow_Dev under audit 387. All 51 pins matched before and after. Owner, TLS, quiescence, audit 386 and recovery 4019 passed. PRE 2/2, POST 3/3, both CHECKDB checks and COPY_ONLY CHECKSUM backups 4020 and 4021 with VERIFYONLY passed. All 21 business digests matched. The 48 tables, 335 columns, indexes, SQL users and roles stayed unchanged. Verified 24 prior and 26 final module hashes, receipt IDs 53 and 54 with a trusted CHECK and zero differences, and no Customer operation receipts. Three permissions and actions, three Admin 201 assignments, four REST bindings and two scoped EXECUTEs reconciled. Restricted grants increased from 129 to 131.",
+          "December 24, 2026: owner approved UC-015 minimum Customer master decisions D01-D03, Admin 201 independent read/create/update, standalone creation with existing generated identity/code/defaults and no account, maintenance of existing metadata/mobile for unlinked Customers/group/price list; defer status changes, address/note persistence, group administration, duplicate merge and archive/restore. Actual read-only inspection 1/1 PASS confirmed 12 Customer columns, five restrictive FKs, 17 existing Customers, groups Retail/Wholesale and lists retail/wholesale, five linked accounts, two legacy linked mobile mismatches and zero normalized duplicates. Additional guarded dependency and canonical state inspection 1/1 PASS, 17/17 state tokens. Independent read-only preparation verified 21 business digests, exact 129 current grants, 24 guarded module hashes and exhaustive existing SMALLINT receipt constraint. Initial diagnostic hit sysname nullability for non-text metadata; corrected before pinning and targeted rerun 1/1 PASS. Final focused Vitest 118/118 PASS across 10 suites, including nine Customer-specific tests (server validation, independent authorization, bounded two-statement SQL query, normal HTTP routes, guarded lost acknowledgment/rollback, artifact/receipt contracts and UI static availability/confirmation). Existing provisioning, account lifecycle, Category/Unit/Product/Variant and Price/Order projection regressions pass. SQL Server 2022 ScriptDom 6/6 PASS; 48 previous artifacts and 3 new drafts verify 51/51. No business mutations, database migration execution, actual SQL mutation concurrency, or live application execution. No new business tables/columns or runtime grants; proposed two guarded procedures and two EXECUTE grants, receipt IDs 53/54, three actions/permissions/Admin assignments and four REST endpoints. Grant baseline 129 to 131; 48 tables/335 columns unchanged. Delivery 1 PR #26 merged, active restricted runtime integration and verification still pending. Owner UAT deferred.",
+          "December 27, 2026: owner reconfirmed CUSTOMER-MASTER-D03 Option 1. Preserve untouched and linked mobile values, validate and normalize explicit unlinked changes, reject clearing a populated contact and refresh the staff order customer selector after a successful save. Focused Vitest 12/12 PASS (10 Customer master, 2 Order catalog projection), TypeScript, scoped ESLint, Prettier, source documentation and 120 QA references PASS. All 51 artifact hashes match. Migration and live verification remain pending.",
+          "REL-FUNCTIONAL-001, December 27, 2026: UC-015 minimum implementation complete offline. Focused Customer tests 11/11 PASS, including malformed association inputs, mocked guarded conflict responses and static SQL duplicate and reference guards. TypeScript, scoped ESLint and Prettier PASS. All 51 artifact hashes matched. Actual SQL mutations, concurrency and live verification remain pending."
+        ]
+      },
+      "requirements": {
+        "prompt01": [3, 6],
+        "prompt02": [2],
+        "prompt03": [4]
+      },
+      "dependencies": [
+        "account-provisioning",
+        "dynamic-authorization",
+        "repository-unit-of-work",
+        "server-data-grid",
+        "seller-orders",
+        "variant-lifecycle-001"
+      ],
+      "contracts": [
+        "src/application/dto/customer-master.ts",
+        "src/application/interfaces/customer-master-reader.ts",
+        "src/application/validation/customer-master.ts"
+      ],
+      "sourcePaths": [
+        "src/application/dto/customer-master.ts",
+        "src/application/interfaces/customer-master-reader.ts",
+        "src/application/validation/customer-master.ts",
+        "src/application/services/customer-master.ts",
+        "src/application/services/authorization-actions.ts",
+        "src/infrastructure/persistence/repositories/sql-server/customer-master-reader.ts",
+        "src/infrastructure/persistence/guarded-receipt-repository.ts",
+        "src/server/composition/customer-master.ts",
+        "src/server/composition/guarded-administration.ts",
+        "src/server/config/restricted-runtime.ts",
+        "src/server/customers/customer-master-http.ts",
+        "src/app/api/v1/staff/customers/route.ts",
+        "src/app/api/v1/staff/customers/[id]/route.ts",
+        "src/app/api/v1/staff/customers/options/route.ts",
+        "src/app/(staff)/staff/customers/page.tsx",
+        "src/app/(staff)/layout.tsx",
+        "src/features/customers/customer-master-screen.tsx",
+        "src/features/customers/messages.ts"
+      ],
+      "documents": [
+        "docs/use-cases/UC-015-customer-master.md",
+        "docs/migrations/drafts/CUSTOMER-MASTER-DEPLOYMENT.md"
+      ],
+      "tests": [
+        "tests/unit/customer-master.test.ts",
+        "tests/unit/provisioning-contracts.test.ts",
+        "tests/unit/account-lifecycle-extensions.test.ts",
+        "tests/unit/authorization-registry.test.ts",
+        "tests/unit/order-catalog-projection.test.ts"
       ]
     }
   ],
@@ -1792,7 +3749,7 @@
         "design": "docs/database/DB-001-DESIGN.md",
         "technical": ["public-customer-experience", "session-authentication"],
         "verificationPlan": "docs/database/QA-002-SQL-SERVER.md",
-        "next": "Run signed-in staff and customer browser UAT and record owner acceptance under QA2-40.",
+        "next": "PROFILE-001 accepted by the owner under QA2-40. Optional bilingual classification verification follows MULTILINGUAL-001.",
         "layers": {
           "database": {
             "implementation": "IMPLEMENTED",
@@ -1842,7 +3799,8 @@
           },
           "navigation": {
             "implementation": "IMPLEMENTED",
-            "verification": "PENDING"
+            "verification": "VERIFIED",
+            "evidence": "Owner-confirmed PROFILE-UAT-01 and PROFILE-UAT-03 passed on 2026-12-07. See docs/use-cases/UC-025-own-profile.md."
           },
           "permissions": {
             "implementation": "IMPLEMENTED",
@@ -1851,7 +3809,8 @@
           },
           "localization": {
             "implementation": "IMPLEMENTED",
-            "verification": "PENDING"
+            "verification": "VERIFIED",
+            "evidence": "Owner-confirmed PROFILE-UAT-04 passed for English, Persian and Arabic on 2026-12-07. See docs/use-cases/UC-025-own-profile.md."
           },
           "tests": {
             "implementation": "IMPLEMENTED",
@@ -1867,8 +3826,9 @@
             "verification": "NOT_APPLICABLE"
           },
           "ownerAcceptance": {
-            "implementation": "DEFERRED",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "Owner accepted all four PROFILE-001 manual checks on 2026-12-07. See docs/use-cases/UC-025-own-profile.md."
           }
         },
         "requirements": [
@@ -1891,7 +3851,8 @@
             ],
             "dependsOn": ["DB-002"],
             "implementation": "IMPLEMENTED",
-            "verification": "PENDING"
+            "verification": "VERIFIED",
+            "evidence": "Scoped primary Prisma projections and all four owner-confirmed PROFILE-001 checks. See docs/use-cases/UC-025-own-profile.md."
           },
           {
             "id": "ADR-07-02",
@@ -1899,8 +3860,9 @@
             "impact": "Verify applicable SQL Server, application and UI behavior and record owner acceptance.",
             "layers": ["tests", "ownerAcceptance"],
             "dependsOn": ["PROFILE-001"],
-            "implementation": "PARTIAL",
-            "verification": "PENDING"
+            "implementation": "IMPLEMENTED",
+            "verification": "VERIFIED",
+            "evidence": "QA2-40 profile isolation evidence and explicit owner acceptance on 2026-12-07. See docs/use-cases/UC-025-own-profile.md."
           }
         ]
       },
@@ -4373,7 +6335,7 @@
       "migration": "20261206000100_multilingual_titles",
       "verification": "APPLICATION_FOCUSED_TESTS_AND_ISOLATED_READS_PASSED",
       "deployment": "ISOLATED_SCHEMA_AND_TITLE_POPULATION_APPLIED",
-      "blocker": "ML-EXEC-03 completed with audit 2010. The isolated application credential is needed for post-change authenticated browser and live guarded form acceptance. Backup verification, temporary access closure and primary deployment remain separately tracked.",
+      "blocker": "Primary deployment and affected owner acceptance require separately approved ProductFlow_Dev scope. Isolated results remain historical.",
       "dataPreparation": "docs/database/MULTILINGUAL-DATA-001.md",
       "guardedWritePackage": "docs/database/ssms/multilingual-role-writes/README.md",
       "guardedWriteDeployment": "ISOLATED_SIGNATURES_CONFIRMED_BY_POPULATION_GATE"
@@ -4384,122 +6346,238 @@
     "approvedOn": "2026-12-18",
     "supersedes": "DB-SIMPLIFY-001",
     "activeTarget": "ProductFlow_Dev",
-    "connection": "EXISTING_RESTRICTED_RUNTIME_AND_GUARDED_EXECUTOR_POOLS",
+    "connection": "EXISTING_RESTRICTED_SINGLE_POOL",
     "isolatedWorkflow": "RETIRED_HISTORICAL_ONLY",
     "additionalDevelopmentDatabases": "NO_MANDATORY_CREATION",
     "migrationPreflightExecutionReconciliationVerification": "DIRECT_ON_PRODUCTFLOW_DEV",
     "recovery": "VERIFIED_CHECKSUMMED_BACKUP_FILES_TRANSACTION_AND_ROLLBACK_SAFEGUARDS",
-    "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy",
-    "runtimeIdentity": "ProductFlow_App",
-    "guardedExecutorIdentity": "ProductFlow_GuardedWriter",
-    "ownerAdministration": "SEPARATE_EXISTING_OWNER_CREDENTIAL_WORKFLOW"
-  },
-  "integerStatusPolicy": {
-    "id": "STATUS-004",
-    "policyStatus": "PERMANENT_MANDATORY",
-    "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#status-004--mandatory-typed-integer-status-policy",
-    "decisions": [
-      "STATUS-D01",
-      "STATUS-D02",
-      "STATUS-D03",
-      "STATUS-D04",
-      "STATUS-D05",
-      "STATUS-D06"
-    ],
-    "promptSections": {
-      "prompt01": [1],
-      "prompt02": [1],
-      "prompt05": [1]
-    },
-    "implementation": "OFFLINE_PREPARED",
-    "approvedIntegerDomain": "Customer",
-    "userLifecycle": "Persist the existing validated string code",
-    "deploymentDraft": "docs/migrations/drafts/0022_customer_integer_status_primary.sql",
-    "historicalIsolatedDraft": "docs/migrations/drafts/0021_customer_integer_status.sql",
-    "supersededDraft": "docs/migrations/drafts/0020_user_customer_integer_status.sql",
-    "historicalExecutionApproval": "STATUS-0021-PRIMARY-EXECUTION",
-    "executionApproval": "STATUS-0022-PRIMARY-EXECUTION",
-    "databaseExecution": "0022_APPLIED_VERIFIED_ON_PRODUCTFLOW_DEV",
-    "primaryApplicationCutover": "VERIFIED_LOOPBACK_PORT_3000",
-    "documentationVerification": {
-      "verifiedOn": "2026-12-19",
-      "source": "src/domain/entities/status.ts",
-      "change": "Equivalent ACTIVE/INACTIVE property-union type alias resolves existing TypeDoc warning; runtime status contract preserved.",
-      "regression": "5_PASS",
-      "docsCodeCheck": "PASS"
-    }
-  },
-  "databaseQueryPolicy": {
-    "id": "DB-QUERY-001",
-    "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#db-query-001--mandatory-database-query-policy",
-    "policyStatus": "PERMANENT_MANDATORY",
-    "scope": "Project-independent database query design, execution and verification",
-    "collectionFetchScope": "All entity repository collection methods with custom query parameters. Refactor only confirmed violations.",
-    "singleRecordRetrieval": "Excluded from mandatory collection-fetch refactoring. Existing security and correctness requirements apply.",
-    "promptSections": {
-      "prompt05": [1, 4, 6, 7, 10]
-    }
+    "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy"
   },
   "developmentEfficiency": {
     "id": "OPT-004",
     "approvedOn": "2026-12-27",
-    "policyStatus": "PERMANENT_MANDATORY",
     "specification": "docs/master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery",
-    "policies": ["OPT-001", "OPT-002", "OPT-003", "OPT-004"],
+    "policies": ["OPT-001", "OPT-002", "OPT-003", "OPT-004", "OPT-005"],
     "functional": "REL-FUNCTIONAL-001",
     "integration": "REL-INTEGRATION-001",
     "inventoryDevelopment": "FROZEN_VERIFICATION_AND_RECONCILIATION_PENDING",
     "documentation": "CONSOLIDATED_PRECOMMIT",
     "approvalGates": "PRESERVED"
   },
+  "consolidatedReleaseDelivery": {
+    "id": "OPT-005",
+    "specification": "docs/master-prompts/Prompt04-GitHub-workflow.md#opt-005--consolidated-release-delivery",
+    "version": "v0.1.0-pre.1",
+    "branch": "release/consolidated-pre-release",
+    "target": "develop",
+    "baseline": "86a67724c8e654b0a362006288e923573d439f94",
+    "integratedGroups": [1, 2, 3, 4, 5, 7],
+    "deferredGroups": [6, 22],
+    "remainingGroups": 32,
+    "remainingPullRequests": 1,
+    "status": "OWNER_MANUAL_DELIVERY_PENDING"
+  },
   "gitDeliveryWorkstream": {
     "id": "OPT-003",
     "specification": "docs/master-prompts/Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery",
     "approvedOn": "2026-12-21",
-    "functionalDevelopment": "PRIMARY_ACTIVE",
-    "delivery": "PARALLEL_ISOLATED_WORKTREES",
+    "functionalDevelopment": "FROZEN",
+    "delivery": "OPT-005_CONSOLIDATED_PRE_RELEASE",
     "originalBacklog": "VERIFIED_330_PATH_SNAPSHOT_PRESERVED",
     "initialDelivery": "MERGED_PR_26_RUNTIME_VERIFICATION_PENDING",
+    "runtimeIntegration": "LOCAL_CODE_INTEGRATED_RESTRICTED_CREDENTIALS_PENDING",
     "subsequentChanges": "SEPARATE_INCREMENTAL_GROUPS",
     "targetBranch": "develop",
     "sharedDatabase": "COORDINATED_NONOVERLAPPING_MUTATIONS",
     "approvalGates": "PRESERVED",
     "ownerAcceptance": "DEFERRED",
     "predecessorPolicy": "GIT-DECOMPOSE-001-PARALLEL",
-    "independentFeaturePR": "MANDATORY_ONE_FEATURE_ONE_PR",
-    "atomicCommits": "ONE_OR_MORE_PER_FEATURE",
+    "independentFeaturePR": "SUPERSEDED_FOR_V0.1.0-PRE.1",
+    "atomicCommits": "ONE_OWNER_COMMIT_FOR_REMAINING_RELEASE",
     "sharedInfrastructure": "DEDICATED_PREREQUISITES_ALLOWED",
     "independentApprovalAndMergeTracking": "REQUIRED",
     "deliveryPlan": "docs/GIT-DECOMPOSE-001.md",
-    "deliveryPlanStatus": "OWNER_APPROVED_RELEASE_PRIORITY_INDIVIDUAL_APPROVALS_PENDING",
-    "proposedPrGroups": 40,
-    "initialDeliveryMergeCommit": "9b6dcf797e1debd70a5dcb053965ba7a17b5ee00",
+    "deliveryPlanStatus": "OWNER_MANUAL_DELIVERY_PENDING",
+    "originalGroupCount": 40,
     "governanceDelivery": {
       "branch": "feature/opt-003-parallel-delivery",
       "commit": "10f801478c42d35285c51ca9afacd23699ba9c3b",
-      "status": "MERGED_PR_27",
-      "mergeCommit": "3347ca68e9a190395d136c1da9dab7213a4dbd0d",
-      "mergeAcceptance": "GIT-DELIVERY-011_RETROSPECTIVE",
-      "nextGroup": "feature/account-lifecycle"
+      "status": "MERGED_PR_27"
     },
-    "customerStatusDelivery": {
-      "branch": "fix/customer-integer-status",
-      "status": "MERGED_PR_28",
-      "mergeCommit": "07a56463aaecf1fa0300bafdf393530d2d991b0d"
-    },
-    "roleRegrantDelivery": {
-      "branch": "fix/rbac-role-regrant",
-      "status": "MERGED_PR_29",
-      "mergeCommit": "991442d73f094b4d38139b53ed112cb57cd62ef6"
-    },
-    "accountLifecycleDelivery": {
-      "branch": "feature/account-lifecycle",
-      "status": "LOCAL_COMMIT_APPROVAL_PENDING",
-      "baseline": "991442d73f094b4d38139b53ed112cb57cd62ef6",
-      "executionEvidence": "NAV-DEP-07"
-    },
+    "initialDeliveryMergeCommit": "9b6dcf797e1debd70a5dcb053965ba7a17b5ee00",
     "existingPrGroups": 36,
-    "releaseMandatoryPrGroups": 38,
-    "releaseDeferredPrGroups": 2
+    "releaseMandatoryGroups": 38,
+    "releaseDeferredGroups": 2
+  },
+  "releaseScope": {
+    "id": "REL-SCOPE-001",
+    "version": "v0.1.0-pre.1",
+    "status": "FUNCTIONAL_FREEZE_VERIFICATION_PENDING",
+    "assessedOn": "2026-12-23",
+    "specification": "docs/REL-SCOPE-001.md",
+    "boundary": "Controlled staff and invited-customer end-to-end pre-production acceptance; no public commercial cutover.",
+    "canonicalCounts": {
+      "total": 33,
+      "implemented": 7,
+      "partial": 16,
+      "planned": 6,
+      "blocked": 4,
+      "remaining": 26
+    },
+    "proposedInScopeUseCases": [
+      "UC-001",
+      "UC-002",
+      "UC-003",
+      "UC-004",
+      "UC-005",
+      "UC-006",
+      "UC-007",
+      "UC-008",
+      "UC-009",
+      "UC-011",
+      "UC-012",
+      "UC-013",
+      "UC-014",
+      "UC-015",
+      "UC-018",
+      "UC-019",
+      "UC-020",
+      "UC-021",
+      "UC-025",
+      "UC-026",
+      "UC-031"
+    ],
+    "proposedDeferredUseCases": [
+      "UC-010",
+      "UC-016",
+      "UC-017",
+      "UC-022",
+      "UC-023",
+      "UC-024",
+      "UC-027",
+      "UC-028",
+      "UC-029",
+      "UC-030",
+      "UC-032",
+      "UC-033"
+    ],
+    "proposedScopeCounts": {
+      "inScope": 21,
+      "implemented": 7,
+      "remaining": 14,
+      "deferred": 12
+    },
+    "directFunctionalGaps": ["UC-003", "UC-015", "UC-021", "UC-026"],
+    "inventoryEvidence": {
+      "audits": [382, 383, 384],
+      "regression": "PASS_98_OF_98_REUSED",
+      "technicalClosure": "PENDING_LIVE_VERIFICATION",
+      "scope": "INV-SCOPE-SIMPLIFY-001",
+      "deliveryBranches": [
+        "feature/inventory-read",
+        "feature/inventory-batch",
+        "feature/inventory-adjustment"
+      ]
+    },
+    "nextGate": "REL-INTEGRATION-003",
+    "approval": "REL-SCOPE-APPROVAL-001",
+    "approvedOn": "2026-12-24",
+    "approvedFunctionalSequence": ["UC-015", "UC-003", "UC-021", "UC-026"],
+    "approvedMandatoryExistingPrGroups": 34,
+    "approvedNewFunctionalPrGroups": 4,
+    "approvedDeferredPrGroups": [
+      "feature/profile-personal-fields",
+      "docs/media-architecture-registration"
+    ],
+    "ownerUat": "AFTER_CONTROLLED_PREPRODUCTION_DEPLOYMENT",
+    "separateArchitectureDecisions": [
+      "Infrastructure",
+      "Identity providers",
+      "Staging database configuration",
+      "PDF processing",
+      "Private storage"
+    ],
+    "ownerDecision": "Owner approved the controlled v0.1.0-pre.1 scope for authorized staff and invited test customers, 21 required/12 deferred use cases, UC-010 image management deferred with approved placeholders, PROFILE-002 and media architecture deferred while preserving shared prerequisites, 34 existing mandatory PR groups plus four separate functional PRs. Sequence UC-015, UC-003, UC-021, UC-026; no additional Inventory or Product/Variant lifecycle expansion. Owner UAT after controlled pre-production deployment. Infrastructure, identity providers, staging database configuration, PDF processing and private storage require separate architecture approval.",
+    "lifecycleEvidence": {
+      "audits": [385, 386],
+      "regression": "PASS_133_OF_133_REUSED",
+      "technicalClosure": "PENDING_LIVE_VERIFICATION"
+    },
+    "delivery1": {
+      "pr": 26,
+      "status": "MERGED_LOCAL_CODE_INTEGRATED_RESTRICTED_CREDENTIALS_PENDING",
+      "mergeCommit": "9b6dcf797e1debd70a5dcb053965ba7a17b5ee00"
+    },
+    "approvedBaselineCounts": {
+      "total": 33,
+      "implemented": 5,
+      "partial": 16,
+      "planned": 8,
+      "blocked": 4,
+      "remaining": 28
+    },
+    "remainingDirectFunctionalGaps": [],
+    "verificationChecklist": "docs/REL-VERIFICATION-001.md",
+    "functionalFreeze": {
+      "approval": "REL-STABILIZATION-001",
+      "status": "ACTIVE",
+      "offlineAccepted": ["UC-015", "UC-003", "UC-021", "UC-026"],
+      "runtime": "BLOCKED_OWNER_CONFIGURATION_REQUIRED",
+      "databaseClosureApproval": "REL-STABILIZATION-002",
+      "directGapDatabaseDeployments": "COMPLETE",
+      "customerDeployment": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+      "liveVerification": "PENDING",
+      "operationalReadiness": "PENDING",
+      "ownerUat": "DEFERRED"
+    },
+    "customerMasterMinimumImplementation": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+    "customerOrderHistory": {
+      "id": "UC-026",
+      "status": "OFFLINE_IMPLEMENTED_LIVE_VERIFICATION_PENDING",
+      "specification": "docs/use-cases/UC-026-customer-order-history.md",
+      "deliveryBranch": "feature/customer-order-history",
+      "target": "develop"
+    },
+    "finalInvoicePdf": {
+      "id": "UC-021",
+      "approval": "UC-021-PDF-001",
+      "status": "OFFLINE_IMPLEMENTED_LIVE_VERIFICATION_PENDING",
+      "specification": "docs/use-cases/UC-021-final-invoice-pdf.md",
+      "deliveryBranch": "feature/invoice-pdf",
+      "target": "develop"
+    },
+    "publishedProductDetail": {
+      "id": "UC-003",
+      "status": "OFFLINE_IMPLEMENTED_LIVE_VERIFICATION_PENDING",
+      "specification": "docs/use-cases/UC-003-published-product-detail.md",
+      "deliveryBranch": "feature/published-product-detail",
+      "target": "develop"
+    }
+  },
+  "customerMaster": {
+    "id": "CUSTOMER-MASTER-001",
+    "proposedExecutionApproval": "CUSTOMER-MASTER-DEP-01",
+    "status": "DATABASE_DEPLOYED_LIVE_VERIFICATION_PENDING",
+    "artifact": "docs/migrations/drafts/CUSTOMER-MASTER-001.sql",
+    "manifest": "docs/migrations/drafts/CUSTOMER-MASTER-001.manifest.json",
+    "ownerVerificationScript": "docs/migrations/drafts/CUSTOMER-MASTER-001.owner-verify.sql",
+    "sqlSha256": "210c93c64adbbc28c1c5d81a15617e04f2be3fa85be2dee259248ed19f6e4c42",
+    "manifestSha256": "d50f10b48fc864268179d217cbaa3501e6997a6a3d620f174e4728fd8c322f7a",
+    "ownerVerificationSha256": "8c1cdaffd5011ca557cc2da3cbf14c8930185e465e142e8194aec6f1c3cd2e55",
+    "runbook": "docs/migrations/drafts/CUSTOMER-MASTER-DEPLOYMENT.md",
+    "dependencyAuditId": 386,
+    "deploymentAuditId": 387,
+    "databaseAcceptance": "REL-STABILIZATION-002",
+    "recoveryBackupIds": [4020, 4021],
+    "dependencyFinalRecoveryBackupId": 4019,
+    "branch": "feature/customer-master",
+    "target": "develop",
+    "ownerUat": "DEFERRED",
+    "verification": "December 24, 2026: owner approved UC-015 minimum Customer master decisions D01-D03, Admin 201 independent read/create/update, standalone creation with existing generated identity/code/defaults and no account, maintenance of existing metadata/mobile for unlinked Customers/group/price list; defer status changes, address/note persistence, group administration, duplicate merge and archive/restore. Actual read-only inspection 1/1 PASS confirmed 12 Customer columns, five restrictive FKs, 17 existing Customers, groups Retail/Wholesale and lists retail/wholesale, five linked accounts, two legacy linked mobile mismatches and zero normalized duplicates. Additional guarded dependency and canonical state inspection 1/1 PASS, 17/17 state tokens. Independent read-only preparation verified 21 business digests, exact 129 current grants, 24 guarded module hashes and exhaustive existing SMALLINT receipt constraint. Initial diagnostic hit sysname nullability for non-text metadata; corrected before pinning and targeted rerun 1/1 PASS. Final focused Vitest 118/118 PASS across 10 suites, including nine Customer-specific tests (server validation, independent authorization, bounded two-statement SQL query, normal HTTP routes, guarded lost acknowledgment/rollback, artifact/receipt contracts and UI static availability/confirmation). Existing provisioning, account lifecycle, Category/Unit/Product/Variant and Price/Order projection regressions pass. SQL Server 2022 ScriptDom 6/6 PASS; 48 previous artifacts and 3 new drafts verify 51/51. No business mutations, database migration execution, actual SQL mutation concurrency, or live application execution. No new business tables/columns or runtime grants; proposed two guarded procedures and two EXECUTE grants, receipt IDs 53/54, three actions/permissions/Admin assignments and four REST endpoints. Grant baseline 129 to 131; 48 tables/335 columns unchanged. Delivery 1 PR #26 merged, active restricted runtime integration and verification still pending. Owner UAT deferred. December 27, 2026: owner reconfirmed CUSTOMER-MASTER-D03 Option 1. Preserve untouched and linked mobile values, validate and normalize explicit unlinked changes, reject clearing a populated contact and refresh the staff order customer selector after a successful save. Focused Vitest 12/12 PASS (10 Customer master, 2 Order catalog projection), TypeScript, scoped ESLint, Prettier, source documentation and 120 QA references PASS. All 51 artifact hashes match. Migration and live verification remain pending. REL-FUNCTIONAL-001, December 27, 2026: UC-015 minimum implementation complete offline. Focused Customer tests 11/11 PASS, including malformed association inputs, mocked guarded conflict responses and static SQL duplicate and reference guards. TypeScript, scoped ESLint and Prettier PASS. All 51 artifact hashes matched. Actual SQL mutations, concurrency and live verification remain pending. December 28, 2026. CUSTOMER-MASTER-DEP-01 applied once on ProductFlow_Dev under audit 387. All 51 pins matched before and after. Owner, TLS, quiescence, audit 386 and recovery 4019 passed. PRE 2/2, POST 3/3, both CHECKDB checks and COPY_ONLY CHECKSUM backups 4020 and 4021 with VERIFYONLY passed. All 21 business digests matched. The 48 tables, 335 columns, indexes, SQL users and roles stayed unchanged. Verified 24 prior and 26 final module hashes, receipt IDs 53 and 54 with a trusted CHECK and zero differences, and no Customer operation receipts. Three permissions and actions, three Admin 201 assignments, four REST bindings and two scoped EXECUTEs reconciled. Restricted grants increased from 129 to 131. Customer activation, live API and browser checks, SQL concurrency, rollback and operation receipt verification await restricted runtime verification. Owner UAT remains deferred.",
+    "blockers": [
+      "Customer activation requires verified restricted runtime credentials.",
+      "Actual SQL concurrency, rollback, operation audit and receipt checks and live API/browser verification remain pending.",
+      "Owner UAT deferred until controlled pre-production. Staging and provider approvals remain pending."
+    ]
   }
 }

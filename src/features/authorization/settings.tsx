@@ -1,7 +1,8 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
+import { CompactNavigation } from "@/components/layouts/compact-navigation";
+import { usePrimaryNavigationContains } from "@/components/layouts/navigation-coverage";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import type { ZodIssue } from "zod";
@@ -74,6 +75,7 @@ export function AuthorizationSettings({
   assignmentTab: AssignmentTab;
 }) {
   const labels = getAuthorizationLabels(locale);
+  const primaryContains = usePrimaryNavigationContains();
   const queryClient = useQueryClient();
   const router = useRouter();
   const trigger = useRef<HTMLElement | null>(null);
@@ -172,19 +174,14 @@ export function AuthorizationSettings({
   return (
     <section className="space-y-6">
       <h1 className="text-3xl font-semibold sm:text-4xl">{labels[section]}</h1>
-      <nav aria-label={labels.settings} className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        {access.sections.map((item) => (
-          <Link
-            key={item}
-            href={"/staff/settings/" + item}
-            aria-current={item === section ? "page" : undefined}
-            className={item === section ? "font-semibold underline" : "hover:underline"}
-          >
-            {labels[item]}
-          </Link>
-        ))}
-      </nav>
-      <p role="status" className="empty:hidden">
+      <CompactNavigation
+        label={labels.settings}
+        items={access.sections.flatMap((item) => {
+          const href = "/staff/settings/" + item;
+          return primaryContains(href) ? [] : [{ id: item, href, label: labels[item] }];
+        })}
+      />
+      <p role="status" className={feedback ? undefined : "sr-only"}>
         {feedback}
       </p>
       {kind && (

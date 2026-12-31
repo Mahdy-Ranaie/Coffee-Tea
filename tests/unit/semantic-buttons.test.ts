@@ -62,6 +62,12 @@ describe("semantic business buttons", () => {
     expect(html).toContain("Save");
   });
 
+  it("omits the action trigger when a row has no available actions", () => {
+    expect(
+      renderToStaticMarkup(createElement(RowActionMenu, { label: "Role actions", actions: [] })),
+    ).toBe("");
+  });
+
   it("renders labeled menu actions and decorative icons using the same semantic ink", () => {
     const html = renderToStaticMarkup(
       createElement(RowActionMenu, {

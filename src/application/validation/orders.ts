@@ -73,6 +73,14 @@ export const orderCommandSchema = z
     }
   });
 
+/** Accepts only customer-visible history filters. Ownership always comes from the session. */
+export const customerOrderQuery = z.strictObject({
+  ...gridQueryFields,
+  sortBy: z.enum(["number", "createdAt", "status", "total"]).default("createdAt"),
+  sortOrder: gridQueryFields.sortOrder.default("desc"),
+  "filter.status": z.enum(orderStatuses).optional(),
+});
+
 export const orderGridSchema = z
   .strictObject({
     ...gridQueryFields,

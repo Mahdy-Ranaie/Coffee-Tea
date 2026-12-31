@@ -1,6 +1,6 @@
 import "server-only";
-import { CustomerStatus } from "@/domain/entities/status";
 
+import { CustomerStatus } from "@/domain/entities/status";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import type { IOrderCatalogRepository } from "@/application/interfaces/order-repository";
@@ -42,13 +42,26 @@ export async function readSqlOrderPricingContext(
   const variantIds = scope ? { in: scope.variantIds } : undefined;
   const locale = scope?.locale;
   const titles = selectLocalizedTitleFields(locale);
-  const [customers, products, variants, units, prices, batches, allocations, policies] =
-    await Promise.all([
+  const [customers, products, variants, prices, batches, allocations, policies] = await Promise.all(
+    [
       scope && scope.customerId === undefined
         ? Promise.resolve([])
         : transaction.customer.findMany({
             where: { id: scope?.customerId },
-            include: { priceListRef: { select: { code: true } } },
+            select: {
+              id: true,
+              code: true,
+              name: true,
+              businessName: true,
+              mobile: true,
+              type: true,
+              group: true,
+              statusId: true,
+              debt: true,
+              creditLimit: true,
+              offerBps: true,
+              priceListRef: { select: { code: true } },
+            },
             orderBy: { id: "asc" },
           }),
       transaction.product.findMany({
@@ -75,25 +88,34 @@ export async function readSqlOrderPricingContext(
           barcode: true,
           active: true,
           ...titles,
-          baseUnitRef: { select: { code: true } },
+          baseUnitId: true,
           variantUnit_variantRef: {
-            select: { baseFactor: true, unitRef: { select: { code: true } } },
+            select: { baseFactor: true, unitId: true },
             orderBy: { id: "asc" },
           },
         },
         orderBy: { id: "asc" },
       }),
-      transaction.unit.findMany({
-        select: { code: true, label: true, maxDecimals: true, ...titles },
-        orderBy: { id: "asc" },
-      }),
       transaction.productPrice.findMany({
         where: { variantId: variantIds },
-        include: { priceListRef: { select: { code: true } }, unitRef: { select: { code: true } } },
+        select: {
+          variantId: true,
+          unitId: true,
+          customerId: true,
+          amount: true,
+          priceListRef: { select: { code: true } },
+        },
         orderBy: { id: "asc" },
       }),
       transaction.batch.findMany({
         where: { variantId: variantIds },
+        select: {
+          id: true,
+          variantId: true,
+          receivedAt: true,
+          expiresAt: true,
+          costPerBaseUnit: true,
+        },
         orderBy: [{ receivedAt: "asc" }, { id: "asc" }],
       }),
       transaction.allocation.findMany({
@@ -101,13 +123,46 @@ export async function readSqlOrderPricingContext(
           sellerId: scope?.sellerId,
           batchRef: variantIds ? { variantId: variantIds } : undefined,
         },
+        select: { id: true, sellerId: true, batchId: true, remaining: true },
         orderBy: { id: "asc" },
       }),
-      transaction.pricingPolicy.findMany({ take: 2, orderBy: { id: "asc" } }),
-    ]);
+      transaction.pricingPolicy.findMany({
+        select: { definition: true },
+        take: 2,
+        orderBy: { id: "asc" },
+      }),
+    ],
+  );
+  const unitIds = variantIds
+    ? [
+        ...new Set([
+          ...variants.flatMap(({ baseUnitId, variantUnit_variantRef }) => [
+            baseUnitId,
+            ...variantUnit_variantRef.map(({ unitId }) => unitId),
+          ]),
+          ...prices.map(({ unitId }) => unitId),
+        ]),
+      ]
+    : undefined;
+  const units =
+    unitIds?.length === 0
+      ? []
+      : await transaction.unit.findMany({
+          where: unitIds ? { id: { in: unitIds } } : undefined,
+          select: { id: true, code: true, label: true, maxDecimals: true, ...titles },
+          orderBy: { id: "asc" },
+        });
   if (policies.length !== 1) throw new Error("Expected one SQL Server pricing policy.");
   const policy = sqlPricingPolicySchema.parse(JSON.parse(policies[0].definition));
   const customerType = z.enum(["individual", "business"]);
+  const unitCodes = new Map(units.map(({ id, code }) => [id, code]));
+  /** Resolves a unit from the same transaction, including inactive or legacy references. */
+  function unitCode(id: number) {
+    const code = unitCodes.get(id);
+    if (code === undefined)
+      throw new Error("SQL Server pricing context is missing a referenced unit.");
+    return code;
+  }
   return {
     catalog: {
       customers: customers.map(
@@ -161,7 +216,7 @@ export async function readSqlOrderPricingContext(
           sku,
           barcode,
           active,
-          baseUnitRef,
+          baseUnitId,
           variantUnit_variantRef,
           ...title
         }) => ({
@@ -171,9 +226,9 @@ export async function readSqlOrderPricingContext(
           sku,
           barcode: barcode ?? undefined,
           active,
-          baseUnit: baseUnitRef.code,
-          units: variantUnit_variantRef.map(({ unitRef, baseFactor }) => ({
-            unitId: unitRef.code,
+          baseUnit: unitCode(baseUnitId),
+          units: variantUnit_variantRef.map(({ unitId, baseFactor }) => ({
+            unitId: unitCode(unitId),
             baseFactor,
           })),
         }),
@@ -183,9 +238,9 @@ export async function readSqlOrderPricingContext(
         label: locale ? resolveLocalizedTitle(locale, title, label) : label,
         maxDecimals,
       })),
-      prices: prices.map(({ variantId, unitRef, priceListRef, customerId, amount }) => ({
+      prices: prices.map(({ variantId, unitId, priceListRef, customerId, amount }) => ({
         variantId,
-        unitId: unitRef.code,
+        unitId: unitCode(unitId),
         priceList: priceListRef?.code,
         customerId: customerId ?? undefined,
         amount: String(amount),

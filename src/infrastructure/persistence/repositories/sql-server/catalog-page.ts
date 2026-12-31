@@ -1,6 +1,6 @@
 import "server-only";
-import { CustomerStatus } from "@/domain/entities/status";
 
+import { CustomerStatus } from "@/domain/entities/status";
 import { Prisma } from "@prisma/client";
 import type { CatalogContext, CatalogQuery } from "@/application/dto/catalog";
 import type { ProductSort } from "@/application/dto/orders";
@@ -77,6 +77,7 @@ export async function readSqlCatalogPage(
 
   const terms = [Prisma.sql`v.active = 1 AND p.active = 1`];
   if (sellerId === null) terms.push(Prisma.sql`p.published = 1`);
+  if (query.productId !== undefined) terms.push(Prisma.sql`v.product_id = ${query.productId}`);
   if (search) {
     const pattern = gridContains(search);
     const legacySearch = Prisma.sql`(
@@ -137,24 +138,27 @@ export async function readSqlCatalogPage(
   if (filters.maxPrice) terms.push(Prisma.sql`price.amount <= ${BigInt(filters.maxPrice)}`);
 
   const sellerScope = sellerId === null ? Prisma.empty : Prisma.sql`AND a.seller_id = ${sellerId}`;
-  const rows = Prisma.sql`
-    FROM dbo.product_variants v
-    JOIN dbo.products p ON p.id = v.product_id
-    JOIN dbo.product_categories c ON c.id = p.category_id
-    CROSS APPLY (
+  const rankedPrice = Prisma.sql`CROSS APPLY (
       SELECT TOP (1) pp.amount
       FROM dbo.variant_units vu
       JOIN dbo.product_prices pp ON pp.variant_id = vu.variant_id AND pp.unit_id = vu.unit_id
       WHERE vu.variant_id = v.id AND (pp.customer_id = ${customerId} OR pp.price_list_id = ${priceListId})
       ORDER BY vu.id, CASE WHEN pp.customer_id IS NULL THEN 1 ELSE 0 END
-    ) price
-    CROSS APPLY (
+    ) price`;
+  const stockTotals = Prisma.sql`CROSS APPLY (
       SELECT COALESCE(SUM(a.remaining), 0) AS remaining
       FROM dbo.inventory_batches b JOIN dbo.seller_allocations a ON a.batch_id = b.id
       WHERE b.variant_id = v.id AND b.received_at <= ${at} AND
         (b.expires_at IS NULL OR b.expires_at > ${at}) AND a.remaining > 0 ${sellerScope}
-    ) stock
-    WHERE ${Prisma.join(terms, " AND ")}`;
+    ) stock`;
+  const candidateRows = (needsStock: boolean) => Prisma.sql`
+      FROM dbo.product_variants v
+      JOIN dbo.products p ON p.id = v.product_id
+      JOIN dbo.product_categories c ON c.id = p.category_id
+      ${rankedPrice}
+      ${needsStock ? stockTotals : Prisma.empty}
+      WHERE ${Prisma.join(terms, " AND ")}`;
+  const filtersStock = Boolean(filters.availability);
   const direction = sortOrder === "asc" ? Prisma.sql`ASC` : Prisma.sql`DESC`;
   const sort =
     locale && sortBy === "name"
@@ -174,9 +178,9 @@ export async function readSqlCatalogPage(
       : Prisma.empty;
   const [count] = await transaction.$queryRaw<
     { total: number }[]
-  >`SELECT COUNT(*) AS total ${rows};`;
+  >`SELECT COUNT(*) AS total ${candidateRows(filtersStock)};`;
   const ids = await transaction.$queryRaw<{ id: number }[]>`
-    SELECT v.id ${rows}
+    SELECT v.id ${candidateRows(filtersStock || sortBy === "stock")}
     ORDER BY ${relevance} ${sort} ${direction}, v.id ASC
     OFFSET ${(page - 1) * pageSize} ROWS FETCH NEXT ${pageSize} ROWS ONLY;`;
   return { ids: ids.map(({ id }) => id), total: count.total };

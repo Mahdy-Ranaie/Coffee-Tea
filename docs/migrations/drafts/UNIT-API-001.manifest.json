@@ -1,0 +1,251 @@
+{
+  "approval": "UNIT-API-001",
+  "decisions": ["UNIT-API-D01", "UNIT-API-D02", "UNIT-API-D03", "UNIT-API-D04", "UNIT-API-D05"],
+  "mode": "EXECUTION_APPROVAL_PENDING",
+  "target": {
+    "instance": "c23018\\MYSQL",
+    "database": "ProductFlow_Dev",
+    "compatibilityLevel": 160
+  },
+  "baseline": {
+    "categoryAuditId": 100,
+    "permissions": 46,
+    "actions": 57,
+    "rolePermissions": 70,
+    "endpoints": 23,
+    "tables": 42,
+    "foreignKeys": 72
+  },
+  "referenceIds": {
+    "staff": 101,
+    "admin": 201,
+    "protectedNavigationRole": 208,
+    "createType": 2,
+    "updateType": 3,
+    "deleteType": 4
+  },
+  "incomingForeignKeys": [
+    {
+      "name": "FK_order_items_unit_id",
+      "parent_schema": "dbo",
+      "parent_table": "order_items",
+      "parent_column": "unit_id",
+      "referenced_column": "id",
+      "is_disabled": false,
+      "is_not_trusted": false,
+      "delete_referential_action": 0,
+      "update_referential_action": 0,
+      "range_index": "IX_order_items_unit_id"
+    },
+    {
+      "name": "FK_product_prices_unit_id",
+      "parent_schema": "dbo",
+      "parent_table": "product_prices",
+      "parent_column": "unit_id",
+      "referenced_column": "id",
+      "is_disabled": false,
+      "is_not_trusted": false,
+      "delete_referential_action": 0,
+      "update_referential_action": 0,
+      "range_index": "IX_product_prices_unit_id"
+    },
+    {
+      "name": "FK_product_variants_base_unit_id",
+      "parent_schema": "dbo",
+      "parent_table": "product_variants",
+      "parent_column": "base_unit_id",
+      "referenced_column": "id",
+      "is_disabled": false,
+      "is_not_trusted": false,
+      "delete_referential_action": 0,
+      "update_referential_action": 0,
+      "range_index": "IX_product_variants_base_unit_id"
+    },
+    {
+      "name": "FK_variant_units_unit_id",
+      "parent_schema": "dbo",
+      "parent_table": "variant_units",
+      "parent_column": "unit_id",
+      "referenced_column": "id",
+      "is_disabled": false,
+      "is_not_trusted": false,
+      "delete_referential_action": 0,
+      "update_referential_action": 0,
+      "range_index": "IX_variant_units_unit_id"
+    }
+  ],
+  "unitColumns": [
+    {
+      "name": "id",
+      "type": "int",
+      "max_length": 4,
+      "collation_name": null,
+      "is_nullable": false,
+      "is_identity": true
+    },
+    {
+      "name": "code",
+      "type": "nvarchar",
+      "max_length": 48,
+      "collation_name": "Latin1_General_100_BIN2",
+      "is_nullable": false,
+      "is_identity": false
+    },
+    {
+      "name": "label",
+      "type": "nvarchar",
+      "max_length": 200,
+      "collation_name": "Latin1_General_100_CI_AS_SC",
+      "is_nullable": false,
+      "is_identity": false
+    },
+    {
+      "name": "max_decimals",
+      "type": "int",
+      "max_length": 4,
+      "collation_name": null,
+      "is_nullable": false,
+      "is_identity": false
+    }
+  ],
+  "operations": [
+    {
+      "code": "catalog.units.create",
+      "label": "Create unit",
+      "permissionTypeId": 2,
+      "method": "POST",
+      "entryKey": "unit-api.create.post",
+      "route": "/api/v1/staff/catalog/management/units",
+      "procedureId": 31,
+      "procedure": "guarded.CreateUnit"
+    },
+    {
+      "code": "catalog.units.update",
+      "label": "Edit unit metadata",
+      "permissionTypeId": 3,
+      "method": "PATCH",
+      "entryKey": "unit-api.update.patch",
+      "route": "/api/v1/staff/catalog/management/units/[id]",
+      "procedureId": 32,
+      "procedure": "guarded.EditUnitMetadata"
+    },
+    {
+      "code": "catalog.units.remove",
+      "label": "Remove unused unit",
+      "permissionTypeId": 4,
+      "method": "DELETE",
+      "entryKey": "unit-api.remove.delete",
+      "route": "/api/v1/staff/catalog/management/units/[id]",
+      "procedureId": 33,
+      "procedure": "guarded.RemoveUnusedUnit"
+    }
+  ],
+  "priorExecuteGrants": [
+    "ProvisionStaff",
+    "ProvisionCustomer",
+    "RegisterCustomer",
+    "ActivateInvitation",
+    "RenameAccount",
+    "RenewInvitation",
+    "DeactivateAccount",
+    "ReactivateAccount",
+    "ResolveSession",
+    "ReadPasswordVerifier",
+    "IssueChallenge",
+    "ReadChallengeVerifier",
+    "VerifyChallenge",
+    "ReplaceRecoveredCredential",
+    "RotateRefresh",
+    "RevokeSession",
+    "CreateRole",
+    "EditRoleMetadata",
+    "DeactivateRole",
+    "ChangeUserRoleAssignment",
+    "ChangeRolePermissionAssignment",
+    "SetSuperAdminFlag",
+    "RecordVerifiedRejection",
+    "ReadOperationReceipt",
+    "RestorePendingActivation",
+    "ReadOwnPasswordVerifier",
+    "CompleteOwnPasswordChange",
+    "CompletePasswordSignIn",
+    "CreateCategory",
+    "EditCategoryMetadata",
+    "MoveCategorySubtree"
+  ],
+  "receiptConstraint": {
+    "name": "CK_guarded_receipt_procedure",
+    "before": [
+      1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30
+    ],
+    "after": [
+      1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30,
+      31, 32, 33
+    ]
+  },
+  "receiptRead": {
+    "before": [
+      1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 27, 28, 29, 30
+    ],
+    "after": [
+      1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 27, 28, 29, 30, 31,
+      32, 33
+    ]
+  },
+  "priorModuleHashes": {
+    "CreateCategory": "3D0CEC856E86B0DD31E3D7566DFB97972CD5BB45FCBFAE5F121AC24034207C53",
+    "EditCategoryMetadata": "6ACDED4139A9FA21B5D28588A45BAA9AA6E7CD37413429847F4637C2B52DA455",
+    "MoveCategorySubtree": "53D6EDD622B3AE3DC85A4884BB50721FEE2F3C18C14FFE468C9A6DAE297A59ED",
+    "RecordVerifiedRejection": "A5C9BF34307547549311E4C4B7FCE147D3E0968990BD577D39D1B2644D42F91C",
+    "ReadOperationReceipt": "D4308B0F52666079C1412310B3C253AC44A3599895D6D6B09662CF4D954D9099"
+  },
+  "prerequisites": {
+    "CATEGORY-API-001.primary-preflight-fix.sql": "98e898977c9d8e40974610a3ef415237511b4001a309dde09cfdc8fd586f090f",
+    "CATEGORY-API-001.manifest.json": "7825cadab8877f6a5d1eba45a98c7d7f2baac537ae1e7af9b40eed38a64407e5",
+    "CATEGORY-API-001.receipt-constraint-fix-standalone.sql": "d2e4576b913802a7b2406d9af960c02765349a4f497ac0ddbb658e1dfcdc3a40"
+  },
+  "auditAction": "unit-api.registryDeploy",
+  "titleMode": "LEGACY_ONLY",
+  "unitConstraints": [
+    {
+      "name": "CK_units_scale",
+      "definition": "([max_decimals]>=(0) AND [max_decimals]<=(3))",
+      "is_disabled": false,
+      "is_not_trusted": false
+    },
+    {
+      "name": "CK_units_code_trim",
+      "definition": "(datalength([code])=datalength(Trim([code])))",
+      "is_disabled": false,
+      "is_not_trusted": false
+    }
+  ],
+  "unitIndexes": [
+    {
+      "name": "PK_units",
+      "is_unique": true,
+      "is_disabled": false,
+      "has_filter": false,
+      "column_name": "id",
+      "key_ordinal": 1
+    },
+    {
+      "name": "UQ_units_code",
+      "is_unique": true,
+      "is_disabled": false,
+      "has_filter": false,
+      "column_name": "code",
+      "key_ordinal": 1
+    }
+  ],
+  "postModuleHashes": {
+    "CreateCategory": "3D0CEC856E86B0DD31E3D7566DFB97972CD5BB45FCBFAE5F121AC24034207C53",
+    "EditCategoryMetadata": "6ACDED4139A9FA21B5D28588A45BAA9AA6E7CD37413429847F4637C2B52DA455",
+    "MoveCategorySubtree": "53D6EDD622B3AE3DC85A4884BB50721FEE2F3C18C14FFE468C9A6DAE297A59ED",
+    "RecordVerifiedRejection": "08DAF9FB9805288FAA0090DA5324886A89E2B97526AABC2FF22F9366A751E921",
+    "ReadOperationReceipt": "9488F6DFAFD8926FB43D51D19BFE4EFEB252AEB657D01E004FA7381DF3455C23",
+    "CreateUnit": "3CE3E55DE02F8CE40A20D3895F692497E0C4E67E8067E2582BD56995CAE0EB44",
+    "EditUnitMetadata": "1429F5EB6511C1C1E097BC0BB49C0C4C01046D45424EB7E1421A05C889088D59",
+    "RemoveUnusedUnit": "C30FF05FA8A509FFA7F1755231179C8726503B1A2A7861CD8A269C451351507C"
+  }
+}

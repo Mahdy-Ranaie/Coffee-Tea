@@ -1,0 +1,51 @@
+# INV-BATCH-001 deployment preparation
+
+Status: owner-authorized offline implementation under INV-SCOPE-SIMPLIFY-001 and the December 22 physical-count dependency clarification. INV-BATCH-DEP-01 executed December 23, 2026 under audit 383. DATABASE DEPLOYED ? LIVE VERIFICATION PENDING. ProductFlow_Dev only. No actual opening balances registered. Owner UAT deferred.
+
+## Exact artifacts
+
+| File                           | SHA-256                                                          |
+| ------------------------------ | ---------------------------------------------------------------- |
+| INV-BATCH-001.sql              | e2946e1284f63780f9e9a2e9f113dbd415e0ce54e12b4e8fc50f144105cba4ba |
+| INV-BATCH-001.manifest.json    | 9440054509ea05eacf190143a90a3229f62800f5adbebb5936eea65390d663e6 |
+| INV-BATCH-001.owner-verify.sql | f40c0867eb7b2cc0b8f2678992f452e89a8c36420e028b5df160801680c63044 |
+
+## Scope
+
+Extend inventory_batches with nullable supplier_id, exact-case Variant-scoped batch_number and nullable purchase_date. Add central_batch_balances, inventory_stock_operations and inventory_stock_postings, with restrictive references, nonnegative versioned central quantities, audited actual owner observations, location XOR and distinct observation/flow direction. Existing seller allocations and sale movement tables remain authoritative; new central balances and journals are empty after deployment, existing batch provenance remains NULL. No transfer, clearance, allocation creation, adjustment mutation or commercial receiving operation.
+
+One guarded RegisterInventoryOpening procedure (receipt ID 47) supports existing batch observation, new verified positive opening lot and complete-count attestation. The complete attestation requires every actual batch to have a verified central observation; seller starting observations capture existing balances without updates. The restricted runtime receives the three table SELECT grants; existing GuardedExecutor receives one EXECUTE. Extend the trusted rejection/reconciliation modules and complete receipt allowlist only for procedure 47. Registry changes 67/78/96/46 to 69/80/98/49, two Admin role grants for independent opening and minimal Supplier lookup, three endpoints (POST opening, GET suppliers, GET journal). Grant count 120 to 124. Read-only management journal uses existing authorized movement/read-all scope with independent cost projection. No new SQL principals.
+
+## Mandatory deployment sequence
+
+1. Obtain owner approval for the three exact hashes. Verify the approved existing original/corrected read artifacts, INV-READ-DEP-02 audit 382 with recorded backup 4010, and current exact registry, receipt domain and affected module hashes. Reconcile current 120 restricted permission rows and ten business digests against retained data/local/inv-read-dep-02-execution-20261222.json; capture Supplier and original batch-field parity. Stop if current state differs. Use the existing encrypted certificate-validated TCP sa configuration on c23018\MYSQL / ProductFlow_Dev. Confirm owner identity, zero transactions, target quiescence and DBCC CHECKDB.
+2. Create and actually verify a fresh full COPY_ONLY CHECKSUM backup beyond 4010, confirm recovery/rollback readiness. DB-SIMPLIFY-002 applies; no additional database. Destructive recovery requires separate approval. Use ordinary SSMS, SQLCMD Mode unnecessary. Set INV_BATCH_001_approved_manifest to the manifest hash above, INV_BATCH_001_verified_backup_set_id to the actual verified ID, INV_BATCH_001_backup_verified to 1 after successful RESTORE VERIFYONLY WITH CHECKSUM, and INV_BATCH_001_phase to PRE using sys.sp_set_session_context.
+3. Run exact PRE verifier with session-entry state captured before compound gate. Require PASS and current baseline digests. Execute the exact approved migration once; serializable guarded authorization lock, XACT_ABORT/TRY-CATCH rollback, exact object, trusted receipt and grant checks, and eleven historical digest comparisons before audit/commit. Reconcile any uncertain outcome using inventory-batch.registryDeploy audit before retry.
+4. Set INV_BATCH_001_phase to POST and run exact verifier in same qualifying session. Require expected registry/permission/module/receipt and physical checks, unknown/unreconciled central state (zero rows in all three new tables), NULL old provenance, matching eleven digests and deployment audit. Check primary integrity and required final checksummed backup-file verification.
+5. Live application execution remains blocked until Delivery 1 restricted runtime/guarded-writer correction is integrated and verified. Only after separately authorized live checks verify actual guarded validation, duplicate/concurrency, authorization, failed rollback/receipt, minimal Supplier and restricted cost projections, journal and unknown/known UI states. Use synthetic or disposable explicitly approved test input, and never register actual opening counts until owner provides verified complete physical evidence. Opening count evidence is not needed for empty schema deployment. Public availability cutover remains separately gated.
+
+## Offline evidence
+
+8 new focused opening tests PASS; 52 affected prior tests across eight suites PASS; final combined Inventory read/opening 25/25 PASS. SQL Server 2022 ScriptDom parsed 18 migration fragments and 2 verifier fragments. No migration, actual stock registration or live application execution. Existing ignored 24-batch owner count sheet preserved with quantity cells blank.
+
+December 23 final verification: Inventory opening/read 25/25 PASS after final artifact and source edits; scoped ESLint PASS, TypeScript PASS, docs:code:check PASS (18 technical entries, 33 use cases and five project-status tests), all 120 QA task references valid, SQL Server 2022 parser 20 fragments PASS, 30 predecessor and three new artifact SHA-256 pins matched. Owner count sheet verified 24 rows with blank central quantity/evidence. No actual opening, migration or live execution.
+
+## Actual deployment evidence
+
+December 23, 2026: owner approved exact INV-BATCH-DEP-01 three artifacts. Verified all 33 new/predecessor pins before and after, corrected captured session-entry state gate, certificate-validated sa/ProductFlow_Dev session with zero transactions and other sessions/requests, original batch execution/audit/schema absent. Reconciled INV-READ-DEP-02 audit 382 and final backup 4010, exact ten historical digests and 120 grants/current counts. Primary CHECKDB PASS and fresh full COPY_ONLY CHECKSUM backup 4011 actual RESTORE VERIFYONLY WITH CHECKSUM PASS. Formal PRE two grids PASS with 11 digests; exact approved migration applied once under audit 383. Formal POST three grids PASS, 11/11 digest parity and exact counts; 3 new empty tables, 3 nullable batch provenance columns, 21 inspected columns, 7 restrictive trusted FKs, 5 new trusted checks and extended trusted receipt CHECK with complete procedure allowlist, exact three expected guarded module hashes. Registry 69/80/98/49 (2 read/create actions, 2 Admin role links, 3 bindings), 120 to 124 restricted grant rows (3 SELECT, one guarded EXECUTE), original principals preserved, effective runtime permission gates PASS. All 24 batches, 72 allocations, zero sales movements, 34 VariantUnit rows (22 nonbase conversion references, factor 1000 and 250 each 11), 69 prices, three orders, four revisions, 18 items, three invoices and Supplier baseline preserved. Zero central rows, operation rows, postings, opening receipts or fabricated provenance; owner count sheet SHA-256 unchanged. Final CHECKDB PASS, final full COPY_ONLY CHECKSUM backup 4012 actual VERIFYONLY PASS. Direct owner deployment runner 1/1 PASS. DATABASE DEPLOYED ? LIVE VERIFICATION PENDING. No actual opening count registration, application execution, public cutover, transfers, clearance, adjustment implementation or Git delivery. Owner UAT deferred.
+
+| Result            | Evidence                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| PRE and POST      | 2/2 and 3/3 grids PASS                                                                                                   |
+| Recovery          | Backups 4011 and 4012 actual CHECKSUM VERIFYONLY PASS                                                                    |
+| Audit             | 383 applied once                                                                                                         |
+| Historical parity | 11/11 digests and all counts match                                                                                       |
+| Schema and grants | 3 empty tables, 3 nullable provenance fields, 7 trusted FKs, 6 trusted CHECKs including receipt; 120 to 124 exact grants |
+| Central stock     | UNRECONCILED; no rows, no receipts and owner count sheet preserved                                                       |
+| Live verification | Pending Delivery 1 security correction                                                                                   |
+
+Evidence: data/local/inv-batch-dep-01-execution-20261223.json and retained test-source.ts. The temporary executable test was removed. No repeat migration. INV-ADJUST-001 is next, subject to separate owner authorization.
+
+December 23 INV-CLOSURE-001 current read-only reconciliation confirmed applied audit 383, exact manifest, current historic business digest and grant parity; existing PRE/POST and recovery results reused. Live verification remains gated. See [consolidated reconciliation](INV-CLOSURE-001-RECONCILIATION.md).
+
+December 23, 2026: owner accepted INV-BATCH-DEP-01 database deployment under audit 383 and the recorded hash, PRE/POST, recovery, integrity and business-data parity evidence. Reuse 124 restricted grants, three persistence tables, three provenance fields, seven restrictive FKs and the guarded receipt architecture. INV-ADJUST-001 offline implementation and consolidated regression are already complete; exact INV-ADJUST-DEP-01 execution approval remains pending. Central stock remains unreconciled; no deployment or verification repeated. Owner UAT deferred.

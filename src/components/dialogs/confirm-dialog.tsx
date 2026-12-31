@@ -93,11 +93,9 @@ export function ConfirmDialog({
           <AlertDialog.Description className="mt-2 text-muted-foreground">
             {description}
           </AlertDialog.Description>
-          {failed && (
-            <p role="alert" className="mt-3 text-destructive">
-              {errorMessage}
-            </p>
-          )}
+          <p role="alert" className={failed ? "mt-3 text-destructive" : "sr-only"}>
+            {failed ? errorMessage : null}
+          </p>
           <div className="mt-5 flex flex-wrap justify-end gap-2">
             <AlertDialog.Cancel asChild>
               <Button variant="neutral" aria-disabled={pending}>

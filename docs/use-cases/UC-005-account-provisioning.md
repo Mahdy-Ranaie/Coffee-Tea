@@ -1,5 +1,7 @@
 # UC-005 Customer registration and staff account provisioning
 
+> **DB-SIMPLIFY-002:** Prior isolated and restore-rehearsal execution records and pinned artifacts are historical evidence. Active development migration preflight, execution, reconciliation and verification use ProductFlow_Dev alone with the [current recovery and approval safeguards](../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy).
+
 ## A. Executive summary
 
 Isolated SQL Server mode routes public registration, invited activation and account administration through guarded transactions. The live isolated suite verified staff provisioning, public activation and public registration with rollback. UC-005 remains partial for production pending the approved SMS provider and deployment verification. [DB-R06 status](../database/DATABASE-CLOSURE-001.md)
@@ -9,6 +11,10 @@ All 48 approved development tasks are complete. The inventory records 5 of 33 bu
 Development started from `develop` at `2ce317a`. UC-006 and UC-007 had passed their pull request checks and were merged. [UC-006 PR](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/6) · [UC-007 PR](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/7)
 
 ### Account lifecycle and validation implementation specification
+
+The STATUS-001–004 offline package preserves the existing lifecycle rules and API status codes while moving User and Customer status storage to separate checked integers. It requires a coordinated application and schema cutover after drafts `0016`–`0019`. Existing invitation, verified-mobile, restoration and RBAC eligibility gates still apply. [Status contract](../database/STATUS-001-004.md)
+
+PROFILE-002 personal fields remain deferred for v0.1.0-pre.1.
 
 The owner approved the decisions below on December 6, 2026 for design registration and scope reconciliation. The proposed implementation details are recorded separately. Database execution requires separate authorization under DB-SIMPLIFY-001.
 
@@ -85,13 +91,9 @@ Reuse the account administration, public provisioning, authorization and session
 
 **Open design choices.** Select the independently verified recipient handoff and approved proof lifetime, and decide whether previously assisted staff can reactivate without verified mobile as proposed. Confirm concrete Admin role IDs when reviewing the reference and relationship package, and identify an authorized proof-of-possession path for later mobile verification if unverified staff need OTP or recovery. These choices do not reopen the recorded approvals.
 
-#### Primary account lifecycle integration
-
-NAV-DEP-07 verified the primary deployment on December 14, 2026. The historical 0024 attempt stopped with error 207 and left no committed account changes. NAV-DEP-06 authorized 0027 in its place. The only difference is the SQLCMD batch separator before the activation-method CHECK. The [shared deployment record](../migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md#nav-dep-07-primary-resumption) preserves 0027 → 0025 → 0026, recovery and cutover evidence. The navigation artifacts belong to Delivery 07. Earlier isolated deployment instructions below are historical under DB-SIMPLIFY-002.
-
-The existing account extension flag controls optional email and the pending restoration path. User lifecycle codes stay strings. Customer eligibility uses the 0022 integer contract. GWP-026 requires current staff authority, matching account version, compatible active roles and evidence of a never-verified account. The transaction retires prior proofs, issues a fresh invitation and records the pending status, audit and receipt together. The recipient must complete verification. Assisted activation remains disabled. The restricted runtime and guarded writer remain separate. Live verification awaits both restricted connection settings.
-
 #### Offline implementation and isolated deployment package
+
+The primary-compatible 0024 ACC draft is prepared against the recorded 0022/0023 baseline and remains execution-gated. It precedes the 0025 NAV draft. The pinned 0016 file remains the historical isolated artifact. [Primary deployment review](../migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md)
 
 The application accepts optional contact email in public registration and authorized staff create/edit forms. It preserves local-part case, canonicalizes the domain, and preserves omission versus explicit clearing. The form associates localized red feedback with the email field and retains the draft. Lifecycle actions use the shared semantic three-dot menu and existing confirmations.
 
@@ -108,6 +110,8 @@ Offline verification passed 30 focused tests. SQL Server 2022 ScriptDom parsed 1
 Draft SHA-256 `cd62e47857a69085d5a72b1c1ab0d4313cccffcf37bc2f7d542eb47e63b162d4`. Verify this hash before any separately approved rehearsal.
 
 #### Isolated rehearsal checkpoint
+
+> **Historical execution record.** DB-SIMPLIFY-001 retired the isolated development workflow on December 8, 2026. Preserve the approvals, commands, results and pinned files below as evidence. Active development and explicitly authorized functional testing use ProductFlow_Dev. Deployment requires separate approval and a verified target-bound package and recovery checkpoint.
 
 On December 6, 2026, the owner authorized execution of the pinned draft exclusively on `c23018\MYSQL`, database `ProductFlow_Dev_ADR26_Isolated`. The draft checksum matched. A read-only Shared Memory session confirmed SQL Server 2022, sysadmin authority, zero open transactions, the exact target and four completed Prisma rows with matching checksums. Both restricted database roles existed. Neither proposed user column nor `guarded.RestorePendingActivation` existed. The Windows session failed the direct-owner equality check, so it cannot execute the draft.
 
@@ -225,6 +229,15 @@ The primary sign-in panel contains authentication controls. Unauthenticated user
 | Customer ownership         | New profiles receive a minimum business record. Existing history requires an authorized reviewed match and verified recipient activation.                                                             |
 | Credentials and audit      | Password hashes, current account, role, customer relationship, proof and audit commit atomically. Read projections and audit exclude session and OTP material.                                        |
 | Delivery                   | Both local flags and loopback gate apply to registration, activation and account administration.                                                                                                      |
+
+### RBAC-BUG-002 protected deactivation guidance
+
+The account detail form previously omitted Deactivate for a flagged Super Admin without explaining how to proceed. The UC-005 service and GWP-007 deliberately reject direct deactivation of a flagged account. GWP-023 removes the flag through the protected workflow and checks under its existing lock that another active staff Super Admin remains. Deactivation after authorized flag removal continues through GWP-007 and its existing session, proof and audit rules.
+
+The account detail page now explains the prerequisite in English, Persian and Arabic to users with deactivation permission. It links to Assignments only when current authority includes Super Admin flag management and both assignment access actions. The four focused rendering tests passed. No database or guarded procedure change is required.
+
+1. **RBAC-BUG-002-UAT-01 — NOT RUN.** As an authorized Super Admin, open an active flagged synthetic account under Staff Settings → Accounts. Verify the explanation and Assignments link. For a synthetic target with another active Super Admin available, use the existing protected action to remove the flag, then return to the account and confirm deactivation. Verify the existing confirmation and audit behavior.
+2. **RBAC-BUG-002-UAT-02 — NOT RUN.** Verify that a delegated administrator with ordinary deactivation authority sees the explanation without the protected link. Confirm that the last active Super Admin remains protected and that a regular eligible account still offers Deactivate.
 
 ## E. Quality gates
 

@@ -1,10 +1,10 @@
 # QA-001 verification status
 
-## Delivery 1 focused evidence (December 21, 2026)
-
-December 21, 2026: GIT-DECOMPOSE-001 Delivery 1 prepared on feature/db-development-policy at live remote develop d516006, confirmed using git ls-remote without fetch. Full original 330-path snapshot (139 modified, 191 untracked, zero staged), eight separately held files, 263 private ignored paths, 23 committed-history refs verified and original HEAD/index/status unchanged. All 25 preserved SHA-256 pins and non-writing proposed Git filtered blob hashes match; two exact Category attributes and seven exact-path manifest exclusions PASS, all seven JSON parses PASS, adjacent Unit manifest remains checked. Primary ProductFlow_App runtime and ProductFlow_GuardedWriter executor are strictly separated; owner sa rejected through both role URLs and runtime alias; the existing owner administration path remains separate. No DB access. Offline npm ci initially hit Windows ampersand-path lifecycle failure; retry npm ci --offline --ignore-scripts installed 634 packages, direct Prisma 7.8 client generation PASS. 36/36 affected tests across five suites PASS (config, separate pool, receipt, authorization, authentication), 24/24 offline Node tooling tests PASS including seven ADR-26 package assertions on this reconstructed develop baseline. Historical two later-branch ADR-26 failures remain preserved. ESLint, full Prettier, Next typegen, TypeScript, TypeDoc, 15 technical entries/33 use cases and 120 QA references PASS. Production Next build PASS; synthetic fixture isolation checked 66 traces and 1200 artifacts PASS. No live verification or Git commit; original ignored configuration remains unchanged. The following previously generated comprehensive QA evidence remains historical for its recorded baseline.
-
 This checkpoint preserves the prior comprehensive run and adds focused evidence for the current [approved test index](TEST-INDEX.json).
+
+## OPT-005 consolidated release verification
+
+Node 22.15.0 passed 518 tests across 67 suites. The release excludes the historical preview transfer command and its scenario. The remaining preview checks preserve allocation reads and verify adjustment rollback. The first run failed two stale Inventory assertions at procedure 53. The approved Customer receipt set includes 53 and 54. Both tests now check rejection at 55. The historical SQL checks passed 10/10 after separating the Unit extension and QA2-40 acceptance evidence from the original contracts. The standalone build passed after marking the interactive catalog views as client components. Fixture isolation passed across 134 traces and 2272 artifacts. Live verification remains gated.
 
 ## ACC-EXT and ACC-D01
 
@@ -16,7 +16,7 @@ Focused offline checks verified the 132 mapping entries against the frozen seed 
 
 ## PROFILE-001
 
-Seven focused unit tests and one restricted read-only primary Prisma test passed. The Prisma test verified exact staff and customer field projections and rejected mismatched identity associations. Clean Chromium verified the anonymous and invalid-token redirects and document direction in all three locales. Scoped ESLint, TypeScript, documentation and development-efficiency checks passed. Signed-in profile browser checks and owner acceptance remain open. [Profile evidence and UAT](use-cases/UC-025-own-profile.md)
+Seven focused unit tests and one restricted read-only primary Prisma test passed. The Prisma test verified exact staff and customer field projections and rejected mismatched identity associations. Clean Chromium verified the anonymous and invalid-token redirects and document direction in all three locales. Scoped ESLint, TypeScript, documentation and development-efficiency checks passed. The owner confirmed PROFILE-UAT-01 through PROFILE-UAT-04 passed and accepted PROFILE-001 on December 7, 2026. [Profile evidence and UAT](use-cases/UC-025-own-profile.md)
 
 ## PERF-001 development reload loop
 
@@ -25,6 +25,78 @@ The owner accepted PERF-001 as resolved on December 5, 2026. The measurements be
 Clean Chromium reproduced 97 homepage document requests in 15 seconds, including 96 initiated by the Next.js HMR client. Its initiators pointed to the Turbopack restart and Next.js reload handlers. The browser received repeated HMR build and reload messages, and the server logged repeated compilation. The only recurring file write observed during the loop was Next.js's optional development log. Restricting Tailwind sources during diagnosis did not stop the loop. Disabling the Next.js MCP development integration stopped its file logger and the loop. A temporary CSS edit still applied in the browser through HMR without a document reload.
 
 After initial loads settled, the homepage and catalog each passed 60 idle seconds with zero document reloads, build events or API requests under Turbopack, Webpack and the production control. The Webpack homepage had one reload during initial route warm-up. Both development servers returned primary SQL Server catalog data, and the production control used the fixture configuration to compare navigation behavior. Both restricted Prisma identities passed read-only certificate-validated TCP checks and reused their SQL sessions. The guarded writer rejected an unbound session and the protected HTTP route rejected anonymous requests. All 28 focused authentication, authorization and SQL target tests passed. Positive live sign-in evidence was reused from DB-R08 because a new login would write to the database.
+
+### Catalog request cancellation follow-up
+
+Closed on December 8, 2026. The reported catalog pair contained one request cancelled at 22 ms with 0.0 kB transferred and one HTTP 200 at 123 ms. A focused offline reproduction with the installed TanStack Query unsubscribed and immediately resubscribed to the same query. It recorded two fetch attempts, one abort and one success. This matches the extra development-only React Strict Mode subscription cycle. Strict Mode and the fetch AbortSignal remain in place.
+
+The browser capture did not establish whether the first request reached the route or SQL Server. Production traffic was unmeasured. This follow-up leaves the original PERF-001 acceptance evidence intact.
+
+### Shared grid refresh follow-up
+
+The December 8, 2026 policy removes administrator Orders polling and disables focus refetch by default. Existing Refresh controls and successful mutation invalidation remain in place. Cross-session Orders acceptance now checks the administrator's manual Refresh. [Shared grid policy](architecture/UI-GRID-001.md#shared-refresh-policy)
+
+Focused automated evidence covers PERF-GRID-01 (polling off), PERF-GRID-02 (focus default and opt-in), PERF-GRID-03 (manual control and preserved query context), PERF-GRID-05 (15-second stale window, remount and reconnect), and PERF-GRID-06 (AbortSignal forwarding). PERF-GRID-04 mutation invalidation was reviewed at the existing order, provisioning, authorization and demo call sites. Those call sites were preserved and their existing workflow evidence was reused.
+
+The fixture browser run stopped at sign-in before the administrator Refresh assertion. Manual cross-session browser verification remains open.
+
+### Cold-start comparison
+
+On December 8, 2026, fresh loopback processes were started sequentially with fixture settings and SQL Server connection variables cleared. Each mode received three anonymous GETs per route without following redirects, in the order shown. The development process reused its existing build cache. The production process used the existing December 5 build, which serves a different sign-in branch. Timings are local time to first byte in milliseconds.
+
+| Route                         | Development first / warm | Existing production build first / warm |
+| ----------------------------- | ------------------------ | -------------------------------------- |
+| `/auth/login` (200)           | 4,275 / 81, 75           | 12,100 / 19, 13                        |
+| `/staff/settings/roles` (307) | 4,155 / 95, 86           | 279 / 14, 14                           |
+
+Both processes signaled readiness in about 0.82 seconds from launch. Next.js attributed 1,297 ms to framework work and 85 ms to application work on the first development Roles redirect. Its first development sign-in entry reported 348 ms of framework work and 1,056 ms of application work. These server figures cover less time than the corresponding client observations and do not account for the difference. The measured production sign-in outlier is one cold sample from an older artifact. The probe did not measure authenticated layouts, browser hydration or refresh-token rotation.
+
+### Same-revision cold-start control
+
+The December 8, 2026 follow-up built the current working tree into the existing ignored Playwright output directory. Both processes used the same fixture settings with development authentication disabled, no cookies and no SQL Server connection variables. Each process received one first and two warm requests per route in the same order. The Roles route used the connection opened by sign-in.
+
+| Route                         | Development first / warm TTFB | Production first / warm TTFB |
+| ----------------------------- | ----------------------------- | ---------------------------- |
+| `/auth/login` (200)           | 2,909 / 69–72 ms              | 1,070 / 10–14 ms             |
+| `/staff/settings/roles` (307) | 1,434 / 68–84 ms              | 35 / 12–16 ms                |
+
+Development sign-in took 2,908 ms after request flush, of which the Next.js request entry reported 1,101 ms (301 ms framework and 800 ms application). Roughly 1,807 ms is outside that entry. Development Roles took 1,433 ms after flush with 1,320 ms reported by Next.js (1,233 ms framework and 87 ms application), leaving about 113 ms outside the entry. Those remainders cannot be attributed to a specific server phase. The measured new connection took under 6 ms and response body delivery took at most 4 ms after headers.
+
+A separate read-only probe through the configured certificate-validated runtime Prisma pool measured 230.7 ms for pool initialization and target verification, and 2.4–3.5 ms for three warm `SELECT 1` round trips. The one-off diagnostic module load took 800.2 ms including TypeScript transpilation, so it is not a request-path timing. The production application blocks development credential authentication. The HTTP probes did not enter an authenticated layout, resolve an active session, load its authorization or rotate a refresh token. No database writes were made.
+
+The saved development trace places a 719 ms route preparation span immediately before the first sign-in request handler. The 718 ms compilation span is nested inside that preparation span. This accounts for about 719 ms of the gap outside the handler, leaving about 1,088 ms unattributed by the saved trace. The handler includes an 800 ms render span without per-layout or module timing. The matched anonymous probe had development authentication disabled, so guarded authentication assembly and session refresh cannot explain its gap.
+
+A separate read-only timing probe used the configured guarded development composition. Cold authentication assembly took 366.3 ms and the cached lookup took 0.1 ms. The SQL authorization reader took 134.2 ms on its first snapshot and 21.3–21.4 ms on two subsequent reads. One-off dummy Argon2id hashes took 29.5–32.3 ms. Module loading with the diagnostic TypeScript loader took 2,949.8 ms and is not a Next.js request timing. These measurements isolate components and do not establish end-to-end staff layout or session latency.
+
+An already signed-in, authorized loopback development session with an unexpired access token can open `/staff/settings/roles` for read-only measurements. Timing should stop on any redirect to sign-in. Session resolution checks the persisted session, then reads an authorization snapshot for the account. The staff layout and Roles page separately resolve authorization. Successful refresh rotates the persisted token, and rejected refresh can record security effects. Refresh was left unmeasured under the no-write restriction. Production denies the development credentials, so the existing production control cannot supply a matched authenticated run.
+
+### DB-QUERY-001 Phase 01 repository reads
+
+The grid increment bounds authorization and provisioning row projection to SQL-selected IDs. Ordinary authorization reads skip audit history. Audit and provisioning invitation grids load related data for the current page after authorization. Staff page guards share current authorization within one React server render. Order detail uses explicit SQL projections. Catalog pricing resolves unit references through one read filtered by the IDs referenced by the page.
+
+The read-only SQL Server probe recorded 13 SELECTs for a populated ten-row public catalog page, down from 16, and seven SELECTs for an authority snapshot without audit, down from eight. Transaction-control events are excluded. The order detail probe retained seven SELECTs with narrower projections. These are statement counts. The sample does not establish a general latency improvement.
+
+Focused TypeScript and ESLint checks passed. The first six affected files passed 43 tests. After the final projection changes, four affected files passed 31 tests, including the bounded audit and pricing projections. Database writes and migrations were outside this verification.
+
+Phase 01 remains partial. Scoped assignment grids still need SQL paging with parity for current delegation, filters and numeric-aware localized ordering. General authorization checks still load a grant graph. Order write preparation retains its existing transaction contract and was outside this read-focused increment.
+
+### DB-QUERY-001 query execution follow-up
+
+Order detail reads invoice kinds and the final invoice payload in one statement. The order write Unit of Work retains its kinds-only read. The live read-only sample dropped from seven SELECTs to six, excluding transaction control. The sampled database had no final invoice, so the populated final-invoice branch remains live-unverified.
+
+Catalog count and page queries omit stock aggregation where filtering or sorting does not use it. Eight read-only comparisons against the prior query matched totals and ordered IDs. A broader rewrite of the price eligibility predicate showed mixed timings, including slower samples, and was dropped. These results establish parity and a lower order-detail statement count. They do not establish an overall latency improvement.
+
+### DB-QUERY-001 collection-fetch scope
+
+The sorting follow-up reused the 27 passing tests. A read-only SQL Server probe with synthetic values confirmed numeric IDs sort as 2, 10, 12. The configured English, Persian and Arabic collations sorted the three sample labels as item 10, item 2, Item 2. The former fixture comparator placed the two item 2 labels before item 10. The approved requirements specify stable ordering and pagination. They do not define natural numeric ordering within text. The SQL ordering remains in place and the existing ASN-UAT-06 record now includes sorting checks. Prompt05 v0.0.28 and its DOCX matched the canonical generator output.
+
+The scoped Role Permissions and Account Roles tabs now count and page in SQL Server after the existing actor and role checks. Permission eligibility still comes from the current grant graph. Only SQL-selected IDs receive row projections and action state. SQL uses fixed display collations and numeric account IDs for ordering. Text containing embedded numbers can sort differently from the fixture adapter's JavaScript numeric collation. Live browser verification remains open.
+
+Existing order, catalog, customer selector, provisioning and administrative collection paths were reviewed for parameterized SQL paging. Parameterless reference reads, guarded transaction snapshots and single-record contracts retain their existing scope. The focused run passed 27 tests, including the SQL assignment query shape and existing delegation checks.
+
+### RBAC-BUG-001 guarded role regrant
+
+Four focused tests passed for the offline procedure diff and mocked adapter calls. They covered proposed-role eligibility, grant–revoke–regrant argument binding and the audited authorization denial. Three existing targeted authorization integration checks also passed. SQL Server 2022 ScriptDom parsed all three draft batches. The four applied migration files and pinned drafts `0016`–`0018` matched their recorded checksums. No database was contacted. The mocked grant sequence does not verify physical occurrence persistence. That check remains part of the isolated ASN-UAT-05 retest. [Acceptance record](database/ADR-24-TYPE-CLASSIFICATION.md#asn-acceptance-checklist)
 
 ## DATABASE-CLOSURE-001 final acceptance
 
@@ -401,3 +473,39 @@ PASSED 120 · FAILED 0 · BLOCKED 0 · NEEDS_REVIEW 0 · NOT_RUN 0 · NOT_APPLIC
 
 - `src/application/services/authorization-actions.ts`
 - `src/server/actions/demo.ts`
+
+## INV-ADJUST-001 focused offline verification
+
+December 23, 2026: 51/51 tests across seven focused suites, including nine new stock-adjustment tests, passed. TypeScript, scoped ESLint, five SQL Server 2022 ScriptDom fragments, and all 33 predecessor artifact pins passed. FIFO winner-order models and guarded transaction mocks are synthetic. Actual deployment, SQL concurrency and live verification remain pending. See [INV-ADJUST-001 deployment preparation](migrations/drafts/INV-ADJUST-DEPLOYMENT.md).
+
+## INV-CLOSURE-001 consolidated Inventory verification
+
+Initial integrated regression 96/98 PASS and two stale receipt expectation failures. Updated only Unit and Product/Variant tests to preserve exact historical sets and extend opening 47/adjustment 48; affected retest 45/45 PASS. Retain 53 unaffected tests from eight suites and 45 rerun tests from two suites, effective 98/98 unique tests PASS. Scoped ESLint and TypeScript PASS. Prior two ADR-26 documentation tooling assertion failures remain historical, not rerun. Documentation checks passed: TypeDoc and project index (19 technical entries, 33 use cases), five project-status tests, 120 QA references, 16 OPT-001 references and generated project-status/efficiency checks.
+
+One certificate-validated read-only owner reconciliation 1/1 PASS; current applied audit IDs 382/383 and manifest hashes match, 69 permissions/80 actions/98 role links/49 endpoints, 124 exact grants and existing principals, three guarded module hashes and seven exact enabled index definitions match. Reused earlier 21 columns, seven trusted restrictive FKs, six trusted CHECKs, PRE/POST and CHECKDB/VERIFYONLY backups 4009?4012. Adjustment deployment audit/procedure/permission/receipt absent. All 11 current historic business digests and baseline counts match; 24 batches, 72 allocations, 22 conversions (11 at 1000, 11 at 250), 69 prices, 18 items, three invoices, zero movements/Suppliers. Zero central/journal/posting/opening receipts and provenance; all 36 pinned artifact hashes and owner count sheet SHA-256 match. No actual stock changes, new recovery or migration execution. See [consolidated reconciliation](migrations/drafts/INV-CLOSURE-001-RECONCILIATION.md). Technical closure pending Adjustment deployment, runtime correction and live verification. Operational readiness requires owner physical reconciliation.
+
+## LIFECYCLE-001 focused offline verification
+
+December 23, 2026: owner authorized LIFECYCLE-001 offline Product and Variant archive/restore under previously approved decisions. Focused read-only owner metadata 1/1 PASS: five active published Products, twelve active Variants, eighteen trusted restrictive FKs, verified required leading indexes and actual seven Product columns. Final focused regression 133/133 PASS across eleven suites, including Product/Variant lifecycle schemas, exact route authority, independent runtime gates, protected SQL contracts, all signed SMALLINT receipt reconciliation stages, mocked rollback/uncertain receipt, synthetic FIFO/stock winner-order models, legacy provenance and UI static confirmation controls, pricing and Inventory regression. Initial two test issues (missing mock of shared security helper and reused consumed mock Response) corrected; rerun PASS. TypeScript and scoped ESLint PASS; SQL Server 2022 ScriptDom 22 fragments PASS. All 36 predecessor pins and owner count sheet hash matched. No migration, business-data write or live application execution. Reused accepted Inventory audits 382/383/384 and 98/98 integrated regression. Final scoped Prettier and ESLint, TypeScript, TypeDoc/code index (21 technical entries, 33 use cases), five project-status tests, 120 QA references, 16 OPT-001 references and generated status/efficiency checks PASS. Exact SQL/manifest/verifier package hashes are recorded in the separate deployment runbooks. Actual database mutation/contending SQL and browser/API verification await approved deployments and restricted runtime security.
+
+## Product lifecycle corrected deployment and Variant successor
+
+December 23, 2026: owner approved exact PRODUCT-LIFECYCLE-DEP-02. All 45 original/current pins and exact Category digest-only SQL/manifest correction verified. Direct certificate-validated sa owner runner 1/1 PASS, zero other sessions/requests and entry transactions. Original DEP-01 never executed. Backup 4015 retained; complete 18-digest checkpoint was unavailable at failed PRE, so fresh full COPY_ONLY CHECKSUM 4016 actual VERIFYONLY PASS. Corrected PRE 2/2 PASS; one exact migration applied audit 385; POST 3/3 PASS. CHECKDB before/after PASS; final recovery 4017 VERIFYONLY PASS. Registry 70/81/99/50 to 72/83/101/52; exact restricted grants 125 to 127 (two scoped EXECUTEs), 48 tables/333 to 335 columns, all original columns unchanged. Fourteen module hashes match, receipt CHECK through 50 enabled/trusted zero SMALLINT differences, provenance FK/CHECK/index verified, all 16 archive truth-table cases match, no populated provenance. All 18 business digests and original counts/factors, publication and Variant flags match; owner central-count sheet unchanged and central stock UNRECONCILED. No business lifecycle writes or live application execution. Reuse 133/133 offline regression and accepted Inventory evidence.
+
+Prepared VARIANT-LIFECYCLE-DEP-02 successor with canonical dbo.product_categories projection and explicit hierarchyid serialization, exact applied Product manifest/audit 385 and minimum recovery backup ID greater than 4017, and corresponding manifest binding. Original Variant artifacts and all prior pins preserved (48/48 including successor); reversible byte transformation and manifest semantic boundary PASS, Product 14 module hashes and 18 digest keys match, SQL Server 2022 ScriptDom 10/10 fragments and manifest formatting PASS. No Variant PRE or migration execution. Separate artifact-specific approval required.
+
+## Variant lifecycle corrected deployment ? consolidated lifecycle database reconciliation
+
+December 23, 2026: owner accepted PRODUCT-LIFECYCLE-DEP-02 audit 385/final recovery 4017 and explicitly approved exact VARIANT-LIFECYCLE-DEP-02 successor. Verified 48/48 pins and reversible correction boundary (canonical Category table, deterministic hierarchyid serialization, exact unique Product audit 385/manifest and backup threshold 4017). Direct certificate-validated sa owner runner 1/1 PASS, zero entry transactions/other target sessions or requests. Variant never previously executed; accepted audits 384/385, 127 grants, original schema and module/data checkpoint verified. Fresh full COPY_ONLY CHECKSUM backup 4018 and actual VERIFYONLY PASS required by pinned backup ID greater than 4017. PRE 2/2 PASS; one exact Variant migration applied audit 386; POST 3/3 PASS. CHECKDB before/after PASS; final recovery 4019 actual VERIFYONLY PASS. Registry 72/83/101/52 to 74/85/103/54; exact restricted grant delta 127 to 129 (two scoped EXECUTEs to existing GuardedExecutor), existing principals unchanged. All 48 tables and 335 columns unchanged, 16 guarded module hashes match, receipt CHECK enabled/trusted zero SMALLINT differences through 52, Product FK/CHECK/index and 16-case provenance truth table unchanged. All 18 digests, original counts/IDs, 22 conversions and factors, five published active Products and twelve active Variants match the Product checkpoint; Product audit unchanged; no lifecycle receipts or populated provenance. Central stock UNRECONCILED and owner count sheet unchanged. No actual lifecycle or stock writes; no live application or Git delivery operations. Reused accepted 133/133 lifecycle and 98/98 Inventory regression.
+
+## UC-015 minimum Customer master offline implementation
+
+December 24, 2026: owner approved UC-015 minimum Customer master decisions D01-D03, Admin 201 independent read/create/update, standalone creation with existing generated identity/code/defaults and no account, maintenance of existing metadata/mobile for unlinked Customers/group/price list; defer status changes, address/note persistence, group administration, duplicate merge and archive/restore. Actual read-only inspection 1/1 PASS confirmed 12 Customer columns, five restrictive FKs, 17 existing Customers, groups Retail/Wholesale and lists retail/wholesale, five linked accounts, two legacy linked mobile mismatches and zero normalized duplicates. Additional guarded dependency and canonical state inspection 1/1 PASS, 17/17 state tokens. Independent read-only preparation verified 21 business digests, exact 129 current grants, 24 guarded module hashes and exhaustive existing SMALLINT receipt constraint. Initial diagnostic hit sysname nullability for non-text metadata; corrected before pinning and targeted rerun 1/1 PASS. Final focused Vitest 118/118 PASS across 10 suites, including nine Customer-specific tests (server validation, independent authorization, bounded two-statement SQL query, normal HTTP routes, guarded lost acknowledgment/rollback, artifact/receipt contracts and UI static availability/confirmation). Existing provisioning, account lifecycle, Category/Unit/Product/Variant and Price/Order projection regressions pass. SQL Server 2022 ScriptDom 6/6 PASS; 48 previous artifacts and 3 new drafts verify 51/51. No business mutations, database migration execution, actual SQL mutation concurrency, or live application execution. No new business tables/columns or runtime grants; proposed two guarded procedures and two EXECUTE grants, receipt IDs 53/54, three actions/permissions/Admin assignments and four REST endpoints. Grant baseline 129 to 131; 48 tables/335 columns unchanged. Delivery 1 PR #26 merged, active restricted runtime integration and verification still pending. Owner UAT deferred.
+
+## UC-015 contact edit regression
+
+December 27, 2026: owner reconfirmed CUSTOMER-MASTER-D03 Option 1. Preserve untouched and linked mobile values, validate and normalize explicit unlinked changes, reject clearing a populated contact and refresh the staff order customer selector after a successful save. Focused Vitest 12/12 PASS (10 Customer master, 2 Order catalog projection), TypeScript, scoped ESLint, Prettier, source documentation and 120 QA references PASS. All 51 artifact hashes match. Migration and live verification remain pending.
+
+## REL-FUNCTIONAL-001 Customer association checks
+
+REL-FUNCTIONAL-001, December 27, 2026: UC-015 minimum implementation complete offline. Focused Customer tests 11/11 PASS, including malformed association inputs, mocked guarded conflict responses and static SQL duplicate and reference guards. TypeScript, scoped ESLint and Prettier PASS. All 51 artifact hashes matched. Actual SQL mutations, concurrency and live verification remain pending.

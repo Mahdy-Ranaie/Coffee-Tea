@@ -53,6 +53,12 @@ export function RowActionMenu({
         popover="auto"
         role="group"
         aria-labelledby={id + "-trigger"}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.preventDefault();
+          menu.current?.hidePopover();
+          trigger.current?.focus({ preventScroll: true });
+        }}
         className={`${styles.menu} w-max max-w-[calc(100vw-1rem)] rounded-md border border-border bg-card p-1 text-sm text-foreground shadow-lg`}
       >
         {actions.map((action) => {

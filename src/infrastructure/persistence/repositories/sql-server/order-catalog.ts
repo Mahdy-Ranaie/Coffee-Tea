@@ -1,6 +1,6 @@
 import "server-only";
-import { CustomerStatus } from "@/domain/entities/status";
 
+import { CustomerStatus } from "@/domain/entities/status";
 import { Prisma, type Customer, type PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import type { CatalogContext, CatalogQuery } from "@/application/dto/catalog";

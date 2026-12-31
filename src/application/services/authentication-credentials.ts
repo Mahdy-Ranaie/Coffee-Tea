@@ -1,5 +1,6 @@
 import type {
   AuthenticationContext,
+  OwnPasswordChangeResult,
   OtpLoginInput,
   PasswordLoginInput,
 } from "@/application/dto/authentication";
@@ -14,6 +15,7 @@ import {
   otpLoginSchema,
   passwordLoginSchema,
   resetPasswordSchema,
+  changeOwnPasswordSchema,
 } from "@/application/validation/authentication";
 import type { AuthenticationChallenges } from "./authentication-challenges";
 import { authenticationRateKey, chargeAuthenticationRate } from "./authentication-limits";
@@ -128,6 +130,85 @@ export class AuthenticationCredentials implements ILoginService {
         expiresAt: result.expiresAt,
       });
       return { ok: true, token, expiresAt: result.expiresAt } as const;
+    });
+  }
+
+  /** Replaces only the authenticated account's credential and retires its proofs in one transaction. */
+  async changeOwnPassword(
+    access: string | undefined,
+    input: unknown,
+    context: AuthenticationContext,
+  ): Promise<OwnPasswordChangeResult> {
+    const parsed = changeOwnPasswordSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, code: "INVALID_INPUT" };
+    return this.repository.execute(this.clock(), async (tx) => {
+      const session = await this.sessions.resolveForMutation(tx, access);
+      if (!session) return { ok: false, code: "UNAUTHENTICATED" };
+      const accountId = session.user.id;
+      const now = this.clock();
+      const sourceKey = authenticationRateKey(
+        this.secrets,
+        "password-change-source",
+        context.source,
+      );
+      const accountKey = authenticationRateKey(
+        this.secrets,
+        "password-change-account",
+        String(accountId),
+      );
+      const sourceAllowed = await chargeAuthenticationRate(
+        tx,
+        sourceKey,
+        now,
+        this.policy.throttleMs,
+        this.policy.sourcePasswordAttempts,
+      );
+      const allowed =
+        sourceAllowed &&
+        (await chargeAuthenticationRate(
+          tx,
+          accountKey,
+          now,
+          this.policy.throttleMs,
+          this.policy.passwordAttempts,
+        ));
+      if (!allowed) {
+        await tx.audit({ kind: "password.change", result: "limited", accountId, at: now });
+        return limited;
+      }
+      const stored = await tx.passwordHash(accountId);
+      const matches = await this.secrets.verifyPassword(
+        stored ?? this.dummyPasswordHash,
+        parsed.data.currentPassword,
+      );
+      if (!stored || !matches) {
+        await tx.audit({
+          kind: "password.change",
+          result: "failed",
+          accountId,
+          at: this.clock(),
+          reason: "invalid",
+        });
+        return invalid;
+      }
+      const hash = await this.secrets.hashPassword(parsed.data.newPassword);
+      const at = this.clock();
+      if (session.expiresAt <= at) {
+        await tx.audit({
+          kind: "password.change",
+          result: "failed",
+          accountId,
+          at,
+          reason: "expired",
+        });
+        return { ok: false, code: "UNAUTHENTICATED" };
+      }
+      await tx.setPasswordHash(accountId, hash);
+      await tx.revokeAccount(accountId);
+      await tx.clearRecoveryAndChallenges(accountId);
+      await tx.audit({ kind: "session.revoke", result: "success", accountId, at });
+      await tx.audit({ kind: "password.change", result: "success", accountId, at });
+      return { ok: true };
     });
   }
 

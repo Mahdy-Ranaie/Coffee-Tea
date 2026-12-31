@@ -1,7 +1,11 @@
 import "server-only";
 
+import { UserStatus } from "@/domain/entities/status";
 import { Prisma, type PrismaClient } from "@prisma/client";
-import type { IProvisioningReader } from "@/application/interfaces/account-provisioning-repository";
+import type {
+  AccountInvitation,
+  IProvisioningReader,
+} from "@/application/interfaces/account-provisioning-repository";
 import type {
   ProvisioningPageReader,
   StaffRolePageReader,
@@ -94,6 +98,10 @@ export function createSqlProvisioningPage(
     transaction: Prisma.TransactionClient,
   ) => ReturnType<IProvisioningReader["readProvisioningDirectory"]>,
   readLocale?: () => Promise<Locale | undefined>,
+  readInvitations?: (
+    transaction: Prisma.TransactionClient,
+    ids: number[],
+  ) => Promise<readonly AccountInvitation[]>,
 ): ProvisioningPageReader {
   return (query, authorize, projectRows) =>
     client.$transaction(
@@ -103,7 +111,7 @@ export function createSqlProvisioningPage(
         await authorize(snapshot);
         const locale = await readLocale?.();
         const terms = [Prisma.sql`t.active = 1`];
-        if (filters.status) terms.push(Prisma.sql`u.status = ${filters.status}`);
+        if (filters.status) terms.push(Prisma.sql`u.status = ${UserStatus[filters.status].code}`);
         if (filters.classification) terms.push(Prisma.sql`t.code = ${filters.classification}`);
         if (search) {
           const pattern = gridContains(search);
@@ -132,7 +140,13 @@ export function createSqlProvisioningPage(
         const ids = await transaction.$queryRaw<{ id: number }[]>`
         SELECT u.id ${rows} ORDER BY ${order}
         OFFSET ${(page - 1) * pageSize} ROWS FETCH NEXT ${pageSize} ROWS ONLY;`;
-        const byId = new Map((await projectRows(snapshot)).map((row) => [row.id, row]));
+        const selected = ids.map(({ id }) => id);
+        const directory = readInvitations
+          ? { ...snapshot, invitations: await readInvitations(transaction, selected) }
+          : snapshot;
+        const byId = new Map(
+          (await projectRows(directory, new Set(selected))).map((row) => [row.id, row]),
+        );
         const items = ids.map(({ id }) => {
           const row = byId.get(id);
           if (!row) throw new Error("SQL Server returned an unprojectable account row.");

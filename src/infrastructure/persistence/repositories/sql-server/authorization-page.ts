@@ -1,5 +1,6 @@
 import "server-only";
 
+import { UserStatus } from "@/domain/entities/status";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import type { AuthorizationView } from "@/application/dto/authorization";
 import { getMessages } from "@/lib/messages";
@@ -29,12 +30,12 @@ const sources: Record<AuthorizationView, Prisma.Sql> = {
     FROM dbo.permissions p JOIN dbo.permission_types t ON t.id = p.permission_type_id`,
   accounts: Prisma.sql`
     SELECT u.id, CONVERT(nvarchar(20), u.id) AS code, u.name AS label, ${noDescription},
-      CASE WHEN u.status = N'ACTIVE' THEN 1 ELSE 0 END AS active, t.code AS classification,
+      CASE WHEN u.status = ${UserStatus.ACTIVE.code} THEN 1 ELSE 0 END AS active, t.code AS classification,
       ${noRole}, ${noPermission}
     FROM dbo.users u JOIN dbo.account_types t ON t.id = u.account_type_id`,
   "user-roles": Prisma.sql`
     SELECT s.id, r.code, u.name AS label, ${noDescription},
-      CASE WHEN s.revoked_at IS NULL AND r.active = 1 AND u.status = N'ACTIVE' THEN 1 ELSE 0 END AS active,
+      CASE WHEN s.revoked_at IS NULL AND r.active = 1 AND u.status = ${UserStatus.ACTIVE.code} THEN 1 ELSE 0 END AS active,
       t.code AS classification, s.role_id AS roleId, ${noPermission}, s.revoked_at
     FROM (
       SELECT id, user_id, role_id, revoked_at,
@@ -96,7 +97,7 @@ export function createSqlAuthorizationPage(
     client.$transaction(
       async (transaction) => {
         const { filters, search, sortBy, sortOrder, page, pageSize } = query;
-        const snapshot = await reader.readOnTransaction(transaction);
+        const snapshot = await reader.readOnTransaction(transaction, undefined, false);
         await authorize(snapshot);
         const locale = await readLocale?.();
         const titleSource = locale ? titleSources[view] : undefined;
@@ -183,7 +184,20 @@ export function createSqlAuthorizationPage(
         >`
         SELECT entries.id, ${label} AS displayLabel, ${classification} AS classificationTitle ${roleTitles} ${rows} ORDER BY ${order}
         OFFSET ${(page - 1) * pageSize} ROWS FETCH NEXT ${pageSize} ROWS ONLY;`;
-        const byId = new Map((await projectRows(snapshot)).map((row) => [row.id, row]));
+        const selected = new Set(ids.map(({ id }) => id));
+        const projectedSnapshot =
+          view === "audit"
+            ? {
+                ...snapshot,
+                audit: await reader.readAuditOnTransaction(
+                  transaction,
+                  ids.map(({ id }) => Number(id)),
+                ),
+              }
+            : snapshot;
+        const byId = new Map(
+          (await projectRows(projectedSnapshot, selected)).map((row) => [row.id, row]),
+        );
         const items = ids.map(({ id, displayLabel, classificationTitle, titleFa, titleEn }) => {
           const row = byId.get(id);
           if (!row) throw new Error("SQL Server returned an unprojectable authorization row.");

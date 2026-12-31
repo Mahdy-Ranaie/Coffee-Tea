@@ -36,22 +36,31 @@ it.each([undefined, "fa"] as const)(
         active: true,
         titleFa: null,
         titleEn: null,
-        baseUnitRef: { code: "g" },
-        variantUnit_variantRef: [],
+        baseUnitId: 7,
+        variantUnit_variantRef: [{ baseFactor: 1, unitId: 7 }],
       },
     ]);
     const unit = vi
       .fn()
       .mockResolvedValue([
-        { code: "g", label: "Gram", maxDecimals: 0, titleFa: " ", titleEn: "gram" },
+        { id: 7, code: "g", label: "Gram", maxDecimals: 0, titleFa: " ", titleEn: "gram" },
       ]);
     const empty = { findMany: vi.fn().mockResolvedValue([]) };
+    const price = vi.fn().mockResolvedValue([
+      {
+        variantId: 1,
+        unitId: 7,
+        customerId: null,
+        amount: 40n,
+        priceListRef: { code: "retail" },
+      },
+    ]);
     const client = {
       category: { findMany: category },
       product: { findMany: product },
       variant: { findMany: variant },
       unit: { findMany: unit },
-      productPrice: empty,
+      productPrice: { findMany: price },
       batch: empty,
       allocation: empty,
       pricingPolicy: {
@@ -82,8 +91,18 @@ it.each([undefined, "fa"] as const)(
       category: categoryLabel,
       categoryCode: "tea",
     });
-    expect(catalog.variants[0]).toMatchObject({ name: "Original variant", sku: "TEA" });
+    expect(catalog.variants[0]).toMatchObject({
+      name: "Original variant",
+      sku: "TEA",
+      baseUnit: "g",
+      units: [{ unitId: "g", baseFactor: 1 }],
+    });
     expect(catalog.units[0]).toMatchObject({ label: locale ? "gram" : "Gram", id: "g" });
+    expect(catalog.prices[0]).toMatchObject({ unitId: "g", amount: "40" });
+    expect(unit).toHaveBeenCalledTimes(1);
+    expect(unit.mock.calls[0][0].where).toEqual({ id: { in: [7] } });
+    expect(variant.mock.calls[0][0].select).not.toHaveProperty("baseUnitRef");
+    expect(price.mock.calls[0][0].select).not.toHaveProperty("unitRef");
 
     const selections = [
       category.mock.calls[0][0].select,

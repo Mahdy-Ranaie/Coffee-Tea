@@ -1,14 +1,14 @@
 # Prompt02 — Reference design
 
-Product Flow | Specification v0.0.8 | 2026-12-28 | Customer integer status and typed User codes
+Product Flow | Specification v0.0.9 | 2026-12-15 | Shared form, action and status design
 
 ## 1. Visual identity
+
+Resolve approved status labels through the typed localization keys defined by each EnumClass under STATUS-004. Preserve existing labels and API filter values. Use the shared server query boundary to convert filters to the authoritative identifiers.
 
 Original premium coffee identity: brown, cream, warm neutrals. Suggested starting tokens: #38271E, #765335, #B89164, #F5F0E8, #52734D; validate contrast before use. No legacy barbecue imagery, branding or restaurant page copy. Use shadcn/ui and Tailwind CSS, semantic HTML, responsive layouts, accessible interactions, consistent typography and spacing. Persian default, English and Arabic translations; Persian and Arabic RTL, English LTR. Set document lang and dir on change; use logical CSS properties; Vazirmatn for Persian, compatible fallbacks. Light, dark and system themes. Display dates in Jalali calendar; use configurable shop timezone. Provide visible keyboard focus, reduced motion, accessible names, keyboard navigation, and WCAG 2.2 AA as a design target.
 
 ## 2. Shared UI components
-
-Resolve approved status labels through the typed localization keys defined by each EnumClass under STATUS-004. Preserve existing labels and API filter values. Use the shared server query boundary to convert filters to the authoritative identifiers.
 
 Offer Modern Blue, Classic Coffee and Classic Tea as content colors. Classic Coffee retains the warm reference palette. Classic Tea uses #39734D in light mode and #86C99A in dark mode. Persist the content color independently of Light, Dark and System display mode. Default to Modern Blue and System. Use centralized semantic variables for all nine combinations. System applies the entire selected family at the device brightness. Explicit Light and Dark use white and black canvases respectively, with components styled by the selected family. Keep success, warning, error and informational colors stable across content palettes. Check text and control contrast, keyboard focus and responsive RTL and LTR layouts.
 
@@ -47,6 +47,8 @@ Use a single typed ServerDataGrid with configurable columns and filters, server 
 UI-GRID-001 is mandatory for current and future DataGrids. Group row action buttons in one shared three-dot menu, with a localized row-specific accessible name, keyboard operation and focus restoration. Expose only available actions and keep existing confirmation dialogs. In the Roles grid, show Persian and English titles as independent columns with the appropriate language and text direction. Keep their empty states separate from the existing localized display-name fallback. [UI-GRID-001](../architecture/UI-GRID-001.md)
 
 NAV-TYPE-D01 reuses the existing MenuType relationships. Render role-assigned items according to their approved MenuType and presentation surface. Keep structural groups, navigation links, contextual actions and dashboard report items distinct. Current server authorization remains mandatory for each route, action and report. [NAV-001 role-menu matrix](../database/ROLE-MENU-MATRIX.md)
+
+NAV-UI-001 applies to current and future menu groups. Use the shared compact horizontal navigation renderer with default-collapsed dropdowns outside document flow, current-page and parent-group states, keyboard and outside-click dismissal, and responsive RTL/LTR placement. Suppress exact duplicate secondary links already present in primary navigation while preserving routes available only in the local workflow. Use server-authorized navigation items and keep independent route, action and report authorization. [NAV-UI-001](../database/ROLE-MENU-MATRIX.md#nav-ui-001-compact-navigation)
 
 The foundation includes local Vazirmatn, light/dark/system preferences and Intl Persian-calendar formatting. The shared Modal and ConfirmDialog use shadcn-style Radix primitives. Confirmation starts with focus on Cancel, restores focus after closing and keeps the draft available when a save fails.
 

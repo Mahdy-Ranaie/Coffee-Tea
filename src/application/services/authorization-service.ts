@@ -11,7 +11,7 @@ import type {
 import { AccountType } from "@/domain/entities/account";
 import {
   authorizationActions,
-  additiveAccountActions,
+  additiveAuthorizationActions,
   isAuthorizationAction,
   registeredActions,
   superAdminAction,
@@ -70,7 +70,7 @@ export function hasValidActionMappings(snapshot: AuthorizationSnapshot): boolean
     new Set(actions.map(({ code }) => code)).size !== actions.length ||
     registeredActions().some(
       (action) =>
-        !additiveAccountActions.has(action) && !actions.some(({ code }) => code === action),
+        !additiveAuthorizationActions.has(action) && !actions.some(({ code }) => code === action),
     )
   )
     return false;
@@ -142,7 +142,7 @@ export class AuthorizationService {
   async current(identity: AuthenticatedIdentity | null): Promise<AuthorizationContext> {
     if (!identity) throw new AuthorizationError("UNAUTHENTICATED");
     try {
-      return await this.resolve(identity, await this.reader.read());
+      return await this.resolve(identity, await this.reader.read(undefined, false));
     } catch (error) {
       if (isAuthorizationError(error)) throw error;
       throw new AuthorizationError("UNAVAILABLE");
@@ -175,7 +175,7 @@ export class AuthorizationService {
 
   /** Projects accounts eligible for one current action for previously authorized staff directory queries. */
   async eligibleAccounts(action: AuthorizationAction) {
-    const snapshot = await this.reader.read();
+    const snapshot = await this.reader.read(undefined, false);
     if (!hasValidActionMappings(snapshot)) throw new AuthorizationError("UNAVAILABLE");
     return (await this.directory.classify(snapshot)).filter((user) => {
       const grants = effectiveGrants(snapshot, user.id);

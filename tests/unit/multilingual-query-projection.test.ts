@@ -4,6 +4,7 @@ import type { CatalogQuery } from "@/application/dto/catalog";
 import { AccountStatus, AccountType } from "@/domain/entities/account";
 import { SqlServerAccountTypeRepository } from "@/infrastructure/persistence/repositories/sql-server/account-type-repository";
 import { createSqlAuthorizationPage } from "@/infrastructure/persistence/repositories/sql-server/authorization-page";
+import { createSqlAssignmentPage } from "@/infrastructure/persistence/repositories/sql-server/assignment-page";
 import type { SqlServerAuthorizationReader } from "@/infrastructure/persistence/repositories/sql-server/authorization-reader";
 import { readSqlCatalogPage } from "@/infrastructure/persistence/repositories/sql-server/catalog-page";
 import { SqlServerOrderCatalog } from "@/infrastructure/persistence/repositories/sql-server/order-catalog";
@@ -40,6 +41,52 @@ const page = {
   sortOrder: "asc",
 } as const;
 
+it("filters authorized assignment candidates in SQL and projects only page IDs", async () => {
+  const { client, queries } = captureQueries();
+  const queryRaw = vi.mocked(client.$queryRaw);
+  queryRaw
+    .mockImplementationOnce((strings, ...values) => {
+      queries.push(Prisma.sql(strings as TemplateStringsArray, ...values));
+      return Promise.resolve([{ total: 25 }]) as ReturnType<typeof client.$queryRaw>;
+    })
+    .mockImplementationOnce((strings, ...values) => {
+      queries.push(Prisma.sql(strings as TemplateStringsArray, ...values));
+      return Promise.resolve([{ id: 17 }]) as ReturnType<typeof client.$queryRaw>;
+    });
+  const snapshot = {};
+  const readOnTransaction = vi.fn().mockResolvedValue(snapshot);
+  const reader = { readOnTransaction } as unknown as SqlServerAuthorizationReader;
+  const project = vi.fn().mockReturnValue([{ id: 17 }]);
+  const prepare = vi.fn().mockResolvedValue({
+    accountTypeId: 1,
+    classification: AccountType.STAFF,
+    permissionIds: [17, 18],
+    project,
+  });
+  const result = await createSqlAssignmentPage(client, reader)(
+    "permission-assignments",
+    {
+      ...page,
+      sortBy: "status",
+      filters: { role: "201", assignment: "unassigned", module: "rbac" },
+    },
+    undefined,
+    prepare,
+  );
+  expect(prepare).toHaveBeenCalledWith(snapshot);
+  expect(prepare).toHaveBeenCalledBefore(queryRaw);
+  expect(project).toHaveBeenCalledExactlyOnceWith(new Set([17]));
+  for (const statement of queries) {
+    expect(statement.sql).toContain("JOIN OPENJSON(?)");
+    expect(statement.sql).toMatch(/NOT EXISTS \(SELECT 1 FROM dbo\.role_permissions/);
+    expect(statement.sql).not.toContain("title_fa");
+    expect(statement.values).toContain("[17,18]");
+    expect(statement.values).toContain(201);
+  }
+  expect(queries[1].sql).toContain("OFFSET ? ROWS FETCH NEXT ? ROWS ONLY");
+  expect(result).toMatchObject({ total: 25, items: [{ id: 17 }] });
+});
+
 it("binds the selected role and counts non-revoked links independently of effective status", async () => {
   const { client, queries } = captureQueries();
   const reader = {
@@ -70,12 +117,49 @@ it("binds the selected role and counts non-revoked links independently of effect
   expect(queries[0].sql).toContain("r.id AS roleId");
   for (const index of [0, 2, 4]) {
     expect(queries[index].sql).toContain("roleId = ?");
-    expect(queries[index].values).toEqual([201]);
+    expect(queries[index].values.at(-1)).toBe(201);
+    if (index === 2) {
+      expect(queries[index].sql).toContain("u.status = ?");
+      expect(queries[index].values).toEqual(["ACTIVE", 201]);
+    }
   }
   for (const index of [2, 4]) {
     expect(queries[index].sql).toContain("entries.revoked_at IS NULL");
     expect(queries[index].sql).not.toContain("entries.active = ?");
   }
+});
+
+it("authorizes the audit page before hydrating only its selected audit IDs", async () => {
+  const queryRaw = vi
+    .fn()
+    .mockResolvedValueOnce([{ total: 25 }])
+    .mockResolvedValueOnce([{ id: 17, displayLabel: "applied", classificationTitle: null }]);
+  const transaction = { $queryRaw: queryRaw };
+  const client = {
+    $transaction: (work: (tx: typeof transaction) => Promise<unknown>) => work(transaction),
+  } as unknown as PrismaClient;
+  const snapshot = { audit: [] };
+  const events = [{ id: 17 }];
+  const readOnTransaction = vi.fn().mockResolvedValue(snapshot);
+  const readAuditOnTransaction = vi.fn().mockResolvedValue(events);
+  const reader = {
+    readOnTransaction,
+    readAuditOnTransaction,
+  } as unknown as SqlServerAuthorizationReader;
+  const authorize = vi.fn().mockResolvedValue(undefined);
+  const project = vi.fn().mockResolvedValue([{ id: 17 }]);
+
+  const result = await createSqlAuthorizationPage(client, reader)(
+    "audit",
+    { ...page, search: "", sortBy: "id" },
+    authorize,
+    project,
+  );
+  expect(readOnTransaction).toHaveBeenCalledWith(transaction, undefined, false);
+  expect(authorize).toHaveBeenCalledBefore(queryRaw);
+  expect(readAuditOnTransaction).toHaveBeenCalledExactlyOnceWith(transaction, [17]);
+  expect(project).toHaveBeenCalledExactlyOnceWith({ audit: events }, new Set([17]));
+  expect(result).toMatchObject({ total: 25, items: [{ id: 17 }] });
 });
 
 it.each([undefined, "fa"] as const)(
@@ -115,6 +199,21 @@ it("binds a normalized customer group with a case-insensitive SQL comparison", a
   }
 });
 
+it("scopes both public Product queries before paging without exposing a customer context", async () => {
+  const { client, queries } = captureQueries();
+  const query: CatalogQuery = { ...page, search: "", sortBy: "name", productId: 42 };
+  await readSqlCatalogPage(client, { priceList: "retail" }, query, new Date(0), false);
+  expect(queries).toHaveLength(2);
+  for (const statement of queries) {
+    expect(statement.sql).toContain("v.product_id = ?");
+    expect(statement.values).toContain(42);
+    expect(statement.sql).toContain("p.published = 1");
+    expect(statement.sql).toContain("v.active = 1 AND p.active = 1");
+    expect(statement.sql).toContain("pp.price_list_id = ?");
+  }
+  expect(queries[1].values.slice(-2)).toEqual([5, 5]);
+});
+
 it.each([undefined, "fa"] as const)("gates catalog SQL for locale %s", async (locale) => {
   const { client, queries } = captureQueries();
   const query: CatalogQuery = { ...page, sortBy: "name", filters: { variant: page.search } };
@@ -133,6 +232,52 @@ it.each([undefined, "fa"] as const)("gates catalog SQL for locale %s", async (lo
     expect(count.sql + rows.sql).not.toMatch(/title_fa|title_en/);
   }
 });
+
+it.each([
+  {
+    sortBy: "name",
+    filters: {},
+    countStock: false,
+    pageStock: false,
+  },
+  {
+    sortBy: "stock",
+    filters: {},
+    countStock: false,
+    pageStock: true,
+  },
+  {
+    sortBy: "price",
+    filters: {},
+    countStock: false,
+    pageStock: false,
+  },
+  {
+    sortBy: "name",
+    filters: { availability: "available", minPrice: "100" },
+    countStock: true,
+    pageStock: true,
+  },
+] as const)(
+  "adds catalog stock aggregation only where needed for $sortBy $filters",
+  async (entry) => {
+    const { client, queries } = captureQueries();
+    await readSqlCatalogPage(
+      client,
+      { priceList: "retail" },
+      { ...page, search: "", sortBy: entry.sortBy, filters: entry.filters },
+      new Date(0),
+      false,
+    );
+    const [count, rows] = queries;
+    expect(count.sql.includes("SUM(a.remaining)")).toBe(entry.countStock);
+    expect(rows.sql.includes("SUM(a.remaining)")).toBe(entry.pageStock);
+    for (const statement of [count, rows]) {
+      expect(statement.sql).toContain("SELECT TOP (1) pp.amount");
+      expect(statement.sql).toContain("pp.customer_id = ? OR pp.price_list_id = ?");
+    }
+  },
+);
 
 it.each([undefined, "fa"] as const)(
   "gates administrative and profile SQL for locale %s",

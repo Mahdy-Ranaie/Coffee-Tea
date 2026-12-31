@@ -256,6 +256,43 @@
       "checksumManifest": "docs/database/ssms/guarded/ADR26-CHECKSUMS.json"
     }
   },
+  "integerLifecycleStatus": {
+    "approval": "STATUS-001–004",
+    "status": "PRIMARY_0022_APPLIED_VERIFIED",
+    "historicalDraft": "docs/migrations/drafts/0020_user_customer_integer_status.sql",
+    "historicalDraftSha256": "2d5659fedbf568252c3efec667ccd1c041c27bcf17f29632d62d6b485b3e2ebd",
+    "historicalIsolatedDraft": "docs/migrations/drafts/0021_customer_integer_status.sql",
+    "historicalIsolatedDraftSha256": "17ea1723c1591fa4d2e7f22dcf864c9f0771df17d280a27e6b7772576c38cf5b",
+    "deploymentDraft": "docs/migrations/drafts/0022_customer_integer_status_primary.sql",
+    "deploymentDraftSha256": "7ddac84da783945fd336b4468b598d0b6903e4f972be76e16107c12bcf9b19a3",
+    "executionEvidence": "docs/database/STATUS-001-004.md#draft-0022-primary-deployment-evidence",
+    "users": {
+      "column": "status",
+      "type": "NVARCHAR(24) NOT NULL",
+      "allowed": ["ACTIVE", "INACTIVE", "PENDING_ACTIVATION"]
+    },
+    "customers": {
+      "column": "status_id",
+      "type": "INT NOT NULL",
+      "allowed": [1, 2],
+      "default": 1
+    },
+    "historicalIsolatedPrerequisite": "Verified physical effects of pinned drafts 0016–0019 and separate execution approval."
+  },
+  "rbacUserRoleRegrant": {
+    "approval": "RBAC-BUG-001",
+    "status": "PRIMARY_0023_APPLIED_VERIFIED",
+    "ownerAcceptance": "PASS",
+    "closedOn": "2026-12-14",
+    "procedure": "guarded.ChangeUserRoleAssignment",
+    "historicalIsolatedDraft": "docs/migrations/drafts/0019_rbac_user_role_regrant.sql",
+    "historicalIsolatedDraftSha256": "d259b66b2c7bce3af182bb4a2519b5db781f43508abd8b4dfcf528a30463d973",
+    "deploymentDraft": "docs/migrations/drafts/0023_rbac_user_role_regrant_primary.sql",
+    "deploymentDraftSha256": "b96113063e591a81fcc33560e604e8fa44b2099be60ffcf93b4228912ed403ff",
+    "executionApproval": "RBAC-BUG-001-0023-PRIMARY-EXECUTION",
+    "executionEvidence": "docs/database/ADR-24-TYPE-CLASSIFICATION.md#draft-0023-primary-deployment-evidence",
+    "historicalIsolatedPrerequisite": "Verified ADR-26 guarded assignment baseline and separate isolated execution approval."
+  },
   "navigationRefactorTarget": {
     "approval": "NAV-REFACTOR-001",
     "status": "OFFLINE_DRAFT",
@@ -301,19 +338,5 @@
         "prisma": "titleEn"
       }
     }
-  },
-  "rbacUserRoleRegrant": {
-    "approval": "RBAC-BUG-001",
-    "status": "PRIMARY_0023_APPLIED_VERIFIED",
-    "ownerAcceptance": "PASS",
-    "closedOn": "2026-12-14",
-    "procedure": "guarded.ChangeUserRoleAssignment",
-    "historicalIsolatedDraft": "docs/migrations/drafts/0019_rbac_user_role_regrant.sql",
-    "historicalIsolatedDraftSha256": "d259b66b2c7bce3af182bb4a2519b5db781f43508abd8b4dfcf528a30463d973",
-    "deploymentDraft": "docs/migrations/drafts/0023_rbac_user_role_regrant_primary.sql",
-    "deploymentDraftSha256": "b96113063e591a81fcc33560e604e8fa44b2099be60ffcf93b4228912ed403ff",
-    "executionApproval": "RBAC-BUG-001-0023-PRIMARY-EXECUTION",
-    "executionEvidence": "docs/database/ADR-24-TYPE-CLASSIFICATION.md#draft-0023-primary-deployment-evidence",
-    "historicalIsolatedPrerequisite": "Verified ADR-26 guarded assignment baseline and separate isolated execution approval."
   }
 }

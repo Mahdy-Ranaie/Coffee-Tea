@@ -1,7 +1,7 @@
 import { getOrderMessages } from "@/features/orders/messages";
 import { OrdersGrid } from "@/features/orders/orders-grid";
 import { requireOrderPageActor } from "@/server/authorization/orders";
-import { createOrderService, orderRefreshInterval } from "@/server/composition/orders";
+import { createOrderService } from "@/server/composition/orders";
 import { getPreferences } from "@/server/composition/preferences";
 import { getShopTimeZone } from "@/server/config/shop";
 
@@ -15,13 +15,7 @@ export default async function AdminOrdersPage() {
   return (
     <section className="space-y-6">
       <h1 className="text-3xl font-semibold sm:text-4xl">{getOrderMessages(locale).adminOrders}</h1>
-      <OrdersGrid
-        scope="admin"
-        locale={locale}
-        timeZone={getShopTimeZone()}
-        options={options}
-        refreshInterval={orderRefreshInterval()}
-      />
+      <OrdersGrid scope="admin" locale={locale} timeZone={getShopTimeZone()} options={options} />
     </section>
   );
 }

@@ -76,7 +76,6 @@ type GridProps<Row, SortField extends string, Filters extends GridFilters> = {
   rowActionSubject?: (row: Row) => string;
   queryKey: QueryKey;
   initialRequest: GridRequest<SortField, Filters>;
-  refetchInterval?: number;
   pageSizes?: readonly number[];
   fetchPage: (
     request: GridRequest<SortField, Filters>,
@@ -84,6 +83,7 @@ type GridProps<Row, SortField extends string, Filters extends GridFilters> = {
   ) => Promise<GridPage<Row>>;
   renderRows?: (rows: readonly Row[]) => ReactNode;
   searchDelay?: number;
+  /** Enables stale-data refresh on focus for a grid with an explicit freshness requirement. */
   refetchOnWindowFocus?: boolean;
   cellClassName?: string;
   sorting?: {
@@ -111,12 +111,11 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
   rowActionSubject,
   queryKey,
   initialRequest,
-  refetchInterval,
   pageSizes = gridPageSizes,
   fetchPage,
   renderRows,
   searchDelay,
-  refetchOnWindowFocus,
+  refetchOnWindowFocus = false,
   cellClassName = "px-4 py-3",
   sorting,
 }: GridProps<Row, SortField, Filters>) {
@@ -126,7 +125,6 @@ export function ServerDataGrid<Row, SortField extends string, Filters extends Gr
     queryKey: [...queryKey, request],
     queryFn: ({ signal }) => fetchPage(request, signal),
     staleTime: 15_000,
-    refetchInterval,
     refetchOnWindowFocus,
     retry: false,
   });

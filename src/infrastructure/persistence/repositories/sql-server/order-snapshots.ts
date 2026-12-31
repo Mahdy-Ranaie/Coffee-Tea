@@ -9,7 +9,7 @@ import { sqlPricingPolicySchema } from "./order-pricing-context";
 const money = z.string().regex(/^\d+$/);
 const id = z.int().positive();
 const utc = z.iso.datetime();
-const totals = z.object({
+export const orderTotalsSchema = z.object({
   subtotal: money,
   itemDiscount: money,
   orderDiscount: money,
@@ -32,9 +32,9 @@ const revisionSchema = z.object({
   useCustomerOffer: z.boolean(),
   customerOfferBps: z.int().nonnegative(),
   policy: sqlPricingPolicySchema,
-  totals,
+  totals: orderTotalsSchema,
 });
-const itemSchema = z.object({
+export const itemSchema = z.object({
   orderId: z.uuid(),
   revision: id,
   productId: id,
@@ -65,8 +65,25 @@ export const sqlInvoiceSnapshotSchema = z.object({
   revision: revisionSchema,
   items: z.array(itemSchema.omit({ orderId: true, revision: true })),
   finalOffer: discountSchema.optional(),
-  totals,
+  totals: orderTotalsSchema,
 });
+
+/** Validates the final payload against its relational order and invoice references. */
+export function parseFinalInvoice(
+  orderId: string,
+  invoice: { snapshot: string; number: string; total: bigint },
+) {
+  const saved = sqlInvoiceSnapshotSchema.parse(JSON.parse(invoice.snapshot));
+  if (
+    saved.orderId !== orderId ||
+    saved.number !== invoice.number ||
+    saved.kind !== "final" ||
+    saved.totals.total !== String(invoice.total)
+  ) {
+    throw new Error("SQL invoice snapshot differs from its stored references.");
+  }
+  return saved;
+}
 
 /**
  * Loads an order inside the supplied transaction with owner scope, its
@@ -74,19 +91,40 @@ export const sqlInvoiceSnapshotSchema = z.object({
  * Invalid snapshots or conflicting relational references fail closed.
  */
 export async function readSqlOrderSnapshot(
-  transaction: Pick<Prisma.TransactionClient, "order" | "orderRevision" | "invoice">,
+  transaction: Pick<Prisma.TransactionClient, "order" | "orderRevision" | "invoice" | "$queryRaw">,
   externalId: string,
   ownerId: number | null,
+  includeFinalInvoice = false,
 ) {
   const header = await transaction.order.findFirst({
     where: { externalId, ...(ownerId === null ? {} : { creatorId: ownerId }) },
+    select: {
+      id: true,
+      version: true,
+      currentRevision: true,
+      customerId: true,
+      number: true,
+      creatorId: true,
+      creatorName: true,
+      status: true,
+      createdAt: true,
+      updatedAt: true,
+      total: true,
+    },
   });
   if (!header) return null;
   const saved = await transaction.orderRevision.findUnique({
     where: { orderId_revision: { orderId: header.id, revision: header.currentRevision } },
-    include: {
-      acceptance_revisionRef: true,
-      orderItem_revisionRef: { orderBy: { lineNumber: "asc" } },
+    select: {
+      revision: true,
+      snapshot: true,
+      acceptance_revisionRef: {
+        select: { actorId: true, actorName: true, occurredAt: true, note: true },
+      },
+      orderItem_revisionRef: {
+        select: { snapshot: true, productId: true, variantId: true },
+        orderBy: { lineNumber: "asc" },
+      },
     },
   });
   if (!saved) throw new Error("SQL order current revision is missing.");
@@ -112,10 +150,7 @@ export async function readSqlOrderSnapshot(
     throw new Error("SQL order revision snapshot differs from its stored references.");
   }
   const acceptance = saved.acceptance_revisionRef;
-  const invoices = await transaction.invoice.findMany({
-    where: { orderId: header.id },
-    select: { kind: true },
-  });
+  const invoiceState = await readInvoiceState(transaction, header.id, includeFinalInvoice);
   return {
     internalId: header.id,
     version: header.version,
@@ -133,7 +168,7 @@ export async function readSqlOrderSnapshot(
     },
     revision,
     items,
-    invoiceKinds: invoices.map(({ kind }) => z.enum(["confirmed", "final"]).parse(kind)),
+    ...invoiceState,
     acceptance: acceptance
       ? {
           orderId: externalId,
@@ -144,5 +179,37 @@ export async function readSqlOrderSnapshot(
           note: acceptance.note,
         }
       : undefined,
+  };
+}
+
+/** Loads invoice kinds, with only the final payload when the detail view needs it. */
+async function readInvoiceState(
+  transaction: Pick<Prisma.TransactionClient, "invoice" | "$queryRaw">,
+  orderId: number,
+  includeFinalInvoice: boolean,
+) {
+  const kindSchema = z.enum(["confirmed", "final"]);
+  if (!includeFinalInvoice) {
+    const invoices = await transaction.invoice.findMany({
+      where: { orderId },
+      select: { kind: true },
+    });
+    return { invoiceKinds: invoices.map(({ kind }) => kindSchema.parse(kind)), finalInvoice: null };
+  }
+  const invoices = await transaction.$queryRaw<
+    { kind: string; number: string; total: bigint; snapshot: string | null }[]
+  >`
+    SELECT kind, number, total, CASE WHEN kind = N'final' THEN snapshot END AS snapshot
+    FROM dbo.invoices
+    WHERE order_id = ${orderId};`;
+  const invoiceKinds = invoices.map(({ kind }) => kindSchema.parse(kind));
+  const invoice = invoices.find(({ kind }) => kind === "final");
+  if (invoice?.snapshot === null) throw new Error("SQL final invoice snapshot is missing.");
+  return {
+    invoiceKinds,
+    finalInvoice:
+      invoice?.snapshot === undefined
+        ? null
+        : { snapshot: invoice.snapshot, number: invoice.number, total: invoice.total },
   };
 }

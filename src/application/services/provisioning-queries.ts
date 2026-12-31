@@ -27,6 +27,7 @@ export type ProvisioningPageReader = (
   ) => Promise<void>,
   projectRows: (
     snapshot: Awaited<ReturnType<IProvisioningReader["readProvisioningDirectory"]>>,
+    ids: ReadonlySet<number>,
   ) => Promise<AccountAdminRow[]>,
 ) => Promise<GridPage<AccountAdminRow>>;
 
@@ -56,7 +57,7 @@ export class ProvisioningQueries {
           requireAuthorizationAction(actor, "staff.enter");
           requireAuthorizationAction(actor, "account.list");
         },
-        async (snapshot) => this.projectAccounts(snapshot, await this.activeTypes()),
+        async (snapshot, ids) => this.projectAccounts(snapshot, await this.activeTypes(), ids),
       );
     }
     return this.grid(await this.accounts(identity, "account.list"), query);
@@ -64,9 +65,7 @@ export class ProvisioningQueries {
 
   /** Returns the current limited detail for a single ID after independent authorization. */
   async detail(identity: AuthenticatedIdentity | null, id: number) {
-    const record = (await this.accounts(identity, "account.detail")).find(
-      (account) => account.id === id,
-    );
+    const [record] = await this.accounts(identity, "account.detail", id);
     if (!record) throw new AuthorizationError("NOT_FOUND");
     return record;
   }
@@ -98,19 +97,25 @@ export class ProvisioningQueries {
   }
 
   /** Projects administrative rows and current role summaries without returning a mobile or credential. */
-  private async accounts(identity: AuthenticatedIdentity | null, action: AuthorizationAction) {
-    const { snapshot, types } = await this.context(identity, action);
-    return this.projectAccounts(snapshot, types);
+  private async accounts(
+    identity: AuthenticatedIdentity | null,
+    action: AuthorizationAction,
+    id?: number,
+  ) {
+    const { snapshot, types } = await this.context(identity, action, id);
+    return this.projectAccounts(snapshot, types, id === undefined ? undefined : new Set([id]));
   }
 
   /** Applies the existing safe account projection to one committed directory snapshot. */
   private projectAccounts(
     snapshot: Awaited<ReturnType<IProvisioningReader["readProvisioningDirectory"]>>,
     types: ReadonlyMap<number, AccountType>,
+    ids?: ReadonlySet<number>,
   ) {
     const { accounts, roles, userRoles } = snapshot.authorization;
     const at = this.clock();
-    return accounts.flatMap(
+    const selected = ids ? accounts.filter(({ id }) => ids.has(id)) : accounts;
+    return selected.flatMap(
       ({ id, name, status, accountTypeId, isSuperAdmin, verifiedMobileAt }) => {
         const classification = types.get(accountTypeId);
         if (!classification) return [];
@@ -144,9 +149,13 @@ export class ProvisioningQueries {
   }
 
   /** Uses a consistent grant and account snapshot for the authorization decision and projection. */
-  private async context(identity: AuthenticatedIdentity | null, action: AuthorizationAction) {
+  private async context(
+    identity: AuthenticatedIdentity | null,
+    action: AuthorizationAction,
+    id?: number,
+  ) {
     if (!identity) throw new AuthorizationError("UNAUTHENTICATED");
-    const snapshot = await this.reader.readProvisioningDirectory();
+    const snapshot = await this.reader.readProvisioningDirectory(id);
     const actor = await this.authorization.resolve(identity, snapshot.authorization);
     requireAuthorizationAction(actor, "staff.enter");
     requireAuthorizationAction(actor, action);

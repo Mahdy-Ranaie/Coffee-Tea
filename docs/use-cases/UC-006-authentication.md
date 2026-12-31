@@ -1,5 +1,45 @@
 # UC-006 Authentication and session lifecycle
 
+> **DB-SIMPLIFY-002:** Prior isolated and restore-rehearsal execution records and pinned artifacts are historical evidence. Active development migration preflight, execution, reconciliation and verification use ProductFlow_Dev alone with the [current recovery and approval safeguards](../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy).
+
+## AUTH-PASSWORD-001 — Own-password change
+
+The owner approved application implementation on December 15, 2026. **Change password** on My Profile links to `/account/profile/password`. The current password, new password and exact confirmation are posted to `POST /api/v1/auth/change-password`. The route uses the existing local credential gate, same-origin check, bounded JSON and private response. The form preserves exact characters, checks the existing password limits and confirmation, and uses the shared confirmation dialog. Success signs out the current browser and offers a fresh sign-in.
+
+The subject comes from the signed access token and its active server session. Request bodies cannot select another account. Reuse the current account classifier and the guarded eligibility check. The trusted application verifies Argon2id and forwards the verifier decision plus the new hash to SQL. Neither plaintext password is sent to SQL or written to audit. Failed verification and rate limits retain redacted evidence without changing credentials or revoking sessions. The fixed 15-minute budgets allow five attempts per account and 60 per loopback source.
+
+GWP-027 uses the existing authorization lock in one serializable transaction. Both stages check session ownership, eligibility and expiry. Completion checks the credential version, replaces the hash, increments the version, revokes all sessions and refresh families for the account, retires outstanding login and recovery proofs, and records the success audit and receipt before returning success. A stale session or credential is denied. An unexpected driver result or write error aborts the transaction. The new route has no temporary persistence fallback on SQL Server.
+
+### Database execution approval
+
+The application flag `PRODUCT_FLOW_OWN_PASSWORD_CHANGE_ENABLED` defaults to false. The [0028 draft](../migrations/drafts/0028_own_password_change_primary.sql) is prepared for separate approval. Its SHA-256 is `385b9afb83ecff94a72942d77e617eb19b12fe02fb0c64d4974bf0924b7cf2f2`. It targets only `ProductFlow_Dev` on `c23018\MYSQL` after the verified 0022, 0023, 0027, 0025 and 0026 baseline. It adds two guarded procedures with individual EXECUTE grants to `ProductFlow_GuardedExecutor` and extends the existing receipt allowlist and reconciliation to GWP-027. Existing tables, columns, records, migrations and grants retain their prior scope.
+
+Deployment requires separate owner approval for the exact artifact and grants, confirmation of the live baseline and restricted access, a verified checksummed backup with a separate restore rehearsal, and the explicit owner session context `AUTH_PASSWORD_approved_target=ProductFlow_Dev`. Verify the guarded success, denial, concurrent use and rollback paths before enabling the application flag. Preserve the recovery checkpoint and use the approved recovery procedure if restoration is needed.
+
+### PWD-DEP-01 primary deployment
+
+The owner approved exact draft 0028 on December 15, 2026 for `ProductFlow_Dev` on `c23018\MYSQL`. Scope includes the two individual guarded EXECUTE grants, synthetic credential and session verification, and feature enablement only after mandatory checks pass.
+
+The local SHA-256 matched the approval. SQL Server reported its service running. The sandboxed preflight could not establish the connection. A read-only certificate-validated TCP preflight outside the sandbox then confirmed the exact target, sysadmin authority, encrypted transport and zero open transactions. The Windows session failed the direct-owner requirement because `SUSER_SNAME() <> ORIGINAL_LOGIN()`. That attempt stopped before baseline verification, backup or DDL, with permission state and the disabled feature flag unchanged.
+
+**December 15, 2026 resumption.** Reused the existing NAV-DEP-07 local development connection settings without changing them. Certificate-validated TCP confirmed exact instance and database, direct sysadmin identity and zero open transactions. The pinned 0028 checksum, the three completed Prisma history hashes and the NAV-DEP-07 schema baseline matched.
+
+- **Recovery passed.** Quiesced the review listener, created a fresh checksummed copy-only backup at `C:\Program Files\Microsoft SQL Server\MSSQL16.MYSQL\MSSQL\Backup\ProductFlow_Dev_PWD28_ced6278625c24b079887f14507f9c433.bak`, verified it with CHECKSUM and restored it under `ProductFlow_Dev_PWD28_ced6278625c24b079887f14507f9c433` with unique physical files. DBCC CHECKDB and bidirectional row comparison matched all 43 tables, including Prisma history.
+- **Deployment passed.** Draft 0028 committed. Both new guarded procedures and their individual EXECUTE grants were verified. Existing guarded grants were preserved. Draft 0028 is an owner-operated primary draft and did not add a Prisma migration history row.
+- **Live synthetic verification passed.** My Profile exposed the protected entry and the anonymous route redirected. The wrong current password was rejected. Two concurrent requests produced one successful change. Both original refresh sessions failed afterward and an unrelated synthetic account stayed signed in. The prior password failed, the replacement worked and the original synthetic password was restored through the same workflow. SQL verified two committed changes, a redacted bad-current-password event, and rollback of a separate probe including the credential, session and receipt. The final credential version advanced from 0 to 2.
+- **Review activation passed.** Enabled only the existing feature flag in the ignored development configuration. On `http://127.0.0.1:3014`, sign-in returned HTTP 200 and anonymous access to the enabled password route returned HTTP 307. The temporary verification listener was stopped. Port 3000 remains quiesced under the existing NAV owner gate. UAT-012 remains NOT RUN.
+
+**Further execution hold.** The owner directed that any further PWD-DEP-01 execution remain deferred until a qualifying direct-owner session is available. The approved hash, verified 0028 deployment and prior recovery and verification evidence are retained. The hold provides no reason to reapply 0028. The UAT-012 manual results are unchanged.
+
+### UAT-012 manual acceptance
+
+1. **UAT-012-01 — NOT RUN.** From My Profile, open Change password as an authorized test account. Verify a signed-out request cannot open it and there is no subject selector.
+2. **UAT-012-02 — NOT RUN.** Verify a wrong current password, mismatch and invalid new password produce localized correction guidance. Cancel confirmation and verify that the existing session and password remain valid.
+3. **UAT-012-03 — NOT RUN.** Confirm a valid change with two active browsers. Both sessions should end, the old password should fail, and the exact new password should succeed. An unrelated account should remain signed in.
+4. **UAT-012-04 — NOT RUN.** At the approved integration gate, verify throttling, audit redaction, rollback on failure and invalidation of prior recovery proof. Record explicit owner acceptance after all applicable checks pass.
+
+The targeted run passed 20 authentication and guarded contract tests. The fixture browser verified that a change signs out both sessions, rejects the old password and accepts the new one. ScriptDom parsed five SQL Server 2022 batches. Automated evidence is independent of manual and live SQL acceptance.
+
 ### Account lifecycle extension
 
 ACC-EXT-D03 and ACC-EXT-D07 retain required mobile as the authentication identifier and require genuine mobile verification for mobile OTP sign-in and recovery. Assisted staff may use password sign-in only while otherwise eligible. Preserve public OTP onboarding, session revocation and purpose-specific verification. The UC-005 specification records the proposed GWP-012?015 changes, pending assisted-reactivation decision and manual acceptance. Existing UC-006 evidence retains its original scope. [UC-005 account lifecycle specification](UC-005-account-provisioning.md#account-lifecycle-and-validation-implementation-specification)

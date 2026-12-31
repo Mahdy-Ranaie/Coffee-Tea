@@ -143,7 +143,7 @@ export function ProvisionAccountForm({
           />
         </section>
       )}
-      <p role="status" className="empty:hidden">
+      <p role="status" className={feedback ? undefined : "sr-only"}>
         {feedback}
       </p>
       {feedback === labels.saved && (
@@ -164,6 +164,7 @@ export function AccountDetailForm({
   renewable,
   extensionEnabled = false,
   assistedActionVisible = false,
+  canOpenSuperAdminAssignments = false,
 }: {
   account: AccountAdminRow;
   locale: Locale;
@@ -172,6 +173,7 @@ export function AccountDetailForm({
   renewable: boolean;
   extensionEnabled?: boolean;
   assistedActionVisible?: boolean;
+  canOpenSuperAdminAssignments?: boolean;
 }) {
   const labels = getProvisioningLabels(locale);
   const { review, feedback, dialog, emailInvalid } = useAccountChange(
@@ -179,6 +181,8 @@ export function AccountDetailForm({
     getAuthenticationMessages(locale).pending,
   );
   const can = (action: ProvisioningAdminAction) => actions.includes(action);
+  const protectedDeactivation =
+    can("account.deactivate") && account.status !== AccountStatus.INACTIVE && account.isSuperAdmin;
   const lifecycleActions: GridRowAction[] = [];
   function offer(action: ProvisioningAdminAction, label: string, eligible: boolean) {
     if (eligible && can(action))
@@ -293,7 +297,20 @@ export function AccountDetailForm({
       <div className="flex flex-wrap items-center gap-2">
         <RowActionMenu label={labels.lifecycleActions} actions={lifecycleActions} />
       </div>
-      <p role="status" className="empty:hidden">
+      {protectedDeactivation && (
+        <div className="space-y-2 rounded-lg border border-warning bg-card p-4 text-sm">
+          <p className="font-medium text-warning">{labels.superAdminDeactivationProtected}</p>
+          {canOpenSuperAdminAssignments && (
+            <p>
+              <Link className="text-primary underline" href="/staff/settings/assignments">
+                {labels.openAssignments}
+              </Link>{" "}
+              {labels.superAdminDeactivationSteps}
+            </p>
+          )}
+        </div>
+      )}
+      <p role="status" className={feedback ? undefined : "sr-only"}>
         {feedback}
       </p>
       {dialog}

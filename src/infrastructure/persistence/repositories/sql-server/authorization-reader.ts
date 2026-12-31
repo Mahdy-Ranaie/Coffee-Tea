@@ -49,9 +49,9 @@ export class SqlServerAuthorizationReader implements IAuthorizationReader {
   ) {}
 
   /** @inheritDoc */
-  read(permissionTitleLocale?: Locale): Promise<AuthorizationSnapshot> {
+  read(permissionTitleLocale?: Locale, includeAudit = true): Promise<AuthorizationSnapshot> {
     return this.client.$transaction(
-      (transaction) => this.readOnTransaction(transaction, permissionTitleLocale),
+      (transaction) => this.readOnTransaction(transaction, permissionTitleLocale, includeAudit),
       {
         isolationLevel: "Serializable",
       },
@@ -62,55 +62,54 @@ export class SqlServerAuthorizationReader implements IAuthorizationReader {
   async readOnTransaction(
     transaction: Prisma.TransactionClient,
     permissionTitleLocale?: Locale,
+    includeAudit = true,
   ): Promise<AuthorizationSnapshot> {
-    const [accounts, roles, permissions, userRoles, rolePermissions, actions, audit] =
-      await Promise.all([
-        transaction.user.findMany({
-          orderBy: { id: "asc" },
-          select: {
-            id: true,
-            name: true,
-            mobile: true,
-            customerId: true,
-            accountTypeId: true,
-            status: true,
-            verifiedMobileAt: true,
-            isSuperAdmin: true,
-          },
-        }),
-        transaction.role.findMany({
-          select: {
-            id: true,
-            code: true,
-            label: true,
-            description: true,
-            accountTypeId: true,
-            active: true,
-          },
-          orderBy: { id: "asc" },
-        }),
-        transaction.permission.findMany({
-          select: {
-            id: true,
-            code: true,
-            label: true,
-            description: true,
-            active: true,
-            typeRef: { select: { isActive: true, code: true } },
-            ...selectLocalizedTitleFields(permissionTitleLocale),
-          },
-          orderBy: { id: "asc" },
-        }),
-        transaction.userRole.findMany({ orderBy: [{ grantedAt: "desc" }, { id: "desc" }] }),
-        transaction.rolePermission.findMany({
-          orderBy: [{ grantedAt: "desc" }, { id: "desc" }],
-        }),
-        transaction.trustedAction.findMany({
-          select: { code: true, permissionId: true, active: true },
-          orderBy: { id: "asc" },
-        }),
-        transaction.authorizationAudit.findMany({ orderBy: { id: "asc" } }),
-      ]);
+    const [accounts, roles, permissions, userRoles, rolePermissions, actions] = await Promise.all([
+      transaction.user.findMany({
+        orderBy: { id: "asc" },
+        select: {
+          id: true,
+          name: true,
+          mobile: true,
+          customerId: true,
+          accountTypeId: true,
+          status: true,
+          verifiedMobileAt: true,
+          isSuperAdmin: true,
+        },
+      }),
+      transaction.role.findMany({
+        select: {
+          id: true,
+          code: true,
+          label: true,
+          description: true,
+          accountTypeId: true,
+          active: true,
+        },
+        orderBy: { id: "asc" },
+      }),
+      transaction.permission.findMany({
+        select: {
+          id: true,
+          code: true,
+          label: true,
+          description: true,
+          active: true,
+          typeRef: { select: { isActive: true, code: true } },
+          ...selectLocalizedTitleFields(permissionTitleLocale),
+        },
+        orderBy: { id: "asc" },
+      }),
+      transaction.userRole.findMany({ orderBy: [{ grantedAt: "desc" }, { id: "desc" }] }),
+      transaction.rolePermission.findMany({
+        orderBy: [{ grantedAt: "desc" }, { id: "desc" }],
+      }),
+      transaction.trustedAction.findMany({
+        select: { code: true, permissionId: true, active: true },
+        orderBy: { id: "asc" },
+      }),
+    ]);
     return {
       accounts: accounts.map(
         ({
@@ -177,20 +176,39 @@ export class SqlServerAuthorizationReader implements IAuthorizationReader {
         permissionId,
         isActive: active,
       })),
-      audit: audit.map(({ id, actorId, targetId, actionCode, outcome, occurredAt, safeDelta }) => {
-        const delta = safeDelta === null ? {} : deltaSchema.parse(JSON.parse(safeDelta));
-        return {
-          id,
-          actorId,
-          resourceId: delta.resourceId ?? targetId,
-          action: actionCode,
-          at: occurredAt.toISOString(),
-          outcome: z.enum(["applied", "rejected"]).parse(outcome.toLowerCase()),
-          reason: delta.reason,
-          before: delta.before,
-          after: delta.after,
-        };
-      }),
+      audit: includeAudit ? await this.readAuditOnTransaction(transaction) : [],
     };
+  }
+
+  /** Loads explicit redacted audit fields, restricted to the authorized page when supplied. */
+  async readAuditOnTransaction(transaction: Prisma.TransactionClient, ids?: number[]) {
+    if (ids?.length === 0) return [];
+    const audit = await transaction.authorizationAudit.findMany({
+      where: ids ? { id: { in: ids } } : undefined,
+      select: {
+        id: true,
+        actorId: true,
+        targetId: true,
+        actionCode: true,
+        outcome: true,
+        occurredAt: true,
+        safeDelta: true,
+      },
+      orderBy: { id: "asc" },
+    });
+    return audit.map(({ id, actorId, targetId, actionCode, outcome, occurredAt, safeDelta }) => {
+      const delta = safeDelta === null ? {} : deltaSchema.parse(JSON.parse(safeDelta));
+      return {
+        id,
+        actorId,
+        resourceId: delta.resourceId ?? targetId,
+        action: actionCode,
+        at: occurredAt.toISOString(),
+        outcome: z.enum(["applied", "rejected"]).parse(outcome.toLowerCase()),
+        reason: delta.reason,
+        before: delta.before,
+        after: delta.after,
+      };
+    });
   }
 }
