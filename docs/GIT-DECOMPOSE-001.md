@@ -2,7 +2,7 @@
 
 [OPT-003](master-prompts/Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery) governs each row. Target `develop` with a dedicated PR and separate owner approvals. The verified December 21 snapshot and December 23 recovery record preserve the original allocation. The earlier 14-commit, 12-PR grouping is superseded.
 
-PR #26 merged at `9b6dcf797e1debd70a5dcb053965ba7a17b5ee00`. The governance group includes [OPT-004](master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery). PR #27 merged the governance group. PR #28 merged Customer status. Delivery 04 starts from PR #28. The table tracks delivery boundaries and leaves implementation evidence with each feature.
+PR #26 merged at `9b6dcf797e1debd70a5dcb053965ba7a17b5ee00`. The governance group includes [OPT-004](master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery). PR #27 merged the governance group. PR #28 merged Customer status. PR #29 merged role regrant. Delivery 05 starts from PR #29. The table tracks delivery boundaries and leaves implementation evidence with each feature.
 
 ## Dependency order
 
@@ -13,8 +13,8 @@ The first 36 groups include 34 required and two deferred groups. The four approv
 | 1     | Database development policy and artifact safeguards           | `feature/db-development-policy`             | Merged in PR #26        |
 | 2     | OPT-003 parallel incremental Git delivery                     | `feature/opt-003-parallel-delivery`         | Merged in PR #27        |
 | 3     | STATUS-004 Customer integer status                            | `fix/customer-integer-status`               | Merged in PR #28        |
-| 4     | RBAC-BUG-001 role regrant                                     | `fix/rbac-role-regrant`                     | Commit approval pending |
-| 5     | Account lifecycle guarded integration                         | `feature/account-lifecycle`                 | Separate delivery       |
+| 4     | RBAC-BUG-001 role regrant                                     | `fix/rbac-role-regrant`                     | Merged in PR #29        |
+| 5     | Account lifecycle guarded integration                         | `feature/account-lifecycle`                 | Commit approval pending |
 | 6     | PROFILE-002 personal profile extension                        | `feature/profile-personal-fields`           | Deferred                |
 | 7     | NAV-001 persisted role navigation                             | `feature/persisted-role-navigation`         | Separate delivery       |
 | 8     | RBAC-BUG-002 protected role deactivation                      | `fix/protected-role-deactivation`           | Separate delivery       |
@@ -70,3 +70,9 @@ The Customer status delivery uses the integrated baseline and the status-specifi
 The owner authorized isolated preparation of Delivery 04 on fix/rbac-role-regrant from develop at 07a56463aaecf1fa0300bafdf393530d2d991b0d. [PR #28](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/28) includes Customer status 0022 and the corrective profile test. The role regrant procedure uses that status contract and retains the restricted runtime and guarded executor from PR #26. PR #27 governs the independent delivery.
 
 Delivery 04 includes the historical 0019 draft, applied 0023 procedure, existing regrant tests and related records. The existing GWP-021 adapter already binds the current occurrence for revocation. No application change or migration replay is required. Commit, push, PR and merge each require separate approval.
+
+## GIT-DELIVERY-024 preparation
+
+[PR #29](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/29) merged at 991442d73f094b4d38139b53ed112cb57cd62ef6. Delivery 05 uses the existing account, authorization and guarded execution paths on that baseline. It carries the historical 0024 draft, the applied 0027 replacement, the shared deployment record and the existing batch-boundary test. The approved sequence was 0027 → 0025 → 0026. The navigation payload and SQL remain in Delivery 07. No migration replay is required.
+
+Keep the restricted runtime, typed Customer status and role regrant contracts from Deliveries 01–04. Assisted activation remains closed. Commit and later delivery operations require separate authorization.

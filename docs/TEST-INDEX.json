@@ -1260,6 +1260,11 @@
       "criticality": "security",
       "tests": [
         {
+          "path": "tests/unit/account-lifecycle-extensions.test.ts",
+          "executable": "uses enrollment history and credential evidence before restoring to pending",
+          "level": "unit"
+        },
+        {
           "path": "tests/e2e/account-provisioning.spec.ts",
           "executable": "provisions activates",
           "level": "browser"

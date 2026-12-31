@@ -4,6 +4,18 @@ import { authorizeAssistedActivation } from "@/application/services/assisted-act
 import type { AuthorizationContext } from "@/application/services/authorization-service";
 import { AccountStatus, AccountType } from "@/domain/entities/account";
 
+it("separates ACC column creation and CHECK binding with only a SQLCMD batch boundary", () => {
+  const pinned = readFileSync("docs/migrations/drafts/0024_account_lifecycle_primary.sql", "utf8");
+  const replacement = readFileSync(
+    "docs/migrations/drafts/0027_account_lifecycle_primary_batch_fix.sql",
+    "utf8",
+  );
+  const statement = "ALTER TABLE dbo.users WITH CHECK ADD CONSTRAINT CK_users_activation_method";
+  expect(replacement).not.toBe(pinned);
+  expect(replacement).toBe(pinned.replace(`\n${statement}`, `\nGO\n${statement}`));
+  expect(replacement.match(/^COMMIT TRANSACTION;$/gm)).toHaveLength(1);
+});
+
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
 const actor: AuthorizationContext = {
   user: {

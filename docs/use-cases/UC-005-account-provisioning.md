@@ -85,6 +85,12 @@ Reuse the account administration, public provisioning, authorization and session
 
 **Open design choices.** Select the independently verified recipient handoff and approved proof lifetime, and decide whether previously assisted staff can reactivate without verified mobile as proposed. Confirm concrete Admin role IDs when reviewing the reference and relationship package, and identify an authorized proof-of-possession path for later mobile verification if unverified staff need OTP or recovery. These choices do not reopen the recorded approvals.
 
+#### Primary account lifecycle integration
+
+NAV-DEP-07 verified the primary deployment on December 14, 2026. The historical 0024 attempt stopped with error 207 and left no committed account changes. NAV-DEP-06 authorized 0027 in its place. The only difference is the SQLCMD batch separator before the activation-method CHECK. The [shared deployment record](../migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md#nav-dep-07-primary-resumption) preserves 0027 → 0025 → 0026, recovery and cutover evidence. The navigation artifacts belong to Delivery 07. Earlier isolated deployment instructions below are historical under DB-SIMPLIFY-002.
+
+The existing account extension flag controls optional email and the pending restoration path. User lifecycle codes stay strings. Customer eligibility uses the 0022 integer contract. GWP-026 requires current staff authority, matching account version, compatible active roles and evidence of a never-verified account. The transaction retires prior proofs, issues a fresh invitation and records the pending status, audit and receipt together. The recipient must complete verification. Assisted activation remains disabled. The restricted runtime and guarded writer remain separate. Live verification awaits both restricted connection settings.
+
 #### Offline implementation and isolated deployment package
 
 The application accepts optional contact email in public registration and authorized staff create/edit forms. It preserves local-part case, canonicalizes the domain, and preserves omission versus explicit clearing. The form associates localized red feedback with the email field and retains the draft. Lifecycle actions use the shared semantic three-dot menu and existing confirmations.

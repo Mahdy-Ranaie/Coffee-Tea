@@ -583,6 +583,27 @@
       "specification": "docs/GIT-DECOMPOSE-001.md#git-delivery-019-preparation",
       "scope": "Owner authorized isolated preparation and staging for Delivery 04 only. Commit and subsequent delivery require separate approval.",
       "executionStatus": "PREPARATION_AUTHORIZED"
+    },
+    {
+      "id": "NAV-DEP-07",
+      "approvedOn": "2026-12-14",
+      "specification": "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md#nav-dep-07-primary-resumption",
+      "scope": "Approves reconciling the changed ProductFlow_Dev baseline, establishing a fresh verified checkpoint, and resuming NAV-DEP-01–06 in order 0027, 0025, 0026, catalog verification, application cutover, final backup verification and owner acceptance preparation. The deployment stops on unexplained drift or scope deviation. Assisted activation remains disabled.",
+      "executionStatus": "EXECUTED_VERIFIED_OWNER_ACCEPTANCE_PENDING"
+    },
+    {
+      "id": "NAV-DEP-06",
+      "approvedOn": "2026-12-14",
+      "specification": "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md#0027-replacement-approval",
+      "scope": "Approves executing 0027 SHA-256 768db459b063f336fc56b8f40acba42c38b06b6c4ea0a66a68b384daa3737a14 on ProductFlow_Dev at c23018\\MYSQL as the ACC replacement for 0024. Continue with 0025, 0026, catalog and audit verification, application cutover and final backup verification. Reuse the verified recovery checkpoint if valid and retain the mandatory gates. Assisted activation remains disabled.",
+      "executionStatus": "EXECUTED_VERIFIED_UNDER_NAV_DEP_07"
+    },
+    {
+      "id": "GIT-DELIVERY-024",
+      "approvedOn": "2026-12-31",
+      "specification": "docs/GIT-DECOMPOSE-001.md#git-delivery-024-preparation",
+      "scope": "Owner authorized isolated Account lifecycle preparation and staging only. Local commit and subsequent delivery require separate approvals.",
+      "executionStatus": "PREPARATION_AUTHORIZED"
     }
   ]
 }

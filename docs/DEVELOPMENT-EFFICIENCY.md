@@ -364,3 +364,20 @@ Generated from the development report and approval indexes.
 - output tokens: Unavailable
 - cachedInput tokens: Unavailable
 - Actual cost: Unavailable
+
+## GIT-DELIVERY-024-20261231
+
+- Complexity L2. Approvals GIT-DELIVERY-024, ACC-D01, NAV-DEP-06, NAV-DEP-07, OPT-001, OPT-002, OPT-003, OPT-004.
+- Compared with GIT-DELIVERY-019-20261229.
+- Changes: Prepared Delivery 05 from the PR #29 merge. Preserved the existing account implementation and included the historical 0024 and applied 0027 artifacts, shared deployment record and batch-boundary test.
+- Evidence: Seven focused suites passed 55/55. TypeScript, scoped ESLint, formatting and documentation checks passed. The locked offline install used disabled lifecycle scripts for the Windows path. Direct Argon2 binding and Prisma generation passed. Nine SQL and catalog fingerprints matched. The 0027 static review confirmed role eligibility, verified mobile proof boundaries, guarded pending restoration, audit and receipt handling. The approved 0024 replacement differs only by one GO separator. docs/use-cases/UC-005-account-provisioning.md docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md
+- Previous evidence: Five regrant, ten dynamic authorization, seven receipt and thirteen restricted connection and pool tests passed. TypeScript, scoped ESLint, formatting, documentation and existing DOCX synchronization passed. Verified the 0019 and 0023 artifact hashes and retained the 0022 Customer dependency. The locked install used disabled lifecycle scripts for the Windows path. Direct Argon2 binding and Prisma generation passed. docs/database/ADR-24-TYPE-CLASSIFICATION.md docs/GIT-DECOMPOSE-001.md
+- Traceability: account-provisioning, QA-062
+- Repeated work: Reused NAV-DEP-07 deployment and recovery evidence. No SQL execution or live application verification.
+- Blockers: The next navigation delivery owns 0025 and 0026 and the catalog payload. Assisted activation stays disabled. Restricted runtime verification and broader owner UAT remain pending.
+- Next action: Obtain separate local commit approval for the account lifecycle package.
+- Measurement source: Unavailable
+- input tokens: Unavailable
+- output tokens: Unavailable
+- cachedInput tokens: Unavailable
+- Actual cost: Unavailable

@@ -131,7 +131,7 @@
       ],
       "remainingWork": [
         "Retain the verified primary onboarding and lifecycle evidence.",
-        "Review the offline ACC-EXT and ACC-D01 package for isolated execution, then verify email behavior, purpose-specific mobile authentication, pending restoration and the independent NAV-001 assignments.",
+        "Retain the verified primary 0027 deployment. Verify email behavior, mobile proof gates and pending restoration with restricted identities. Keep NAV-001 delivery independent.",
         "Keep assisted activation closed until secure recipient handoff and private password setup are approved. Resolve later assisted reactivation separately.",
         "Integrate approved production SMS and verify onboarding, account lifecycle, authorization and concurrency in the deployment environment."
       ],
@@ -140,12 +140,13 @@
       ],
       "documents": [
         "docs/use-cases/UC-005-account-provisioning.md",
+        "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md",
         "docs/TEST-STATUS.md",
         "docs/database/DB-ACCESS-001-RUNTIME-ACCESS.md",
         "docs/database/ADR-26-GUARDED-WRITES.md",
         "docs/database/DB-ACCESS-002-PROCEDURE-CONTRACTS.md"
       ],
-      "persistenceDetails": "Guarded procedures own onboarding, credential, account lifecycle, customer link and audit writes in isolated SQL Server mode.",
+      "persistenceDetails": "Guarded procedures own onboarding, credential, account lifecycle, Customer link and audit writes. The primary 0027 deployment is recorded under NAV-DEP-07.",
       "verificationEvidence": "The original 143 unit and integration tests and 23 browser tests covered the synthetic flow. The isolated suite exercised staff provisioning, public activation and registration, and verified rollback left no synthetic accounts. See DATABASE-CLOSURE-001 for the final isolated acceptance status."
     },
     {
