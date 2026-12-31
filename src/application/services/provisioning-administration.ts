@@ -8,6 +8,7 @@ import {
   AccountStatus,
   AccountType,
   defaultCustomerRoleCode,
+  isSuperAdminNavigationRole,
   type DirectoryAccount,
 } from "@/domain/entities/account";
 import {
@@ -248,6 +249,7 @@ class DirectoryChanges {
     for (const link of this.snapshot.userRoles) {
       if (link.userId !== id || link.revokedAt !== null) continue;
       const role = this.snapshot.roles.find(({ id: roleId }) => roleId === link.roleId);
+      if (role && isSuperAdminNavigationRole(role.code)) continue;
       if (role?.code !== defaultCustomerRoleCode) delegation.requireRole(link.roleId, false);
     }
     return account;

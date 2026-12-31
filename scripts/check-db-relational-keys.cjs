@@ -49,11 +49,28 @@ function inspect(schema) {
  */
 function initialSchema(schema) {
   return schema
+    .replace(/^  title(?:Fa|En) String\? @db\.NVarChar\(160\) @map\("title_(?:fa|en)"\)\r?\n/gm, "")
+    .replace(
+      /^(  trustedAction_accountTypeRef .*)$/m,
+      '$1\n  menu_accountTypeRef Menu[] @relation("Menu_accountTypeRef")',
+    )
+    .replace(
+      /^(model Menu \{\r?\n)([\s\S]*?)(^\})/gm,
+      (_, opening, body, closing) =>
+        opening +
+        body
+          .replace(/^(  parentId .*)$/m, '$1\n  accountTypeId Int @map("account_type_id")')
+          .replace(
+            /^(  parentRef .*)$/m,
+            '$1\n  accountTypeRef AccountType @relation("Menu_accountTypeRef", fields: [accountTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)',
+          )
+          .replace(/^(  @@index\(\[parentId\]\))$/m, "$1\n  @@index([accountTypeId])") +
+        closing,
+    )
     .replace(
       /^  statusId Int @default\(1\) @map\("status_id"\)$/m,
       "  active Boolean @default(true)",
     )
-    .replace(/^  title(?:Fa|En) String\? @db\.NVarChar\(160\) @map\("title_(?:fa|en)"\)\r?\n/gm, "")
     .replace(/^model GuardedOperationReceipt \{\r?\n[\s\S]*?^\}\r?\n/gm, "")
     .replace(
       /^(model RecoveryGrant \{\r?\n)([\s\S]*?)(^\})/gm,
@@ -72,8 +89,8 @@ if (require.main === module) {
   const result = inspect(
     readFileSync(resolve(__dirname, "../docs/database/schema.prisma"), "utf8"),
   );
-  if (result.models !== 42 || result.relationships !== 73)
-    throw new Error("Unexpected ADR-26 model or foreign key count.");
+  if (result.models !== 42 || result.relationships !== 72)
+    throw new Error("Unexpected post-0017 model or foreign key count.");
   console.log(
     result.models + " INT IDENTITY primary keys; " + result.relationships + " INT foreign keys.",
   );

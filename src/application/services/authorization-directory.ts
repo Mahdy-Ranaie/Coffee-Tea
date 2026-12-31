@@ -2,7 +2,11 @@ import type { AuthenticatedIdentity } from "@/application/dto/authentication";
 import type { IAccountTypeRepository } from "@/application/interfaces/account-type-repository";
 import type { AuthorizationSnapshot } from "@/application/interfaces/authorization-repository";
 import { AccountClassificationService } from "./account-classification-service";
-import { AccountStatus, type AccountType } from "@/domain/entities/account";
+import {
+  AccountStatus,
+  isSuperAdminNavigationRole,
+  type AccountType,
+} from "@/domain/entities/account";
 
 type ClassifiedAccount = AuthenticatedIdentity["user"];
 
@@ -12,6 +16,7 @@ export function activeRoleIds(snapshot: AuthorizationSnapshot, userId: number) {
   if (!account) return null;
   const active = new Set<number>();
   const seen = new Set<number>();
+  let hasPresentationRole = false;
   for (const link of snapshot.userRoles) {
     if (link.userId !== userId) continue;
     if (seen.has(link.roleId)) return null;
@@ -19,9 +24,13 @@ export function activeRoleIds(snapshot: AuthorizationSnapshot, userId: number) {
     if (link.revokedAt !== null) continue;
     const role = snapshot.roles.find(({ id }) => id === link.roleId);
     if (!role || role.accountTypeId !== account.accountTypeId) return null;
+    if (isSuperAdminNavigationRole(role.code)) {
+      hasPresentationRole = true;
+      continue;
+    }
     if (role.isActive) active.add(role.id);
   }
-  return active;
+  return hasPresentationRole && active.size === 0 ? null : active;
 }
 
 /** Shares the protected account classifier with credential and authorization entry points. */

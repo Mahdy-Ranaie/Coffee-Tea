@@ -20,6 +20,14 @@ export type AccountStatus = UserStatus["code"];
 /** Protected default role for verified customer accounts. */
 export const defaultCustomerRoleCode = "Customer";
 
+/** Owner-managed presentation role. It grants no business permissions or session eligibility. */
+export const superAdminNavigationRoleCode = "SuperAdminNavigation";
+
+/** Recognizes the reserved code regardless of the database or input casing. */
+export function isSuperAdminNavigationRole(code: string): boolean {
+  return code.trim().toLowerCase() === superAdminNavigationRoleCode.toLowerCase();
+}
+
 /** A protected system reference. Its ID is used in foreign keys and its code in policy. */
 export interface AccountTypeReference {
   readonly id: number;

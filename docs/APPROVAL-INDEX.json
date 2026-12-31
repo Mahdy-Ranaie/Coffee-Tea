@@ -2,6 +2,48 @@
   "version": 1,
   "approvals": [
     {
+      "id": "NAV-REFACTOR-001",
+      "approvedOn": "2026-12-07",
+      "specification": "docs/database/ADR-24-TYPE-CLASSIFICATION.md#nav-refactor-001-impact-assessment",
+      "primaryDeploymentPackage": "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md",
+      "scope": "Approves offline role-only menu preparation with explicit Super Admin presentation assignments, ACC-first sequencing, retained Menu.area and existing uniqueness constraints. Approves the catalog with Accounts retained as a top-level staff item and Customer Profile bound to customer.dashboard with existing ownership checks. Reuse canonical entry_key validation. Live execution remains separately gated."
+    },
+    {
+      "id": "NAV-DEP-01",
+      "approvedOn": "2026-12-14",
+      "specification": "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md#owner-authorization-and-execution-gates",
+      "scope": "Part of the joint NAV-DEP-01–04 approval for the exact primary 0024/0025 deployment, resolved catalog and application cutover. All recorded execution gates apply.",
+      "executionStatus": "PRIMARY_SEQUENCE_VERIFIED_WITH_0027_REPLACEMENT"
+    },
+    {
+      "id": "NAV-DEP-02",
+      "approvedOn": "2026-12-14",
+      "specification": "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md#owner-authorization-and-execution-gates",
+      "scope": "Part of the joint NAV-DEP-01–04 approval for the exact primary 0024/0025 deployment, resolved catalog and application cutover. All recorded execution gates apply.",
+      "executionStatus": "PRIMARY_SEQUENCE_VERIFIED_WITH_0027_REPLACEMENT"
+    },
+    {
+      "id": "NAV-DEP-03",
+      "approvedOn": "2026-12-14",
+      "specification": "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md#owner-authorization-and-execution-gates",
+      "scope": "Part of the joint NAV-DEP-01–04 approval for the exact primary 0024/0025 deployment, resolved catalog and application cutover. All recorded execution gates apply.",
+      "executionStatus": "PRIMARY_SEQUENCE_VERIFIED_WITH_0027_REPLACEMENT"
+    },
+    {
+      "id": "NAV-DEP-04",
+      "approvedOn": "2026-12-14",
+      "specification": "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md#owner-authorization-and-execution-gates",
+      "scope": "Part of the joint NAV-DEP-01–04 approval for the exact primary 0024/0025 deployment, resolved catalog and application cutover. All recorded execution gates apply.",
+      "executionStatus": "PRIMARY_SEQUENCE_VERIFIED_WITH_0027_REPLACEMENT"
+    },
+    {
+      "id": "NAV-DEP-05",
+      "approvedOn": "2026-12-14",
+      "specification": "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md#0026-approval-package",
+      "scope": "Approves executing 0026 SHA-256 981618e08d89a90f9a0e730135c64d2e69352204c35d156680d4f32de70b602f exclusively on ProductFlow_Dev at c23018\\MYSQL after verified 0024 and 0025. The 0026 transaction includes the approved catalog writes. All recovery and compatible cutover gates apply. Assisted activation remains disabled.",
+      "executionStatus": "EXECUTED_VERIFIED_UNDER_NAV_DEP_07"
+    },
+    {
       "id": "CR-001",
       "approvedOn": "2026-12-01",
       "specification": "docs/OPT-001-INCREMENTAL-TESTING.md",

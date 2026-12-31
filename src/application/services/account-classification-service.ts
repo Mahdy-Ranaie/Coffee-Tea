@@ -7,6 +7,7 @@ import type { AuthenticatedIdentity } from "@/application/dto/authentication";
 import type { IAccountTypeRepository } from "@/application/interfaces/account-type-repository";
 import {
   AccountType,
+  isSuperAdminNavigationRole,
   type AccountTypeReference,
   type Role,
   type User,
@@ -77,10 +78,12 @@ export class AccountClassificationService {
       for (const roleId of user.roleIds) {
         const role = rolesById.get(roleId);
         if (!role?.isActive || role.accountTypeId !== type.id) return [];
+        if (isSuperAdminNavigationRole(role.code)) continue;
         const reservedType = reservedRoleTypes.get(role.code);
         if (reservedType !== undefined && reservedType !== type.code) return [];
         roleCodes.push(role.code);
       }
+      if (user.roleIds.length && roleCodes.length === 0) return [];
       const { id, name, mobile, isSuperAdmin, isActive, customerId } = user;
       return [
         {

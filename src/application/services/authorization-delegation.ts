@@ -1,4 +1,5 @@
 import type { AuthorizationSnapshot } from "@/application/interfaces/authorization-repository";
+import { isSuperAdminNavigationRole } from "@/domain/entities/account";
 import {
   authorizationActions,
   grantAdministrationPermissions,
@@ -47,6 +48,8 @@ export class AuthorizationDelegation {
 
   /** Checks all effective grants and assigned users affected by a role-level mutation. */
   requireRole(roleId: number, affectHolders: boolean, grant = false) {
+    const role = this.snapshot.roles.find(({ id }) => id === roleId);
+    if (role && isSuperAdminNavigationRole(role.code)) throw new AuthorizationError("FORBIDDEN");
     const permissions = this.snapshot.rolePermissions
       .filter((link) => link.roleId === roleId && link.revokedAt === null)
       .map(({ permissionId }) => this.snapshot.permissions.find(({ id }) => id === permissionId));

@@ -1,0 +1,297 @@
+{
+  "menus": [
+    {
+      "code": "staff.dashboard",
+      "area": "staff",
+      "menuTypeCode": "MENU",
+      "parentCode": null,
+      "actionCode": "staff.dashboard",
+      "labelKey": "dashboard",
+      "routeKey": "staff.dashboard",
+      "sortOrder": 10
+    },
+    {
+      "code": "staff.orders.own",
+      "area": "staff",
+      "menuTypeCode": "MENU",
+      "parentCode": null,
+      "actionCode": "order.list",
+      "labelKey": "myOrders",
+      "routeKey": "staff.orders.own",
+      "sortOrder": 20
+    },
+    {
+      "code": "staff.orders.manage",
+      "area": "staff",
+      "menuTypeCode": "MENU",
+      "parentCode": null,
+      "actionCode": "order.manageList",
+      "labelKey": "adminOrders",
+      "routeKey": "staff.orders.manage",
+      "sortOrder": 30
+    },
+    {
+      "code": "staff.settings",
+      "area": "staff",
+      "menuTypeCode": "GROUP",
+      "parentCode": null,
+      "actionCode": null,
+      "labelKey": "settings",
+      "routeKey": null,
+      "sortOrder": 40
+    },
+    {
+      "code": "staff.settings.roles",
+      "area": "staff",
+      "menuTypeCode": "MENU",
+      "parentCode": "staff.settings",
+      "actionCode": "role.list",
+      "labelKey": "roles",
+      "routeKey": "staff.settings.roles",
+      "sortOrder": 50
+    },
+    {
+      "code": "staff.settings.permissions",
+      "area": "staff",
+      "menuTypeCode": "MENU",
+      "parentCode": "staff.settings",
+      "actionCode": "permission.list",
+      "labelKey": "permissions",
+      "routeKey": "staff.settings.permissions",
+      "sortOrder": 60
+    },
+    {
+      "code": "staff.settings.assignments",
+      "area": "staff",
+      "menuTypeCode": "MENU",
+      "parentCode": "staff.settings",
+      "actionCode": "assignment.list",
+      "labelKey": "assignments",
+      "routeKey": "staff.settings.assignments",
+      "sortOrder": 70
+    },
+    {
+      "code": "staff.settings.actions",
+      "area": "staff",
+      "menuTypeCode": "MENU",
+      "parentCode": "staff.settings",
+      "actionCode": "action.list",
+      "labelKey": "actions",
+      "routeKey": "staff.settings.actions",
+      "sortOrder": 80
+    },
+    {
+      "code": "staff.settings.audit",
+      "area": "staff",
+      "menuTypeCode": "MENU",
+      "parentCode": "staff.settings",
+      "actionCode": "audit.list",
+      "labelKey": "audit",
+      "routeKey": "staff.settings.audit",
+      "sortOrder": 90
+    },
+    {
+      "code": "staff.accounts",
+      "area": "staff",
+      "menuTypeCode": "MENU",
+      "parentCode": null,
+      "actionCode": "account.list",
+      "labelKey": "manageAccounts",
+      "routeKey": "staff.accounts",
+      "sortOrder": 100
+    },
+    {
+      "code": "staff.accounts.activateAssisted",
+      "area": "staff",
+      "menuTypeCode": "ACTION",
+      "parentCode": null,
+      "actionCode": "account.authorizeAssistedActivation",
+      "labelKey": "assisted",
+      "routeKey": null,
+      "sortOrder": 10
+    },
+    {
+      "code": "staff.profile",
+      "area": "staff",
+      "menuTypeCode": "MENU",
+      "parentCode": null,
+      "actionCode": "staff.enter",
+      "labelKey": "myProfile",
+      "routeKey": "staff.profile",
+      "sortOrder": 120
+    },
+    {
+      "code": "customer.dashboard",
+      "area": "customer",
+      "menuTypeCode": "MENU",
+      "parentCode": null,
+      "actionCode": "customer.dashboard",
+      "labelKey": "customerDashboard",
+      "routeKey": "customer.dashboard",
+      "sortOrder": 130
+    },
+    {
+      "code": "customer.profile",
+      "area": "customer",
+      "menuTypeCode": "MENU",
+      "parentCode": null,
+      "actionCode": "customer.dashboard",
+      "labelKey": "myProfile",
+      "routeKey": "customer.profile",
+      "sortOrder": 140
+    }
+  ],
+  "roleMenus": [
+    {
+      "roleCode": "SuperAdminNavigation",
+      "menuCode": "staff.dashboard"
+    },
+    {
+      "roleCode": "Admin",
+      "menuCode": "staff.dashboard"
+    },
+    {
+      "roleCode": "Seller",
+      "menuCode": "staff.dashboard"
+    },
+    {
+      "roleCode": "Accountant",
+      "menuCode": "staff.dashboard"
+    },
+    {
+      "roleCode": "SuperAdminNavigation",
+      "menuCode": "staff.orders.own"
+    },
+    {
+      "roleCode": "Seller",
+      "menuCode": "staff.orders.own"
+    },
+    {
+      "roleCode": "SuperAdminNavigation",
+      "menuCode": "staff.orders.manage"
+    },
+    {
+      "roleCode": "Admin",
+      "menuCode": "staff.orders.manage"
+    },
+    {
+      "roleCode": "SuperAdminNavigation",
+      "menuCode": "staff.settings.roles"
+    },
+    {
+      "roleCode": "SuperAdminNavigation",
+      "menuCode": "staff.settings.permissions"
+    },
+    {
+      "roleCode": "SuperAdminNavigation",
+      "menuCode": "staff.settings.assignments"
+    },
+    {
+      "roleCode": "SuperAdminNavigation",
+      "menuCode": "staff.settings.actions"
+    },
+    {
+      "roleCode": "SuperAdminNavigation",
+      "menuCode": "staff.settings.audit"
+    },
+    {
+      "roleCode": "SuperAdminNavigation",
+      "menuCode": "staff.accounts"
+    },
+    {
+      "roleCode": "SuperAdminNavigation",
+      "menuCode": "staff.accounts.activateAssisted"
+    },
+    {
+      "roleCode": "Admin",
+      "menuCode": "staff.accounts.activateAssisted"
+    },
+    {
+      "roleCode": "SuperAdminNavigation",
+      "menuCode": "staff.profile"
+    },
+    {
+      "roleCode": "Admin",
+      "menuCode": "staff.profile"
+    },
+    {
+      "roleCode": "Seller",
+      "menuCode": "staff.profile"
+    },
+    {
+      "roleCode": "Accountant",
+      "menuCode": "staff.profile"
+    },
+    {
+      "roleCode": "Customer",
+      "menuCode": "customer.dashboard"
+    },
+    {
+      "roleCode": "Customer",
+      "menuCode": "customer.profile"
+    }
+  ],
+  "endpoints": [
+    {
+      "entryKey": "acc-ext.assisted.post",
+      "routeTemplate": "/api/v1/staff/accounts/account.authorizeAssistedActivation",
+      "method": "POST",
+      "action": "account.authorizeAssistedActivation"
+    },
+    {
+      "entryKey": "acc-ext.restore.post",
+      "routeTemplate": "/api/v1/staff/accounts/account.restorePendingActivation",
+      "method": "POST",
+      "action": "account.restorePendingActivation"
+    },
+    {
+      "entryKey": "orders.accept.post",
+      "routeTemplate": "/api/v1/staff/orders/[id]",
+      "method": "POST",
+      "operation": "accept",
+      "action": "order.accept"
+    },
+    {
+      "entryKey": "orders.submit.post",
+      "routeTemplate": "/api/v1/staff/orders/[id]",
+      "method": "POST",
+      "operation": "submit",
+      "action": "order.submit"
+    },
+    {
+      "entryKey": "orders.confirm.post",
+      "routeTemplate": "/api/v1/staff/orders/[id]",
+      "method": "POST",
+      "operation": "confirm",
+      "action": "order.confirm"
+    },
+    {
+      "entryKey": "orders.process.post",
+      "routeTemplate": "/api/v1/staff/orders/[id]",
+      "method": "POST",
+      "operation": "process",
+      "action": "order.process"
+    },
+    {
+      "entryKey": "orders.ready.post",
+      "routeTemplate": "/api/v1/staff/orders/[id]",
+      "method": "POST",
+      "operation": "ready",
+      "action": "order.ready"
+    },
+    {
+      "entryKey": "orders.complete.post",
+      "routeTemplate": "/api/v1/staff/orders/[id]",
+      "method": "POST",
+      "operation": "complete",
+      "action": "order.complete"
+    },
+    {
+      "entryKey": "orders.cancel.post",
+      "routeTemplate": "/api/v1/staff/orders/[id]",
+      "method": "POST",
+      "operation": "cancel",
+      "action": "order.cancel"
+    }
+  ]
+}

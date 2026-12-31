@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { RoleNavigation } from "@/components/layouts/role-navigation";
+import { readRoleNavigation, roleNavigationEnabled } from "@/server/authorization/role-navigation";
 import type { ReactNode } from "react";
 import { AreaLayout } from "@/components/layouts/area-layout";
 import { SessionSignOut } from "@/features/authentication/session-sign-out";
@@ -23,45 +25,50 @@ export default async function StaffLayout({ children }: { children: ReactNode })
   const messages = getMessages(locale);
   const settings = authorizedSettings(identity.actions).find((section) => section !== "accounts");
 
+  const persisted = roleNavigationEnabled() ? await readRoleNavigation(identity, "staff") : null;
   return (
     <AreaLayout area="staff">
       <p className="mb-2 text-sm text-muted-foreground">{messages.developmentMode}</p>
       <SessionSignOut labels={getAuthenticationMessages(locale)} />
-      <nav
-        aria-label={messages.staff}
-        className="mb-7 flex flex-wrap gap-x-5 gap-y-2 border-b border-border/60 pb-3 text-sm font-semibold"
-      >
-        {isolatedSqlSelected() && (
-          <Link className="hover:underline" href="/account/profile" prefetch={false}>
-            {messages.myProfile}
-          </Link>
-        )}
-        {identity.actions.has("staff.dashboard") && (
-          <Link className="hover:underline" href="/staff/dashboard">
-            {labels.dashboard}
-          </Link>
-        )}
-        {identity.actions.has("order.list") && (
-          <Link className="hover:underline" href="/staff/orders">
-            {labels.myOrders}
-          </Link>
-        )}
-        {identity.actions.has("order.manageList") && (
-          <Link className="hover:underline" href="/staff/admin/orders">
-            {labels.adminOrders}
-          </Link>
-        )}
-        {settings && (
-          <Link className="hover:underline" href={"/staff/settings/" + settings}>
-            {getAuthorizationLabels(locale).settings}
-          </Link>
-        )}
-        {identity.actions.has("account.list") && (
-          <Link className="hover:underline" href="/staff/settings/accounts">
-            {getProvisioningLabels(locale).manageAccounts}
-          </Link>
-        )}
-      </nav>
+      {persisted ? (
+        <RoleNavigation items={persisted} locale={locale} label={messages.staff} />
+      ) : (
+        <nav
+          aria-label={messages.staff}
+          className="mb-7 flex flex-wrap gap-x-5 gap-y-2 border-b border-border/60 pb-3 text-sm font-semibold"
+        >
+          {isolatedSqlSelected() && (
+            <Link className="hover:underline" href="/account/profile" prefetch={false}>
+              {messages.myProfile}
+            </Link>
+          )}
+          {identity.actions.has("staff.dashboard") && (
+            <Link className="hover:underline" href="/staff/dashboard">
+              {labels.dashboard}
+            </Link>
+          )}
+          {identity.actions.has("order.list") && (
+            <Link className="hover:underline" href="/staff/orders">
+              {labels.myOrders}
+            </Link>
+          )}
+          {identity.actions.has("order.manageList") && (
+            <Link className="hover:underline" href="/staff/admin/orders">
+              {labels.adminOrders}
+            </Link>
+          )}
+          {settings && (
+            <Link className="hover:underline" href={"/staff/settings/" + settings}>
+              {getAuthorizationLabels(locale).settings}
+            </Link>
+          )}
+          {identity.actions.has("account.list") && (
+            <Link className="hover:underline" href="/staff/settings/accounts">
+              {getProvisioningLabels(locale).manageAccounts}
+            </Link>
+          )}
+        </nav>
+      )}
       <StaffQueryProvider>{children}</StaffQueryProvider>
     </AreaLayout>
   );
