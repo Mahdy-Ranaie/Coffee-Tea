@@ -10,6 +10,8 @@ import type {
   OrderActor,
   OrderCommand,
   OrderCommandName,
+  OrderCommandResult,
+  OrderConfirmationStockWarning,
   OrderDraftInput,
   OrderQuery,
   OrderQuote,
@@ -275,7 +277,9 @@ export class OrderService {
   async invoice(actor: OrderActor, id: string) {
     requireAction(actor, "order.invoice");
     const detail = await this.readers(canManageOrders(actor) ? null : actor.id).getDetail(id);
-    if (!detail?.invoice) throw new OrderError("NOT_FOUND");
+    if (detail?.order.status !== "COMPLETED" || detail.invoice?.kind !== "final") {
+      throw new OrderError("NOT_FOUND");
+    }
     return detail.invoice;
   }
 
@@ -410,10 +414,10 @@ export class OrderService {
    * @param actor - Active seller or manager authorized for the requested transition.
    * @param id - Order identifier from the route.
    * @param body - Untrusted command containing the expected revision and action fields.
-   * @returns The saved order after the transition or acceptance.
+   * @returns The saved order and, for confirmation, the current shortage details.
    * @throws OrderError when ownership, authorization, acceptance, revision, status or stock rules fail.
    */
-  command(actor: OrderActor, id: string, body: unknown) {
+  command(actor: OrderActor, id: string, body: unknown): Promise<OrderCommandResult> {
     const command = validate(orderCommandSchema, body);
     if (!canUseOrderAction(actor, `order.${command.action}`))
       return Promise.reject(new OrderError("FORBIDDEN"));
@@ -437,16 +441,16 @@ export class OrderService {
           throw new OrderError("CONFLICT");
         }
         const at = this.now();
-        this.applyCommand(tx, order, current, actor, command, at);
+        const warnings = this.applyCommand(tx, order, current, actor, command, at);
         order.updatedAt = at;
         audit(tx, order, actor, "order." + command.action, at);
-        return order;
+        return warnings ? { ...order, confirmationStockWarnings: warnings } : order;
       },
       { actor, kind: "command", orderId: id },
     );
   }
 
-  /** Records acceptance separately from status changes. Confirmation rechecks stock and snapshots an invoice. Completion deducts FIFO stock and persists final totals in the same transaction. */
+  /** Records acceptance or a transition. Confirmation reports shortages and snapshots the invoice. Completion deducts FIFO stock in the same transaction. */
   private applyCommand(
     tx: IOrderTransactionRepository,
     order: OrderRecord,
@@ -454,7 +458,7 @@ export class OrderService {
     actor: OrderActor,
     command: OrderCommand,
     at: string,
-  ) {
+  ): OrderConfirmationStockWarning[] | undefined {
     if (command.action === "accept") {
       tx.state.acceptances.push({
         orderId: order.id,
@@ -467,17 +471,31 @@ export class OrderService {
       return;
     }
 
+    let warnings: OrderConfirmationStockWarning[] | undefined;
     if (command.action === "confirm" || command.action === "complete") {
       if (!current.acceptance) throw new OrderError("ACCEPTANCE_REQUIRED");
       this.pricing.validateSavedLines(tx.catalog, current.items);
 
       if (command.action === "confirm") {
-        if (
-          orderShortages(tx.catalog, tx.state.allocations, order.creatorId, current.items, at)
-            .length
-        ) {
-          throw new OrderError("SHORT_STOCK");
-        }
+        const linesByVariant = new Map(current.items.map((line) => [line.variantId, line]));
+        warnings = orderShortages(
+          tx.catalog,
+          tx.state.allocations,
+          order.creatorId,
+          current.items,
+          at,
+        ).map((shortage) => {
+          const line = linesByVariant.get(shortage.variantId);
+          if (!line) throw new Error("Missing order line for confirmation stock warning.");
+          return {
+            ...shortage,
+            productName: line.productName,
+            variantName: line.variantName,
+            shortfallMilli: String(
+              BigInt(shortage.requiredMilli) - BigInt(shortage.availableMilli),
+            ),
+          };
+        });
         saveInvoice(
           tx,
           order,
@@ -514,5 +532,6 @@ export class OrderService {
     const previous = order.status;
     order.status = nextStatus[command.action];
     logTransition(tx, order, actor, previous, command.note, at);
+    return warnings;
   }
 }

@@ -1,3 +1,11 @@
+import {
+  inventoryAdjustmentAction,
+  inventoryAdjustmentSchema,
+} from "@/application/validation/inventory-adjustment";
+import {
+  inventoryOpeningAction,
+  inventoryOpeningSchema,
+} from "@/application/validation/inventory-opening";
 import "server-only";
 
 import { randomUUID } from "node:crypto";
@@ -20,11 +28,45 @@ import {
   digestGuardedRequest,
   type GuardedCanonicalValue,
 } from "@/infrastructure/authentication/guarded-request-digests";
-import type { GuardedReceiptRequest } from "@/infrastructure/persistence/guarded-receipt-repository";
+import {
+  readGuardedReceipt,
+  type GuardedReceiptRequest,
+} from "@/infrastructure/persistence/guarded-receipt-repository";
+import {
+  categoryWriteActions,
+  categoryWriteSchemas,
+  type CategoryWriteOperation,
+} from "@/application/validation/category-management";
+import {
+  unitWriteActions,
+  unitWriteSchemas,
+  type UnitWriteOperation,
+} from "@/application/validation/unit-management";
+import {
+  productVariantWriteActions,
+  canonicalVariantConversions,
+  productVariantWriteSchemas,
+  type ProductVariantWriteOperation,
+} from "@/application/validation/product-variant-management";
+import {
+  priceWriteActions,
+  priceWriteSchemas,
+  type PriceWriteOperation,
+} from "@/application/validation/price-management";
+import {
+  supplierWriteActions,
+  supplierWriteSchemas,
+  type SupplierWriteOperation,
+} from "@/application/validation/supplier-management";
 import type { GuardedSessionBinding } from "@/infrastructure/persistence/guarded-session-repository";
 import type { GuardedCredentialsDependencies } from "./guarded-credentials";
 import { localizedRoleWritesEnabled } from "./preferences";
 import { accountExtensionsEnabled } from "@/server/config/account-extensions";
+import {
+  customerMasterActions,
+  customerMasterSchemas,
+  type CustomerMasterOperation,
+} from "@/application/validation/customer-master";
 
 /** Approved application-owned administration operations. Permission definitions are owner-maintained. */
 export type GuardedAdminAction =
@@ -110,8 +152,424 @@ export class GuardedAdministration {
       if (isAuthorizationError(error) && error.code === "INVALID_INPUT") return null;
       throw error;
     });
+    return this.executeBound(actor, action, procedureId, procedure, args);
+  }
+
+  /** Executes a fixed category procedure using the same guarded transaction and audit transport. */
+  async executeCategory(
+    actor: GuardedSessionBinding | null,
+    operation: CategoryWriteOperation,
+    body: unknown,
+  ) {
+    if (!actor) throw new AuthorizationError("UNAUTHENTICATED");
+    const action = categoryWriteActions[operation];
+    switch (operation) {
+      case "createCategory": {
+        const data = input(categoryWriteSchemas.createCategory, body);
+        return this.executeBound(
+          actor,
+          action,
+          28,
+          Prisma.sql`guarded.CreateCategory`,
+          [data.code, data.label, data.parentId],
+          true,
+        );
+      }
+      case "editCategory": {
+        const data = input(categoryWriteSchemas.editCategory, body);
+        return this.executeBound(
+          actor,
+          action,
+          29,
+          Prisma.sql`guarded.EditCategoryMetadata`,
+          [data.id, data.expectedState, data.label],
+          true,
+        );
+      }
+      case "moveCategory": {
+        const data = input(categoryWriteSchemas.moveCategory, body);
+        return this.executeBound(
+          actor,
+          action,
+          30,
+          Prisma.sql`guarded.MoveCategorySubtree`,
+          [data.id, data.expectedState, data.expectedParentId, data.parentId],
+          true,
+        );
+      }
+    }
+  }
+
+  /** Executes an independently authorized, validated Unit operation with an atomic audit and receipt; reconciles an uncertain commit before surfacing failure. */
+  async executeUnit(
+    actor: GuardedSessionBinding | null,
+    operation: UnitWriteOperation,
+    body: unknown,
+  ) {
+    if (!actor) throw new AuthorizationError("UNAUTHENTICATED");
+    const action = unitWriteActions[operation];
+    switch (operation) {
+      case "createUnit": {
+        const data = input(unitWriteSchemas.createUnit, body);
+        return this.executeBound(
+          actor,
+          action,
+          31,
+          Prisma.sql`guarded.CreateUnit`,
+          [data.code, data.label, data.maxDecimals],
+          true,
+        );
+      }
+      case "editUnit": {
+        const data = input(unitWriteSchemas.editUnit, body);
+        return this.executeBound(
+          actor,
+          action,
+          32,
+          Prisma.sql`guarded.EditUnitMetadata`,
+          [data.id, data.expectedState, data.label, data.maxDecimals],
+          true,
+        );
+      }
+      case "removeUnit": {
+        const data = input(unitWriteSchemas.removeUnit, body);
+        return this.executeBound(
+          actor,
+          action,
+          33,
+          Prisma.sql`guarded.RemoveUnusedUnit`,
+          [data.id, data.expectedState],
+          true,
+        );
+      }
+    }
+  }
+
+  /** Binds exact decimal text and immutable Price state to the atomic receipt workflow. */
+  async executePrice(
+    actor: GuardedSessionBinding | null,
+    operation: PriceWriteOperation,
+    body: unknown,
+  ) {
+    if (!actor) throw new AuthorizationError("UNAUTHENTICATED");
+    const action = priceWriteActions[operation];
+    switch (operation) {
+      case "createPrice": {
+        const data = input(priceWriteSchemas.createPrice, body);
+        return this.executeBound(
+          actor,
+          action,
+          40,
+          Prisma.sql`guarded.CreatePrice`,
+          [data.variantId, data.unitId, data.priceListId, data.customerId, data.amount],
+          true,
+        );
+      }
+      case "editPrice": {
+        const data = input(priceWriteSchemas.editPrice, body);
+        return this.executeBound(
+          actor,
+          action,
+          41,
+          Prisma.sql`guarded.EditPriceAmount`,
+          [data.id, data.expectedState, data.amount],
+          true,
+        );
+      }
+      case "removePrice": {
+        const data = input(priceWriteSchemas.removePrice, body);
+        return this.executeBound(
+          actor,
+          action,
+          42,
+          Prisma.sql`guarded.RemovePrice`,
+          [data.id, data.expectedState],
+          true,
+        );
+      }
+    }
+  }
+
+  /** Executes one confirmed existing-location correction, preserving its original receipt envelope on uncertain outcomes. */
+  async executeInventoryAdjustment(actor: GuardedSessionBinding | null, body: unknown) {
+    if (!actor) throw new AuthorizationError("UNAUTHENTICATED");
+    const data = input(inventoryAdjustmentSchema, body);
+    return this.executeBound(
+      actor,
+      inventoryAdjustmentAction,
+      48,
+      Prisma.sql`guarded.AdjustInventoryStock`,
+      [JSON.stringify(data)],
+      true,
+    );
+  }
+
+  /** Executes a verified opening observation or completeness attestation through the existing guarded receipt boundary. */
+  async executeInventoryOpening(actor: GuardedSessionBinding | null, body: unknown) {
+    if (!actor) throw new AuthorizationError("UNAUTHENTICATED");
+    const data = input(inventoryOpeningSchema, body);
+    return this.executeBound(
+      actor,
+      inventoryOpeningAction,
+      47,
+      Prisma.sql`guarded.RegisterInventoryOpening`,
+      [JSON.stringify(data)],
+      true,
+    );
+  }
+
+  /** Executes standalone Customer creation or metadata maintenance with guarded expected-state and receipt reconciliation. */
+  async executeCustomerMaster(
+    actor: GuardedSessionBinding | null,
+    operation: CustomerMasterOperation,
+    body: unknown,
+  ) {
+    if (!actor) throw new AuthorizationError("UNAUTHENTICATED");
+    if (operation === "create") {
+      const data = input(customerMasterSchemas.create, body);
+      return this.executeBound(
+        actor,
+        customerMasterActions.create,
+        53,
+        Prisma.sql`guarded.CreateCustomerMaster`,
+        [
+          data.name,
+          data.businessName ?? null,
+          data.mobile,
+          data.type,
+          data.group,
+          data.priceListId ?? null,
+        ],
+        true,
+      );
+    }
+    const data = input(customerMasterSchemas.update, body);
+    return this.executeBound(
+      actor,
+      customerMasterActions.update,
+      54,
+      Prisma.sql`guarded.EditCustomerMaster`,
+      [
+        data.id,
+        data.expectedState,
+        data.name,
+        data.businessName,
+        data.mobile !== undefined,
+        data.mobile ?? null,
+        data.group,
+        data.priceListId,
+      ],
+      true,
+    );
+  }
+
+  /** Executes confirmed Supplier operations with exact state, nullable patch presence and bound receipt reconciliation. */
+  async executeSupplier(
+    actor: GuardedSessionBinding | null,
+    operation: SupplierWriteOperation,
+    body: unknown,
+  ) {
+    if (!actor) throw new AuthorizationError("UNAUTHENTICATED");
+    const action = supplierWriteActions[operation];
+    switch (operation) {
+      case "createSupplier": {
+        const data = input(supplierWriteSchemas.createSupplier, body);
+        return this.executeBound(
+          actor,
+          action,
+          43,
+          Prisma.sql`guarded.CreateSupplier`,
+          [
+            data.code,
+            data.name,
+            data.contactName ?? null,
+            data.phone ?? null,
+            data.email ?? null,
+            data.titleFa ?? null,
+            data.titleEn ?? null,
+          ],
+          true,
+        );
+      }
+      case "editSupplier": {
+        const data = input(supplierWriteSchemas.editSupplier, body);
+        return this.executeBound(
+          actor,
+          action,
+          44,
+          Prisma.sql`guarded.EditSupplierMetadata`,
+          [
+            data.id,
+            data.expectedState,
+            data.name,
+            data.contactName !== undefined,
+            data.contactName ?? null,
+            data.phone !== undefined,
+            data.phone ?? null,
+            data.email !== undefined,
+            data.email ?? null,
+            data.titleFa !== undefined,
+            data.titleFa ?? null,
+            data.titleEn !== undefined,
+            data.titleEn ?? null,
+          ],
+          true,
+        );
+      }
+      case "archiveSupplier": {
+        const data = input(supplierWriteSchemas.archiveSupplier, body);
+        return this.executeBound(
+          actor,
+          action,
+          45,
+          Prisma.sql`guarded.ArchiveSupplier`,
+          [data.id, data.expectedState],
+          true,
+        );
+      }
+      case "restoreSupplier": {
+        const data = input(supplierWriteSchemas.restoreSupplier, body);
+        return this.executeBound(
+          actor,
+          action,
+          46,
+          Prisma.sql`guarded.RestoreSupplier`,
+          [data.id, data.expectedState],
+          true,
+        );
+      }
+    }
+  }
+
+  /** Executes approved Product and Variant commands with atomic guarded audit and receipt reconciliation. */
+  async executeProductVariant(
+    actor: GuardedSessionBinding | null,
+    operation: ProductVariantWriteOperation,
+    body: unknown,
+  ) {
+    if (!actor) throw new AuthorizationError("UNAUTHENTICATED");
+    const action = productVariantWriteActions[operation];
+    switch (operation) {
+      case "createProduct": {
+        const data = input(productVariantWriteSchemas.createProduct, body);
+        return this.executeBound(
+          actor,
+          action,
+          34,
+          Prisma.sql`guarded.CreateProduct`,
+          [data.categoryId, data.name, data.description],
+          true,
+        );
+      }
+      case "editProduct": {
+        const data = input(productVariantWriteSchemas.editProduct, body);
+        return this.executeBound(
+          actor,
+          action,
+          35,
+          Prisma.sql`guarded.EditProductMetadata`,
+          [data.id, data.expectedState, data.categoryId, data.name, data.description ?? null],
+          true,
+        );
+      }
+      case "setProductPublished": {
+        const data = input(productVariantWriteSchemas.setProductPublished, body);
+        return this.executeBound(
+          actor,
+          action,
+          36,
+          Prisma.sql`guarded.SetProductPublication`,
+          [data.id, data.expectedState, data.published],
+          true,
+        );
+      }
+      case "createVariant": {
+        const data = input(productVariantWriteSchemas.createVariant, body);
+        return this.executeBound(
+          actor,
+          action,
+          38,
+          Prisma.sql`guarded.CreateVariant`,
+          [
+            data.productId,
+            data.sku,
+            data.name,
+            data.barcode ?? null,
+            data.baseUnitId,
+            canonicalVariantConversions(data.sellingUnits),
+          ],
+          true,
+        );
+      }
+      case "editVariantUnits": {
+        const data = input(productVariantWriteSchemas.editVariantUnits, body);
+        return this.executeBound(
+          actor,
+          action,
+          39,
+          Prisma.sql`guarded.EditVariantUnits`,
+          [
+            data.id,
+            data.expectedState,
+            data.baseUnitId,
+            canonicalVariantConversions(data.sellingUnits),
+          ],
+          true,
+        );
+      }
+      case "editVariant": {
+        const data = input(productVariantWriteSchemas.editVariant, body);
+        return this.executeBound(
+          actor,
+          action,
+          37,
+          Prisma.sql`guarded.EditVariantMetadata`,
+          [
+            data.id,
+            data.expectedState,
+            data.name,
+            data.barcode !== undefined,
+            data.barcode ?? null,
+          ],
+          true,
+        );
+      }
+      case "archiveProduct":
+      case "restoreProduct":
+      case "archiveVariant":
+      case "restoreVariant": {
+        const data = input(productVariantWriteSchemas[operation], body);
+        const procedures = {
+          archiveProduct: { id: 49, name: Prisma.sql`guarded.ArchiveProduct` },
+          restoreProduct: { id: 50, name: Prisma.sql`guarded.RestoreProduct` },
+          archiveVariant: { id: 51, name: Prisma.sql`guarded.ArchiveVariant` },
+          restoreVariant: { id: 52, name: Prisma.sql`guarded.RestoreVariant` },
+        };
+        const procedure = procedures[operation];
+        return this.executeBound(
+          actor,
+          action,
+          procedure.id,
+          procedure.name,
+          [data.id, data.expectedState],
+          true,
+        );
+      }
+    }
+  }
+
+  /** Keeps one server-generated receipt envelope across transaction outcome reconciliation. */
+  private async executeBound(
+    actor: GuardedSessionBinding,
+    action: string,
+    procedureId: number,
+    procedure: Prisma.Sql,
+    args: AdminValue[] | null,
+    reconcile = false,
+  ) {
     const denied = new Error("Guarded administrative operation was rejected.");
     let rejection: { request: GuardedReceiptRequest; reason: z.infer<typeof denial> } | undefined;
+    let originalRequest: GuardedReceiptRequest | undefined;
     try {
       return await this.writer.$transaction(async (transaction) => {
         const [clock] = await transaction.$queryRaw<{ utc: string }[]>`
@@ -129,6 +587,7 @@ export class GuardedAdministration {
           { ...actor },
           { action, args },
         );
+        originalRequest = request;
         if (args === null) {
           rejection = { request, reason: "INVALID_INPUT" };
           throw denied;
@@ -147,7 +606,14 @@ export class GuardedAdministration {
         throw denied;
       }, serializable);
     } catch (error) {
-      if (error !== denied || !rejection) throw error;
+      if (error !== denied || !rejection) {
+        if (reconcile && originalRequest) {
+          const receipt = await readGuardedReceipt(this.writer, originalRequest);
+          if ("reconciled" in receipt && receipt.outcome === 1 && receipt.resource_id !== null)
+            return { id: receipt.resource_id };
+        }
+        throw error;
+      }
       const { request, reason } = rejection;
       await this.writer.$transaction(async (transaction) => {
         const result = await transaction.$queryRaw`

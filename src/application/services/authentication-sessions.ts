@@ -119,6 +119,17 @@ export class AuthenticationSessions {
     return { source: "session", user };
   }
 
+  /** Rechecks an access token and its active session within a caller's authentication transaction. */
+  async resolveForMutation(tx: IAuthenticationTransaction, access?: string) {
+    const claims = await this.verify(access);
+    if (!claims) return null;
+    const session = await tx.session(claims.sid);
+    if (!session || session.revoked || String(session.accountId) !== claims.sub) return null;
+    const user = await this.accounts.byId(session.accountId);
+    const expiresAt = Math.min(session.expiresAt, claims.exp * 1000);
+    return user && expiresAt > this.clock() ? { user, expiresAt } : null;
+  }
+
   /**
    * Revokes the current browser's server session before acknowledging logout or identity switching.
    * An expired access token can be accompanied by a still-recognized refresh credential.

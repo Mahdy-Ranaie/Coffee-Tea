@@ -4,9 +4,9 @@ DB-SQL-001 provides an offline-checked bootstrap and reconciliation scripts. For
 
 Use the [DB-EXEC-001 checklist](ssms/DB-EXEC-001-OWNER-CHECKLIST.md) for these same IDs. Record actual catalog and fixture checks, manual expression comparison, checksum and restore evidence after separate execution approval.
 
-**DB-SIMPLIFY-002 (December 18, 2026).** Retain all QA2 identifiers and prior results. For development, run applicable authorized live QA on ProductFlow_Dev, including direct preflight and reconciliation, integrity and authorization checks, and QA2-09 checksummed backup-file verification. The earlier restoration rehearsal and isolated scenario infrastructure are historical evidence. No additional development database is required. Empty-schema and isolated-schema tests may use offline evidence or fixtures; record any unavailable or production-specific verification separately. Destructive restoration requires separate approval. [Active policy](../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy)
-
 These are 60 proposed scenarios. For each, record starting state, operation, expected outcome, durable rows and audit evidence where applicable. Existing QA and FIXAUTH runs establish contract baselines. SQL Server evidence is pending separate authorization. Preserve 100% applicable security evidence and technical traceability. Coverage is optional.
+
+**DB-SIMPLIFY-002 (December 18, 2026).** Retain all QA2 identifiers and prior results. For development, run applicable authorized live QA on ProductFlow_Dev, including direct preflight and reconciliation, integrity and authorization checks, and QA2-09 checksummed backup-file verification. The earlier restoration rehearsal and isolated scenario infrastructure are historical evidence. No additional development database is required. Empty-schema and isolated-schema tests may use offline evidence or fixtures; record any unavailable or production-specific verification separately. Destructive restoration requires separate approval. [Active policy](../master-prompts/Prompt05-Codex-development-workflow.md#db-simplify-002--sole-development-database-policy)
 
 ## Database and migration
 
@@ -68,6 +68,8 @@ Reuse QA-065–076, QA-093–095.
 - QA2-39 — localized navigation.
 - QA2-40 — self-profile field isolation.
 
+  PROFILE-002 adds offline evidence for omitting undeployed personal fields and allowing only the signed-in subject's approved fields after activation. Live field persistence and owner acceptance are pending. [UC-025 verification](../use-cases/UC-025-own-profile.md#offline-implementation-and-deployment-gate)
+
 ## Business data and relationships
 
 Keep all 60 IDs for DB-REVIEW-FIX-001. Add probes to QA2-04–09 for frozen type seeds, collation exceptions and collisions, and clean-fixture restore. Extend the account/authentication and authorization scenarios with expiry boundaries, duplicate current rows, replay, binding mismatches, cleanup and assignment history. Extend QA2-41–60 with deliberately mismatched order/revision, variant/unit, seller/batch and menu-parent pairs, and verify atomic rejection and audit behavior.
@@ -121,3 +123,7 @@ DB-ACCESS-003-FIX adds probes within the existing QA2 IDs for recovery binding a
 For QA2-02–03 and QA2-57–60, confirm the owner may use local Shared Memory or certificate-validated TCP on the approved instance. Verify the original-login and target checks independently of transport. Confirm remote owners and both application identities use certificate-validated TCP, and record client-side certificate validation separately from SQL's encryption result. These live probes remain pending. [ADR-26 connection policy](ssms/guarded/README.md#connection-policy)
 
 Under ADR-22, for HIER-05–07, race a nested creation against movement of its parent and a second creation under the destination. Check that committed rows have unique paths and matching parent IDs, and that rejected or timed-out mutations leave the whole tree unchanged. Exercise self, descendant and missing-parent rejection. For HIER-08–10, verify strict and inclusive navigation, breadcrumb order, subtree counts and preservation of the five fixture categories, two roots at baseline and five product links.
+
+## QA2-40 acceptance evidence
+
+The owner confirmed all four PROFILE-001 manual checks passed on December 7, 2026. [Owner acceptance](../use-cases/UC-025-own-profile.md#manual-acceptance-checklist)

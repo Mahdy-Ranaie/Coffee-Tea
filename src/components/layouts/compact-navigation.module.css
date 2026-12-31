@@ -1,0 +1,28 @@
+.panel {
+  position: fixed;
+  inset: auto;
+  inset-block-start: 25dvh;
+  inset-inline: max(0.5rem, env(safe-area-inset-left));
+  margin: 0 auto;
+  inline-size: max-content;
+  max-inline-size: min(20rem, calc(100dvw - 1rem));
+  max-block-size: min(65dvh, 24rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+@supports (position-area: block-end span-inline-end) {
+  .panel {
+    inset: auto;
+    margin: 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks:
+      flip-inline,
+      flip-block,
+      flip-block flip-inline;
+  }
+}
+
+button:has(+ :popover-open) .chevron {
+  transform: rotate(180deg);
+}

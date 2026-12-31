@@ -24,7 +24,7 @@ import {
   type AuthorizationService,
 } from "./authorization-service";
 import type { Locale } from "@/lib/preferences";
-import { assignmentRows } from "./assignment-rows";
+import { assignmentRows, visibleAssignmentPermissions } from "./assignment-rows";
 
 /** Maps an independent administration read endpoint to an executable protected action. */
 export const authorizationViews: Readonly<Record<AuthorizationView, AuthorizationAction>> = {
@@ -48,8 +48,25 @@ export type AuthorizationPageReader = (
   view: AuthorizationView,
   query: AuthorizationQuery,
   authorize: (snapshot: AuthorizationSnapshot) => Promise<void>,
-  projectRows: (snapshot: AuthorizationSnapshot) => Promise<AuthorizationRow[]>,
+  projectRows: (
+    snapshot: AuthorizationSnapshot,
+    ids: ReadonlySet<number | string>,
+  ) => Promise<AuthorizationRow[]>,
   assignedOnly?: boolean,
+) => Promise<GridPage<AuthorizationRow>>;
+
+/** Counts and pages authorized role-scoped candidates before projecting row actions. */
+export type ScopedAssignmentPageReader = (
+  view: ScopedAssignmentView,
+  query: AuthorizationQuery,
+  locale: Locale | undefined,
+  prepare: (snapshot: AuthorizationSnapshot) => Promise<{
+    accountTypeId: number;
+    classification: AccountType;
+    permissionIds?: number[];
+    /** Projects only selected IDs with the current delegation rules. */
+    project(ids: ReadonlySet<number>): AuthorizationRow[];
+  }>,
 ) => Promise<GridPage<AuthorizationRow>>;
 
 /** Resolves safe read projections with independent permission checks on one current snapshot. */
@@ -60,6 +77,8 @@ export class AuthorizationQueries {
     private readonly authorization: AuthorizationService,
     private readonly grid: AuthorizationGrid,
     private readonly pageReader?: AuthorizationPageReader,
+    /** SQL adapter that pages the authorized candidates within one read transaction. */
+    private readonly assignmentPageReader?: ScopedAssignmentPageReader,
   ) {}
 
   /**
@@ -78,13 +97,16 @@ export class AuthorizationQueries {
       requireAuthorizationAction(context, "staff.enter");
       requireAuthorizationAction(context, authorizationViews[view]);
     };
-    const projectRows = async (snapshot: AuthorizationSnapshot) => {
+    const projectRows = async (
+      snapshot: AuthorizationSnapshot,
+      ids?: ReadonlySet<number | string>,
+    ) => {
       const refs = await this.types.list();
       const types = new Map(refs.map(({ id, code }) => [id, code]));
-      return project(view, snapshot, types);
+      return project(view, snapshot, types, ids);
     };
     if (this.pageReader) return this.pageReader(view, query, authorize, projectRows, assignedOnly);
-    const snapshot = await this.reader.read();
+    const snapshot = await this.reader.read(undefined, view === "audit");
     await authorize(snapshot);
     const rows = await projectRows(snapshot);
     return this.grid(
@@ -139,21 +161,34 @@ export class AuthorizationQueries {
     const roleId = query.filters.role;
     if (!roleId || Number(roleId) > 2_147_483_647) throw new AuthorizationError("INVALID_INPUT");
     const permissions = view === "permission-assignments";
-    const snapshot = await this.reader.read(permissions ? locale : undefined);
-    const actor = await this.authorization.resolve(identity, snapshot);
-    requireAuthorizationAction(actor, "staff.enter");
-    requireAuthorizationAction(
-      actor,
-      permissions ? "assignment.rolePermissionList" : "assignment.accountList",
-    );
-    const role = snapshot.roles.find(({ id }) => String(id) === roleId);
-    if (!role) throw new AuthorizationError("NOT_FOUND");
-    const refs = await this.types.list();
-    const type = refs.find(
-      ({ id, isActive, isSystem }) => id === role.accountTypeId && isActive && isSystem,
-    )?.code;
-    if (!type) throw new AuthorizationError("UNAVAILABLE");
-    return this.grid(assignmentRows(view, snapshot, actor, role, type, locale), query);
+    const prepare = async (snapshot: AuthorizationSnapshot) => {
+      const actor = await this.authorization.resolve(identity, snapshot);
+      requireAuthorizationAction(actor, "staff.enter");
+      requireAuthorizationAction(
+        actor,
+        permissions ? "assignment.rolePermissionList" : "assignment.accountList",
+      );
+      const role = snapshot.roles.find(({ id }) => String(id) === roleId);
+      if (!role) throw new AuthorizationError("NOT_FOUND");
+      const refs = await this.types.list();
+      const type = refs.find(
+        ({ id, isActive, isSystem }) => id === role.accountTypeId && isActive && isSystem,
+      )?.code;
+      if (!type) throw new AuthorizationError("UNAVAILABLE");
+      return {
+        accountTypeId: role.accountTypeId,
+        classification: type,
+        permissionIds:
+          permissions && this.assignmentPageReader
+            ? visibleAssignmentPermissions(snapshot, actor, role, type)
+            : undefined,
+        project: (ids?: ReadonlySet<number>) =>
+          assignmentRows(view, snapshot, actor, role, type, locale, ids),
+      };
+    };
+    if (this.assignmentPageReader) return this.assignmentPageReader(view, query, locale, prepare);
+    const snapshot = await this.reader.read(permissions ? locale : undefined, false);
+    return this.grid((await prepare(snapshot)).project(), query);
   }
 }
 
@@ -162,70 +197,79 @@ function project(
   view: AuthorizationView,
   snapshot: AuthorizationSnapshot,
   types: ReadonlyMap<number, AccountType>,
+  ids?: ReadonlySet<number | string>,
 ): AuthorizationRow[] {
   const { accounts, permissions, roles, userRoles, rolePermissions, actions, audit } = snapshot;
+  const selected = <Row>(rows: readonly Row[], key: (row: Row) => number | string) =>
+    ids ? rows.filter((row) => ids.has(key(row))) : rows;
   const roleById = new Map(roles.map((role) => [role.id, role]));
   const accountById = new Map(accounts.map((account) => [account.id, account]));
   const permissionById = new Map(permissions.map((permission) => [permission.id, permission]));
   switch (view) {
     case "roles":
-      return roles.map((role) => ({
+      return selected(roles, ({ id }) => id).map((role) => ({
         ...role,
         roleId: role.id,
         classification: types.get(role.accountTypeId),
       }));
     case "permissions":
-      return permissions.map((permission) => ({ ...permission }));
+      return selected(permissions, ({ id }) => id).map((permission) => ({ ...permission }));
     case "accounts":
-      return accounts.map(({ id, name, status, accountTypeId, isSuperAdmin }) => ({
-        id,
-        code: String(id),
-        label: name,
-        isActive: status === AccountStatus.ACTIVE,
-        classification: types.get(accountTypeId),
-        isSuperAdmin,
-      }));
+      return selected(accounts, ({ id }) => id).map(
+        ({ id, name, status, accountTypeId, isSuperAdmin }) => ({
+          id,
+          code: String(id),
+          label: name,
+          isActive: status === AccountStatus.ACTIVE,
+          classification: types.get(accountTypeId),
+          isSuperAdmin,
+        }),
+      );
     case "user-roles":
-      return userRoles.flatMap(({ id, userId, roleId, revokedAt, assignedAt: at }) => {
-        const account = accountById.get(userId);
-        const role = roleById.get(roleId);
-        if (!account || !role) return [];
-        return [
-          {
-            id,
-            userId,
-            roleId,
-            revokedAt,
-            at,
-            code: role.code,
-            label: account.name,
-            classification: types.get(account.accountTypeId),
-            isActive:
-              revokedAt === null && role.isActive && account.status === AccountStatus.ACTIVE,
-          },
-        ];
-      });
+      return selected(userRoles, ({ id }) => id).flatMap(
+        ({ id, userId, roleId, revokedAt, assignedAt: at }) => {
+          const account = accountById.get(userId);
+          const role = roleById.get(roleId);
+          if (!account || !role) return [];
+          return [
+            {
+              id,
+              userId,
+              roleId,
+              revokedAt,
+              at,
+              code: role.code,
+              label: account.name,
+              classification: types.get(account.accountTypeId),
+              isActive:
+                revokedAt === null && role.isActive && account.status === AccountStatus.ACTIVE,
+            },
+          ];
+        },
+      );
     case "role-permissions":
-      return rolePermissions.flatMap(({ id, roleId, permissionId, revokedAt, assignedAt: at }) => {
-        const role = roleById.get(roleId);
-        const permission = permissionById.get(permissionId);
-        if (!role || !permission) return [];
-        return [
-          {
-            id,
-            roleId,
-            permissionId,
-            revokedAt,
-            at,
-            code: permission.code,
-            label: role.label,
-            classification: types.get(role.accountTypeId),
-            isActive: revokedAt === null && role.isActive && permission.isActive,
-          },
-        ];
-      });
+      return selected(rolePermissions, ({ id }) => id).flatMap(
+        ({ id, roleId, permissionId, revokedAt, assignedAt: at }) => {
+          const role = roleById.get(roleId);
+          const permission = permissionById.get(permissionId);
+          if (!role || !permission) return [];
+          return [
+            {
+              id,
+              roleId,
+              permissionId,
+              revokedAt,
+              at,
+              code: permission.code,
+              label: role.label,
+              classification: types.get(role.accountTypeId),
+              isActive: revokedAt === null && role.isActive && permission.isActive,
+            },
+          ];
+        },
+      );
     case "actions":
-      return actions.map(({ code, permissionId, isActive }) => ({
+      return selected(actions, ({ code }) => code).map(({ code, permissionId, isActive }) => ({
         id: code,
         code,
         permissionId,
@@ -234,7 +278,7 @@ function project(
         isActive: isActive && permissionById.get(permissionId)?.isActive === true,
       }));
     case "audit":
-      return audit.map(({ action, outcome, ...event }) => ({
+      return selected(audit, ({ id }) => id).map(({ action, outcome, ...event }) => ({
         ...event,
         code: action,
         label: outcome,

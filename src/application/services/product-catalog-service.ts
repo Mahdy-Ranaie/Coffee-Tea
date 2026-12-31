@@ -13,30 +13,25 @@ import type { IProductCatalogRepository } from "@/application/interfaces/product
 import type { IProductCatalogService } from "@/application/interfaces/product-catalog-service";
 import { canUseOrderAction } from "@/application/services/order-service";
 import { OrderError } from "@/domain/errors/order-error";
-import type { GridPage } from "@/types/data-grid";
 
 /** Rejects exact-stock sorting before an audience-safe catalog query runs. */
 function requireCustomerSafeSort(query: CatalogQuery) {
   if (query.sortBy === "stock") throw new OrderError("FORBIDDEN");
 }
 
-/** Projects a public or presentation page without internal allocation, pricing source or unit conversion fields. */
-function customerPage(page: GridPage<SellerCatalogItem>): GridPage<CustomerCatalogItem> {
+/** Allows only display data and selling prices through either customer-facing projection. */
+function customerItem(item: SellerCatalogItem): CustomerCatalogItem {
+  const { id, name, variantName, sku, category, description, thumbnail, available, units } = item;
   return {
-    ...page,
-    items: page.items.map(
-      ({ id, name, variantName, sku, category, description, thumbnail, available, units }) => ({
-        id,
-        name,
-        variantName,
-        sku,
-        category,
-        description,
-        thumbnail,
-        available,
-        units: units.map(({ id, label, price }) => ({ id, label, price })),
-      }),
-    ),
+    id,
+    name,
+    variantName,
+    sku,
+    category,
+    description,
+    thumbnail,
+    available,
+    units: units.map(({ id, label, price }) => ({ id, label, price })),
   };
 }
 
@@ -59,9 +54,11 @@ export class ProductCatalogService implements IProductCatalogService {
   /** {@inheritDoc application/interfaces/product-catalog-service!IProductCatalogService#browse} */
   async browse(query: CatalogQuery) {
     requireCustomerSafeSort(query);
-    return customerPage(
-      await this.repository.findCatalog({ priceList: this.publicPriceList }, query),
-    );
+    const page = await this.repository.findCatalog({ priceList: this.publicPriceList }, query);
+    return {
+      ...page,
+      items: page.items.map((row) => ({ ...customerItem(row), productId: row.productId })),
+    };
   }
 
   /** {@inheritDoc application/interfaces/product-catalog-service!IProductCatalogService#select} */
@@ -74,8 +71,7 @@ export class ProductCatalogService implements IProductCatalogService {
   async present(actor: OrderActor, customerId: number, query: CatalogQuery) {
     if (!canUseOrderAction(actor, "catalog.present")) throw new OrderError("FORBIDDEN");
     requireCustomerSafeSort(query);
-    return customerPage(
-      await this.repository.findCatalog({ customerId, sellerId: actor.id }, query),
-    );
+    const page = await this.repository.findCatalog({ customerId, sellerId: actor.id }, query);
+    return { ...page, items: page.items.map(customerItem) };
   }
 }

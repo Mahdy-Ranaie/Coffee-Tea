@@ -58,6 +58,11 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
       renewable={renewable}
       extensionEnabled={accountExtensionsEnabled()}
       assistedActionVisible={assistedActionVisible}
+      canOpenSuperAdminAssignments={
+        identity.actions.has("account.superAdminUpdate") &&
+        identity.actions.has("assignment.list") &&
+        identity.actions.has("assignment.accountList")
+      }
     />
   );
 }

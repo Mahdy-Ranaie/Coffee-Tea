@@ -26,6 +26,12 @@ const nextConfig: NextConfig = {
   // Next's development log writes feed back into HMR invalidation on this Windows workspace.
   experimental: { mcpServer: false },
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/api/v1/staff/orders/*/invoice": [
+      "./node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2",
+      "./node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-latin-wght-normal.woff2",
+    ],
+  },
   outputFileTracingExcludes: {
     "/*": [
       "./data/local/**/*",

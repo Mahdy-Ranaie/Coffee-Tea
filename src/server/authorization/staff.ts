@@ -9,7 +9,7 @@ import { notFound, redirect } from "next/navigation";
 import type { AuthorizationAction } from "@/application/services/authorization-actions";
 import { AuthorizationError } from "@/application/services/authorization-service";
 import { AccountType } from "@/domain/entities/account";
-import { currentAuthorization } from "@/server/authorization/current";
+import { currentAuthorization, currentPageAuthorization } from "@/server/authorization/current";
 import { getCurrentIdentity, identityDashboard } from "@/server/authorization/identity";
 
 // TODO: Fake Data - Replace with SQL Server persistence using Prisma.
@@ -31,7 +31,7 @@ export async function requireStaffPageIdentity(action: AuthorizationAction = "st
   const identity = await getCurrentIdentity();
   if (!identity) redirect("/auth/login");
   if (identity.user.accountType !== AccountType.STAFF) redirect(identityDashboard(identity.user));
-  const context = await currentAuthorization(identity).catch(() => null);
+  const context = await currentPageAuthorization(identity).catch(() => null);
   if (!context?.actions.has("staff.enter") || !context.actions.has(action)) notFound();
   return { ...identity, ...context };
 }

@@ -13,6 +13,8 @@ export type CatalogFilters = {
 
 /** Shared bounded request for public browsing, seller selection and customer presentation. */
 export type CatalogQuery = GridRequest<ProductSort, CatalogFilters> & {
+  /** Validated Product ID for the server-rendered detail page, independent of the Variant ID. */
+  productId?: number;
   /** Original text for bilingual title matching, before legacy SKU digit conversion. */
   titleSearch?: string;
 };
@@ -42,6 +44,9 @@ export type CustomerCatalogItem = {
   available: boolean;
   units: { id: string; label: string; price: string }[];
 };
+
+/** Public navigation retains the Variant row key and links all sibling Variants to one Product. */
+export type PublicCatalogItem = CustomerCatalogItem & { productId: number };
 
 /** Specifies how the same repository resolves stock and selling prices. */
 export type CatalogContext = { customerId: number; sellerId: number } | { priceList: string };

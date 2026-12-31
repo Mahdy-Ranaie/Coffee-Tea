@@ -1,0 +1,149 @@
+{
+  "approval": "INV-READ-001",
+  "proposedExecutionApproval": "INV-READ-DEP-01",
+  "mode": "EXECUTION_APPROVAL_PENDING",
+  "target": {
+    "instance": "c23018\\MYSQL",
+    "database": "ProductFlow_Dev",
+    "majorVersion": 16,
+    "compatibilityLevel": 160,
+    "login": "sa"
+  },
+  "dependency": {
+    "approval": "SUPPLIER-DEP-01",
+    "auditId": 333,
+    "manifestSha256": "602c52257a1e7fcf220f75191f49be5f13ef5d1a8da2cce7505ddb85539ce8ae",
+    "finalVerifiedBackupId": 4008
+  },
+  "registry": {
+    "pre": {
+      "permissions": 63,
+      "actions": 74,
+      "rolePermissions": 87,
+      "endpoints": 42
+    },
+    "post": {
+      "permissions": 67,
+      "actions": 78,
+      "rolePermissions": 96,
+      "endpoints": 46
+    },
+    "permissionTypeId": 1,
+    "accountTypeId": 101,
+    "actions": [
+      "inventory.stock.read",
+      "inventory.stock.read.all",
+      "inventory.cost.read",
+      "inventory.movements.read"
+    ],
+    "roles": [
+      {
+        "id": 201,
+        "code": "Admin"
+      },
+      {
+        "id": 202,
+        "code": "Seller"
+      },
+      {
+        "id": 204,
+        "code": "Accountant"
+      }
+    ],
+    "assignments": [
+      {
+        "roleId": 201,
+        "code": "inventory.stock.read"
+      },
+      {
+        "roleId": 201,
+        "code": "inventory.stock.read.all"
+      },
+      {
+        "roleId": 201,
+        "code": "inventory.cost.read"
+      },
+      {
+        "roleId": 201,
+        "code": "inventory.movements.read"
+      },
+      {
+        "roleId": 202,
+        "code": "inventory.stock.read"
+      },
+      {
+        "roleId": 204,
+        "code": "inventory.stock.read"
+      },
+      {
+        "roleId": 204,
+        "code": "inventory.stock.read.all"
+      },
+      {
+        "roleId": 204,
+        "code": "inventory.cost.read"
+      },
+      {
+        "roleId": 204,
+        "code": "inventory.movements.read"
+      }
+    ],
+    "endpoints": [
+      {
+        "code": "inventory.stock.read",
+        "entryKey": "inv-read.stock.get",
+        "route": "/api/v1/staff/inventory/stock",
+        "method": "GET"
+      },
+      {
+        "code": "inventory.stock.read",
+        "entryKey": "inv-read.batches.get",
+        "route": "/api/v1/staff/inventory/batches",
+        "method": "GET"
+      },
+      {
+        "code": "inventory.stock.read",
+        "entryKey": "inv-read.allocations.get",
+        "route": "/api/v1/staff/inventory/allocations",
+        "method": "GET"
+      },
+      {
+        "code": "inventory.movements.read",
+        "entryKey": "inv-read.movements.get",
+        "route": "/api/v1/staff/inventory/movements",
+        "method": "GET"
+      }
+    ]
+  },
+  "grant": {
+    "principal": "ProductFlow_Runtime",
+    "permission": "SELECT",
+    "object": "dbo.inventory_movements"
+  },
+  "businessBaseline": {
+    "inventory_batches": 24,
+    "seller_allocations": 72,
+    "inventory_movements": 0,
+    "variant_units": 34,
+    "nonbaseConversions": 22,
+    "product_prices": 69,
+    "order_items": 18,
+    "invoices": 3
+  },
+  "businessParityTables": [
+    "inventory_batches",
+    "seller_allocations",
+    "inventory_movements",
+    "product_variants",
+    "variant_units",
+    "product_prices",
+    "orders",
+    "order_revisions",
+    "order_items",
+    "invoices"
+  ],
+  "centralStatus": "UNRECONCILED",
+  "auditAction": "inventory-read.registryDeploy",
+  "recovery": "Current quiesced full COPY_ONLY CHECKSUM backup, RESTORE VERIFYONLY WITH CHECKSUM, CHECKDB, exact PRE/POST and rollback readiness; separate restoration approval.",
+  "scope": "Registry and movement read permission only; no business writes, procedures or receipt changes."
+}

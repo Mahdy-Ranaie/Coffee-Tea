@@ -3,14 +3,19 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import type { OrderCommandName, OrderDetail as Detail } from "@/application/dto/orders";
+import type {
+  OrderCommandName,
+  OrderCommandResult,
+  OrderConfirmationStockWarning,
+  OrderDetail as Detail,
+} from "@/application/dto/orders";
 import { orderCommandSchema } from "@/application/validation/orders";
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
 import { Button, buttonStyles, type ActionVariant } from "@/components/ui/button";
-import type { OrderRecord } from "@/domain/entities/order";
 import { createJalaliDateFormatter } from "@/lib/dates";
 import type { Locale } from "@/lib/preferences";
-import { rialFormat } from "./display";
+import { displayQuantity, rialFormat } from "./display";
+import { InvoiceDownload } from "./invoice-download";
 import { getOrderMessages, type OrderMessages } from "./messages";
 import { orderErrorMessage, orderFetch, orderListKey, orderMutation, ordersApi } from "./order-api";
 import { DiscountField, PricingSummary, zeroDiscount } from "./pricing-fields";
@@ -48,6 +53,7 @@ export function OrderDetails({
   const [reason, setReason] = useState("");
   const [finalOffer, setFinalOffer] = useState(zeroDiscount);
   const [error, setError] = useState("");
+  const [stockWarnings, setStockWarnings] = useState<OrderConfirmationStockWarning[]>([]);
   const id = initial.order.id;
   const key = ["order-detail", id];
   const query = useQuery({
@@ -72,10 +78,18 @@ export function OrderDetails({
       throw new Error("Invalid order action.");
     }
     try {
-      await orderMutation<OrderRecord>(ordersApi + "/" + id, "POST", parsed.data);
+      const saved = await orderMutation<OrderCommandResult>(
+        ordersApi + "/" + id,
+        "POST",
+        parsed.data,
+      );
+      if (saved.confirmationStockWarnings) setStockWarnings(saved.confirmationStockWarnings);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: key }),
         queryClient.invalidateQueries({ queryKey: orderListKey }),
+        ...(action === "complete"
+          ? [queryClient.invalidateQueries({ queryKey: ["inventory-read"] })]
+          : []),
       ]);
       setReason("");
       setFinalOffer(zeroDiscount);
@@ -106,6 +120,9 @@ export function OrderDetails({
               {labels.edit}
             </Link>
           )}
+          {invoice?.kind === "final" && order.status === "COMPLETED" && (
+            <InvoiceDownload url={ordersApi + "/" + id + "/invoice?format=pdf"} labels={labels} />
+          )}
           {invoice && (
             <a className={buttonStyles("neutral")} href={ordersApi + "/" + id + "/invoice"}>
               {labels.download}
@@ -115,6 +132,40 @@ export function OrderDetails({
       </header>
 
       <OrderProgress status={order.status} history={history} labels={labels} />
+      <div
+        role="status"
+        aria-atomic="true"
+        className={stockWarnings.length ? undefined : "sr-only"}
+      >
+        {stockWarnings.length > 0 && (
+          <div className="space-y-2 rounded-lg border border-warning bg-card p-4 text-sm">
+            <h2 className="font-semibold text-warning">{labels.confirmationStockWarning}</h2>
+            <ul className="list-disc space-y-1 ps-5">
+              {stockWarnings.map((warning) => (
+                <li key={warning.variantId}>
+                  <span className="font-medium">
+                    {warning.productName} · {warning.variantName} (<bdi>{warning.sku}</bdi>)
+                  </span>
+                  <div>
+                    {[
+                      [labels.stockRequired, warning.requiredMilli],
+                      [labels.stockAvailable, warning.availableMilli],
+                      [labels.stockShortfall, warning.shortfallMilli],
+                    ].map(([label, quantity]) => (
+                      <span key={label} className="me-3 inline-block">
+                        {label}{" "}
+                        <bdi>
+                          {displayQuantity(quantity, locale)} {warning.baseUnit}
+                        </bdi>
+                      </span>
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
       <div className="grid gap-5 lg:grid-cols-[1fr_22rem]">
         <section className="space-y-3" aria-label={labels.lineItems}>
           <h2 className="text-lg font-semibold">{labels.lineItems}</h2>
@@ -225,7 +276,9 @@ export function OrderDetails({
         onConfirm={confirm}
         returnFocus={trigger}
         title={action ? commandLabel(action, labels) : labels.confirm}
-        description={labels.actionDescription}
+        description={
+          action === "confirm" ? labels.confirmationStockDescription : labels.actionDescription
+        }
         cancelLabel={labels.cancelDialog}
         confirmLabel={labels.confirm}
         pendingLabel={labels.saving}

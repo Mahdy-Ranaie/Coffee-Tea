@@ -8,6 +8,8 @@ const {
   validateIndex,
 } = require("./test-report.cjs");
 
+const { entries: technicalEntries } = require("../PROJECT-INDEX.json");
+
 const task = {
   id: "QA-076",
   title: "Test a grid",
@@ -20,9 +22,12 @@ test("validates the complete task manifest and renders missing evidence without 
   const report = render({ tests: [] });
   assert.match(report, /No coverage artifact was supplied/);
   assert.match(report, /QA-100 \|[^\n]+NOT_RUN/);
-  assert.match(
-    report,
-    /Technical entries with at least one passing executable reference \*\*0\/15/,
+  assert.ok(
+    report.includes(
+      "Technical entries with at least one passing executable reference **0/" +
+        technicalEntries.length +
+        "**",
+    ),
   );
   assert.match(render(readResults()), /# QA-001 verification status/);
 });

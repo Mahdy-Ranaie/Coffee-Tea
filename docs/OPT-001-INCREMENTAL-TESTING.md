@@ -10,6 +10,8 @@ The [approval index](APPROVAL-INDEX.json) records the sixteen owner-approved OPT
 | L4    | Integrated milestone       |
 | L5    | Comprehensive verification |
 
+[OPT-004 minimum functional delivery](master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery) limits individual checks to the affected approved workflow. Carry forward valid results, keep outstanding live gates open and run release-wide regression and build at the release-candidate checkpoint.
+
 ## Incremental prompts and reports
 
 Under SYNC-001, refer to the database synchronization records in `PROJECT-INDEX.json` for affected layers, independent implementation and verification outcomes, and deferred work. The development efficiency report summarizes those records directly.
@@ -20,7 +22,7 @@ Record complexity, changes since the linked prior execution, actual evidence, re
 
 Run `node scripts/development-efficiency.cjs --write` to update the report and `node scripts/development-efficiency.cjs --check` to verify it. Run `node --test scripts/development-efficiency.test.cjs` after changing the report tooling.
 
-The approved incremental testing policy applies to QA-001 and Prompt05. Apply [OPT-004](master-prompts/Prompt05-Codex-development-workflow.md#opt-004--minimum-functional-delivery) to select focused checks and [OPT-003](master-prompts/Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery) to retain independent feature evidence.
+The approved incremental testing policy applies to QA-001 and Prompt05. For the remaining v0.1.0-pre.1 delivery, [OPT-005](master-prompts/Prompt04-GitHub-workflow.md#opt-005--consolidated-release-delivery) consolidates verification and delivery. Outside that exception, delivery follows [OPT-003](master-prompts/Prompt04-GitHub-workflow.md#opt-003--parallel-incremental-git-delivery): each independent feature receives its own PR and evidence, with shared prerequisites and valid prior test results reused under OPT-001 and OPT-002.
 
 Under DB-SIMPLIFY-002, reuse verified historical recovery and isolated evidence where applicable. Perform authorized live development checks directly on ProductFlow_Dev with the current backup-file, transaction, rollback and approval safeguards. Additional development databases are no longer a prerequisite to verification.
 

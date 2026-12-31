@@ -5,13 +5,8 @@ import { getOrderMessages } from "@/features/orders/messages";
 import { getProvisioningLabels } from "@/features/provisioning/messages";
 import { getMessages } from "@/lib/messages";
 import type { Locale } from "@/lib/preferences";
-import Link from "next/link";
-
-/** Localized presentation tree supplied by an authorized server layout. */
-type NavigationLink = {
-  id: string;
-  label: string;
-} & ({ href: string; children?: never } | { children: readonly NavigationLink[]; href?: never });
+import { CompactNavigation } from "./compact-navigation";
+import type { NavigationLink } from "./navigation-items";
 
 /** Resolves interface labels for the server-validated menus without exposing action metadata. */
 export function localizedRoleNavigation(
@@ -56,31 +51,5 @@ export function RoleNavigation({
   locale: Locale;
   label: string;
 }) {
-  const links = localizedRoleNavigation(items, locale);
-  if (!links.length) return null;
-  return (
-    <nav
-      aria-label={label}
-      className="mb-7 flex flex-wrap gap-x-5 gap-y-2 border-b border-border/60 pb-3 text-sm font-semibold"
-    >
-      {links.map((item) =>
-        item.children ? (
-          <div key={item.id} className="flex flex-wrap gap-x-5 gap-y-2">
-            <span>{item.label}</span>
-            {item.children.map((child) =>
-              child.href ? (
-                <Link key={child.id} href={child.href} prefetch={false} className="hover:underline">
-                  {child.label}
-                </Link>
-              ) : null,
-            )}
-          </div>
-        ) : (
-          <Link key={item.id} href={item.href} prefetch={false} className="hover:underline">
-            {item.label}
-          </Link>
-        ),
-      )}
-    </nav>
-  );
+  return <CompactNavigation items={localizedRoleNavigation(items, locale)} label={label} />;
 }

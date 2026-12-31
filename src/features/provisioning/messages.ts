@@ -1,5 +1,5 @@
-import { CustomerStatus, UserStatus } from "@/domain/entities/status";
 import type { Locale } from "@/lib/preferences";
+import { CustomerStatus, UserStatus } from "@/domain/entities/status";
 
 const labels = {
   lifecycleActions: ["Account lifecycle actions", "اقدامات چرخه حساب", "إجراءات دورة حياة الحساب"],
@@ -94,6 +94,17 @@ const labels = {
   details: ["Details", "جزئیات", "التفاصيل"],
   update: ["Update display name", "تغییر نام نمایشی", "تحديث اسم العرض"],
   deactivate: ["Deactivate account", "غیرفعال کردن حساب", "إلغاء تفعيل الحساب"],
+  superAdminDeactivationProtected: [
+    "A Super Admin must remove this account’s Super Admin flag before deactivation. At least one active Super Admin must remain.",
+    "پیش از غیرفعال‌سازی، یک مدیر ارشد باید پرچم مدیر ارشد این حساب را بردارد. دست‌کم یک مدیر ارشد فعال باید باقی بماند.",
+    "يجب أن يزيل مسؤول أعلى علامة المسؤول الأعلى من هذا الحساب قبل إلغاء تفعيله. يجب أن يبقى مسؤول أعلى نشط واحد على الأقل.",
+  ],
+  openAssignments: ["Open assignments", "باز کردن تخصیص‌ها", "فتح التعيينات"],
+  superAdminDeactivationSteps: [
+    "Choose an assigned role, open Account Roles and use the protected Super Admin action. Then return to this account.",
+    "یک نقش تخصیص‌یافته را انتخاب کنید، نقش‌های حساب را باز کنید و از عملیات محافظت‌شدهٔ مدیر ارشد استفاده کنید. سپس به این حساب بازگردید.",
+    "اختر دورًا معينًا وافتح أدوار الحساب واستخدم إجراء المسؤول الأعلى المحمي. ثم ارجع إلى هذا الحساب.",
+  ],
   reactivate: ["Reactivate account", "فعال‌سازی دوباره حساب", "إعادة تفعيل الحساب"],
   renew: ["Renew invitation", "تمدید دعوت‌نامه", "تجديد الدعوة"],
   invitation: ["Invitation expires", "انقضای دعوت‌نامه", "انتهاء الدعوة"],

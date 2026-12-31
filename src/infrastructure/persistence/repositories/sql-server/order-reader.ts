@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { OrderQuery, OrderRow, OrderSort } from "@/application/dto/orders";
 import type { IOrderReadRepository } from "@/application/interfaces/order-repository";
 import { orderStatuses, type OrderStatus } from "@/domain/entities/order";
-import { readSqlOrderSnapshot, sqlInvoiceSnapshotSchema } from "./order-snapshots";
+import { readSqlOrderSnapshot, parseFinalInvoice } from "./order-snapshots";
 import { gridContains } from "./grid-search";
 
 const status = z.enum(orderStatuses);
@@ -151,29 +151,22 @@ export class SqlServerOrderReader implements IOrderReadRepository {
   getDetail(id: string) {
     return this.client.$transaction(
       async (transaction) => {
-        const saved = await readSqlOrderSnapshot(transaction, id, this.ownerId);
+        const saved = await readSqlOrderSnapshot(transaction, id, this.ownerId, true);
         if (!saved) return null;
-        const [events, invoice] = await Promise.all([
-          transaction.statusEvent.findMany({
-            where: { orderId: saved.internalId },
-            orderBy: [{ occurredAt: "asc" }, { id: "asc" }],
-          }),
-          transaction.invoice.findUnique({
-            where: { orderId_kind: { orderId: saved.internalId, kind: "final" } },
-          }),
-        ]);
-        const projectedInvoice = invoice
-          ? sqlInvoiceSnapshotSchema.parse(JSON.parse(invoice.snapshot))
-          : null;
-        if (
-          projectedInvoice &&
-          (projectedInvoice.orderId !== id ||
-            projectedInvoice.number !== invoice?.number ||
-            projectedInvoice.kind !== "final" ||
-            projectedInvoice.totals.total !== String(invoice.total))
-        ) {
-          throw new Error("SQL invoice snapshot differs from its stored references.");
-        }
+        const events = await transaction.statusEvent.findMany({
+          where: { orderId: saved.internalId },
+          select: {
+            previous: true,
+            next: true,
+            actorId: true,
+            actorName: true,
+            occurredAt: true,
+            note: true,
+          },
+          orderBy: [{ occurredAt: "asc" }, { id: "asc" }],
+        });
+        const invoice = saved.finalInvoice;
+        const projectedInvoice = invoice ? parseFinalInvoice(id, invoice) : null;
         return {
           order: saved.order,
           revision: saved.revision,

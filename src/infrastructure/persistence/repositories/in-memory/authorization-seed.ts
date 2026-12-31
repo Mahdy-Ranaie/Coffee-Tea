@@ -1,5 +1,6 @@
 import {
   authorizationActions,
+  catalogManagementActions,
   registeredActions,
   type RequiredPermission,
 } from "@/application/services/authorization-actions";
@@ -65,7 +66,7 @@ export function createAuthorizationSeed(
   at: string,
 ): AuthorizationSnapshot {
   const roles = existingRoles.map((role) => ({ ...role, label: role.code, description: "" }));
-  const actionCodes = registeredActions();
+  const actionCodes = registeredActions().filter((action) => !catalogManagementActions.has(action));
   const codes = [...new Set(actionCodes.map((action) => authorizationActions[action][0]))];
   const permissionTypes = new Map(classification.permissions.map(({ code, type }) => [code, type]));
   const permissions = codes.map((code, index) => ({

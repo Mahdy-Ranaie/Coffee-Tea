@@ -1,7 +1,7 @@
 import "server-only";
 
 import { join } from "node:path";
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { AuthorizationDirectory } from "@/application/services/authorization-directory";
 import { AuthorizationService } from "@/application/services/authorization-service";
@@ -19,6 +19,7 @@ import { createLocalOtpMailbox } from "@/infrastructure/authentication/local-otp
 import { SqlServerAccountTypeRepository } from "@/infrastructure/persistence/repositories/sql-server/account-type-repository";
 import { SqlServerAuthorizationReader } from "@/infrastructure/persistence/repositories/sql-server/authorization-reader";
 import { createSqlAuthorizationPage } from "@/infrastructure/persistence/repositories/sql-server/authorization-page";
+import { createSqlAssignmentPage } from "@/infrastructure/persistence/repositories/sql-server/assignment-page";
 import {
   createSqlProvisioningPage,
   createSqlStaffRolePage,
@@ -64,6 +65,7 @@ export async function getIsolatedAuthorization() {
       service,
       authorizationGrid,
       createSqlAuthorizationPage(client, reader, getLocalizedTitleLocale),
+      createSqlAssignmentPage(client, reader),
     ),
   };
 }
@@ -74,43 +76,52 @@ export async function getIsolatedProvisioningQueries() {
     getIsolatedRuntimeSql(),
     getIsolatedAuthorization(),
   ]);
-  const readDirectory = async (transaction: Prisma.TransactionClient) => {
-    const [authorization, rows] = await Promise.all([
-      authority.reader.readOnTransaction(transaction),
-      // Prisma's model query implicitly selects the protected invitation ID.
-      transaction.$queryRaw<
-        {
-          userId: number;
-          issuedBy: number;
-          revision: number;
-          expiresAt: Date;
-          reservedCustomer: boolean;
-        }[]
-      >`
+  const readInvitations = async (transaction: Prisma.TransactionClient, ids?: number[]) => {
+    if (ids?.length === 0) return [];
+    // Prisma's model query implicitly selects the protected invitation ID.
+    const rows = await transaction.$queryRaw<
+      {
+        userId: number;
+        issuedBy: number;
+        revision: number;
+        expiresAt: Date;
+        reservedCustomer: boolean;
+      }[]
+    >`
                 SELECT user_id AS userId, issued_by AS issuedBy, revision,
                   expires_at AS expiresAt, reserved_customer AS reservedCustomer
-                FROM dbo.account_invitations WHERE state = N'CURRENT';
-              `,
-    ]);
-    return {
-      authorization,
-      invitations: rows.map(({ userId, expiresAt, ...row }) => ({
-        ...row,
-        accountId: userId,
-        expiresAt: expiresAt.getTime(),
-      })),
-    };
+                FROM dbo.account_invitations WHERE state = N'CURRENT'
+                  ${ids ? Prisma.sql`AND user_id IN (${Prisma.join(ids)})` : Prisma.empty};
+              `;
+    return rows.map(({ userId, expiresAt, ...row }) => ({
+      ...row,
+      accountId: userId,
+      expiresAt: expiresAt.getTime(),
+    }));
   };
+  const readAuthority = async (transaction: Prisma.TransactionClient) => ({
+    authorization: await authority.reader.readOnTransaction(transaction, undefined, false),
+    invitations: [],
+  });
   return new ProvisioningQueries(
     {
-      readProvisioningDirectory: () =>
-        client.$transaction(readDirectory, { isolationLevel: "Serializable" }),
+      readProvisioningDirectory: (id) =>
+        client.$transaction(
+          async (transaction) => {
+            const snapshot = await readAuthority(transaction);
+            return {
+              ...snapshot,
+              invitations: await readInvitations(transaction, id === undefined ? undefined : [id]),
+            };
+          },
+          { isolationLevel: "Serializable" },
+        ),
     },
     authority.service,
     authority.types,
     provisioningGrid,
     Date.now,
-    createSqlProvisioningPage(client, readDirectory, getLocalizedTitleLocale),
+    createSqlProvisioningPage(client, readAuthority, getLocalizedTitleLocale, readInvitations),
     createSqlStaffRolePage(client, getLocalizedTitleLocale),
   );
 }
@@ -147,7 +158,7 @@ async function assembleGuardedAuthentication() {
     jwt,
     secrets,
     findAccount: async (id) =>
-      (await authority.directory.classify(await authority.reader.read())).find(
+      (await authority.directory.classify(await authority.reader.read(undefined, false))).find(
         (user) => user.id === id,
       ),
     receiptKey: Buffer.from(settings.PRODUCT_FLOW_AUTH_RECEIPT_KEY, "hex"),
@@ -219,6 +230,7 @@ async function assembleGuardedAuthentication() {
         credentials.verifyRecovery(input, context, otp),
       resetPassword: (cookie: string | undefined, input: unknown) =>
         credentials.resetPassword(cookie, input, otp),
+      changeOwnPassword: credentials.changeOwnPassword.bind(credentials),
     },
   };
 }

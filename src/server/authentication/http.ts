@@ -9,7 +9,10 @@ import {
 } from "@/application/validation/authentication";
 import { identityDashboard } from "@/server/authorization/identity";
 import { getApplicationAuthentication } from "@/server/composition/application-authentication";
-import { allowsDevelopmentAuthentication } from "@/server/config/authentication";
+import {
+  allowsDevelopmentAuthentication,
+  ownPasswordChangeEnabled,
+} from "@/server/config/authentication";
 import {
   authenticationCookies,
   challengeCookie,
@@ -22,6 +25,7 @@ const maximumBodyBytes = 4096;
 const authorizationErrors = {
   INVALID_INPUT: 400,
   INVALID_CREDENTIALS: 401,
+  UNAUTHENTICATED: 401,
   FORBIDDEN: 403,
   RATE_LIMITED: 429,
   UNAVAILABLE: 503,
@@ -109,7 +113,11 @@ async function completeLogin(
 /** Enforces the local gate and same-origin POST, then dispatches the versioned authentication workflow. */
 export async function handleAuthenticationRequest(request: NextRequest, action: string) {
   const host = request.headers.get("host");
-  if (!allowsDevelopmentAuthentication(host) || process.env.DEV_CREDENTIAL_AUTH_ENABLED !== "true")
+  if (
+    !allowsDevelopmentAuthentication(host) ||
+    process.env.DEV_CREDENTIAL_AUTH_ENABLED !== "true" ||
+    (action === "change-password" && !ownPasswordChangeEnabled())
+  )
     return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   if (!validAuthenticationOrigin(request)) return failure("FORBIDDEN");
   const runtime = await getApplicationAuthentication(host);
@@ -152,6 +160,25 @@ async function performAuthentication(
     );
     const response = success();
     clearAuthenticationCookies(response, https);
+    return response;
+  }
+
+  if (action === "change-password") {
+    const result = await runtime.credentials.changeOwnPassword(
+      read(authenticationCookies.access),
+      // Three bounded password fields can exceed 4 KiB when JSON escapes control characters.
+      await readBoundedJson(request, 8192),
+      { source },
+    );
+    if (!result.ok) return failure(result.code);
+    const response = success();
+    clearAuthenticationCookies(response, https, [
+      authenticationCookies.access,
+      authenticationCookies.refresh,
+      authenticationCookies.loginChallenge,
+      authenticationCookies.recoveryChallenge,
+      authenticationCookies.recovery,
+    ]);
     return response;
   }
 

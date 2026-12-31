@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — v0.1.0-pre.1
+
+- Consolidate the remaining approved scope under OPT-005. Integrate protected navigation, own-password changes, shared grid refresh, confirmation feedback and authorization query projections.
+- Include the approved catalog, pricing, supplier, Inventory, lifecycle and Customer contracts with their existing migration evidence.
+- Include published product detail, finalized invoice PDFs and Customer-owned order history. Keep personal profile extensions and media management deferred.
+
 ## [Unreleased] — Milestone 01 foundation
 
 - Record the primary account lifecycle deployment, historical 0024 draft and verified 0027 replacement with the existing SQLCMD boundary test.

@@ -204,6 +204,7 @@ export class OrderCatalogReader implements IOrderCatalogRepository, IProductCata
     return pageProjectedRows<SellerCatalogItem, CatalogQuery>(rows, query, {
       searchValues: (row) => [row.name, row.variantName, row.sku, row.barcode ?? ""],
       matchesFilters: (row, filters) =>
+        (query.productId === undefined || row.productId === query.productId) &&
         (!category ||
           (codes
             ? codes.has(row.categoryCode)

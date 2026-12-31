@@ -8,7 +8,8 @@ import { authorizationActions } from "./authorization-actions";
 import { AuthorizationDelegation } from "./authorization-delegation";
 import { isAuthorizationError, type AuthorizationContext } from "./authorization-service";
 
-const modules: Readonly<Record<string, string>> = {
+/** Maps permission code prefixes to the established assignment filter modules. */
+export const assignmentModulesByPrefix: Readonly<Record<string, string>> = {
   accounts: "accounts",
   actions: "rbac",
   assignments: "rbac",
@@ -21,6 +22,35 @@ const modules: Readonly<Record<string, string>> = {
   staff: "staff",
   orders: "orders",
 };
+
+/** Evaluates permission visibility before a collection reader selects and counts candidates. */
+export function visibleAssignmentPermissions(
+  snapshot: AuthorizationSnapshot,
+  actor: AuthorizationContext,
+  role: ManagedRole,
+  type: AccountType,
+) {
+  const delegation = new AuthorizationDelegation(actor, snapshot);
+  const assigned = new Set(
+    snapshot.rolePermissions
+      .filter((link) => link.roleId === role.id && link.revokedAt === null)
+      .map(({ permissionId }) => permissionId),
+  );
+  const mayOffer =
+    (actor.actions.has("assignment.rolePermissionGrant") || actor.actions.has("permission.list")) &&
+    allowed(() => delegation.requireRole(role.id, true));
+  return snapshot.permissions
+    .filter(({ id, code, isActive }) => {
+      if (assigned.has(id)) return true;
+      if (!mayOffer || !isActive) return false;
+      const bindings = Object.values(authorizationActions).filter(([grant]) => grant === code);
+      return (
+        (!bindings.length || bindings.some(([, classification]) => classification === type)) &&
+        allowed(() => delegation.requirePermissions([code], true))
+      );
+    })
+    .map(({ id }) => id);
+}
 
 /** Evaluates display eligibility with the same delegation checks used by assignment writes. */
 function allowed(check: () => void) {
@@ -41,6 +71,7 @@ export function assignmentRows(
   role: ManagedRole,
   type: AccountType | undefined,
   locale?: Locale,
+  ids?: ReadonlySet<number>,
 ): AuthorizationRow[] {
   const delegation = new AuthorizationDelegation(actor, snapshot);
   if (view === "account-assignments") {
@@ -58,7 +89,9 @@ export function assignmentRows(
       actor.actions.has("assignment.userRoleRevoke") &&
       allowed(() => delegation.requireRole(role.id, false));
     return snapshot.accounts
-      .filter((account) => account.accountTypeId === role.accountTypeId)
+      .filter(
+        (account) => account.accountTypeId === role.accountTypeId && (!ids || ids.has(account.id)),
+      )
       .map(({ id, name, status, isSuperAdmin }) => {
         const linked = assigned.has(id);
         const isActive = status === AccountStatus.ACTIVE;
@@ -86,6 +119,7 @@ export function assignmentRows(
   const canAffectRole = allowed(() => delegation.requireRole(role.id, true));
   return snapshot.permissions.flatMap(
     ({ id, code, label, description, isActive, typeCode, titles }) => {
+      if (ids && !ids.has(id)) return [];
       const linked = assigned.has(id);
       const bindings = Object.values(authorizationActions).filter(([grant]) => grant === code);
       const prefix = code.split(".")[0];
@@ -115,7 +149,9 @@ export function assignmentRows(
           roleId: role.id,
           permissionId: id,
           assigned: linked,
-          permissionModule: Object.hasOwn(modules, prefix) ? modules[prefix] : "other",
+          permissionModule: Object.hasOwn(assignmentModulesByPrefix, prefix)
+            ? assignmentModulesByPrefix[prefix]
+            : "other",
           permissionType: typeCode ?? "unclassified",
           permissionTitles: titles,
           displayLabel: locale && titles ? resolveLocalizedTitle(locale, titles, label) : undefined,

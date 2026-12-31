@@ -4,6 +4,9 @@ import { resolveLocalizedTitle } from "@/lib/localized-title";
 import { getMessages } from "@/lib/messages";
 import { getPreferences } from "@/server/composition/preferences";
 import { readOwnProfile } from "@/server/composition/profile";
+import { ownPasswordChangeEnabled } from "@/server/config/authentication";
+import { getOwnPasswordChangeMessages } from "@/features/authentication/own-password-messages";
+import { buttonStyles } from "@/components/ui/button";
 
 /** Presents the current account's allowlisted, read-only profile. */
 export default async function AccountProfile() {
@@ -21,6 +24,11 @@ export default async function AccountProfile() {
         {staff ? labels.staffDashboard : labels.customerDashboard}
       </Link>
       <h1 className="text-3xl font-semibold">{labels.myProfile}</h1>
+      {ownPasswordChangeEnabled() && (
+        <Link className={buttonStyles("update")} href="/account/profile/password" prefetch={false}>
+          {getOwnPasswordChangeMessages(locale).title}
+        </Link>
+      )}
       <dl className="grid gap-4 rounded-lg border border-border bg-card p-4 sm:grid-cols-3">
         <div>
           <dt className="text-muted-foreground">{labels.profileName}</dt>

@@ -1,6 +1,13 @@
+"use client";
+
 import Image from "next/image";
+import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import type { CustomerCatalogItem, SellerCatalogItem } from "@/application/dto/catalog";
+import type {
+  CustomerCatalogItem,
+  PublicCatalogItem,
+  SellerCatalogItem,
+} from "@/application/dto/catalog";
 import { Button } from "@/components/ui/button";
 import { ProductImagePlaceholder } from "@/components/ui/product-image-placeholder";
 import { displayQuantity, rialFormat } from "@/features/orders/display";
@@ -15,7 +22,17 @@ import type { Locale } from "@/lib/preferences";
 import { getCatalogMessages } from "./messages";
 
 /** A row returned by either the internal or the customer-safe catalog endpoint. */
-export type CatalogRow = SellerCatalogItem | CustomerCatalogItem;
+export type CatalogRow = SellerCatalogItem | CustomerCatalogItem | PublicCatalogItem;
+
+/** Links only public browsing rows to their Product, leaving staff selection and presentation intact. */
+export function CatalogProductName({ item, browse }: { item: CatalogRow; browse: boolean }) {
+  if (!browse || !("productId" in item)) return item.name;
+  return (
+    <Link href={`/catalog/${item.productId}`} className="text-primary underline underline-offset-4">
+      {item.name}
+    </Link>
+  );
+}
 
 /** Adds a catalog variant to an existing editor, with optional POS unit and quantity. */
 export type AddCatalogItem = (item: SellerCatalogItem, unitId?: string, quantity?: string) => void;
@@ -193,11 +210,13 @@ const spacing = {
 /** Renders responsive gallery, grid, list, POS or showcase views from an already paged result. */
 export function CatalogViews({
   rows,
+  browse,
   locale,
   preferences,
   onAdd,
 }: {
   rows: readonly CatalogRow[];
+  browse: boolean;
   locale: Locale;
   preferences: CatalogPreferences;
   onAdd?: AddCatalogItem;
@@ -241,7 +260,7 @@ export function CatalogViews({
           <div className="min-w-0 flex-1 space-y-2">
             <div>
               <h3 className={showcase ? "text-xl font-semibold sm:text-2xl" : "font-semibold"}>
-                {item.name}
+                <CatalogProductName item={item} browse={browse} />
               </h3>
               <p className="text-sm text-muted-foreground">{item.variantName}</p>
             </div>

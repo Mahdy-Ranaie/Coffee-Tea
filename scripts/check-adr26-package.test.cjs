@@ -66,7 +66,10 @@ test("owner entry points allow local Shared Memory or encrypted TCP and preserve
 
 test("the 25 approved names have implementations and exactly individual grants", () => {
   const contracts = text(database + "DB-ACCESS-002-PROCEDURE-CONTRACTS.md");
-  const declared = [...contracts.matchAll(/^\| GWP-(\d{3}) `guarded\.(\w+)`/gm)];
+  const inventory = contracts
+    .split("## Procedure inventory")[1]
+    .split("## Transaction ownership")[0];
+  const declared = [...inventory.matchAll(/^\| GWP-(\d{3}) `guarded\.(\w+)`/gm)];
   assert.equal(declared.length, 25);
   assert.equal(procedures.size, 25);
   for (const [, id, name] of declared) {
@@ -82,6 +85,17 @@ test("the 25 approved names have implementations and exactly individual grants",
   assert.equal((assignment.match(/GRANT EXECUTE/g) ?? []).length, 25);
   assert.doesNotMatch(assignment, /GRANT EXECUTE ON SCHEMA|GRANT .*TO \[ProductFlow_App\]/i);
   assert.doesNotMatch(sql, /sp_executesql|EXECUTE AS|\bEXEC\s*\(/i);
+});
+
+test("the Unit extension matches its separately approved procedure inventory", () => {
+  const contracts = text(database + "DB-ACCESS-002-PROCEDURE-CONTRACTS.md");
+  const extension = contracts.split("## UNIT-API-001 guarded extension")[1];
+  const declared = [...extension.matchAll(/^\| GWP-(\d{3}) `(guarded\.\w+)`/gm)];
+  const { operations } = JSON.parse(text("docs/migrations/drafts/UNIT-API-001.manifest.json"));
+  assert.deepEqual(
+    declared.map(([, id, procedure]) => [Number(id), procedure]),
+    operations.map(({ procedureId, procedure }) => [procedureId, procedure]),
+  );
 });
 
 test("mutations claim the original receipt and preserve caller-owned transactions", () => {
@@ -209,5 +223,5 @@ test("additive and frozen hashes, schema counts and original QA scenarios are in
     hash(scenarios.join("\n")),
     "00545c70ce8af88e57c462142eff3eccd9bf59c067a546adcee22e7d72e1a567",
   );
-  assert.deepEqual(inspect(text(database + "schema.prisma")), { models: 42, relationships: 73 });
+  assert.deepEqual(inspect(text(database + "schema.prisma")), { models: 42, relationships: 72 });
 });

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { rialFormat } from "@/features/orders/display";
 import { getOrderMessages } from "@/features/orders/messages";
@@ -46,7 +47,11 @@ export default async function CustomerDashboard() {
         </dl>
       </section>
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{labels.recentCustomerOrders}</h2>
+        <h2 className="text-xl font-semibold">
+          <Link className="text-primary underline underline-offset-4" href="/customer/orders">
+            {labels.recentCustomerOrders}
+          </Link>
+        </h2>
         {orders.length ? (
           <ul className="divide-y divide-border/60 rounded-lg border border-border/60 bg-card">
             {orders.map((order) => (

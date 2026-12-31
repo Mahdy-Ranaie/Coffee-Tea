@@ -23,8 +23,8 @@ export type AuthorizationSnapshot = Readonly<{
 
 /** Read port for a detached, internally consistent authorization snapshot. */
 export interface IAuthorizationReader {
-  /** Loads a consistent snapshot and includes permission titles only when migrated reads are enabled. */
-  read(permissionTitleLocale?: Locale): Promise<AuthorizationSnapshot>;
+  /** Loads a consistent snapshot, with optional migrated titles and audit data. */
+  read(permissionTitleLocale?: Locale, includeAudit?: boolean): Promise<AuthorizationSnapshot>;
 }
 
 /** Transaction-bound mutation port for authorization relations and protected audit. */

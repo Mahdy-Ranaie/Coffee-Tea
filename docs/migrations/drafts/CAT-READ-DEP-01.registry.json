@@ -1,0 +1,123 @@
+{
+  "approval": "CAT-READ-DEP-01",
+  "approvedOn": "2026-12-15",
+  "mode": "PREPARATION_ONLY",
+  "target": {
+    "instance": "c23018\\MYSQL",
+    "database": "ProductFlow_Dev",
+    "compatibilityLevel": 160,
+    "applicationTables": 42,
+    "foreignKeys": 72
+  },
+  "references": {
+    "accountType": { "id": 101, "code": "STAFF" },
+    "permissionType": { "id": 1, "code": "READ" },
+    "roles": { "Admin": 201, "Accountant": 204, "SuperAdminNavigation": 208 }
+  },
+  "startingState": {
+    "permissionRows": 40,
+    "trustedActionRows": 51,
+    "rolePermissionRows": 62,
+    "endpointRows": 9,
+    "menuRows": 14,
+    "activeRoleMenuRows": 26,
+    "protectedMemberships": 2,
+    "protectedRolePermissionRows": 0,
+    "protectedActiveRoleMenus": 11,
+    "candidatePermissionAndActionRows": 0,
+    "candidateEndpointConflicts": 0,
+    "catalogManagementMenuRows": 0
+  },
+  "permissionsAndActions": [
+    {
+      "code": "catalog.management.read",
+      "label": "Read catalog management",
+      "description": "Read catalog management grids, records and selectors.",
+      "projectedPermissionId": 41,
+      "projectedActionId": 52
+    },
+    {
+      "code": "catalog.prices.list.read",
+      "label": "Read catalog list prices",
+      "description": "Read catalog prices scoped to price lists.",
+      "projectedPermissionId": 42,
+      "projectedActionId": 53
+    },
+    {
+      "code": "catalog.prices.customer.read",
+      "label": "Read catalog fixed customer prices",
+      "description": "Read catalog prices scoped to individual customers.",
+      "projectedPermissionId": 43,
+      "projectedActionId": 54
+    }
+  ],
+  "permissionDefaults": { "active": true, "permissionTypeId": 1 },
+  "actionDefaults": { "active": true, "accountTypeId": 101, "registryVersion": "CAT-READ-DEP-01" },
+  "rolePermissions": [
+    { "roleId": 201, "permissionCode": "catalog.management.read", "projectedId": 64 },
+    { "roleId": 201, "permissionCode": "catalog.prices.list.read", "projectedId": 65 },
+    { "roleId": 204, "permissionCode": "catalog.prices.list.read", "projectedId": 66 },
+    { "roleId": 201, "permissionCode": "catalog.prices.customer.read", "projectedId": 67 },
+    { "roleId": 204, "permissionCode": "catalog.prices.customer.read", "projectedId": 68 }
+  ],
+  "rolePermissionDefaults": {
+    "grantedBy": null,
+    "grantedAt": "transaction UTC timestamp",
+    "revokedBy": null,
+    "revokedAt": null
+  },
+  "endpointDefaults": {
+    "prefix": "/api/v1/staff/catalog/management",
+    "kind": "REST",
+    "httpMethod": "GET",
+    "actionCode": "catalog.management.read"
+  },
+  "endpointBindingsForCurrentGuard": [
+    { "projectedId": 10, "entryKey": "cat-read.categories.list.get", "path": "/categories" },
+    { "projectedId": 11, "entryKey": "cat-read.categories.detail.get", "path": "/categories/[id]" },
+    { "projectedId": 12, "entryKey": "cat-read.products.list.get", "path": "/products" },
+    { "projectedId": 13, "entryKey": "cat-read.products.detail.get", "path": "/products/[id]" },
+    { "projectedId": 14, "entryKey": "cat-read.variants.list.get", "path": "/variants" },
+    { "projectedId": 15, "entryKey": "cat-read.variants.detail.get", "path": "/variants/[id]" },
+    { "projectedId": 16, "entryKey": "cat-read.units.list.get", "path": "/units" },
+    { "projectedId": 17, "entryKey": "cat-read.units.detail.get", "path": "/units/[id]" },
+    { "projectedId": 18, "entryKey": "cat-read.prices.list.get", "path": "/prices" },
+    { "projectedId": 19, "entryKey": "cat-read.prices.detail.get", "path": "/prices/[id]" },
+    { "projectedId": 20, "entryKey": "cat-read.lookups.get", "path": "/lookups" }
+  ],
+  "priceScopeActions": {
+    "list": "catalog.prices.list.read",
+    "customer": "catalog.prices.customer.read"
+  },
+  "audit": {
+    "projectedId": 99,
+    "actionCode": "cat-read.registryDeploy",
+    "outcome": "applied",
+    "actorUserId": null,
+    "targetUserId": null,
+    "occurredAt": "transaction UTC timestamp",
+    "capture": [
+      "original owner login",
+      "approval",
+      "manifest SHA-256",
+      "inserted permission IDs and codes",
+      "inserted trusted action IDs and codes",
+      "inserted role permission IDs and pairs",
+      "inserted endpoint IDs and keys"
+    ]
+  },
+  "menuWrites": [],
+  "baselinePrismaHistory": {
+    "20261201000100_db001_initial": "bd0fc777acbb0dad53e7c868ce0e37f8241131abb0c9a812f46217044c38b1ab",
+    "20261202000100_adr26_guarded_writes": "87941fdd2201931086f771835f6837d953f05a031e5890f8d33673f61dc189f7",
+    "20261203000100_db_r06_refresh_eligibility": "284006fe0e8e6835869651f6b3cbcbc1fa7db309bde3e057d7ab859aa5cff98a"
+  },
+  "baselineDraftSha256": {
+    "0022_customer_integer_status_primary.sql": "7ddac84da783945fd336b4468b598d0b6903e4f972be76e16107c12bcf9b19a3",
+    "0023_rbac_user_role_regrant_primary.sql": "b96113063e591a81fcc33560e604e8fa44b2099be60ffcf93b4228912ed403ff",
+    "0025_nav_role_only_primary.sql": "0fc5b5ee742192ccfe5919a52a2a82c06a8c9cb09758ec8add810b0b91e31329",
+    "0026_nav_protected_catalog_primary.sql": "981618e08d89a90f9a0e730135c64d2e69352204c35d156680d4f32de70b602f",
+    "0027_account_lifecycle_primary_batch_fix.sql": "768db459b063f336fc56b8f40acba42c38b06b6c4ea0a66a68b384daa3737a14",
+    "0028_own_password_change_primary.sql": "385b9afb83ecff94a72942d77e617eb19b12fe02fb0c64d4974bf0924b7cf2f2"
+  }
+}

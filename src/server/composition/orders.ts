@@ -102,9 +102,3 @@ export async function createCustomerDashboardRepository() {
     return new SqlServerCustomerDashboardRepository(await getIsolatedRuntimeSql());
   return new JsonCustomerDashboardRepository(createOrderStore());
 }
-
-/** Reads the configured polling interval and falls back if it is outside one to sixty seconds. */
-export function orderRefreshInterval() {
-  const parsed = Number(process.env.ORDER_REFRESH_INTERVAL_MS ?? 5000);
-  return Number.isSafeInteger(parsed) && parsed >= 1000 && parsed <= 60_000 ? parsed : 5000;
-}

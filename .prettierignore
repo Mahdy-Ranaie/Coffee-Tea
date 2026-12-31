@@ -18,3 +18,9 @@ docs/api-reference/
 /docs/migrations/drafts/VARIANT-CONVERSION-001.manifest.json
 /docs/migrations/drafts/PRICE-API-001.manifest.json
 /docs/migrations/drafts/SUPPLIER-API-001.manifest.json
+
+# Preserve historical deployment and technical closure records byte for byte.
+/docs/migrations/drafts/PRICE-API-DEPLOYMENT.md
+/docs/migrations/drafts/PRICE-DEP-01-TECHNICAL-CLOSURE.md
+/docs/migrations/drafts/SUPPLIER-API-DEPLOYMENT.md
+/docs/migrations/drafts/SUPPLIER-DEP-01-TECHNICAL-CLOSURE.md

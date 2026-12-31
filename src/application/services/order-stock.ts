@@ -1,3 +1,4 @@
+import type { OrderStockShortage } from "@/application/dto/orders";
 import type { OrderState, OrderCatalog } from "@/application/interfaces/order-repository";
 import type { OrderLineSnapshot, SellerAllocation } from "@/domain/entities/order";
 import { OrderError } from "@/domain/errors/order-error";
@@ -57,7 +58,7 @@ export function orderShortages(
   sellerId: number,
   items: readonly Pick<OrderLineSnapshot, "variantId" | "sku" | "baseQuantityMilli">[],
   at: string,
-) {
+): OrderStockShortage[] {
   const required = new Map<number, { sku: string; baseUnit: string; quantity: bigint }>();
   for (const item of items) {
     const previous = required.get(item.variantId);

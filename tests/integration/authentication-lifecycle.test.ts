@@ -5,6 +5,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { AuthenticatedIdentity } from "@/application/dto/authentication";
 import type { IOtpDelivery } from "@/application/interfaces/authentication-security";
 import type { IJwtTokenService } from "@/application/interfaces/jwt-token-service";
+import type {
+  IAuthenticationRepository,
+  IAuthenticationTransaction,
+} from "@/application/interfaces/session-repository";
 import { AuthenticationChallenges } from "@/application/services/authentication-challenges";
 import { AuthenticationCredentials } from "@/application/services/authentication-credentials";
 import { AuthenticationSessions } from "@/application/services/authentication-sessions";
@@ -48,7 +52,7 @@ beforeAll(async () => {
 });
 
 /** Assembles the normal services over an isolated store, controllable clock and synthetic delivery. */
-async function fixture() {
+async function fixture(failPasswordAudit = false) {
   let at = Date.now();
   let account: AuthenticatedIdentity["user"] | undefined = {
     id: 11,
@@ -82,8 +86,25 @@ async function fixture() {
     policy,
     clock,
   );
+  const credentialsRepository: IAuthenticationRepository = failPasswordAudit
+    ? {
+        readSession: repository.readSession.bind(repository),
+        execute<T>(at: number, work: (tx: IAuthenticationTransaction) => Promise<T> | T) {
+          return repository.execute(at, (tx) =>
+            work({
+              ...tx,
+              audit(event) {
+                if (event.kind === "password.change" && event.result === "success")
+                  throw new Error("Injected audit failure");
+                return tx.audit(event);
+              },
+            }),
+          );
+        },
+      }
+    : repository;
   const credentials = new AuthenticationCredentials(
-    repository,
+    credentialsRepository,
     accounts,
     secrets,
     challenges,
@@ -104,6 +125,19 @@ async function fixture() {
     advance: (ms: number) => {
       at += ms;
     },
+    issueOtherSession: () =>
+      repository.execute(at, (tx) =>
+        sessions.issue(tx, {
+          id: 12,
+          name: "Other synthetic account",
+          mobile: "+989120000008",
+          accountType: AccountType.CUSTOMER,
+          customerId: 8,
+          roles: ["Customer"],
+          isSuperAdmin: false,
+          isActive: true,
+        }),
+      ),
     deactivate: () => {
       account = undefined;
     },
@@ -118,6 +152,102 @@ async function fixture() {
 }
 
 describe("UC-006 local credential and session services", () => {
+  it("changes only the authenticated account, revokes all its sessions and retires recovery atomically", async () => {
+    const f = await fixture();
+    const first = await f.login();
+    const second = await f.login();
+    const unrelated = await f.issueOtherSession();
+    if (!first.ok || !second.ok) throw new Error("Expected eligible sessions");
+    const challenge = await f.issue("recovery");
+    const grant = await f.credentials.verifyRecovery(challenge.input, challenge.context);
+    if (!grant.ok) throw new Error("Expected a recovery grant");
+    const input = {
+      currentPassword: password,
+      newPassword: otherPassword,
+      confirmPassword: otherPassword,
+    };
+    await expect(
+      f.credentials.changeOwnPassword(undefined, input, { source }),
+    ).resolves.toMatchObject({ code: "UNAUTHENTICATED" });
+    await expect(
+      f.credentials.changeOwnPassword(first.accessToken, { ...input, accountId: 12 }, { source }),
+    ).resolves.toMatchObject({ code: "INVALID_INPUT" });
+    const results = await Promise.all([
+      f.credentials.changeOwnPassword(first.accessToken, input, { source }),
+      f.credentials.changeOwnPassword(second.accessToken, input, { source }),
+    ]);
+    expect(results).toEqual([{ ok: true }, { ok: false, code: "UNAUTHENTICATED" }]);
+    await expect(f.sessions.resolve(first.accessToken)).resolves.toBeNull();
+    await expect(f.sessions.rotate(second.refreshToken)).resolves.toMatchObject({ ok: false });
+    await expect(f.repository.readSession(unrelated.sessionId)).resolves.toMatchObject({
+      revoked: false,
+    });
+    await expect(f.credentials.resetPassword(grant.token, { password })).resolves.toMatchObject({
+      ok: false,
+    });
+    await expect(f.login()).resolves.toMatchObject({ ok: false });
+    await expect(f.login(otherPassword)).resolves.toMatchObject({ ok: true });
+    expect(f.repository.auditEvents().filter(({ kind }) => kind === "password.change")).toEqual([
+      expect.objectContaining({ result: "success", accountId: 11 }),
+    ]);
+  });
+
+  it("rate-limits incorrect current passwords without changing the credential or revoking the session", async () => {
+    const f = await fixture();
+    const session = await f.login();
+    if (!session.ok) throw new Error("Expected a session");
+    const input = {
+      currentPassword: "wrong",
+      newPassword: otherPassword,
+      confirmPassword: otherPassword,
+    };
+    for (let attempt = 0; attempt < policy.passwordAttempts; attempt++) {
+      await expect(
+        f.credentials.changeOwnPassword(session.accessToken, input, { source }),
+      ).resolves.toMatchObject({ code: "INVALID_CREDENTIALS" });
+    }
+    await expect(
+      f.credentials.changeOwnPassword(
+        session.accessToken,
+        { ...input, currentPassword: password },
+        { source },
+      ),
+    ).resolves.toMatchObject({ code: "RATE_LIMITED" });
+    await expect(f.sessions.resolve(session.accessToken)).resolves.toMatchObject({
+      user: { id: 11 },
+    });
+    await expect(f.repository.execute(f.clock(), (tx) => tx.passwordHash(11))).resolves.toBe(
+      passwordHash,
+    );
+    expect(f.repository.auditEvents().at(-1)).toMatchObject({
+      kind: "password.change",
+      result: "limited",
+    });
+  });
+
+  it("rolls back the password, session revocation and related audit when the final audit write fails", async () => {
+    const f = await fixture(true);
+    const session = await f.login();
+    if (!session.ok) throw new Error("Expected a session");
+    await expect(
+      f.credentials.changeOwnPassword(
+        session.accessToken,
+        {
+          currentPassword: password,
+          newPassword: otherPassword,
+          confirmPassword: otherPassword,
+        },
+        { source },
+      ),
+    ).rejects.toThrow("Injected audit failure");
+    await expect(f.sessions.resolve(session.accessToken)).resolves.toMatchObject({
+      user: { id: 11 },
+    });
+    await expect(f.repository.execute(f.clock(), (tx) => tx.passwordHash(11))).resolves.toBe(
+      passwordHash,
+    );
+    expect(f.repository.auditEvents().map(({ kind }) => kind)).toEqual(["password.login"]);
+  });
   it("applies host-only Secure HttpOnly cookie attributes and expires the same scoped cookie", () => {
     const response = new NextResponse();
     writeAuthenticationCookie(response, "pf-access", "synthetic-cookie", Date.now() + 1000, true);

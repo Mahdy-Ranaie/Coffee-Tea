@@ -59,6 +59,11 @@ export function allowsDevelopmentAuthentication(host: string | null) {
   );
 }
 
+/** Keeps own-password change disabled until the guarded package and cutover are separately approved. */
+export function ownPasswordChangeEnabled() {
+  return process.env.PRODUCT_FLOW_OWN_PASSWORD_CHANGE_ENABLED === "true";
+}
+
 /** Validates the optional local mailbox name. The directory always lives under ignored runtime data. */
 export const localMailboxName = z
   .string()

@@ -51,7 +51,7 @@ export function PricingSummary({
   labels,
   locale,
 }: {
-  totals: OrderTotals;
+  totals: Pick<OrderTotals, "subtotal" | "discountTotal" | "taxTotal" | "chargeTotal" | "total">;
   labels: OrderMessages;
   locale: string;
 }) {

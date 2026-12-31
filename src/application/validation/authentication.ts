@@ -47,3 +47,17 @@ export const resetPasswordSchema = z.strictObject({
     .max(authenticationInputLimits.passwordMax)
     .refine((password) => Array.from(password).length >= authenticationInputLimits.passwordMin),
 });
+
+/** Validates exact password text for an authenticated change, including independent confirmation. */
+export const changeOwnPasswordSchema = z
+  .strictObject({
+    currentPassword: passwordLoginSchema.shape.password,
+    newPassword: resetPasswordSchema.shape.password,
+    confirmPassword: passwordLoginSchema.shape.password,
+  })
+  .superRefine(({ currentPassword, newPassword, confirmPassword }, ctx) => {
+    if (newPassword !== confirmPassword)
+      ctx.addIssue({ code: "custom", path: ["confirmPassword"], message: "password_confirmation" });
+    if (newPassword === currentPassword)
+      ctx.addIssue({ code: "custom", path: ["newPassword"], message: "password_unchanged" });
+  });

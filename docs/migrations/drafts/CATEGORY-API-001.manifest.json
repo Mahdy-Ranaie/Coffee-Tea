@@ -1,0 +1,23 @@
+{
+  "approval": "CATEGORY-API-001",
+  "decisions": ["CATEGORY-API-D01", "CATEGORY-API-D02", "CATEGORY-API-D03", "CATEGORY-API-D04", "CATEGORY-API-D05"],
+  "mode": "EXECUTION_APPROVAL_PENDING",
+  "target": { "instance": "c23018\\MYSQL", "database": "ProductFlow_Dev", "compatibilityLevel": 160 },
+  "baseline": { "catalogReadAuditId": 99, "permissions": 43, "actions": 54, "rolePermissions": 67, "endpoints": 20, "tables": 42, "foreignKeys": 72 },
+  "referenceIds": { "staff": 101, "admin": 201, "protectedNavigationRole": 208, "createType": 2, "updateType": 3 },
+  "operations": [
+    { "code": "catalog.categories.create", "permissionTypeId": 2, "label": "Create category", "entryKey": "category-api.create.post", "method": "POST", "route": "/api/v1/staff/catalog/management/categories", "procedureId": 28, "procedure": "guarded.CreateCategory" },
+    { "code": "catalog.categories.update", "permissionTypeId": 3, "label": "Edit category metadata", "entryKey": "category-api.update.patch", "method": "PATCH", "route": "/api/v1/staff/catalog/management/categories/[id]", "procedureId": 29, "procedure": "guarded.EditCategoryMetadata" },
+    { "code": "catalog.categories.move", "permissionTypeId": 3, "label": "Move category subtree", "entryKey": "category-api.move.post", "method": "POST", "route": "/api/v1/staff/catalog/management/categories/[id]/move", "procedureId": 30, "procedure": "guarded.MoveCategorySubtree" }
+  ],
+  "executeRole": "ProductFlow_GuardedExecutor",
+  "receiptConstraint": "CK_guarded_receipt_procedure",
+  "extendedProcedures": ["guarded.RecordVerifiedRejection", "guarded.ReadOperationReceipt"],
+  "auditAction": "category-api.registryDeploy",
+  "titleMode": "LEGACY_ONLY",
+  "prerequisites": {
+    "CAT-READ-DEP-01.registry-owner-gate-fix.sql": "f317384ae00bdcdc1f3322e68f7e8effda7bf725d09f1d09423c7b12549cbb2b",
+    "0027_account_lifecycle_primary_batch_fix.sql": "768db459b063f336fc56b8f40acba42c38b06b6c4ea0a66a68b384daa3737a14",
+    "0028_own_password_change_primary.sql": "385b9afb83ecff94a72942d77e617eb19b12fe02fb0c64d4974bf0924b7cf2f2"
+  }
+}

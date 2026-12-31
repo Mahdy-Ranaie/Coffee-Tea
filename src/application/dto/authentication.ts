@@ -1,6 +1,18 @@
 import type { AccountType } from "@/domain/entities/account";
 /** Mobile credentials submitted to the password authentication port. */
 export type PasswordLoginInput = { mobile: string; password: string };
+/** Redacted outcome of an authenticated own-password change. */
+export type OwnPasswordChangeResult =
+  | { ok: true }
+  | {
+      ok: false;
+      code:
+        | "INVALID_INPUT"
+        | "INVALID_CREDENTIALS"
+        | "UNAUTHENTICATED"
+        | "RATE_LIMITED"
+        | "UNAVAILABLE";
+    };
 /** Mobile credentials with a text code that preserves leading zeroes. */
 export type OtpLoginInput = { mobile: string; otp: string };
 

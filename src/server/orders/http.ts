@@ -124,3 +124,15 @@ export function invoiceResponse(invoice: unknown) {
     },
   });
 }
+
+/** Returns a private, uncached PDF attachment without exposing the underlying storage address. */
+export function invoicePdfResponse(bytes: Uint8Array) {
+  return new Response(new Uint8Array(bytes), {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": 'attachment; filename="product-flow-invoice.pdf"',
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}

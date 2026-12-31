@@ -1,0 +1,161 @@
+{
+  "approval": "VARIANT-LIFECYCLE-001",
+  "proposedExecutionApproval": "VARIANT-LIFECYCLE-DEP-02",
+  "mode": "EXECUTION_APPROVAL_PENDING",
+  "target": {
+    "instance": "c23018\\MYSQL",
+    "database": "ProductFlow_Dev",
+    "majorVersion": 16,
+    "compatibilityLevel": 160,
+    "login": "sa"
+  },
+  "dependency": {
+    "auditId": 384,
+    "manifestSha256": "4af95becf7c9229056fcfbe943d1e7b3ea6122a6e5916b8923953638afeaa313",
+    "finalRecoveryBackupId": 4014,
+    "productLifecycleManifestSha256": "1f58bde40fb7b4b9351359b5063745aaa652cc78d768188f13154ee113e02da1",
+    "productLifecycleAuditId": 385,
+    "productLifecycleFinalRecoveryBackupId": 4017
+  },
+  "scope": "Two independently authorized explicit soft archive and restore operations, no actual lifecycle or stock change at deployment.",
+  "operations": [
+    {
+      "procedure": "ArchiveVariant",
+      "procedureId": 51,
+      "code": "catalog.variants.archive",
+      "permissionTypeId": 4,
+      "roleId": 201,
+      "entryKey": "lifecycle.variants.archive.post",
+      "route": "/api/v1/staff/catalog/management/variants/[id]/archive",
+      "method": "POST"
+    },
+    {
+      "procedure": "RestoreVariant",
+      "procedureId": 52,
+      "code": "catalog.variants.restore",
+      "permissionTypeId": 3,
+      "roleId": 201,
+      "entryKey": "lifecycle.variants.restore.post",
+      "route": "/api/v1/staff/catalog/management/variants/[id]/restore",
+      "method": "POST"
+    }
+  ],
+  "registry": {
+    "pre": {
+      "permissions": 72,
+      "actions": 83,
+      "rolePermissions": 101,
+      "endpoints": 52
+    },
+    "post": {
+      "permissions": 74,
+      "actions": 85,
+      "rolePermissions": 103,
+      "endpoints": 54
+    }
+  },
+  "restrictedGrants": {
+    "pre": 127,
+    "post": 129
+  },
+  "receiptProcedureIds": [
+    1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30, 31,
+    32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52
+  ],
+  "receiptConstraint": {
+    "before": [
+      1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30,
+      31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50
+    ],
+    "after": [
+      1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30,
+      31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52
+    ]
+  },
+  "priorModuleHashes": {
+    "RecordVerifiedRejection": "F7F8CE69A976C04F3A529E86B4F52A570C2073C74B1DBAC69433EA3FDEBE3D38",
+    "ReadOperationReceipt": "E0C1C347DD969EA2DDE79E7666C4F45753D3586314CD65458AA4B948E591A87C",
+    "RegisterInventoryOpening": "845DC04B5A021CDF8E2DB0C8384375931C0AB979E11BD96AF573FC4C5927A243",
+    "AdjustInventoryStock": "C7EB560A4678F4292C0AA5497E47D02B410C24E06252377FB7398228D6AF1892",
+    "CreateProduct": "FB429A3FB214D20CDB5D8A780EC3315CAAE0BDC4020BB24CF8139A0B7EC91243",
+    "EditProductMetadata": "12E17851A81454058E77E81C36E98D5067741BA5DA220AA88618E11677C05512",
+    "SetProductPublication": "BC0E2B5C692BC27008CDEC8F3965859D622C6BCE885DABD523285F602F3F950D",
+    "EditVariantMetadata": "4F4AE8FEC7119F218FE315449649D1B0C9E2B087AAF249143B42DB5853FE2BC8",
+    "CreateVariant": "99E8787A102F11B260265CE27A3A2C85DCFA8A28A58A19F7BADB102AEE9D7CE6",
+    "EditVariantUnits": "1899B7B116A09E78534DB5CE4F18B7E56A1581C817E7EBFEA9CCB95CAE48A6E8",
+    "EditUnitMetadata": "A552874A8E70ECFEA4593631768AEA5E5BDF4E26A6E26FA96295EAD7E5968BDB",
+    "RemoveUnusedUnit": "731B589EF8E8A47FB164DAD1AF62149546C3CFAC44C401DFBE40DE6FA21163D7",
+    "ArchiveProduct": "5725ABA19ACF5BF4444B366E9269994886FC683E49D93697B2024E075AD28BA5",
+    "RestoreProduct": "1ADCAE7AF729C02FFFA52A471F7F155BF20FE8A3AD421DA4F29593FFF4B2F71C"
+  },
+  "postModuleHashes": {
+    "RecordVerifiedRejection": "8CB6D4B4CDFCA0FFF56A77483347302317EC9B64506AEE3B1A230FF7040717B6",
+    "ReadOperationReceipt": "4688EC7ACAB22CB55C308E62A8AFC8767798B726E5FDC57B5D915A21C590B517",
+    "RegisterInventoryOpening": "845DC04B5A021CDF8E2DB0C8384375931C0AB979E11BD96AF573FC4C5927A243",
+    "AdjustInventoryStock": "C7EB560A4678F4292C0AA5497E47D02B410C24E06252377FB7398228D6AF1892",
+    "CreateProduct": "FB429A3FB214D20CDB5D8A780EC3315CAAE0BDC4020BB24CF8139A0B7EC91243",
+    "EditProductMetadata": "12E17851A81454058E77E81C36E98D5067741BA5DA220AA88618E11677C05512",
+    "SetProductPublication": "BC0E2B5C692BC27008CDEC8F3965859D622C6BCE885DABD523285F602F3F950D",
+    "EditVariantMetadata": "4F4AE8FEC7119F218FE315449649D1B0C9E2B087AAF249143B42DB5853FE2BC8",
+    "CreateVariant": "99E8787A102F11B260265CE27A3A2C85DCFA8A28A58A19F7BADB102AEE9D7CE6",
+    "EditVariantUnits": "1899B7B116A09E78534DB5CE4F18B7E56A1581C817E7EBFEA9CCB95CAE48A6E8",
+    "EditUnitMetadata": "A552874A8E70ECFEA4593631768AEA5E5BDF4E26A6E26FA96295EAD7E5968BDB",
+    "RemoveUnusedUnit": "731B589EF8E8A47FB164DAD1AF62149546C3CFAC44C401DFBE40DE6FA21163D7",
+    "ArchiveProduct": "5725ABA19ACF5BF4444B366E9269994886FC683E49D93697B2024E075AD28BA5",
+    "RestoreProduct": "1ADCAE7AF729C02FFFA52A471F7F155BF20FE8A3AD421DA4F29593FFF4B2F71C",
+    "ArchiveVariant": "F51D960C87EBC179F205AE655695809F09A750A455FF471BC09C974896323E91",
+    "RestoreVariant": "6DD3667DB88F267049AFAB6613127D061528A39033C0615C15E1EE35CE95673B"
+  },
+  "businessParityTables": [
+    "inventory_batches",
+    "seller_allocations",
+    "inventory_movements",
+    "product_variants",
+    "variant_units",
+    "product_prices",
+    "orders",
+    "order_revisions",
+    "order_items",
+    "invoices",
+    "suppliers",
+    "central_batch_balances",
+    "inventory_stock_operations",
+    "inventory_stock_postings",
+    "products",
+    "units",
+    "unit_compatibilities",
+    "product_categories"
+  ],
+  "productLegacyColumns": [
+    "id",
+    "category_id",
+    "name",
+    "description",
+    "active",
+    "published",
+    "media_key"
+  ],
+  "productBaselineSha256": "14DC24B71D00C36003C73C1E3617B37D2CB5A5EC07F67F345BA2CAFCEFF43133",
+  "newTables": [],
+  "newColumns": [],
+  "newChecks": [],
+  "newForeignKeys": [],
+  "newIndexes": [],
+  "physicalCentralStatus": "UNRECONCILED",
+  "liveVerification": "PENDING_RUNTIME_SECURITY_AND_RESTRICTED_ACTUAL_SQL",
+  "legacyInactiveProductRestore": "Rejected until recorded archive provenance.",
+  "categoryDigestProjection": [
+    "id",
+    "code",
+    "label",
+    "parent_id",
+    "hierarchy_path.ToString() AS hierarchy_path"
+  ],
+  "supersedes": {
+    "approval": "VARIANT-LIFECYCLE-DEP-01",
+    "sqlSha256": "4a30bbb443ce9b10069798e7bf9be086fcc2e698eb013e3b9b875ce327a9cdaf",
+    "manifestSha256": "9450fdd39b7c9eb1fb2fd7cba98464cd8f2feefab91650311c5c20f8797a9735",
+    "ownerVerificationSha256": "fc2598fb6f6b618e07cb857e6e58c83f95acfbc77e31ac02f8ea2059c8d4a8b8",
+    "reason": "Original prepared package references dbo.categories and the unapplied original Product manifest. Bind canonical Category digest and verified Product successor audit 385/final recovery 4017. Original Variant package was not executed."
+  }
+}

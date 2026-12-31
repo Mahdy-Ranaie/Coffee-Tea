@@ -46,6 +46,7 @@ export type AuthenticationAuditEvent = Readonly<{
     | "registration.verify"
     | "activation.verify"
     | "password.reset"
+    | "password.change"
     | "session.refresh"
     | "session.replay"
     | "session.revoke"

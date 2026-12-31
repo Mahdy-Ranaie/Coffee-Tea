@@ -98,3 +98,15 @@ Keep application rules and DTOs in their current layers. Introduce typed operati
 | Authorization Unit of Work and administration                   | GWP-018–024. Keep source action registry and delegation code aligned with procedural enforcement. GWP-025 reconciles outcomes across the affected write ports. |
 
 [Provisioning port](../../src/application/interfaces/account-provisioning-repository.ts) · [Authentication port](../../src/application/interfaces/session-repository.ts) · [Authorization port](../../src/application/interfaces/authorization-repository.ts) · [Unit of Work](../architecture/REPOSITORY-AND-UNIT-OF-WORK.md)
+
+## UNIT-API-001 guarded extension
+
+The December 19, 2026 owner-approved design reuses the Category receipt, transaction and authorization transport. Exact SQL execution under UNIT-DEP-01 completed and passed live technical verification on ProductFlow_Dev (audit 116). Each of the following deployed procedures requires the current staff session, independent catalog read and respective Unit action. All receive the original bound envelope and trusted actor/session prefix and return the established guarded applied/rejected contract with the Unit ID.
+
+| Procedure                          | Business arguments                                            | Transactional contract                                                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GWP-031 `guarded.CreateUnit`       | Exact code, normalized label and quantity precision           | Validate unique binary code and precision 0–3, insert one Unit and commit the applied receipt and audit atomically.                                        |
+| GWP-032 `guarded.EditUnitMetadata` | Unit ID, expected-state token, normalized label and precision | Hold the Unit key; compare the canonical state. Check all four incoming FK ranges when precision changes. A referenced Unit may receive a label-only edit. |
+| GWP-033 `guarded.RemoveUnusedUnit` | Unit ID and expected-state token                              | Hold the Unit key and all four unreferenced FK ranges, enforce restrictive FKs, and remove exactly one unused Unit.                                        |
+
+The package extends GWP-024 and GWP-025 by exactly these mappings and procedure identities and replaces the trusted receipt CHECK with the complete existing set plus 31–33. The physical storage and reconciliation sets retain their existing distinct GWP-026 boundary. The owner-approved business decisions, exact artifacts, recovery gates and verification evidence are in [UNIT-API-001](../use-cases/UNIT-API-001.md).

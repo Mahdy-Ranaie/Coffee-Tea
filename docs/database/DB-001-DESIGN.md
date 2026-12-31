@@ -30,6 +30,8 @@ Use Unicode text and UTC DATETIME2. Contract input lengths include normalized mo
 
 Follow the [default role-menu matrix](ROLE-MENU-MATRIX.md). Use a separate source-synchronized action_endpoints relationship because an action can have several route or method entry points, and page/server-action entries need a kind and nullable HTTP method. Store a stable source entry key and route template for inspection. Menu route keys resolve to checked-in destinations. Editable menu metadata cannot authorize requests.
 
+NAV-REFACTOR-001 supersedes the direct Menu–AccountType relationship for the future NAV cutover. Resolve menu visibility through active compatible roles while retaining `Menu.area` and independent trusted-action checks. The current physical baseline and ACC-first package retain the column until the approved additive removal. [Role-only rollout](ADR-24-TYPE-CLASSIFICATION.md#nav-refactor-001-impact-assessment)
+
 My Profile derives the subject from the verified active identity. Return read-only name, own verified mobile and classification, then a separate read-only customer projection keyed by the verified customer association where applicable. Profile edits, contact changes, privacy preferences and broader customer details require separate approval.
 
 PROFILE-001 exposes the shared read-only page at `/account/profile`. The owner approved customer name and customer code for the linked customer section. [Implementation and UAT](../use-cases/UC-025-own-profile.md)
