@@ -466,6 +466,10 @@
         "docs/use-cases/UC-005-account-provisioning.md",
         "docs/architecture/ACCOUNT-PROVISIONING.md",
         "docs/migrations/drafts/0011_account_provisioning_draft.sql",
+        "docs/migrations/drafts/0016_account_lifecycle_extensions.sql",
+        "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md",
+        "docs/migrations/drafts/0024_account_lifecycle_primary.sql",
+        "docs/migrations/drafts/0027_account_lifecycle_primary_batch_fix.sql",
         "docs/FAKE-DATA-TRACKING.md",
         "docs/MANUAL-AUTHENTICATION-TESTING.md",
         "docs/database/ADR-26-GUARDED-WRITES.md",
@@ -473,6 +477,7 @@
         "docs/database/MULTILINGUAL-001.md"
       ],
       "tests": [
+        "tests/unit/account-lifecycle-extensions.test.ts",
         "tests/unit/provisioning-contracts.test.ts",
         "tests/integration/account-provisioning.test.ts",
         "tests/e2e/account-provisioning.spec.ts",
@@ -4475,7 +4480,7 @@
       "status": "MERGED_PR_27",
       "mergeCommit": "3347ca68e9a190395d136c1da9dab7213a4dbd0d",
       "mergeAcceptance": "GIT-DELIVERY-011_RETROSPECTIVE",
-      "nextGroup": "fix/rbac-role-regrant"
+      "nextGroup": "feature/account-lifecycle"
     },
     "customerStatusDelivery": {
       "branch": "fix/customer-integer-status",
@@ -4484,8 +4489,14 @@
     },
     "roleRegrantDelivery": {
       "branch": "fix/rbac-role-regrant",
+      "status": "MERGED_PR_29",
+      "mergeCommit": "991442d73f094b4d38139b53ed112cb57cd62ef6"
+    },
+    "accountLifecycleDelivery": {
+      "branch": "feature/account-lifecycle",
       "status": "LOCAL_COMMIT_APPROVAL_PENDING",
-      "baseline": "07a56463aaecf1fa0300bafdf393530d2d991b0d"
+      "baseline": "991442d73f094b4d38139b53ed112cb57cd62ef6",
+      "executionEvidence": "NAV-DEP-07"
     },
     "existingPrGroups": 36,
     "releaseMandatoryPrGroups": 38,

@@ -1,11 +1,12 @@
 {
   "repository": "Mahdy-Ranaie/Coffee-Tea",
-  "branch": "fix/rbac-role-regrant",
+  "branch": "feature/account-lifecycle",
   "sourceBranch": "develop",
-  "commit": "07a56463aaecf1fa0300bafdf393530d2d991b0d",
-  "generatedOn": "2026-12-29",
-  "previousReport": "GIT-DELIVERY-011 Customer integer status",
+  "commit": "991442d73f094b4d38139b53ed112cb57cd62ef6",
+  "generatedOn": "2026-12-31",
+  "previousReport": "GIT-DELIVERY-019 role regrant",
   "changes": [
+    "GIT-DELIVERY-024 prepared the Account lifecycle package from the PR #29 merge. The existing guarded application paths remain in place. Both development freezes remain active.",
     "GIT-DELIVERY-019 prepared the approved role regrant artifacts and focused tests after PR #28. The existing guarded adapter remains compatible. The functional and Inventory freezes remain active.",
     "PROJECT-ISOLATION-001 closed as contextual contamination only. Three unrelated prompts caused no attributable Coffee-Tea technical changes. All 447 legitimate local paths were preserved. No rollback or restoration was required.",
     "GIT-DELIVERY-011 reconciled PR #27 and prepared the Customer integer status delivery. The original PR creation authorization and retrospective merge acceptance are recorded separately.",
@@ -84,6 +85,11 @@
     }
   ],
   "githubFindings": [
+    {
+      "label": "Pull request #29",
+      "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/29",
+      "summary": "Merged into develop at 991442d73f094b4d38139b53ed112cb57cd62ef6. The merged tree matches the approved source and the 0019, 0022 and 0023 artifacts."
+    },
     {
       "label": "Pull request #28",
       "url": "https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/28",
@@ -206,6 +212,10 @@
     }
   ],
   "qualityChecks": [
+    {
+      "scope": "GIT-DELIVERY-024",
+      "result": "55 focused tests passed across seven offline suites. TypeScript, scoped ESLint, formatting and static checks of 0027 passed. Nine migration and catalog hashes matched the shared record. The 0024 and 0027 SQL files differ only by the approved batch boundary."
+    },
     {
       "scope": "GIT-DELIVERY-019",
       "result": "35 focused offline checks passed across five suites. The 0019, 0022 and 0023 hashes matched. TypeScript, scoped ESLint, formatting, project indexes and existing DOCX synchronization passed."

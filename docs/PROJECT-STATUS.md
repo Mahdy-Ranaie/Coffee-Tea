@@ -5,8 +5,8 @@ Generated from [USE-CASE-INDEX.json](USE-CASE-INDEX.json), [PROJECT-INDEX.json](
 ## Repository snapshot
 
 - Repository `Mahdy-Ranaie/Coffee-Tea`.
-- Inspected branch `fix/rbac-role-regrant` from `develop` at `07a56463aaecf1fa0300bafdf393530d2d991b0d`. This report includes the current working-tree inventory and documentation.
-- Report generation date 2026-12-29.
+- Inspected branch `feature/account-lifecycle` from `develop` at `991442d73f094b4d38139b53ed112cb57cd62ef6`. This report includes the current working-tree inventory and documentation.
+- Report generation date 2026-12-31.
 - Technical index schema 2. Business inventory schema 1.
 - Canonical prompt versions `prompt01` v0.0.25, `prompt02` v0.0.8, `prompt03` v0.0.4, `prompt04` v0.0.7, `prompt05` v0.0.38.
 
@@ -122,6 +122,7 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Recorded quality checks
 
+- **GIT-DELIVERY-024**. 55 focused tests passed across seven offline suites. TypeScript, scoped ESLint, formatting and static checks of 0027 passed. Nine migration and catalog hashes matched the shared record. The 0024 and 0027 SQL files differ only by the approved batch boundary.
 - **GIT-DELIVERY-019**. 35 focused offline checks passed across five suites. The 0019, 0022 and 0023 hashes matched. TypeScript, scoped ESLint, formatting, project indexes and existing DOCX synchronization passed.
 - **GIT-DELIVERY-011**. Isolated Customer status checks passed 13 focused cases and two physical key checks. TypeScript, scoped ESLint, TypeDoc, Prisma generation, project indexes and DOCX synchronization passed. All three SQL artifacts matched their recorded bytes.
 - **GIT-DELIVERY-007**. Verified 385 preservation files and 48 active migration pins. Passed 13 governance tests, 120 QA references, project and efficiency reports and all five DOCX synchronization and XML checks. Reused the prior application regression evidence.
@@ -137,6 +138,7 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## GitHub findings
 
+- Merged into develop at 991442d73f094b4d38139b53ed112cb57cd62ef6. The merged tree matches the approved source and the 0019, 0022 and 0023 artifacts. [Pull request #29](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/29)
 - Merged into develop at 07a56463aaecf1fa0300bafdf393530d2d991b0d after Foundation checks passed. This merge is the Delivery 04 baseline. [Pull request #28](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/28)
 - Merged into develop at 3347ca68e9a190395d136c1da9dab7213a4dbd0d. The approved 14-file tree matched and Foundation quality checks passed. [Pull request #27](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/27)
 - Merged into develop. The merge preceded PR #27. [Pull request #26](https://github.com/Mahdy-Ranaie/Coffee-Tea/pull/26)
@@ -154,8 +156,9 @@ The [fake-data inventory](FAKE-DATA-TRACKING.md) tracks synthetic records, adapt
 
 ## Changes since the previous report
 
-Previous report GIT-DELIVERY-011 Customer integer status.
+Previous report GIT-DELIVERY-019 role regrant.
 
+- GIT-DELIVERY-024 prepared the Account lifecycle package from the PR #29 merge. The existing guarded application paths remain in place. Both development freezes remain active.
 - GIT-DELIVERY-019 prepared the approved role regrant artifacts and focused tests after PR #28. The existing guarded adapter remains compatible. The functional and Inventory freezes remain active.
 - PROJECT-ISOLATION-001 closed as contextual contamination only. Three unrelated prompts caused no attributable Coffee-Tea technical changes. All 447 legitimate local paths were preserved. No rollback or restoration was required.
 - GIT-DELIVERY-011 reconciled PR #27 and prepared the Customer integer status delivery. The original PR creation authorization and retrospective merge acceptance are recorded separately.

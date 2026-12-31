@@ -580,6 +580,44 @@
         }
       ],
       "telemetry": null
+    },
+    {
+      "id": "GIT-DELIVERY-024-20261231",
+      "previous": "GIT-DELIVERY-019-20261229",
+      "complexity": "L2",
+      "approvals": [
+        "GIT-DELIVERY-024",
+        "ACC-D01",
+        "NAV-DEP-06",
+        "NAV-DEP-07",
+        "OPT-001",
+        "OPT-002",
+        "OPT-003",
+        "OPT-004"
+      ],
+      "technical": ["account-provisioning"],
+      "checks": ["QA-062"],
+      "changes": [
+        "Prepared Delivery 05 from the PR #29 merge. Preserved the existing account implementation and included the historical 0024 and applied 0027 artifacts, shared deployment record and batch-boundary test."
+      ],
+      "evidence": [
+        "Seven focused suites passed 55/55. TypeScript, scoped ESLint, formatting and documentation checks passed. The locked offline install used disabled lifecycle scripts for the Windows path. Direct Argon2 binding and Prisma generation passed.",
+        "Nine SQL and catalog fingerprints matched. The 0027 static review confirmed role eligibility, verified mobile proof boundaries, guarded pending restoration, audit and receipt handling. The approved 0024 replacement differs only by one GO separator.",
+        "docs/use-cases/UC-005-account-provisioning.md",
+        "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md"
+      ],
+      "repetition": [
+        "Reused NAV-DEP-07 deployment and recovery evidence. No SQL execution or live application verification."
+      ],
+      "blockers": [
+        "The next navigation delivery owns 0025 and 0026 and the catalog payload. Assisted activation stays disabled. Restricted runtime verification and broader owner UAT remain pending."
+      ],
+      "next": [
+        {
+          "action": "Obtain separate local commit approval for the account lifecycle package."
+        }
+      ],
+      "telemetry": null
     }
   ]
 }

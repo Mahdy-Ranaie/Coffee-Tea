@@ -2,6 +2,8 @@
 
 ## [Unreleased] — Milestone 01 foundation
 
+- Record the primary account lifecycle deployment, historical 0024 draft and verified 0027 replacement with the existing SQLCMD boundary test.
+
 - Include the approved GWP-021 role regrant correction, its historical 0019 and applied 0023 artifacts, and the focused regression evidence.
 
 - Integrate the Customer integer status contract and typed User lifecycle codes. Include the historical 0020 and 0021 drafts and the applied 0022 artifact for traceability.
