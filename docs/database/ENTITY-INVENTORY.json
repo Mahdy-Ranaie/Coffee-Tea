@@ -256,6 +256,22 @@
       "checksumManifest": "docs/database/ssms/guarded/ADR26-CHECKSUMS.json"
     }
   },
+  "navigationRefactorTarget": {
+    "approval": "NAV-REFACTOR-001",
+    "status": "OFFLINE_DRAFT",
+    "applicationTableCount": 42,
+    "foreignKeyCount": 72,
+    "removedColumn": "dbo.menus.account_type_id",
+    "removedForeignKey": "FK_menus_account_type_id",
+    "removedIndex": "IX_menus_account_type_id",
+    "deploymentDraft": "docs/migrations/drafts/0017_nav_role_only.sql",
+    "deploymentDraftSha256": "a52128a07b95b724f57199d73848f013ad53353fe07eb096d3cb387982e249b9",
+    "primaryDeploymentPackage": "docs/migrations/drafts/0024-0025-PRIMARY-DEPLOYMENT.md",
+    "primaryProtectionDraft": "docs/migrations/drafts/0026_nav_protected_catalog_primary.sql",
+    "primaryProtectionDraftSha256": "981618e08d89a90f9a0e730135c64d2e69352204c35d156680d4f32de70b602f",
+    "prerequisite": "Separately approved ProductFlow_Dev package. Existing isolated draft is historical.",
+    "historicalIsolatedPrerequisite": "ACC-DB-EXEC-01"
+  },
   "multilingualTitles": {
     "migration": "20261206000100_multilingual_titles",
     "deployment": "BLOCKED_ISOLATED_OWNER_PREFLIGHT",

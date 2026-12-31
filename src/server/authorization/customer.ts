@@ -18,5 +18,5 @@ export async function requireCustomerPageIdentity() {
   if (!authorization?.actions.has("customer.dashboard")) notFound();
   const customerId = getCustomerScope(authorization.user);
   if (customerId === null) notFound();
-  return { ...identity, user: authorization.user, customerId };
+  return { ...identity, ...authorization, customerId };
 }

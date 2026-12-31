@@ -7,6 +7,7 @@ import {
   AccountStatus,
   AccountType,
   defaultCustomerRoleCode,
+  isSuperAdminNavigationRole,
   type DirectoryAccount,
 } from "@/domain/entities/account";
 import { normalizeAuthenticationMobile } from "@/application/validation/authentication";
@@ -55,8 +56,11 @@ export async function provisionableRoles(
     configured.some(
       (roleId) =>
         !snapshot.roles.some(
-          ({ id, isActive, accountTypeId: typeId }) =>
-            id === roleId && isActive && typeId === accountTypeId,
+          ({ id, isActive, accountTypeId: typeId, code }) =>
+            id === roleId &&
+            isActive &&
+            typeId === accountTypeId &&
+            !isSuperAdminNavigationRole(code),
         ),
     )
   )
@@ -75,7 +79,12 @@ export async function currentProvisioningRoles(
   const current = snapshot.userRoles.filter(
     (link) => link.userId === account.id && link.revokedAt === null,
   );
-  const roleIds = current.map(({ roleId }) => roleId);
+  const roleIds = current
+    .map(({ roleId }) => roleId)
+    .filter(
+      (roleId) =>
+        !snapshot.roles.some(({ id, code }) => id === roleId && isSuperAdminNavigationRole(code)),
+    );
   const required = await provisionableRoles(directory, snapshot, type, roleIds);
   if (
     roleIds.length === 0 ||

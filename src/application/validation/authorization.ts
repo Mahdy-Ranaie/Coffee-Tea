@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isSuperAdminNavigationRole } from "@/domain/entities/account";
 import { businessText } from "./business-text";
 import { gridQueryFields } from "./grid-query";
 import { localizedTitleFields, storedLocalizedTitlesSchema } from "./localized-titles";
@@ -17,7 +18,8 @@ const roleCode = z
   .string()
   .trim()
   .max(60)
-  .regex(/^[a-zA-Z][a-zA-Z0-9_-]*$/);
+  .regex(/^[a-zA-Z][a-zA-Z0-9_-]*$/)
+  .refine((code) => !isSuperAdminNavigationRole(code));
 
 /** Request bodies keyed by the trusted administrative operation selected by the server. */
 export const authorizationMutationSchemas = {

@@ -95,6 +95,11 @@ const labels = {
     "کد نقش را با یک حرف لاتین شروع کنید و از حروف لاتین، رقم، خط تیره یا زیرخط استفاده کنید.",
     "ابدأ رمز الدور بحرف لاتيني واستخدم حروفًا لاتينية أو أرقامًا أو شرطات أو شرطات سفلية.",
   ],
+  reservedRoleCode: [
+    "This role code is reserved. Enter a different code.",
+    "این کد نقش رزرو شده است. کد دیگری وارد کنید.",
+    "رمز الدور هذا محجوز. أدخل رمزًا مختلفًا.",
+  ],
   invalidPermissionCode: [
     "Use a permission code such as orders.viewOwn. Start each segment with a lowercase Latin letter.",
     "از کدی مانند orders.viewOwn استفاده کنید. هر بخش را با یک حرف کوچک لاتین شروع کنید.",

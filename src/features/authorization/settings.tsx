@@ -13,7 +13,7 @@ import {
 import type { GridRowAction } from "@/components/data-grid/row-action-menu";
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
 import type { ActionVariant } from "@/components/ui/button";
-import type { AccountTypeReference } from "@/domain/entities/account";
+import { isSuperAdminNavigationRole, type AccountTypeReference } from "@/domain/entities/account";
 import type { Locale } from "@/lib/preferences";
 import { authorizationQueryKey, changeAuthorization } from "./client";
 import { AssignmentTabs, type AssignmentTab } from "./assignment-tabs";
@@ -217,14 +217,15 @@ export function AuthorizationSettings({
             view={kind === "role" ? "roles" : "permissions"}
             rowActions={(row) => {
               const actions: GridRowAction[] = [];
-              if (can(`${kind}.update`))
+              const isPresentationRole = kind === "role" && isSuperAdminNavigationRole(row.code);
+              if (!isPresentationRole && can(`${kind}.update`))
                 actions.push({
                   id: "edit",
                   variant: "update",
                   label: labels.edit,
                   onSelect: () => setEditing(row),
                 });
-              if (row.isActive && can(`${kind}.deactivate`))
+              if (!isPresentationRole && row.isActive && can(`${kind}.deactivate`))
                 actions.push(
                   confirmedRowAction(
                     `${kind}.deactivate`,
@@ -293,6 +294,8 @@ function validationMessage(
   if (field === "code" && issue?.code === "invalid_format") {
     return action === "role.create" ? labels.invalidRoleCode : labels.invalidPermissionCode;
   }
+  if (field === "code" && action === "role.create" && issue?.code === "custom")
+    return labels.reservedRoleCode;
   if (
     field === "code" ||
     field === "label" ||
